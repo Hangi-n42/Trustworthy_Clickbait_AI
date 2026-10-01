@@ -1,0 +1,64 @@
+{
+  "date": "2026-09-20",
+  "source_review": "Previous source documents unchanged except prelearning TXT, now populated and read. Corpus statistics reused from successful 2026-09-18 full audit, not a new model evaluation.",
+  "agents": [
+    "reader_problem",
+    "operator_problem",
+    "publisher_problem"
+  ],
+  "consensus": [
+    "Private editorial review proposal",
+    "Dataset labels and defensible editorial decisions are distinct",
+    "Human rejection, abstention, stop, manual fallback and accountable restart",
+    "Domestic demand and benefits require future user research"
+  ],
+  "font": {
+    "family": "Pretendard SemiBold",
+    "weight": 600,
+    "source": "https://github.com/orioncactus/pretendard",
+    "embedded_in_docx": true,
+    "pdf_actual_text_fonts": [
+      "/BAAAAA+Pretendard-SemiBold",
+      "/CAAAAA+Pretendard-SemiBold",
+      "/DAAAAA+Pretendard-SemiBold",
+      "/EAAAAA+Pretendard-SemiBold",
+      "/FAAAAA+Pretendard-SemiBold",
+      "/GAAAAA+Pretendard-SemiBold",
+      "/HAAAAA+Pretendard-SemiBold",
+      "/IAAAAA+Pretendard-SemiBold",
+      "/JAAAAA+Pretendard-SemiBold"
+    ]
+  },
+  "qa": {
+    "pdf_pages": 3,
+    "all_pages_visually_reviewed": true,
+    "infographic_pixels": [
+      3200,
+      3960
+    ],
+    "image_visually_reviewed": true
+  },
+  "outputs": [
+    {
+      "path": "docs/briefing/Pretendard-LICENSE.txt",
+      "bytes": 4816,
+      "sha256": "82e9c8a4b203261f10ddba1296422d64914ff3d4b7bd8a12896d03f0f088d70a"
+    },
+    {
+      "path": "docs/briefing/TRAITHON_service_brief.docx",
+      "bytes": 1225801,
+      "sha256": "90eb918a8590129112f5585c589055f54a196d284d5824fff4abb4f5227b6d1b"
+    },
+    {
+      "path": "docs/briefing/TRAITHON_service_brief.pdf",
+      "bytes": 164935,
+      "sha256": "4a6fc1df924b382fe45e70d63bc55fc5f2d8de16f56144feda72ae7bd24c1dc4"
+    },
+    {
+      "path": "docs/briefing/TRAITHON_service_infographic.png",
+      "bytes": 462386,
+      "sha256": "cab4a9740d9180d9c1dd825a82218571a8a863dfa1dce2675ac3cbbe71c7fbc9"
+    }
+  ],
+  "prelearning_source_sha256": "a294e1f212c516bcc5b0a77e6ae873ed67da7f704750cd2370cb7fef288b7f3b"
+}

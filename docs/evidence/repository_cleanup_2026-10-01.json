@@ -1,0 +1,83 @@
+{
+  "record_kind": "Repository cleanup and tool verification; not service evidence",
+  "date": "2026-10-01",
+  "preservation_check": {
+    "tracked_documents": "pass",
+    "counts": {
+      "impacts": 12,
+      "risks": 12,
+      "controls": 13,
+      "tests": 16
+    },
+    "direct_risk_test_edges": 36,
+    "word_documents": 8,
+    "source_files_checked": 17,
+    "local_sources": "complete",
+    "missing_local_sources": [],
+    "visual_review": "historical approved bytes unchanged; no new visual review",
+    "service_tests": "all unexecuted; this is document QA only"
+  },
+  "rebuild_comparison": [
+    {
+      "document": "INVESTMENT_NEWS_SERVICE_PLAN.docx",
+      "changed_zip_members": []
+    },
+    {
+      "document": "BK01_Impact.docx",
+      "changed_zip_members": []
+    },
+    {
+      "document": "BK02_Risk.docx",
+      "changed_zip_members": []
+    },
+    {
+      "document": "BK03_Transparency.docx",
+      "changed_zip_members": [
+        "docProps/core.xml"
+      ]
+    },
+    {
+      "document": "BK04_Data.docx",
+      "changed_zip_members": []
+    },
+    {
+      "document": "BK05_Model.docx",
+      "changed_zip_members": []
+    },
+    {
+      "document": "BK06_Human_Oversight.docx",
+      "changed_zip_members": []
+    },
+    {
+      "document": "BK07_Operation_Monitoring.docx",
+      "changed_zip_members": []
+    },
+    {
+      "asset": "11_PIPELINE.png",
+      "identical": true
+    },
+    {
+      "asset": "11_PIPELINE.svg",
+      "identical": true
+    }
+  ],
+  "rebuild_difference_note": "BK03 core.xml differs only in empty-element XML serialization; body, styles, relationships and images identical. Rebuilt consistency report intentionally omits the old manual review section. Original published artifacts retained.",
+  "renderer_smoke_check": {
+    "document": "BK03_Transparency.docx",
+    "pdf_pages": 6,
+    "input_hash_matches": true,
+    "korean_text_present": true,
+    "new_visual_approval": false
+  },
+  "negative_checks": [
+    "missing originals rejected by strict check",
+    "unknown risk-test reference rejected",
+    "modified planning source rejected"
+  ],
+  "cleanup": {
+    "removed_backed_up_temp_files": 559,
+    "removed_backed_up_temp_bytes": 123739676,
+    "source_data_and_git_preserved": true,
+    "backup_directory_name": "Trustworthy_Clickbait_AI_local_backup_20261001-232917"
+  }
+}

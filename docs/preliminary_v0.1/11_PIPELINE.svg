@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1760" viewBox="0 0 2400 1760"><rect width="100%" height="100%" fill="white"/>
+<text x="1200" y="80.64" text-anchor="middle" font-family="Pretendard SemiBold" font-size="46" fill="#172C3D">투자 뉴스 판정과 공개 및 감독 흐름</text>
+<text x="1200" y="134.52" text-anchor="middle" font-family="Pretendard SemiBold" font-size="28" fill="#506574">계획 v0.2  ·  정의 v2.0  ·  구현·평가 미완료  ·  실제 자동 운영 미승인</text>
+<rect x="80" y="190" width="2240" height="130" rx="15" fill="#EDF3FA" stroke="#AFBFCC" stroke-width="2"/>
+<text x="1200.0" y="246.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">내부 Calibration 전건 검수 → 기준 고정 → 별도 평가 → 팀장 운영 전환 승인</text>
+<text x="1200.0" y="282.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">초기 사용자 시험은 공개 결과 전건 사전 승인  /  아래 운영 경로는 전환 승인 후에만 허용</text>
+<rect x="80" y="400" width="600" height="150" rx="15" fill="#EAF1F7" stroke="#AFBFCC" stroke-width="2"/>
+<text x="380.0" y="448.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">WF-01 입력·범위 확인</text>
+<text x="380.0" y="484.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">제목·전체 본문·기사 버전·권리</text>
+<text x="380.0" y="520.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">DATA-01/02</text>
+<rect x="900" y="400" width="600" height="150" rx="15" fill="#EAF1F7" stroke="#AFBFCC" stroke-width="2"/>
+<text x="1200.0" y="448.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">WF-02 판정·설명 후보</text>
+<text x="1200.0" y="484.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">IG·SE·HCI / 0·1·2·null</text>
+<text x="1200.0" y="520.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">내부 라벨은 공개 승인과 별개</text>
+<rect x="1720" y="400" width="600" height="150" rx="15" fill="#EAF1F7" stroke="#AFBFCC" stroke-width="2"/>
+<text x="2020.0" y="448.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">WF-03 공개 근거 검사</text>
+<text x="2020.0" y="484.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">제목 주장·인용/위치·연결 이유</text>
+<text x="2020.0" y="520.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">문맥·기사/기준 버전</text>
+<polyline points="680,475 900,475" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="900,475 884.3419631019509,481.6201118192471 884.3419631019509,468.3798881807529" fill="#607B8E"/>
+<polyline points="1500,475 1720,475" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="1720,475 1704.341963101951,481.6201118192471 1704.341963101951,468.3798881807529" fill="#607B8E"/>
+<rect x="80" y="650" width="960" height="150" rx="15" fill="#FFF2DC" stroke="#AFBFCC" stroke-width="2"/>
+<text x="560.0" y="698.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">분석 보류 · 신호와 설명 함께 미공개</text>
+<text x="560.0" y="734.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">입력·근거 부족 / 버전 오류 / 지원 범위 밖</text>
+<text x="560.0" y="770.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">보완·범위 재검토 후 재판정 · 원문 경로 유지</text>
+<polyline points="380,550 380,650" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="380,650 373.3798881807529,634.3419631019509 386.62011181924703,634.3419631019509" fill="#607B8E"/>
+<polyline points="2020,550 2020,590 1010,590 1010,650" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="1010,650 1003.3798881807529,634.3419631019509 1016.6201118192471,634.3419631019509" fill="#607B8E"/>
+<text x="1370" y="574.16" text-anchor="middle" font-family="Pretendard SemiBold" font-size="24" fill="#172C3D">근거·버전 부적합</text>
+<rect x="1370" y="650" width="950" height="150" rx="15" fill="#EAF1F7" stroke="#AFBFCC" stroke-width="2"/>
+<text x="1845.0" y="698.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">WF-04 단계·승인 범위에 따라 분기</text>
+<text x="1845.0" y="734.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">지원 범위 안 + 공개 근거 확보</text>
+<text x="1845.0" y="770.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">검토 불능·상태 확인 실패는 해당 범위 보류</text>
+<polyline points="2220,550 2220,650" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="2220,650 2213.379888180753,634.3419631019509 2226.620111819247,634.3419631019509" fill="#607B8E"/>
+<text x="2100" y="629.82" text-anchor="middle" font-family="Pretendard SemiBold" font-size="23" fill="#172C3D">검사 통과</text>
+<polyline points="1845,800 1845,870 400,870 400,950" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="400,950 393.3798881807529,934.3419631019509 406.62011181924703,934.3419631019509" fill="#607B8E"/>
+<polyline points="1845,870 1200,870 1200,950" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="1200,950 1193.379888180753,934.3419631019509 1206.620111819247,934.3419631019509" fill="#607B8E"/>
+<polyline points="1845,870 2000,870 2000,950" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="2000,950 1993.379888180753,934.3419631019509 2006.620111819247,934.3419631019509" fill="#607B8E"/>
+<rect x="80" y="950" width="640" height="170" rx="15" fill="#FFF2DC" stroke="#AFBFCC" stroke-width="2"/>
+<text x="400.0" y="990.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">초기 사용자 시험</text>
+<text x="400.0" y="1026.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">공개 결과 전건 사전 검토</text>
+<text x="400.0" y="1062.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">지원 범위 내 기사별 묶음 승인</text>
+<text x="400.0" y="1098.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">미승인·미해결 → 보류</text>
+<rect x="880" y="950" width="640" height="170" rx="15" fill="#E7F4EE" stroke="#AFBFCC" stroke-width="2"/>
+<text x="1200.0" y="990.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">승인 후 운영 · 자동 표시</text>
+<text x="1200.0" y="1026.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">근거·공개 조건 충족</text>
+<text x="1200.0" y="1062.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">자동화 승인 범위 안</text>
+<text x="1200.0" y="1098.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">경계·해석 충돌 없음</text>
+<rect x="1680" y="950" width="640" height="170" rx="15" fill="#FFF2DC" stroke="#AFBFCC" stroke-width="2"/>
+<text x="2000.0" y="990.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">승인 후 운영 · 사전 사람 검토</text>
+<text x="2000.0" y="1026.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">경계·해석 충돌·자동화 범위 이탈</text>
+<text x="2000.0" y="1062.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">지원 범위 내 개별 승인만 가능</text>
+<text x="2000.0" y="1098.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">미해결 의심 신호 → 보류</text>
+<rect x="880" y="1210" width="640" height="140" rx="15" fill="#E7F4EE" stroke="#AFBFCC" stroke-width="2"/>
+<text x="1200.0" y="1253.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">WF-05 이용자에게 묶음 표시</text>
+<text x="1200.0" y="1289.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">신호·이유·근거·조건·검토 상태</text>
+<text x="1200.0" y="1325.18" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">미검출은 정상·안전 인증 아님</text>
+<polyline points="400,1120 400,1280 880,1280" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="880,1280 864.3419631019509,1286.620111819247 864.3419631019509,1273.379888180753" fill="#607B8E"/>
+<polyline points="1200,1120 1200,1210" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="1200,1210 1193.379888180753,1194.341963101951 1206.620111819247,1194.341963101951" fill="#607B8E"/>
+<polyline points="2000,1120 2000,1280 1520,1280" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="1520,1280 1535.658036898049,1273.379888180753 1535.658036898049,1286.620111819247" fill="#607B8E"/>
+<text x="626" y="1248.16" text-anchor="middle" font-family="Pretendard SemiBold" font-size="24" fill="#172C3D">기사별 승인</text>
+<text x="1778" y="1248.16" text-anchor="middle" font-family="Pretendard SemiBold" font-size="24" fill="#172C3D">기사별 승인</text>
+<rect x="80" y="1440" width="2240" height="165" rx="15" fill="#EAF1F7" stroke="#AFBFCC" stroke-width="2"/>
+<text x="1200.0" y="1495.68" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">WF-06 운영 자동 표시 결과의 무작위 사후 검수 · 신고 · 기사 변경 감지</text>
+<text x="1200.0" y="1531.68" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">단순 신고: 검토 요청  /  확인된 오류·수정·삭제: 묶음 철회·버전 무효화</text>
+<text x="1200.0" y="1567.68" text-anchor="middle" font-family="Pretendard SemiBold" font-size="27" fill="#172C3D">중지 → 원인·영향 확인 → 수정·재시험 → 팀장 재개 승인 → 해당 단계 공개 조건 재확인·화면 정정</text>
+<polyline points="1200,1350 1200,1440" fill="none" stroke="#607B8E" stroke-width="4"/>
+<polygon points="1200,1440 1193.379888180753,1424.341963101951 1206.620111819247,1424.341963101951" fill="#607B8E"/>
+<text x="1200" y="1669.52" text-anchor="middle" font-family="Pretendard SemiBold" font-size="28" fill="#172C3D">사후 검수는 사전 승인을 대체하지 않음  ·  지원 범위 밖은 개별 승인 불가</text>
+<text x="1200" y="1718.5" text-anchor="middle" font-family="Pretendard SemiBold" font-size="25" fill="#506574">원문 진위 인증 · 매매 추천 · 자동 기사 차단·강등 제외  /  원문 삭제·권리 제한 시 이용 불가 안내</text>
+</svg>

@@ -1,0 +1,108 @@
+{
+  "documents": [
+    {
+      "document": "BK01_Impact.docx",
+      "sha256": "0040bba2c77bccc3b30ce0bcbf06564a93d743ec91e9dcf5bd7267c2f13c08b2",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "result": "pass"
+    },
+    {
+      "document": "BK02_Risk.docx",
+      "sha256": "008674032cec99acc2f6dc0cf4fab87402be582b48ef16dae1eb4e5fa1a928fc",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "result": "pass"
+    },
+    {
+      "document": "BK03_Transparency.docx",
+      "sha256": "5d2de69d1fa6c19f21fe4942d4df42578fc021d732d872baa8fb3047090e800a",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "result": "pass"
+    },
+    {
+      "document": "BK04_Data.docx",
+      "sha256": "6184f006539d3d204f001211d50c73f07f140c854d990ba9a3596c53b37697e8",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "result": "pass"
+    },
+    {
+      "document": "BK05_Model.docx",
+      "sha256": "a73900195e8b07d06ecd82a49511a499d68040da35743c834b444ea059574ddc",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "result": "pass"
+    },
+    {
+      "document": "BK06_Human_Oversight.docx",
+      "sha256": "9c1630319cc1c25ae0be3c91a00107019c40b68e11c77e2e21d5a7df52f37cd0",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "result": "pass"
+    },
+    {
+      "document": "BK07_Operation_Monitoring.docx",
+      "sha256": "8abf0f512b487cdb497248dbc0356ab98bc6b01140d03daf42451e5056d322b4",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "result": "pass"
+    }
+  ],
+  "pipeline_sha256": "31cf0f0a3ff830bc035e4dc1f0d61de9b69ec6361e60c6ea412fcd4b194a28f5",
+  "policy_alignment": "reviewed against 2026-10-01 plan and criteria v2.0",
+  "notes": [
+    "All current rendered pages visually inspected; Korean glyphs, tables, line breaks, footers checked.",
+    "Initial missing Korean font repaired with task-local fontconfig.",
+    "BK03 appendix starts on a separate page to avoid a two-bullet final page.",
+    "Document QA only; all service tests remain unexecuted."
+  ]
+}

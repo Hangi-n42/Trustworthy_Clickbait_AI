@@ -1,0 +1,66 @@
+{
+  "version": "0.2",
+  "date": "2026-10-01",
+  "documents": [
+    {
+      "document": "BK01_Impact.docx",
+      "pages": 11,
+      "md_word_content": "match",
+      "visual_review": "all pages inspected",
+      "sha256": "0040bba2c77bccc3b30ce0bcbf06564a93d743ec91e9dcf5bd7267c2f13c08b2",
+      "render_dir": "_work/alignment_20261001/render_verified/BK01_Impact"
+    },
+    {
+      "document": "BK02_Risk.docx",
+      "pages": 7,
+      "md_word_content": "match",
+      "visual_review": "all pages inspected",
+      "sha256": "008674032cec99acc2f6dc0cf4fab87402be582b48ef16dae1eb4e5fa1a928fc",
+      "render_dir": "_work/alignment_20261001/render_verified/BK02_Risk"
+    },
+    {
+      "document": "BK03_Transparency.docx",
+      "pages": 6,
+      "md_word_content": "match",
+      "visual_review": "all pages inspected",
+      "sha256": "5d2de69d1fa6c19f21fe4942d4df42578fc021d732d872baa8fb3047090e800a",
+      "render_dir": "_work/alignment_20261001/render_bk03_final"
+    },
+    {
+      "document": "BK04_Data.docx",
+      "pages": 5,
+      "md_word_content": "match",
+      "visual_review": "all pages inspected",
+      "sha256": "6184f006539d3d204f001211d50c73f07f140c854d990ba9a3596c53b37697e8",
+      "render_dir": "_work/alignment_20261001/render_verified/BK04_Data"
+    },
+    {
+      "document": "BK05_Model.docx",
+      "pages": 6,
+      "md_word_content": "match",
+      "visual_review": "all pages inspected",
+      "sha256": "a73900195e8b07d06ecd82a49511a499d68040da35743c834b444ea059574ddc",
+      "render_dir": "_work/alignment_20261001/render_verified/BK05_Model"
+    },
+    {
+      "document": "BK06_Human_Oversight.docx",
+      "pages": 6,
+      "md_word_content": "match",
+      "visual_review": "all pages inspected",
+      "sha256": "9c1630319cc1c25ae0be3c91a00107019c40b68e11c77e2e21d5a7df52f37cd0",
+      "render_dir": "_work/alignment_20261001/render_verified/BK06_Human_Oversight"
+    },
+    {
+      "document": "BK07_Operation_Monitoring.docx",
+      "pages": 6,
+      "md_word_content": "match",
+      "visual_review": "all pages inspected",
+      "sha256": "8abf0f512b487cdb497248dbc0356ab98bc6b01140d03daf42451e5056d322b4",
+      "render_dir": "_work/alignment_20261001/render_verified/BK07_Operation_Monitoring"
+    }
+  ],
+  "service_tests": "all unexecuted",
+  "pipeline_visual_review": "pass",
+  "policy_alignment": "reviewed against 2026-10-01 plan and criteria v2.0",
+  "record_kind": "Historical document QA; current artifact hashes must match. Not service validation."
+}

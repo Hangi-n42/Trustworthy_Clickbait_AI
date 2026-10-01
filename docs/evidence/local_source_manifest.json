@@ -1,0 +1,75 @@
+{
+  "purpose": "Local acquisition and integrity inventory, not redistribution permission or service evidence",
+  "files": [
+    {
+      "path": "informations/TRAITHON 2026 _ 추가 공유 - 20260917.docx",
+      "bytes": 2623738,
+      "sha256": "fc311af9a0b094852d2b7fd6b64035c53f2c1c2c559fb30dc755bcf82c373f72"
+    },
+    {
+      "path": "informations/TRAITHON 최종 결과물 이해하기1.png",
+      "bytes": 539791,
+      "sha256": "b82c960cedd2dd3ae75c9dbec5d084b0e859b7dc9a0693b9fb6c44f2e475ddea"
+    },
+    {
+      "path": "informations/TRAITHON 최종 결과물이해하기2.png",
+      "bytes": 655037,
+      "sha256": "e79f9117dc1a56ca3ca029d84d5b593f4c2cf99c3b15766726a895f20ee81648"
+    },
+    {
+      "path": "informations/TRAITHON2026_소개자료(대회 전체 일정 소개, HOW TO TRAITHON)_수정본.pdf",
+      "bytes": 6778966,
+      "sha256": "9dc705ee176de0ce924df72a945792f61770a62f7b2374430c99b4a7e23da26d"
+    },
+    {
+      "path": "informations/제2회 TRAITHON _ 대회 진행 및 주요 안내사항.docx",
+      "bytes": 628694,
+      "sha256": "24f97c3acaf3cc554a6b773eec47afa928ff70ce6edde878d98f3ead2e3be812"
+    },
+    {
+      "path": "informations/트레이톤 2026 첫 주 가이드.png",
+      "bytes": 312014,
+      "sha256": "da3978f55afc03bab65a515a8d94d3d076761099a7d72737ae6c2290658bce48"
+    },
+    {
+      "path": "informations/사전학습자료.txt",
+      "bytes": 2860,
+      "sha256": "a294e1f212c516bcc5b0a77e6ae873ed67da7f704750cd2370cb7fef288b7f3b"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit01_Impact_v1.1.docx",
+      "bytes": 143958,
+      "sha256": "27d018affadf03863bbe73b84c74e499ab030e7c211a6c625fa24b0752a9d75b"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit02_Risk_v1.1.docx",
+      "bytes": 143088,
+      "sha256": "a1f9eaaedf3c09f95aefe29abe576b3ba9570dffec809ccc80426ea714a94986"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit03_Transparency_v1.1.docx",
+      "bytes": 138920,
+      "sha256": "fb8a2653adf3a5e0d77fbcbcdcf94d9c49beacb09213fabab4e11551b4797126"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit04_Data_v1.1.docx",
+      "bytes": 159501,
+      "sha256": "aecd1f490dd4b17a2dba439f0790ba037e835cabb238436d5f7df4cf52c14c7a"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit05_AI_Model_v1.1.docx",
+      "bytes": 162475,
+      "sha256": "53d89ea2bbfb6b1b29256be00d1df9cf7a127149fa3b279446c09bfff59f5d2b"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit06_Human_Oversight_v1.1.docx",
+      "bytes": 162187,
+      "sha256": "a863939a6b71b5e1c2976cbe71896829a9af289813c13d87479b0b45c8d579ab"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit07_AI_Operation_Monitoring_v1.1.docx",
+      "bytes": 158471,
+      "sha256": "e9f01ce32fe66a09b7f88c05c64da1f21ba60487e46031f294ae926451df4a9d"
+    }
+  ]
+}

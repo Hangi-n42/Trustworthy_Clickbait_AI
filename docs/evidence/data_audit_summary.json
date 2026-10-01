@@ -1,0 +1,595 @@
+{
+  "record_kind": "Historical aggregate-only derivative, not a fresh data audit",
+  "limitations": [
+    "2026-09-18 and 2026-09-20 observations only. Not model performance or present corpus completeness.",
+    "Examples, article titles, body excerpts and personal absolute paths are omitted. Original source hashes are preserved.",
+    "Finance EC-scope counts do not establish coverage of all investment-related news."
+  ],
+  "profiles": [
+    {
+      "source_file": "docs/evidence/data_profile_2026-09-18.json",
+      "source_sha256": "9efa90d81d0486ab3eb9aaca2b263f2fd215c94484922eb644757b3a56a367ee",
+      "started_at_utc": "2026-09-18T05:41:14.586722+00:00",
+      "finished_at_utc": "2026-09-18T05:43:12.402218+00:00",
+      "method": "Full JSON parse of labeled AI-Hub ZIPs and Webis text files; normalized exact hashes; no model inference, no semantic relabeling, no media decoding.",
+      "aihub": {
+        "counting_unit": "one labeled ZIP JSON member; extracted copies excluded",
+        "splits": {
+          "Training": {
+            "archive_count": 42,
+            "totals": {
+              "records": 586741,
+              "P1_class_0": 146120,
+              "P1_process_A": 251360,
+              "P1_process_D": 40106,
+              "P1_class_1": 145346,
+              "P2_class_0": 149928,
+              "P2_process_A": 255166,
+              "P2_process_D": 40109,
+              "P2_class_1": 145347
+            },
+            "categories": {
+              "경제": 83146,
+              "연예": 72328,
+              "세계": 90715,
+              "IT&과학": 80977,
+              "생활&문화": 63532,
+              "정치": 79820,
+              "사회": 116223
+            },
+            "parts": {
+              "P1": 291466,
+              "P2": 295275
+            },
+            "labels": {
+              "0": 296048,
+              "1": 290693
+            },
+            "patterns": {
+              "99": 215833,
+              "16": 2080,
+              "14": 3696,
+              "11": 14863,
+              "15": 4228,
+              "13": 3554,
+              "12": 11685,
+              "00": 290693,
+              "23": 9856,
+              "24": 16215,
+              "22": 4893,
+              "21": 9145
+            },
+            "quality": {
+              "invalid_label": 0,
+              "label_useType_mismatch": 0,
+              "label_directory_mismatch": 0,
+              "source_sentence_count_mismatch": 0,
+              "P1_newTitle_equals_original_class_0": 0,
+              "P1_any_reference_Y_class_0": 40106,
+              "P1_newTitle_equals_original_class_1": 145346,
+              "P1_any_reference_Y_class_1": 0,
+              "P2_duplicate_sentenceNo": 0,
+              "P2_any_inconsistent_sentence_class_0": 149928,
+              "P2_processed_equals_original_class_0": 2,
+              "P2_any_inconsistent_sentence_class_1": 0,
+              "P2_processed_equals_original_class_1": 145347
+            },
+            "lengths": {
+              "P1_title_chars": {
+                "n": 291466,
+                "min": 12,
+                "median": 32,
+                "p95": 45,
+                "max": 104
+              },
+              "P1_body_chars": {
+                "n": 291466,
+                "min": 141,
+                "median": 1002,
+                "p95": 2267,
+                "max": 6336
+              },
+              "P2_title_chars": {
+                "n": 295275,
+                "min": 12,
+                "median": 31,
+                "p95": 43,
+                "max": 91
+              },
+              "P2_body_chars": {
+                "n": 295275,
+                "min": 163,
+                "median": 944,
+                "p95": 2019,
+                "max": 5808
+              }
+            },
+            "unique_ids": 586741,
+            "duplicate_id_extra_records": 0,
+            "unique_original_bodies_normalized": 485545,
+            "unique_effective_pairs_normalized": 499240
+          },
+          "Validation": {
+            "archive_count": 42,
+            "totals": {
+              "records": 73344,
+              "P1_class_0": 18265,
+              "P1_process_A": 31422,
+              "P1_process_D": 5012,
+              "P1_class_1": 18169,
+              "P2_class_0": 18741,
+              "P2_process_A": 31895,
+              "P2_process_D": 5015,
+              "P2_class_1": 18169
+            },
+            "categories": {
+              "경제": 10394,
+              "연예": 9042,
+              "세계": 11339,
+              "IT&과학": 10122,
+              "생활&문화": 7941,
+              "정치": 9977,
+              "사회": 14529
+            },
+            "parts": {
+              "P1": 36434,
+              "P2": 36910
+            },
+            "labels": {
+              "0": 37006,
+              "1": 36338
+            },
+            "patterns": {
+              "99": 26979,
+              "16": 268,
+              "14": 495,
+              "11": 1797,
+              "15": 532,
+              "13": 444,
+              "12": 1476,
+              "00": 36338,
+              "23": 1209,
+              "24": 2105,
+              "22": 567,
+              "21": 1134
+            },
+            "quality": {
+              "invalid_label": 0,
+              "label_useType_mismatch": 0,
+              "label_directory_mismatch": 0,
+              "source_sentence_count_mismatch": 0,
+              "P1_newTitle_equals_original_class_0": 0,
+              "P1_any_reference_Y_class_0": 5012,
+              "P1_newTitle_equals_original_class_1": 18169,
+              "P1_any_reference_Y_class_1": 0,
+              "P2_duplicate_sentenceNo": 0,
+              "P2_any_inconsistent_sentence_class_0": 18741,
+              "P2_processed_equals_original_class_0": 1,
+              "P2_any_inconsistent_sentence_class_1": 0,
+              "P2_processed_equals_original_class_1": 18169
+            },
+            "lengths": {
+              "P1_title_chars": {
+                "n": 36434,
+                "min": 12,
+                "median": 32,
+                "p95": 46,
+                "max": 87
+              },
+              "P1_body_chars": {
+                "n": 36434,
+                "min": 186,
+                "median": 992,
+                "p95": 2263,
+                "max": 5031
+              },
+              "P2_title_chars": {
+                "n": 36910,
+                "min": 12,
+                "median": 31,
+                "p95": 43,
+                "max": 87
+              },
+              "P2_body_chars": {
+                "n": 36910,
+                "min": 198,
+                "median": 944,
+                "p95": 2015,
+                "max": 5873
+              }
+            },
+            "unique_ids": 73344,
+            "duplicate_id_extra_records": 0,
+            "unique_original_bodies_normalized": 71178,
+            "unique_effective_pairs_normalized": 71976
+          }
+        },
+        "cross_split": {
+          "newsID": {
+            "shared_distinct_values": 0,
+            "training_records_with_shared_value": 0,
+            "validation_records_with_shared_value": 0
+          },
+          "original_body_normalized": {
+            "shared_distinct_values": 23116,
+            "training_records_with_shared_value": 32150,
+            "validation_records_with_shared_value": 23950
+          },
+          "effective_pair_normalized": {
+            "shared_distinct_values": 22004,
+            "training_records_with_shared_value": 22212,
+            "validation_records_with_shared_value": 22017
+          }
+        }
+      },
+      "webis": {
+        "empty_postText": 54,
+        "empty_targetTitle": 0,
+        "post_equals_target_title": 3351,
+        "body_chars": {
+          "n": 19538,
+          "min": 4,
+          "median": 2600,
+          "p95": 9155,
+          "max": 197624
+        },
+        "labels": {
+          "clickbait": 4761,
+          "no-clickbait": 14777
+        }
+      }
+    },
+    {
+      "source_file": "docs/evidence/data_profile_project_2026-09-18.json",
+      "source_sha256": "a72e7b59166d74163361e3b3a2c37d139b1d532d37cfc5a1a176b7a0bd253a46",
+      "started_at_utc": "2026-09-18T05:59:37.491975+00:00",
+      "finished_at_utc": "2026-09-18T06:02:30.551302+00:00",
+      "method": "Full JSON parse of labeled AI-Hub ZIPs or extracted folders and Webis text files; whitespace-normalized exact hashes; title/body pair uses separate fixed-length hashes; no model inference, no semantic relabeling, no media decoding.",
+      "aihub": {
+        "counting_unit": "one labeled JSON; prefer ZIP over extracted copy with the same stem",
+        "splits": {
+          "Training": {
+            "archive_count": 42,
+            "totals": {
+              "records": 586741,
+              "P1_class_0": 146120,
+              "P1_process_A": 251360,
+              "P1_process_D": 40106,
+              "P1_class_1": 145346,
+              "P2_class_0": 149928,
+              "P2_process_A": 255166,
+              "P2_process_D": 40109,
+              "P2_class_1": 145347
+            },
+            "categories": {
+              "경제": 83146,
+              "연예": 72328,
+              "세계": 90715,
+              "IT&과학": 80977,
+              "생활&문화": 63532,
+              "정치": 79820,
+              "사회": 116223
+            },
+            "parts": {
+              "P1": 291466,
+              "P2": 295275
+            },
+            "labels": {
+              "0": 296048,
+              "1": 290693
+            },
+            "patterns": {
+              "99": 215833,
+              "16": 2080,
+              "14": 3696,
+              "11": 14863,
+              "15": 4228,
+              "13": 3554,
+              "12": 11685,
+              "00": 290693,
+              "23": 9856,
+              "24": 16215,
+              "22": 4893,
+              "21": 9145
+            },
+            "quality": {
+              "invalid_label": 0,
+              "label_useType_mismatch": 0,
+              "label_directory_mismatch": 0,
+              "source_sentence_count_mismatch": 0,
+              "P1_newTitle_equals_original_class_0": 0,
+              "P1_any_reference_Y_class_0": 40106,
+              "P1_newTitle_equals_original_class_1": 145346,
+              "P1_any_reference_Y_class_1": 0,
+              "P2_duplicate_sentenceNo": 0,
+              "P2_any_inconsistent_sentence_class_0": 149928,
+              "P2_processed_equals_original_class_0": 2,
+              "P2_any_inconsistent_sentence_class_1": 0,
+              "P2_processed_equals_original_class_1": 145347
+            },
+            "lengths": {
+              "P1_title_chars": {
+                "n": 291466,
+                "min": 12,
+                "median": 32,
+                "p95": 45,
+                "max": 104
+              },
+              "P1_body_chars": {
+                "n": 291466,
+                "min": 141,
+                "median": 1002,
+                "p95": 2267,
+                "max": 6336
+              },
+              "P2_title_chars": {
+                "n": 295275,
+                "min": 12,
+                "median": 31,
+                "p95": 43,
+                "max": 91
+              },
+              "P2_body_chars": {
+                "n": 295275,
+                "min": 163,
+                "median": 944,
+                "p95": 2019,
+                "max": 5808
+              }
+            },
+            "unique_ids": 586741,
+            "duplicate_id_extra_records": 0,
+            "unique_original_bodies_normalized": 485545,
+            "unique_effective_pairs_normalized": 499240
+          },
+          "Validation": {
+            "archive_count": 42,
+            "totals": {
+              "records": 73344,
+              "P1_class_0": 18265,
+              "P1_process_A": 31422,
+              "P1_process_D": 5012,
+              "P1_class_1": 18169,
+              "P2_class_0": 18741,
+              "P2_process_A": 31895,
+              "P2_process_D": 5015,
+              "P2_class_1": 18169
+            },
+            "categories": {
+              "경제": 10394,
+              "연예": 9042,
+              "세계": 11339,
+              "IT&과학": 10122,
+              "생활&문화": 7941,
+              "정치": 9977,
+              "사회": 14529
+            },
+            "parts": {
+              "P1": 36434,
+              "P2": 36910
+            },
+            "labels": {
+              "0": 37006,
+              "1": 36338
+            },
+            "patterns": {
+              "99": 26979,
+              "16": 268,
+              "14": 495,
+              "11": 1797,
+              "15": 532,
+              "13": 444,
+              "12": 1476,
+              "00": 36338,
+              "23": 1209,
+              "24": 2105,
+              "22": 567,
+              "21": 1134
+            },
+            "quality": {
+              "invalid_label": 0,
+              "label_useType_mismatch": 0,
+              "label_directory_mismatch": 0,
+              "source_sentence_count_mismatch": 0,
+              "P1_newTitle_equals_original_class_0": 0,
+              "P1_any_reference_Y_class_0": 5012,
+              "P1_newTitle_equals_original_class_1": 18169,
+              "P1_any_reference_Y_class_1": 0,
+              "P2_duplicate_sentenceNo": 0,
+              "P2_any_inconsistent_sentence_class_0": 18741,
+              "P2_processed_equals_original_class_0": 1,
+              "P2_any_inconsistent_sentence_class_1": 0,
+              "P2_processed_equals_original_class_1": 18169
+            },
+            "lengths": {
+              "P1_title_chars": {
+                "n": 36434,
+                "min": 12,
+                "median": 32,
+                "p95": 46,
+                "max": 87
+              },
+              "P1_body_chars": {
+                "n": 36434,
+                "min": 186,
+                "median": 992,
+                "p95": 2263,
+                "max": 5031
+              },
+              "P2_title_chars": {
+                "n": 36910,
+                "min": 12,
+                "median": 31,
+                "p95": 43,
+                "max": 87
+              },
+              "P2_body_chars": {
+                "n": 36910,
+                "min": 198,
+                "median": 944,
+                "p95": 2015,
+                "max": 5873
+              }
+            },
+            "unique_ids": 73344,
+            "duplicate_id_extra_records": 0,
+            "unique_original_bodies_normalized": 71178,
+            "unique_effective_pairs_normalized": 71976
+          }
+        },
+        "cross_split": {
+          "newsID": {
+            "shared_distinct_values": 0,
+            "training_records_with_shared_value": 0,
+            "validation_records_with_shared_value": 0
+          },
+          "original_body_normalized": {
+            "shared_distinct_values": 23116,
+            "training_records_with_shared_value": 32150,
+            "validation_records_with_shared_value": 23950
+          },
+          "effective_pair_normalized": {
+            "shared_distinct_values": 22004,
+            "training_records_with_shared_value": 22212,
+            "validation_records_with_shared_value": 22017
+          }
+        }
+      },
+      "webis": {
+        "empty_postText": 54,
+        "empty_targetTitle": 0,
+        "post_equals_target_title": 3351,
+        "body_chars": {
+          "n": 19538,
+          "min": 4,
+          "median": 2600,
+          "p95": 9155,
+          "max": 197624
+        },
+        "labels": {
+          "clickbait": 4761,
+          "no-clickbait": 14777
+        }
+      }
+    }
+  ],
+  "finance_scope": {
+    "source_file": "docs/evidence/finance_scope_audit_2026-09-20.json",
+    "source_sha256": "e1e71b12cb71009e35ccfb00d3803e8221496d5a04b1ceffc71e0cbee62acb8d",
+    "counts": {
+      "Training|Part1|0": 21400,
+      "Training|Part1|1": 20664,
+      "Training|Part2|0": 20414,
+      "Training|Part2|1": 20668,
+      "Validation|Part1|0": 2675,
+      "Validation|Part1|1": 2583,
+      "Validation|Part2|0": 2552,
+      "Validation|Part2|1": 2584
+    },
+    "subcategories": {
+      "일반|Training": 821,
+      "은행|Training": 2403,
+      "산업|Training": 4222,
+      "증권|Training": 566,
+      "정책금융|Training": 190,
+      "IT·통신|Training": 476,
+      "제약|Training": 21,
+      "보험|Training": 171,
+      "유통|Training": 11287,
+      "종목|Training": 20,
+      "게임|Training": 116,
+      "카드|Training": 96,
+      "건설부동산|Training": 367,
+      "자동차|Training": 2610,
+      "|Training": 805,
+      "공기업|Training": 1,
+      "건설/부동산|Training": 5150,
+      "유통/쇼핑|Training": 4335,
+      "금융/증권|Training": 3087,
+      "대덕특구|Training": 3673,
+      "기업/CEO|Training": 3416,
+      "지역경제|Training": 3819,
+      "취업/창업|Training": 329,
+      "대전정부청사|Training": 2714,
+      "공사·공단|Training": 152,
+      "증권기타|Training": 5609,
+      "경제일반|Training": 7744,
+      "정책|Training": 2058,
+      "금융|Training": 6543,
+      "중기밴처|Training": 4172,
+      "기업CEO|Training": 6138,
+      "가상화폐|Training": 26,
+      "재테크|Training": 3,
+      "파생|Training": 6,
+      "은행|Validation": 274,
+      "산업|Validation": 506,
+      "일반|Validation": 105,
+      "증권|Validation": 73,
+      "게임|Validation": 16,
+      "정책금융|Validation": 24,
+      "보험|Validation": 20,
+      "IT·통신|Validation": 82,
+      "유통|Validation": 1464,
+      "카드|Validation": 16,
+      "제약|Validation": 2,
+      "공기업|Validation": 1,
+      "건설부동산|Validation": 56,
+      "자동차|Validation": 323,
+      "기업/CEO|Validation": 426,
+      "대덕특구|Validation": 538,
+      "금융/증권|Validation": 347,
+      "건설/부동산|Validation": 633,
+      "취업/창업|Validation": 41,
+      "유통/쇼핑|Validation": 499,
+      "지역경제|Validation": 481,
+      "대전정부청사|Validation": 335,
+      "공사·공단|Validation": 16,
+      "경제일반|Validation": 1019,
+      "중기밴처|Validation": 513,
+      "기업CEO|Validation": 749,
+      "증권기타|Validation": 663,
+      "|Validation": 101,
+      "금융|Validation": 814,
+      "정책|Validation": 254,
+      "파생|Validation": 1,
+      "종목|Validation": 1,
+      "가상화폐|Validation": 1
+    },
+    "unique_newsids_by_subcategory": {
+      "일반": 926,
+      "은행": 2677,
+      "산업": 4728,
+      "증권": 639,
+      "정책금융": 214,
+      "IT·통신": 558,
+      "제약": 23,
+      "보험": 191,
+      "유통": 12751,
+      "종목": 21,
+      "게임": 132,
+      "카드": 112,
+      "건설부동산": 423,
+      "자동차": 2933,
+      "": 906,
+      "공기업": 2,
+      "건설/부동산": 5783,
+      "유통/쇼핑": 4834,
+      "금융/증권": 3434,
+      "대덕특구": 4211,
+      "기업/CEO": 3842,
+      "지역경제": 4300,
+      "취업/창업": 370,
+      "대전정부청사": 3049,
+      "공사·공단": 168,
+      "증권기타": 6272,
+      "경제일반": 8763,
+      "정책": 2312,
+      "금융": 7357,
+      "중기밴처": 4685,
+      "기업CEO": 6887,
+      "가상화폐": 27,
+      "재테크": 3,
+      "파생": 7
+    }
+  }
+}

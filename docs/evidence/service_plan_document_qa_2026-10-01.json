@@ -1,0 +1,22 @@
+{
+  "criteria_version": "2.0",
+  "definition_json_valid": true,
+  "references_unchanged": true,
+  "confirmed_purpose_unchanged": true,
+  "relative_links_valid": true,
+  "md_docx_content_match": true,
+  "page_count": 11,
+  "changed_pages_since_visual_review": [
+    5,
+    6
+  ],
+  "data_validation_performed": false,
+  "basekit_updated": false,
+  "visual_review_all_11_pages": "passed; final changed pages 5 and 6 rechecked",
+  "record_kind": "Historical planning-document QA before later Basekit alignment; fields describe that review only.",
+  "sha256": {
+    "INVESTMENT_NEWS_SERVICE_PLAN.md": "e0d1e77dab92a8e8e15275a55a73df9f2e919cd9ad1e5cf02c4bb77c58475346",
+    "INVESTMENT_NEWS_SERVICE_PLAN.docx": "aca257a911ec96dce66df75d79f59d1effc2e7d395a2afcca29e4a685ee4e3ad",
+    "CLICKBAIT_DEFINITION_AND_CRITERIA.md": "016c77891c59c4c9d28e231226779be6eed4ab6d47667196fd2fcad62146c5fa"
+  }
+}
