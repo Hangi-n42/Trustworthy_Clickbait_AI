@@ -1,2 +1,31 @@
-# Trustworthy_Clickbait_AI
-I의 영향과 위험을 더 넓게 바라보고, 실제 운영 상황에서 필요한 판단·책임·인간 감독까지 제어하는 고도화 프로젝트
+# Trustworthy Clickbait AI
+
+**개인 투자자가 뉴스 제목의 주장과 본문 근거·조건을 함께 확인하도록 돕는 AI 기능을 기획하고 검증하는 프로젝트.**
+
+- 연동 대상: 일반 뉴스 서비스·API.
+- 제공 결과: 클릭베이트 의심 신호, 판단 이유, 대응 본문과 조건.
+- 범위: 기사 이해 지원. 외부 사실 검증, 투자 추천, 기사 차단·순위 변경은 제외.
+- 현재 상태: 기획·판정 기준·Basekit 초안 정리. 모델·사용자·운영 시험 16개는 모두 미실행. 자동 운영 전환 미승인.
+
+## 팀원 읽는 순서
+
+1. [최신 기획서](docs/INVESTMENT_NEWS_SERVICE_PLAN.md) · [Word](docs/INVESTMENT_NEWS_SERVICE_PLAN.docx)
+2. [클릭베이트 정의와 판정 기준 v2.0](docs/CLICKBAIT_DEFINITION_AND_CRITERIA.md)
+3. [예선 준비 패키지](docs/preliminary_v0.1/README.md)
+4. [영향 → 위험 → 통제 → 시험 → 증빙 연결표](docs/preliminary_v0.1/02_TRACEABILITY.md)
+5. [파이프라인](docs/preliminary_v0.1/11_PIPELINE.md) · [본선 검증 계획](docs/preliminary_v0.1/10_VALIDATION_PLAN.md)
+
+## 작업 기준
+
+- 정책 변경: 기획·정의 검토 → [중앙 등록부](docs/preliminary_v0.1/02_registry.json) 갱신 → 문서·흐름도 재생성 → 정합성 및 시각 확인.
+- 등록부 v0.2는 기존 링크 유지를 위해 `preliminary_v0.1` 폴더에서 관리.
+- 초안과 증빙 계획을 실제 시험 결과·제출 승인으로 표시하지 않음.
+- [도구 설치·실행](tools/README.md) · [저장소 관리](docs/REPOSITORY_GUIDE.md) · [로컬 원본 준비](docs/LOCAL_SOURCES.md)
+- [과거 자료](docs/archive/README.md)는 변경 이력 확인용. 최신 서비스 범위의 근거로 사용하지 않음.
+
+## 저장소 범위
+
+- 포함: 최신 MD·Word, 흐름도, 집계 통계, 문서 검사 기록, 재현 도구, 최소 과거 산출물.
+- 제외: 원천 데이터, 대회 제공 원본, 기사 발췌를 포함한 분석 원본, 임시 렌더, 개인 환경 설정.
+- [데이터 준비](data/README.md) 후 필요한 분석을 수행. clone만으로 원천 데이터가 확보되지는 않음.
+- [LICENSE](LICENSE)는 프로젝트 자체 작성물에 적용. 제3자 자료·데이터·글꼴에는 각 제공자의 이용 조건 적용.

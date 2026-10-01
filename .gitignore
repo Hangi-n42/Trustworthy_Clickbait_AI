@@ -216,3 +216,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local source material (see docs/LOCAL_SOURCES.md)
+/informations/
+/Basekit v1.1/
+/data/*
+!/data/README.md
+
+# Local document work, renders, backups, and unredacted source audits
+/docs/planning_qa/
+/docs/**/_work/
+/docs/evidence/data_profile_2026-09-18.json
+/docs/evidence/data_profile_project_2026-09-18.json
+/docs/evidence/finance_scope_audit_2026-09-20.json
+/docs/evidence/source_manifest_2026-09-18.json
+
+# Machine-local files
+.DS_Store
+._*
+~$*
+.env.*
+!.env.example
