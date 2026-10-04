@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-04",
+  "scope": "현재 공유본의 경로와 기존 검토 해시 연결. 새 시각 검사나 서비스 시험 아님.",
+  "artifacts": [
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
+      "kind": "basekit",
+      "sha256": "b0038b997ca1b07a5e3ee43eab631f5be9b96984cb55ed383339188ca3c8710e",
+      "evidence": "docs/evidence/bk01_bk02_layout_review_2026-10-04.json",
+      "pages": 55,
+      "evidence_sha256": "5ba955379a79565ed039c4243cfb2354eca2ae3b7e19f03d9ef05e0791c8bfd1"
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
+      "kind": "basekit",
+      "sha256": "c0e54a3c31d9cf747a00fd35670f56a1cb3833711489a78037db46e9348d6bfc",
+      "evidence": "docs/evidence/bk01_bk02_layout_review_2026-10-04.json",
+      "pages": 56,
+      "evidence_sha256": "5ba955379a79565ed039c4243cfb2354eca2ae3b7e19f03d9ef05e0791c8bfd1"
+    },
+    {
+      "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+      "kind": "plan",
+      "sha256": "08f9aa1ea8441e91d932ea0f42fdd2fd3a517e8347e079e1c652556f5a4a18ef",
+      "evidence": "docs/evidence/service_plan_link_relocation_2026-10-04.json",
+      "pages": 23,
+      "evidence_sha256": "6cf93acb839e0b39be8db11e0e2743b312c53a7b3deca7bc6c0d41790dfd0538"
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
+      "kind": "matrix",
+      "sha256": "1ff618a8c04f75e7f5bbb1c74a463b51d440d9ade382937833d198c858568f73",
+      "evidence": "docs/evidence/preliminary_sync_2026-10-04.json",
+      "note": "동기화 당시와 동일한 파일. 새 수식 재계산·공식 승인 아님.",
+      "evidence_sha256": "30fbeb2143e506c11d80460bbba0b3419273a4fb53c5971fc1a420cc496c5210"
+    }
+  ]
+}

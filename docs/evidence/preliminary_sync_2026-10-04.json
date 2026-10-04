@@ -1,0 +1,73 @@
+{
+  "timestamp": "2026-10-04T22:01:57.389722+09:00",
+  "copied": [
+    {
+      "source": "docs/INVESTMENT_NEWS_SERVICE_PLAN.md",
+      "destination": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md",
+      "source_sha256": "1764c8305f2d1ca35ef28bb4b2849a7267cb745440f2d620791db2621944b26c",
+      "destination_sha256": "e414f61637a72bd348700fc6ce1832a1f8c176b899fec6f48a8886d4c83dff57",
+      "mode": "copy with relative link relocation only"
+    },
+    {
+      "source": "docs/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+      "destination": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+      "source_sha256": "1b7c35fcc4a7eaf2b7b34806edfa2d49d7cb6b44fa65bfaaa897a0091b3e256e",
+      "destination_sha256": "1b7c35fcc4a7eaf2b7b34806edfa2d49d7cb6b44fa65bfaaa897a0091b3e256e",
+      "mode": "byte-identical copy"
+    },
+    {
+      "source": "docs/BASEKIT_AUTHORING_GUIDE.md",
+      "destination": "docs/preliminary_v0.1/BASEKIT_AUTHORING_GUIDE.md",
+      "source_sha256": "9c830e9eabac191629cc2539f6bcff84ae235f1215a0d5e6bea4c36401ff8f15",
+      "destination_sha256": "52ae31d13d365de4887d3985778415de38c634b5f55eaf63355ad9a1e9e9e93d",
+      "mode": "copy with relative link relocation only"
+    },
+    {
+      "source": "docs/CLICKBAIT_DEFINITION_AND_CRITERIA.md",
+      "destination": "docs/preliminary_v0.1/CLICKBAIT_DEFINITION_AND_CRITERIA.md",
+      "source_sha256": "016c77891c59c4c9d28e231226779be6eed4ab6d47667196fd2fcad62146c5fa",
+      "destination_sha256": "016c77891c59c4c9d28e231226779be6eed4ab6d47667196fd2fcad62146c5fa",
+      "mode": "byte-identical copy"
+    },
+    {
+      "source": "Basekit v1.1/TRAITHON_BaseKit01_Impact_v1.1.docx",
+      "destination": "docs/preliminary_v0.1/BK01_Impact.docx",
+      "source_sha256": "b0038b997ca1b07a5e3ee43eab631f5be9b96984cb55ed383339188ca3c8710e",
+      "destination_sha256": "b0038b997ca1b07a5e3ee43eab631f5be9b96984cb55ed383339188ca3c8710e",
+      "mode": "byte-identical copy"
+    },
+    {
+      "source": "Basekit v1.1/TRAITHON_BaseKit02_Risk_v1.1.docx",
+      "destination": "docs/preliminary_v0.1/BK02_Risk.docx",
+      "source_sha256": "c0e54a3c31d9cf747a00fd35670f56a1cb3833711489a78037db46e9348d6bfc",
+      "destination_sha256": "c0e54a3c31d9cf747a00fd35670f56a1cb3833711489a78037db46e9348d6bfc",
+      "mode": "byte-identical copy"
+    },
+    {
+      "source": "Basekit v1.1/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
+      "destination": "docs/preliminary_v0.1/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
+      "source_sha256": "1ff618a8c04f75e7f5bbb1c74a463b51d440d9ade382937833d198c858568f73",
+      "destination_sha256": "1ff618a8c04f75e7f5bbb1c74a463b51d440d9ade382937833d198c858568f73",
+      "mode": "byte-identical copy"
+    }
+  ],
+  "deleted": [
+    "docs/preliminary_v0.1/BK01_Impact.md",
+    "docs/preliminary_v0.1/BK02_Risk.md",
+    "docs/preliminary_v0.1/BK03_Transparency.md",
+    "docs/preliminary_v0.1/BK04_Data.md",
+    "docs/preliminary_v0.1/BK05_Model.md",
+    "docs/preliminary_v0.1/BK06_Human_Oversight.md",
+    "docs/preliminary_v0.1/BK07_Operation_Monitoring.md"
+  ],
+  "preserved_legacy_word": [
+    "BK06_Human_Oversight.docx",
+    "BK04_Data.docx",
+    "BK03_Transparency.docx",
+    "BK07_Operation_Monitoring.docx",
+    "BK05_Model.docx"
+  ],
+  "backup_verified": true,
+  "source_content_changed": false,
+  "scope": "파일 복사·상대 링크 위치 조정·Basekit Markdown 삭제·현황 안내 갱신. 내용 평가 및 시험 수행 아님."
+}

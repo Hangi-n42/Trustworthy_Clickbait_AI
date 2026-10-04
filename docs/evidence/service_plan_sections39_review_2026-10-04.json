@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-04",
+  "scope": "서비스 기획서 03~09절 순차 구체화 및 MD·DOCX 반영",
+  "reference_hashes": {
+    "Basekit v1.1/TRAITHON_BaseKit01_Impact_v1.1.docx": "26031fd4e617e9a68bd14c68a00cd55db82c64afb263c473cb9eda917bea57a8",
+    "Basekit v1.1/TRAITHON_BaseKit02_Risk_v1.1.docx": "a9feda2f48f5816c6fe6e788126fbd42c2cb968457f4f7d55ad9e14bd1b10abd",
+    "docs/BASEKIT_AUTHORING_GUIDE.md": "9c830e9eabac191629cc2539f6bcff84ae235f1215a0d5e6bea4c36401ff8f15"
+  },
+  "before": {
+    "md_sha256": "f56c2be18e1731b29c42be93b23122216830323122bffe28f14ebff843f4a564",
+    "docx_sha256": "28c919f18337681b933bc5d7ee97accb62940b42f5fb5610eb2f32379393fbfd"
+  },
+  "after": {
+    "md_sha256": "1764c8305f2d1ca35ef28bb4b2849a7267cb745440f2d620791db2621944b26c",
+    "docx_sha256": "1b7c35fcc4a7eaf2b7b34806edfa2d49d7cb6b44fa65bfaaa897a0091b3e256e"
+  },
+  "section_changes": {
+    "03": "이용자·영향 당사자·연동 사업자 구분, 실명별 책임·대체·이의제기 경로",
+    "04": "12개 위험의 피해 경로·통제·책임 연결, 평가 등급의 근거와 잔여 한계",
+    "05": "분석과 공개 승인 분리, 단계별 허용 범위, 보류·예외·검사 조건",
+    "06": "사전 승인·사후 감사 구분, 검토 용량·중지·철회·정정·재개 절차",
+    "07": "주최 측 제출 요건·모델·데이터 제약, 독립 평가 및 10명 사용자 시험, 본선 실행 계획",
+    "08": "문헌 결과·적용 해석·프로젝트 가설·실증 한계 구분",
+    "09": "확정 정책·미확정 실행 조건 구분, 담당자·결정 시점·선행 제한·완료 증빙 연결"
+  },
+  "checks": {
+    "sections_01_02_content_unchanged": true,
+    "bk01_bk02_and_authoring_guide_unchanged": true,
+    "registry_change_limited_to_service_plan_source_metadata": true,
+    "render_pages": 23,
+    "visual_review": "1차 렌더 1·6~23쪽 직접 검토. 2~5쪽은 앞선 검토본과 이미지 해시 일치. 최종 렌더 변경 12쪽 재검토, 나머지 22쪽은 1차 렌더와 이미지 해시 일치.",
+    "visual_result": "한글 표시·표 배치·페이지 경계 확인, 내용 잘림 미발견",
+    "render_hash_matches_delivered_docx": true
+  },
+  "evidence_boundary": [
+    "문서 내용·참조·배치 확인 결과",
+    "모델·사용자·감독·운영 시험 미실행",
+    "수치 목표는 BK의 계획·수용 기준이며 달성 결과 아님",
+    "외부 자동 운영 및 잔여 위험 수용 승인 아님",
+    "예선 제출물 전체 완료를 의미하지 않음"
+  ]
+}

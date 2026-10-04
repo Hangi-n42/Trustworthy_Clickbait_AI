@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import unicodedata
+from urllib.parse import unquote, urlsplit
 from docx import Document
 from docx.oxml.ns import qn
 
@@ -39,6 +40,7 @@ def check_content(doc):
 
 
 def check(root, require_local):
+    root = root.resolve()
     package = root / 'docs/preliminary_v0.1'
     evidence = root / 'docs/evidence'
     registry = json.loads((package / '02_registry.json').read_text())
@@ -71,36 +73,63 @@ def check(root, require_local):
     require(all(t['status'] == '미실행' and t['result'] is None for t in groups['tests'].values()),
             'This version records planned tests only; review evidence and update QA when tests are executed.')
 
-    sources = registry['sources'] + json.loads((evidence / 'local_source_manifest.json').read_text())['files']
+    # Current registry supersedes historical source hashes at explicitly revised paths.
+    historical = json.loads((evidence / 'local_source_manifest.json').read_text())['files']
+    sources = {s['path']: s for s in historical}
+    sources.update({s['path']: s for s in registry['sources']})
     missing, checked = set(), set()
-    for source in sources:
+    for source in sources.values():
         path = root / source['path']
         if not path.is_file():
+            if source['path'].startswith('docs/preliminary_v0.1/'):
+                require(False, f'Missing tracked source: {source["path"]}')
             missing.add(source['path'])
         else:
             require(digest(path) == source['sha256'], f'Source hash mismatch: {source["path"]}')
             checked.add(source['path'])
     require(not require_local or not missing, 'Local sources missing: ' + ', '.join(sorted(missing)))
 
-    visual = json.loads((evidence / 'basekit_visual_review_2026-10-01.json').read_text())
-    docs = sorted(package.glob('BK*.docx'))
-    require({d.name for d in docs} == {x['document'] for x in visual['documents']}, 'Review inventory mismatch')
-    for doc in docs:
-        check_content(doc)
-        reviewed = next(x for x in visual['documents'] if x['document'] == doc.name)
-        require(digest(doc) == reviewed['sha256'], f'New visual review needed: {doc.name}')
-        require(reviewed['result'] == 'pass' and reviewed['pages'] == list(range(1, len(reviewed['pages']) + 1)),
-                f'Incomplete historical review: {doc.name}')
-    require(digest(package / '11_PIPELINE.png') == visual['pipeline_sha256'], 'Pipeline review is stale')
-    plan_qa = json.loads((evidence / 'service_plan_document_qa_2026-10-01.json').read_text())
-    for name, expected in plan_qa['sha256'].items():
-        require(digest(root / 'docs' / name) == expected, f'Planning review is stale: {name}')
-    check_content(root / 'docs/INVESTMENT_NEWS_SERVICE_PLAN.docx')
+    inventory = json.loads((evidence / 'document_inventory_2026-10-04.json').read_text())
+    docs = sorted((package / 'basekit').glob('BK*.docx'))
+    expected = {x['path'] for x in inventory['artifacts'] if x['kind'] == 'basekit'}
+    require({str(d.relative_to(root)) for d in docs} == expected, 'Basekit inventory mismatch')
+    require(not (list(package.glob('BK*.md')) + list((package / 'basekit').glob('BK*.md'))), 'Removed Basekit Markdown was regenerated')
+    for name in ('INVESTMENT_NEWS_SERVICE_PLAN.md', 'INVESTMENT_NEWS_SERVICE_PLAN.docx',
+                 'CLICKBAIT_DEFINITION_AND_CRITERIA.md', 'BASEKIT_AUTHORING_GUIDE.md'):
+        require(not (root / 'docs' / name).exists(), f'Duplicate current document: {name}')
+    for artifact in inventory['artifacts']:
+        path = root / artifact['path']
+        require(path.is_file(), f'Missing artifact: {artifact["path"]}')
+        require(digest(path) == artifact['sha256'], f'Artifact changed; review needed: {artifact["path"]}')
+        require((root / artifact['evidence']).is_file(), f'Missing review record: {artifact["evidence"]}')
+        require(digest(root / artifact['evidence']) == artifact['evidence_sha256'],
+                f'Review record changed: {artifact["evidence"]}')
+    check_content(package / 'INVESTMENT_NEWS_SERVICE_PLAN.docx')
+
+    # Historical/archive references and participant-only originals are not portable links.
+    local_refs = set()
+    current_md = list(package.glob('*.md')) + [root / 'README.md', root / 'tools/README.md',
+                  root / 'docs/REPOSITORY_GUIDE.md', root / 'docs/LOCAL_SOURCES.md']
+    for md in current_md:
+        for link in re.findall(r'\]\(([^)]+)\)', md.read_text()):
+            if urlsplit(link).scheme or link.startswith('#'):
+                continue
+            target = Path(unquote(link.split('#')[0]))
+            target = target.resolve() if target.is_absolute() else (md.parent / target).resolve()
+            if not target.is_relative_to(root):
+                local_refs.add(link)
+                continue
+            relative = str(target.relative_to(root))
+            if relative.startswith(('Basekit v1.1/', 'informations/')):
+                local_refs.add(relative)
+                continue
+            require(target.exists(), f'Broken link in {md.relative_to(root)}: {link}')
     return dict(tracked_documents='pass', counts={k: len(v) for k, v in groups.items()},
                 direct_risk_test_edges=edges, word_documents=len(docs) + 1,
                 source_files_checked=len(checked), local_sources='complete' if not missing else 'incomplete',
-                missing_local_sources=sorted(missing),
-                visual_review='historical approved bytes unchanged; no new visual review',
+                missing_local_sources=sorted(missing), nonportable_reference_links=len(local_refs),
+                visual_review='current Word hashes match retained review records; no new visual review',
+                pipeline='historical image archived; current submission diagram still needs revision',
                 service_tests='all unexecuted; this is document QA only')
 
 

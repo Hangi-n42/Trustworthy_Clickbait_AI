@@ -1,12 +1,12 @@
 # 출처와 기준 파일
 
-기준일 2026-10-01. 아래 해시는 이번 초안의 근거 파일을 고정하기 위한 기록이며 서비스 검증 증빙이 아님.
+기준일 2026-10-04. 아래 해시는 현재 계획의 근거 파일을 고정하기 위한 기록이며 서비스 검증 증빙이 아님.
 
 | 파일 | SHA256 |
 |---|---|
-| docs/INVESTMENT_NEWS_SERVICE_PLAN.md | e0d1e77dab92a8e8e15275a55a73df9f2e919cd9ad1e5cf02c4bb77c58475346 |
-| Basekit v1.1/TRAITHON_BaseKit01_Impact_v1.1.docx | 27d018affadf03863bbe73b84c74e499ab030e7c211a6c625fa24b0752a9d75b |
-| Basekit v1.1/TRAITHON_BaseKit02_Risk_v1.1.docx | a1f9eaaedf3c09f95aefe29abe576b3ba9570dffec809ccc80426ea714a94986 |
+| docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md | e414f61637a72bd348700fc6ce1832a1f8c176b899fec6f48a8886d4c83dff57 |
+| Basekit v1.1/TRAITHON_BaseKit01_Impact_v1.1.docx | b0038b997ca1b07a5e3ee43eab631f5be9b96984cb55ed383339188ca3c8710e |
+| Basekit v1.1/TRAITHON_BaseKit02_Risk_v1.1.docx | c0e54a3c31d9cf747a00fd35670f56a1cb3833711489a78037db46e9348d6bfc |
 | Basekit v1.1/TRAITHON_BaseKit03_Transparency_v1.1.docx | fb8a2653adf3a5e0d77fbcbcdcf94d9c49beacb09213fabab4e11551b4797126 |
 | Basekit v1.1/TRAITHON_BaseKit04_Data_v1.1.docx | aecd1f490dd4b17a2dba439f0790ba037e835cabb238436d5f7df4cf52c14c7a |
 | Basekit v1.1/TRAITHON_BaseKit05_AI_Model_v1.1.docx | 53d89ea2bbfb6b1b29256be00d1df9cf7a127149fa3b279446c09bfff59f5d2b |
@@ -16,7 +16,7 @@
 | informations/제2회 TRAITHON _ 대회 진행 및 주요 안내사항.docx | 24f97c3acaf3cc554a6b773eec47afa928ff70ce6edde878d98f3ead2e3be812 |
 | informations/TRAITHON2026_소개자료(대회 전체 일정 소개, HOW TO TRAITHON)_수정본.pdf | 9dc705ee176de0ce924df72a945792f61770a62f7b2374430c99b4a7e23da26d |
 | docs/evidence/finance_scope_audit_2026-09-20.json | e1e71b12cb71009e35ccfb00d3803e8221496d5a04b1ceffc71e0cbee62acb8d |
-| docs/CLICKBAIT_DEFINITION_AND_CRITERIA.md | 016c77891c59c4c9d28e231226779be6eed4ab6d47667196fd2fcad62146c5fa |
+| docs/preliminary_v0.1/CLICKBAIT_DEFINITION_AND_CRITERIA.md | 016c77891c59c4c9d28e231226779be6eed4ab6d47667196fd2fcad62146c5fa |
 
 ## 적용 위치
 
@@ -38,3 +38,18 @@
 - 자료가 입증하는 사실: 제공 양식의 요구 항목, 현재 기획의 의도, 과거 점검의 명시적 범위.
 - 이번 작성의 제안: 영향·위험·통제 분해, 담당 역할, 시험 설계, 0건 통제 목표와 사용자 비교 기준.
 - 미확인: 실제 수요·피해 빈도·성과·데이터 충분성·검토 역량·법적 해당성·외부 연동 권리.
+
+## v0.3 추가 근거와 상태
+
+- 팀장 대화에서 모집 목표10명·예선10월11일23:59 KST·본선1인 주5시간·추천 실명 역할 배정을 확인함. 모집 완료·투입 실적은 아님.
+- 대회 소개 수정본 PDF p.1의 본선10/15~11/20 일정에 주간 작업을 배치함. 최신 공지는 실행 전 확인함.
+- BK01·BK02 해시는 각각 V1.3·V1.0 작성본의 해시임. BK03~07의 기존 출처 해시는 보존함.
+- NCCIH의 소규모 탐색시험 용도와 NIST 정확 이항 구간은 검증 계획의 출처 절을 참조함. 프로젝트 목표 수치의 외부 인증 근거로 사용하지 않음.
+
+- BK02 V1.0은 계획 v0.3의 위험12개·상세7개·지표11개를 공식 양식에 구체화한 작성본임. 위험·시험 정책은 유지함. 문서 검사 기록은 `docs/evidence/bk02_document_review_2026-10-04.json`임.
+
+- 2026-10-04 BK01·BK02 문체 정리: 불필요한 임·함 종결을 명사형으로 정리. 기존 서식·정책·수치·식별자 유지. 현재 파일 해시와 읽기용 사본 동기화. 문체 점검 기록: `docs/evidence/bk01_bk02_nominal_style_review_2026-10-04.json`. 이전 문서 점검 기록은 수정 전 파일에 대한 이력으로 보존.
+- 2026-10-04 페르소나 기반 편집: BK01 25개·BK02 34개 문단의 반복·불명확한 수식·승인 범위·시험 상태 표현 정리. 확정 정책·평가 목표·양식 유지. 현재 파일 검증 기록: `docs/evidence/bk01_bk02_editorial_review_2026-10-04.json`.
+- 2026-10-04 안내 문구·페이지 배치 정리: BK01/BK02의 작성 지시문 제거, 실질 내용 및 기존 글꼴·표 너비·색상 보존. 제목·설명·표 연결과 페이지 나눔 점검, 읽기용 사본 동기화. 검증 기록: `docs/evidence/bk01_bk02_layout_review_2026-10-04.json`.
+
+- 2026-10-04 저장소 정리: 기획·정의 원본을 `docs/preliminary_v0.1/`로 단일화. 기획 MD의 상대 링크만 조정하며 내용 유지. 과거 검토 기록의 경로·해시는 당시 이력으로 보존. BK01·BK02 배포본은 `basekit/`, 과거 BK03~07과 흐름도는 `docs/archive/2026-10-01-basekit/`에 보관.
