@@ -3,7 +3,7 @@
 **현재 기획·판정 기준·작성 규칙·Basekit·연결표의 단일 관리 위치. 예선 계획과 실제 시험 결과를 구분.**
 
 - 기준일: 2026-10-04. 폴더명은 기존 경로 유지 목적이며 중앙 등록부 버전은 v0.3.
-- BK01 V1.3·BK02 V1.0 공식 작성본 보관. BK03~07 공식 양식 작성은 후속 작업.
+- BK01~07 Word를 `basekit/`에 모두 보관. BK01 V1.3·BK02 V1.0 공식 작성본과 BK03~07의 현재 보유 최신 Word(v0.2)로 구성. BK03~07의 최신 정책 반영·공식 양식 전환은 후속 작업.
 - 초기 사용자 시험은 전건 사전 승인. 자동 분기는 비공개 제한 시연에서 검증. 외부 자동 운영 미승인.
 - 모델·사용자·감독·운영 시험 미실행. 문서 정리는 제출 승인·서비스 검증 완료와 별개.
 
@@ -25,8 +25,24 @@
 | 판정 기준·공통 작성 규칙 | 이 폴더의 MD가 관리 원본 |
 | BK01·BK02 Word | `basekit/`의 최신 공식 작성본. Markdown 사본 미관리 |
 | 추적성 매트릭스 | `basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx` |
-| BK03~07 과거 Word·흐름도 | [2026-10-01 보관 폴더](../archive/2026-10-01-basekit/). v0.2 과거본으로 최신 제출본 사용 금지 |
+| BK03~07 Word | `basekit/`의 현재 보유 최신 Word(v0.2). 수정 출발본이며 제출 완성본 아님 |
+| 과거 흐름도 | [2026-10-01 보관 폴더](../archive/2026-10-01-basekit/). 최신 기획 기준 갱신 필요 |
 | 문서 검사 기록 | [evidence](../evidence/README.md). 당시 파일·범위에 한정 |
+
+## Basekit 문서 바로가기
+
+| 문서 | 현재 보유 버전과 상태 |
+|---|---|
+| [BK01 영향평가](basekit/BK01_Impact.docx) | V1.3 공식 작성본 |
+| [BK02 위험관리](basekit/BK02_Risk.docx) | V1.0 공식 작성본 |
+| [BK03 투명성](basekit/BK03_Transparency.docx) | v0.2 Word. 후속 수정 대상 |
+| [BK04 데이터](basekit/BK04_Data.docx) | v0.2 Word. 후속 수정 대상 |
+| [BK05 모델](basekit/BK05_Model.docx) | v0.2 Word. 후속 수정 대상 |
+| [BK06 인간 감독](basekit/BK06_Human_Oversight.docx) | v0.2 Word. 후속 수정 대상 |
+| [BK07 운영·모니터링](basekit/BK07_Operation_Monitoring.docx) | v0.2 Word. 후속 수정 대상 |
+
+- 작성 완료 여부와 관계없이 각 BK의 현재 보유 최신 Word를 `basekit/`에 유지. 새 버전으로 대체되기 전에는 보관 폴더로 이동하지 않음.
+- BK03~07의 2026-10-04 v0.3 보완 내용은 삭제 전 Markdown 백업에 존재. 현재 Word에 반영 완료된 상태가 아니므로 다음 수정 시 대조 필요.
 
 ## 변경 관리
 
