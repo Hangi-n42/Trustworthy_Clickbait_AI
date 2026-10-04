@@ -7,7 +7,7 @@
 | 서비스 기획 | `docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md` | 내용 원본. Word는 배포용 사본 |
 | 판정 기준 | `docs/preliminary_v0.1/CLICKBAIT_DEFINITION_AND_CRITERIA.md` | 정의·축·라벨·보류 조건 원본 |
 | 영향·위험·시험 | `docs/preliminary_v0.1/02_registry.json` | Basekit 연결 관계의 중앙 기준 |
-| Basekit·공유 사본·흐름도 | `docs/preliminary_v0.1/` | 현재 기획·규칙·공식 BK01·BK02 단일 관리. 과거 BK03~07은 archive에 분리 |
+| Basekit·공유 사본·흐름도 | `docs/preliminary_v0.1/` | 현재 기획·규칙과 BK01~07의 보유 최신 Word 단일 관리. 미완성 BK도 basekit에 유지 |
 | 과거 그림 | `docs/archive/2026-10-01-planning-assets/` | 현재 기획에서 미사용. 역사 자료로 보존 |
 | 집계·검사 기록 | `docs/evidence/` | [기록별 의미와 한계](evidence/README.md) 확인 |
 | 과거 기획·멘토링 | `docs/archive/` | 역사 자료. 현행 정책으로 인용 금지 |
@@ -26,7 +26,7 @@
 ## 2026-10-04 단일화
 
 - 현재 기획·정의·작성 규칙은 `preliminary_v0.1`에서만 관리. 동일 문서의 docs 루트 사본 제거.
-- BK01·BK02·매트릭스는 `preliminary_v0.1/basekit`에 보관. BK03~07 과거본·이전 그림은 archive로 분리.
+- BK01~07·매트릭스는 `preliminary_v0.1/basekit`에 보관. BK03~07은 보유 최신 Word(v0.2) 복구. 이전 그림만 archive로 분리.
 - BK Word·Excel 파일은 내용 변경 없이 이동. 기획서 Word는 상대 링크 대상만 수정하고 23쪽 렌더 동일 확인. 과거 검토 기록은 원래 경로·해시 그대로 보존.
 - 기획서 MD와 Word는 수정 원본·배포 출력으로 함께 유지. 이것은 역할이 다른 산출물이며 불필요한 사본과 구분.
 - `tools/build_basekit.py` 과거 생성기 제거. 공식 Word 직접 편집과 현행 문서 검사 방식 적용.

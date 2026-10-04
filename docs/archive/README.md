@@ -9,5 +9,5 @@
 - 글꼴 이용 조건 파일은 해당 자료와 함께 보존.
 - 원본·감사 JSON으로 향하는 과거 링크는 [로컬 자료](../LOCAL_SOURCES.md)를 준비해야 열림.
 
-- `2026-10-01-basekit/`: 과거 v0.2 BK03~07 Word 및 흐름도 PNG·SVG. 최신 제출본으로 사용 금지.
+- `2026-10-01-basekit/`: 과거 v0.2 흐름도 PNG·SVG. BK03~07 Word는 현재 보유 최신본이므로 `preliminary_v0.1/basekit/`로 복귀.
 - `2026-10-01-planning-assets/`: 이전 기획에서 사용한 그림 2개. 현재 기획서에서 미사용.
