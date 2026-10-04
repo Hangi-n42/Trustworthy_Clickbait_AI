@@ -15,9 +15,11 @@ with tempfile.TemporaryDirectory() as directory:
         shutil.copytree(root / 'docs' / folder, copy / 'docs' / folder,
                         ignore=shutil.ignore_patterns('_work', 'data_profile*',
                                                      'finance_scope_audit*', 'source_manifest*'))
-    for name in ('INVESTMENT_NEWS_SERVICE_PLAN.md', 'INVESTMENT_NEWS_SERVICE_PLAN.docx',
-                 'CLICKBAIT_DEFINITION_AND_CRITERIA.md'):
-        shutil.copy2(root / 'docs' / name, copy / 'docs' / name)
+    (copy / 'tools').mkdir()
+    (copy / 'data').mkdir()
+    for name in ('README.md', 'tools/README.md', 'docs/REPOSITORY_GUIDE.md', 'docs/LOCAL_SOURCES.md', 'data/README.md', 'LICENSE'):
+        shutil.copy2(root / name, copy / name)
+    shutil.copytree(root / 'docs/archive', copy / 'docs/archive')
     report = check(copy, False)
     assert report['tracked_documents'] == 'pass' and report['local_sources'] == 'incomplete'
     try:
@@ -40,7 +42,8 @@ with tempfile.TemporaryDirectory() as directory:
         raise AssertionError('Broken risk-test reference accepted')
     registry.write_bytes(original)
 
-    plan = copy / 'docs/INVESTMENT_NEWS_SERVICE_PLAN.md'
+    plan = copy / 'docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md'
+    plan_original = plan.read_bytes()
     plan.write_text(plan.read_text() + '\n검토되지 않은 정책 변경\n')
     try:
         check(copy, False)
@@ -48,4 +51,23 @@ with tempfile.TemporaryDirectory() as directory:
         assert 'Source hash mismatch' in str(exc)
     else:
         raise AssertionError('Unreviewed plan change accepted')
-print('PASS: shareable copy, missing sources, broken reference, stale plan')
+    plan.write_bytes(plan_original)
+    word = copy / 'docs/preliminary_v0.1/basekit/BK01_Impact.docx'
+    original_word = word.read_bytes()
+    word.write_bytes(original_word + b'corrupt')
+    try:
+        check(copy, False)
+    except ValueError as exc:
+        assert 'Artifact changed' in str(exc)
+    else:
+        raise AssertionError('Modified Word was accepted')
+    word.write_bytes(original_word)
+    guide = copy / 'docs/preliminary_v0.1/BASEKIT_AUTHORING_GUIDE.md'
+    guide.write_text(guide.read_text() + '\n[broken](missing-local-document.md)\n')
+    try:
+        check(copy, False)
+    except ValueError as exc:
+        assert 'Broken link' in str(exc)
+    else:
+        raise AssertionError('Missing current link was accepted')
+print('PASS: shareable copy, missing sources, broken reference, stale plan, modified Word, broken current link')

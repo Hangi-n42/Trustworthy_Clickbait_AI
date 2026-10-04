@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-04",
+  "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+  "before_sha256": "1b7c35fcc4a7eaf2b7b34806edfa2d49d7cb6b44fa65bfaaa897a0091b3e256e",
+  "after_sha256": "08f9aa1ea8441e91d932ea0f42fdd2fd3a517e8347e079e1c652556f5a4a18ef",
+  "changed_zip_parts": [
+    "word/_rels/document.xml.rels"
+  ],
+  "change": "preliminary_v0.1 하위 폴더로 이동하여 중복된 상대경로 접두어 3개 제거",
+  "rendered_pages": 23,
+  "all_page_images_identical_to_reviewed_render": true,
+  "prior_visual_review": "docs/evidence/service_plan_sections39_review_2026-10-04.json",
+  "body_styles_and_layout_unchanged": true,
+  "service_tests_executed": false
+}

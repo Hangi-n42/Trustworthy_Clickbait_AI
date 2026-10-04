@@ -1,48 +1,48 @@
-# 예선 준비 패키지 v0.2
+# 예선 준비 문서
 
-**중앙 연결표를 기준으로 BK01~07 초안과 본선 검증 계획 작성. 실제 시험과 증빙 수집은 아직 수행하지 않음.**
+**현재 기획·판정 기준·작성 규칙·Basekit·연결표의 단일 관리 위치. 예선 계획과 실제 시험 결과를 구분.**
 
-- 등록: 영향 12개(피해 10개, 편익 가설 2개), 위험 12개, 통제 13개, 시험·예정 증빙 각 16개.
-- 상세 검토: 오해·과잉 확신, 정상 기사 회피, 평판 피해, 검토자 과부하, 정정 실패의 5개 영향.
-- 기준: 2026-10-01 기획서와 클릭베이트 정의 v2.0. 폴더명 preliminary_v0.1은 기존 링크 호환을 위해 유지하며 문서·등록부 버전은 v0.2.
-- 공개 원칙: 내부 전건 검수 → 초기 사용자 공개 전건 사전 승인 → 기준 고정·별도 평가·팀장 전환 승인 → 승인 범위 자동 표시·무작위 사후 검수.
-- 경계·해석 충돌은 사전 보류·사람 검토. 입력·근거 미확보는 보완 전, 지원 범위 밖은 팀장 범위 변경 전 미공개. 원문 경로 유지.
-- 정책 확정은 실제 자동 운영 개시가 아님. 임계값·검수 비율/주기·실명·지원 유형·실행 증빙은 후속 확정·검증 대상.
+- 기준일: 2026-10-04. 폴더명은 기존 경로 유지 목적이며 중앙 등록부 버전은 v0.3.
+- BK01 V1.3·BK02 V1.0 공식 작성본 보관. BK03~07 공식 양식 작성은 후속 작업.
+- 초기 사용자 시험은 전건 사전 승인. 자동 분기는 비공개 제한 시연에서 검증. 외부 자동 운영 미승인.
+- 모델·사용자·감독·운영 시험 미실행. 문서 정리는 제출 승인·서비스 검증 완료와 별개.
 
 ## 읽는 순서
 
-1. [기획서와 Basekit 대응표](01_BASEKIT_MAPPING.md): 기존 내용, 추가 결정, 추가 검증.
-2. [중앙 연결표](02_TRACEABILITY.md): 전체 영향, 선정 이유, 영향→위험→통제→시험→증빙 계획.
-3. BK01 영향평가·BK02 위험관리: 피해 경로, 평가 근거, 역할, 수용·중지 조건.
-4. BK03~07: 투명성·데이터·모델·인간 감독·운영의 통제와 실행 계획.
-5. [본선 검증 계획](10_VALIDATION_PLAN.md), [파이프라인](11_PIPELINE.md), [일관성 점검](12_CONSISTENCY_REVIEW.md).
+1. [서비스 기획서](INVESTMENT_NEWS_SERVICE_PLAN.md) · [Word](INVESTMENT_NEWS_SERVICE_PLAN.docx).
+2. [클릭베이트 정의와 판정 기준](CLICKBAIT_DEFINITION_AND_CRITERIA.md).
+3. [Basekit 공통 작성 규칙](BASEKIT_AUTHORING_GUIDE.md).
+4. [BK01 영향평가](basekit/BK01_Impact.docx) · [BK02 위험관리](basekit/BK02_Risk.docx).
+5. [대응표](01_BASEKIT_MAPPING.md) · [중앙 연결표](02_TRACEABILITY.md) · [추적성 매트릭스](basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx).
+6. [검증 계획](10_VALIDATION_PLAN.md) · [파이프라인 설명](11_PIPELINE.md) · [일관성 점검 이력](12_CONSISTENCY_REVIEW.md).
 
-## 7개 문서
+## 현재 파일과 과거 자료
 
-| 문서 | Markdown | Word |
-|---|---|---|
-| BK01 영향평가 | [BK01_Impact.md](BK01_Impact.md) | [BK01_Impact.docx](BK01_Impact.docx) |
-| BK02 위험관리 | [BK02_Risk.md](BK02_Risk.md) | [BK02_Risk.docx](BK02_Risk.docx) |
-| BK03 투명성 | [BK03_Transparency.md](BK03_Transparency.md) | [BK03_Transparency.docx](BK03_Transparency.docx) |
-| BK04 데이터 | [BK04_Data.md](BK04_Data.md) | [BK04_Data.docx](BK04_Data.docx) |
-| BK05 모델 | [BK05_Model.md](BK05_Model.md) | [BK05_Model.docx](BK05_Model.docx) |
-| BK06 인간 감독 | [BK06_Human_Oversight.md](BK06_Human_Oversight.md) | [BK06_Human_Oversight.docx](BK06_Human_Oversight.docx) |
-| BK07 운영 및 모니터링 | [BK07_Operation_Monitoring.md](BK07_Operation_Monitoring.md) | [BK07_Operation_Monitoring.docx](BK07_Operation_Monitoring.docx) |
+| 구분 | 위치와 상태 |
+|---|---|
+| 기획서 MD | 내용 원본. 이 폴더에서 수정 |
+| 기획서 Word | 열람·배포용 출력. MD 변경 후 재생성·시각 검토 필요 |
+| 판정 기준·공통 작성 규칙 | 이 폴더의 MD가 관리 원본 |
+| BK01·BK02 Word | `basekit/`의 최신 공식 작성본. Markdown 사본 미관리 |
+| 추적성 매트릭스 | `basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx` |
+| BK03~07 과거 Word·흐름도 | [2026-10-01 보관 폴더](../archive/2026-10-01-basekit/). v0.2 과거본으로 최신 제출본 사용 금지 |
+| 문서 검사 기록 | [evidence](../evidence/README.md). 당시 파일·범위에 한정 |
 
-## 지금 결정할 것
+## 변경 관리
 
-- 역할별 실명·대체자 지정.
-- 제공 데이터에서 목적 관련 주제·표현·라벨의 적합성 감사.
-- 독립 평가 전 표본 수·오류 한도·검토 및 정정 시간 기준 동결.
-- 외부 API·변형 데이터·사용자 시험 허용 범위와 공식 연결 규칙 확인.
-- 권리·개인정보·연동 화면 통제 가능성 확인.
+- 기획·정의·작성 규칙의 중복 사본을 다른 폴더에 만들지 않도록 관리.
+- 영향·위험·통제·시험 연결은 [02_registry.json](02_registry.json) 기준. 문서 변경 시 연결표·시험·담당 문서 함께 검토.
+- 로컬 `Basekit v1.1`의 작성본은 이번에 복사한 기준 파일. 앞으로는 이 폴더의 Word를 공유 기준으로 사용하고, 외부 검토본을 받으면 대조 후 교체. 두 위치에서 독립 수정 금지.
+- Word 안의 기존 문서 파일명·이전 경로는 다음 내용 편집 시 갱신 대상. 이번 정리에서는 BK Word·Excel 내용과 서식 유지. 기획서 Word는 이동에 따른 상대 링크 대상 3개만 수정하고 23쪽 렌더 이미지 일치 확인.
+- 가이드의 작성 당시 진행 상태보다 이 README의 현재 파일 현황 우선.
+- 주최 측 양식·샘플·대회 자료·우수팀 PDF는 별도 로컬 자료. [원본 준비](../LOCAL_SOURCES.md) 참조.
+- 삭제·교체 전 파일은 프로젝트 밖 로컬 백업에 보존. 이전 커밋의 파일은 Git 이력에서 복구 가능.
+- 과거 일괄 Basekit 생성기는 제거. 과거 초안으로 공식 Word를 덮어쓰거나 삭제한 Markdown을 재생성하지 않도록 조치.
 
-## 유지관리
+## 제출 전 남은 작업
 
-- 중앙 데이터: [02_registry.json](02_registry.json). 이후 변경은 이 파일을 먼저 갱신하고 연결표·영역 문서를 재생성.
-- 생성기: [tools/build_basekit.py](../../tools/build_basekit.py). 중앙 등록부를 읽어 문서·Word·흐름도 재생성. 설명 문구 변경은 해당 영역 템플릿도 갱신. 이전 기본값을 새로 만드는 경로는 제거.
-- 변경 기록: CHG-20261001-01. 이전 파일은 Git 외부 로컬 백업에 보존. [저장소 관리](../REPOSITORY_GUIDE.md) 참조.
-- 새 위험·한계 발견 시 영향·위험 등록 → 통제·시험 연결 → 담당 BK → 흐름도 → 일관성 점검 순서로 갱신.
-- 근거 파일과 해시: [출처 목록](13_SOURCE_INDEX.md). 기존 기획서와 원본 Basekit 보존.
-- Basekit Part A 항목에 대응하는 별도 초안이며 공식 원본 양식을 직접 채운 파일은 아님. 최종 제출 형식과 공식 규칙 적합성은 미확인.
-- `_work`는 Git에서 제외한 임시 렌더·실행 기록. 공유 검사 기록은 [docs/evidence](../evidence/README.md), 재현 도구는 [tools](../../tools/README.md)에서 관리. 서비스 시험 결과와 구분.
+- BK03~07 공식 양식 작성. 중앙 등록부·검증 계획과 백업한 v0.3 내용을 대조하여 반영.
+- 최신 기획 기준의 제출용 흐름도 갱신. 보관된 v0.2 PNG·SVG를 현재 그림으로 제출하지 않도록 확인.
+- 실제 지원 유형·권리·참여자 동의·평가 구성·담당자 가용 시간의 실행 전 확인.
+- 전체 제출물의 내용·형식·기한 최종 대조. 실제 시험 결과와 운영 승인 확보는 별도 단계.
+- [출처 목록](13_SOURCE_INDEX.md)의 현재 기준과 [검토 파일 목록](../evidence/document_inventory_2026-10-04.json)의 파일 해시 확인. 과거 검사 기록의 해시는 당시 이력으로 보존.

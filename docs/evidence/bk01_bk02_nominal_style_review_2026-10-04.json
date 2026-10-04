@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-04",
+  "scope": "BK01·BK02 명사형 개조식 문체 정리",
+  "documents": [
+    {
+      "doc": 1,
+      "source": "Basekit v1.1/TRAITHON_BaseKit01_Impact_v1.1.docx",
+      "before_sha256": "236bc18f2961cac3b8892a521222c06bce821d7aa259c92d7d057e7bba0bcba7",
+      "candidate_sha256": "21792a98fa3ca9598fa72788a375a06e6a496b4bfdf062dc0559ce0b3a9b9f16",
+      "changed_paragraphs": 466,
+      "format_structure": "unchanged",
+      "numbers_ids_names": "unchanged",
+      "final_sha256": "21792a98fa3ca9598fa72788a375a06e6a496b4bfdf062dc0559ce0b3a9b9f16",
+      "visual_review_pages": 54,
+      "all_pages_visually_reviewed": true,
+      "markdown_copy": "docs/preliminary_v0.1/BK01_Impact.md",
+      "markdown_synchronized": true
+    },
+    {
+      "doc": 2,
+      "source": "Basekit v1.1/TRAITHON_BaseKit02_Risk_v1.1.docx",
+      "before_sha256": "f48263876f18c96474e358fbe2e566fc33e29b01e14310ff571e56afbf9f96e7",
+      "candidate_sha256": "7343355caaaa1181bc16f33fb75858ba3d8e5c7075af2476aaf9f7b76cf15e64",
+      "changed_paragraphs": 465,
+      "format_structure": "unchanged",
+      "numbers_ids_names": "unchanged",
+      "final_sha256": "7343355caaaa1181bc16f33fb75858ba3d8e5c7075af2476aaf9f7b76cf15e64",
+      "visual_review_pages": 57,
+      "all_pages_visually_reviewed": true,
+      "markdown_copy": "docs/preliminary_v0.1/BK02_Risk.md",
+      "markdown_synchronized": true
+    }
+  ],
+  "verification": {
+    "format_xml_unchanged_except_text": true,
+    "non_document_zip_parts_byte_identical": true,
+    "numbers_ids_names_unchanged": true,
+    "source_hashes_synchronized": true,
+    "visual_review": "BK01 54쪽 및 BK02 57쪽 전체 검토. 글자 잘림·표 넘침 없음. 기존 양식 구조 유지."
+  },
+  "limits": [
+    "문체·문서 검사이며 서비스 성능 시험 또는 위험 수용·제출 승인 증빙이 아님.",
+    "기존 정책·담당자·수치·등급·조건과 문서 버전 유지.",
+    "기존 문서 점검 기록은 해당 작업 시점의 이력으로 보존."
+  ]
+}

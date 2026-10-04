@@ -1,0 +1,48 @@
+{
+  "timestamp": "2026-10-04T22:08:43.285287+09:00",
+  "operation": "Basekit 폴더 분리",
+  "files": [
+    {
+      "from": "docs/preliminary_v0.1/BK01_Impact.docx",
+      "to": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
+      "sha256": "b0038b997ca1b07a5e3ee43eab631f5be9b96984cb55ed383339188ca3c8710e"
+    },
+    {
+      "from": "docs/preliminary_v0.1/BK02_Risk.docx",
+      "to": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
+      "sha256": "c0e54a3c31d9cf747a00fd35670f56a1cb3833711489a78037db46e9348d6bfc"
+    },
+    {
+      "from": "docs/preliminary_v0.1/BK03_Transparency.docx",
+      "to": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
+      "sha256": "5d2de69d1fa6c19f21fe4942d4df42578fc021d732d872baa8fb3047090e800a"
+    },
+    {
+      "from": "docs/preliminary_v0.1/BK04_Data.docx",
+      "to": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
+      "sha256": "6184f006539d3d204f001211d50c73f07f140c854d990ba9a3596c53b37697e8"
+    },
+    {
+      "from": "docs/preliminary_v0.1/BK05_Model.docx",
+      "to": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
+      "sha256": "a73900195e8b07d06ecd82a49511a499d68040da35743c834b444ea059574ddc"
+    },
+    {
+      "from": "docs/preliminary_v0.1/BK06_Human_Oversight.docx",
+      "to": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
+      "sha256": "9c1630319cc1c25ae0be3c91a00107019c40b68e11c77e2e21d5a7df52f37cd0"
+    },
+    {
+      "from": "docs/preliminary_v0.1/BK07_Operation_Monitoring.docx",
+      "to": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
+      "sha256": "8abf0f512b487cdb497248dbc0356ab98bc6b01140d03daf42451e5056d322b4"
+    },
+    {
+      "from": "docs/preliminary_v0.1/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
+      "to": "docs/preliminary_v0.1/basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
+      "sha256": "1ff618a8c04f75e7f5bbb1c74a463b51d440d9ade382937833d198c858568f73"
+    }
+  ],
+  "contents_and_format_unchanged": true,
+  "historical_sync_record_preserved": true
+}

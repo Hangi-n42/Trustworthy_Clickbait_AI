@@ -4,11 +4,11 @@
 
 | 구분 | 위치 | 관리 방법 |
 |---|---|---|
-| 서비스 기획 | `docs/INVESTMENT_NEWS_SERVICE_PLAN.md` | 내용 원본. Word는 배포용 사본 |
-| 판정 기준 | `docs/CLICKBAIT_DEFINITION_AND_CRITERIA.md` | 정의·축·라벨·보류 조건 원본 |
+| 서비스 기획 | `docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md` | 내용 원본. Word는 배포용 사본 |
+| 판정 기준 | `docs/preliminary_v0.1/CLICKBAIT_DEFINITION_AND_CRITERIA.md` | 정의·축·라벨·보류 조건 원본 |
 | 영향·위험·시험 | `docs/preliminary_v0.1/02_registry.json` | Basekit 연결 관계의 중앙 기준 |
-| Basekit·흐름도 | `docs/preliminary_v0.1/` | 등록부·생성기에서 생성. 검토한 최종본만 등록 |
-| 그림 | `docs/planning_assets/` | 현재 기획서에서 사용하는 그림 유지 |
+| Basekit·공유 사본·흐름도 | `docs/preliminary_v0.1/` | 현재 기획·규칙·공식 BK01·BK02 단일 관리. 과거 BK03~07은 archive에 분리 |
+| 과거 그림 | `docs/archive/2026-10-01-planning-assets/` | 현재 기획에서 미사용. 역사 자료로 보존 |
 | 집계·검사 기록 | `docs/evidence/` | [기록별 의미와 한계](evidence/README.md) 확인 |
 | 과거 기획·멘토링 | `docs/archive/` | 역사 자료. 현행 정책으로 인용 금지 |
 | 문서·데이터 도구 | `tools/` | 경로 인자 사용. 개인 절대 경로 등록 금지 |
@@ -18,10 +18,18 @@
 ## 수정과 등록 순서
 
 1. 기획·정의 변경 시 담당자가 변경 사유·영향·미확정 사항 검토.
-2. 등록부의 정책·연결·출처 해시 갱신. 문서 설명 변경은 생성기 템플릿도 함께 수정.
-3. 새 작업 폴더에 재생성 후 최신본과 비교. 문서 출력 검사는 서비스 시험과 구분.
+2. 등록부의 정책·연결 갱신. 원본과 작업본의 출처·검토 해시 구분. 공식 Word는 직접 편집하고 과거 생성기로 덮어쓰지 않음.
+3. 새 작업 폴더에서 변경본 확인 후 단일 관리본 교체. Basekit Markdown 사본은 관리 대상에서 제외. 문서 출력 검사는 서비스 시험과 구분.
 4. Word·그림 변경 시 다시 렌더하고 모든 페이지 확인. 새 해시·검토 기록을 남김.
 5. 필요한 경로만 명시해 `git add`. `git diff --cached --stat`와 본문 확인 후 커밋.
+
+## 2026-10-04 단일화
+
+- 현재 기획·정의·작성 규칙은 `preliminary_v0.1`에서만 관리. 동일 문서의 docs 루트 사본 제거.
+- BK01·BK02·매트릭스는 `preliminary_v0.1/basekit`에 보관. BK03~07 과거본·이전 그림은 archive로 분리.
+- BK Word·Excel 파일은 내용 변경 없이 이동. 기획서 Word는 상대 링크 대상만 수정하고 23쪽 렌더 동일 확인. 과거 검토 기록은 원래 경로·해시 그대로 보존.
+- 기획서 MD와 Word는 수정 원본·배포 출력으로 함께 유지. 이것은 역할이 다른 산출물이며 불필요한 사본과 구분.
+- `tools/build_basekit.py` 과거 생성기 제거. 공식 Word 직접 편집과 현행 문서 검사 방식 적용.
 
 ## 2026-10-01 정리 내역
 

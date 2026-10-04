@@ -1,0 +1,61 @@
+{
+  "scope": "현재 문서 단일화와 과거 자료 분리",
+  "moves": [
+    {
+      "from": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
+      "to": "docs/archive/2026-10-01-basekit/BK03_Transparency.docx",
+      "sha256": "5d2de69d1fa6c19f21fe4942d4df42578fc021d732d872baa8fb3047090e800a"
+    },
+    {
+      "from": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
+      "to": "docs/archive/2026-10-01-basekit/BK04_Data.docx",
+      "sha256": "6184f006539d3d204f001211d50c73f07f140c854d990ba9a3596c53b37697e8"
+    },
+    {
+      "from": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
+      "to": "docs/archive/2026-10-01-basekit/BK05_Model.docx",
+      "sha256": "a73900195e8b07d06ecd82a49511a499d68040da35743c834b444ea059574ddc"
+    },
+    {
+      "from": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
+      "to": "docs/archive/2026-10-01-basekit/BK06_Human_Oversight.docx",
+      "sha256": "9c1630319cc1c25ae0be3c91a00107019c40b68e11c77e2e21d5a7df52f37cd0"
+    },
+    {
+      "from": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
+      "to": "docs/archive/2026-10-01-basekit/BK07_Operation_Monitoring.docx",
+      "sha256": "8abf0f512b487cdb497248dbc0356ab98bc6b01140d03daf42451e5056d322b4"
+    },
+    {
+      "from": "docs/preliminary_v0.1/11_PIPELINE.png",
+      "to": "docs/archive/2026-10-01-basekit/11_PIPELINE.png",
+      "sha256": "31cf0f0a3ff830bc035e4dc1f0d61de9b69ec6361e60c6ea412fcd4b194a28f5"
+    },
+    {
+      "from": "docs/preliminary_v0.1/11_PIPELINE.svg",
+      "to": "docs/archive/2026-10-01-basekit/11_PIPELINE.svg",
+      "sha256": "fad7f4bee834aedbbd97c767dbe8a9875b858e5090403bad6b173f62368bb91b"
+    },
+    {
+      "from": "docs/planning_assets/service_flow.png",
+      "to": "docs/archive/2026-10-01-planning-assets/service_flow.png",
+      "sha256": "b3815d1b00e38fab81e7b8f6b4a0c5ff850ac9fbd758e5cf3a3642a56f01a57f"
+    },
+    {
+      "from": "docs/planning_assets/review_flow.png",
+      "to": "docs/archive/2026-10-01-planning-assets/review_flow.png",
+      "sha256": "7f7193aeb327fc9cdcb339a51dd61f748f8d2af10856e28a5effe81527e3b774"
+    }
+  ],
+  "duplicate_files_removed": [
+    "docs/INVESTMENT_NEWS_SERVICE_PLAN.md",
+    "docs/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+    "docs/CLICKBAIT_DEFINITION_AND_CRITERIA.md",
+    "docs/BASEKIT_AUTHORING_GUIDE.md"
+  ],
+  "word_and_excel_contents_unchanged": "BK01·BK02·Excel 및 보관 파일은 바이트 동일. 기획 Word는 링크 대상 3개만 수정, 23쪽 렌더 이미지 모두 이전 검토본과 동일.",
+  "backup_verified": true,
+  "historical_evidence_unchanged": "검토 결과·해시·당시 문서 경로 보존. 편집 검토 기록의 개인 첨부 절대 경로 1개만 local-only로 비식별화.",
+  "policy_changed": false,
+  "service_tests_executed": false
+}

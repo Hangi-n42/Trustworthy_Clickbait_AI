@@ -8,7 +8,7 @@ from docx.oxml.ns import qn
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
-base=Path(__file__).resolve().parents[1]/'docs'
+base=Path(__file__).resolve().parents[1]/'docs/preliminary_v0.1'
 parser=argparse.ArgumentParser(description='Build the service plan Word copy from its Markdown source.')
 parser.add_argument('--output',type=Path,default=base/'INVESTMENT_NEWS_SERVICE_PLAN.docx')
 args=parser.parse_args()
