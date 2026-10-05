@@ -1,38 +1,37 @@
 {
-  "date": "2026-10-04",
-  "scope": "현재 공유본의 경로와 기존 검토 해시 연결. 새 시각 검사나 서비스 시험 아님.",
+  "date": "2026-10-05",
+  "scope": "현재 공유본 해시와 검토 기록 연결. 2026-10-05 기획·BK01·BK02·매트릭스·흐름도 보완, BK03~07은 기존 검토 이력 유지. 서비스 시험 아님.",
   "artifacts": [
     {
       "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
       "kind": "basekit",
-      "sha256": "b0038b997ca1b07a5e3ee43eab631f5be9b96984cb55ed383339188ca3c8710e",
-      "evidence": "docs/evidence/bk01_bk02_layout_review_2026-10-04.json",
-      "pages": 55,
-      "evidence_sha256": "5ba955379a79565ed039c4243cfb2354eca2ae3b7e19f03d9ef05e0791c8bfd1"
+      "sha256": "30b910ef587e050b9e64b1c4ba5a4ba24bc864392317bb2501f1bcddeba1fff5",
+      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
+      "pages": 58,
+      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
       "kind": "basekit",
-      "sha256": "c0e54a3c31d9cf747a00fd35670f56a1cb3833711489a78037db46e9348d6bfc",
-      "evidence": "docs/evidence/bk01_bk02_layout_review_2026-10-04.json",
-      "pages": 56,
-      "evidence_sha256": "5ba955379a79565ed039c4243cfb2354eca2ae3b7e19f03d9ef05e0791c8bfd1"
+      "sha256": "67cf0dc46037299bec90f910a6d49b5439ae292c9d548502e9ce5d5c7c4d965b",
+      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
+      "pages": 58,
+      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
     },
     {
       "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
       "kind": "plan",
-      "sha256": "08f9aa1ea8441e91d932ea0f42fdd2fd3a517e8347e079e1c652556f5a4a18ef",
-      "evidence": "docs/evidence/service_plan_link_relocation_2026-10-04.json",
-      "pages": 23,
-      "evidence_sha256": "6cf93acb839e0b39be8db11e0e2743b312c53a7b3deca7bc6c0d41790dfd0538"
+      "sha256": "a81b1951e1db5e48ff84d5e7a77c2a211608b8846a1fabbb5f9438f3fa409329",
+      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
+      "pages": 27,
+      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
     },
     {
       "path": "docs/preliminary_v0.1/basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
       "kind": "matrix",
-      "sha256": "1ff618a8c04f75e7f5bbb1c74a463b51d440d9ade382937833d198c858568f73",
-      "evidence": "docs/evidence/preliminary_sync_2026-10-04.json",
-      "note": "동기화 당시와 동일한 파일. 새 수식 재계산·공식 승인 아님.",
-      "evidence_sha256": "30fbeb2143e506c11d80460bbba0b3419273a4fb53c5971fc1a420cc496c5210"
+      "sha256": "e482028352e00e60edef15b89b78562c5c968ca83482a8029a82a08d5d5e2052",
+      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
+      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
@@ -78,6 +77,20 @@
       "evidence_sha256": "c20b22da288d1bf6cfd071253e207c32723e0caf60f0e40edc43b40b67245220",
       "pages": 6,
       "status": "현재 보유한 최신 Word v0.2. 후속 수정의 출발본이며 최신 정책 반영·공식 양식 전환 필요."
+    },
+    {
+      "path": "docs/preliminary_v0.1/11_PIPELINE.png",
+      "kind": "diagram",
+      "sha256": "4ffc72318afe093bd4cd99d302c55e6688f6b633749155e04a9d26884937ce80",
+      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
+      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
+    },
+    {
+      "path": "docs/preliminary_v0.1/11_PIPELINE.svg",
+      "kind": "diagram",
+      "sha256": "8b7ef4a0887169d44fd9f35cd73af01fa8b6bfc49a766c385bc57f226407f27b",
+      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
+      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
     }
   ]
 }

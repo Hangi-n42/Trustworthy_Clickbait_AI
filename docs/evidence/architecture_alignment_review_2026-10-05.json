@@ -1,0 +1,119 @@
+{
+  "date": "2026-10-05",
+  "scope": "현재 기획·BK01·BK02의 영향 경로, 위험 통제와 아키텍처 위치, HO-03 감독 범위 동기화. 실제 서비스 시험 아님.",
+  "counts": {
+    "impacts": 12,
+    "risks": 12,
+    "controls": 13,
+    "tests": 16
+  },
+  "architecture_components": 8,
+  "preservation_checks": {
+    "word": [
+      {
+        "document": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
+        "original_format_topology_preserved": true,
+        "all_non_document_parts_byte_identical": true,
+        "added_content_paragraphs": 0
+      },
+      {
+        "document": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
+        "original_format_topology_preserved": true,
+        "all_non_document_parts_byte_identical": true,
+        "added_content_paragraphs": 3
+      }
+    ],
+    "plan_md_docx_match": true,
+    "formula_cells_and_caches_unchanged": 6480,
+    "test_definitions_unchanged": 16,
+    "risk_control_test_edges_preserved": true
+  },
+  "word_render": [
+    {
+      "document": "BK01_Impact.docx",
+      "sha256": "30b910ef587e050b9e64b1c4ba5a4ba24bc864392317bb2501f1bcddeba1fff5",
+      "pages": 58,
+      "render_dir": "BK01_Impact"
+    },
+    {
+      "document": "BK02_Risk.docx",
+      "sha256": "67cf0dc46037299bec90f910a6d49b5439ae292c9d548502e9ce5d5c7c4d965b",
+      "pages": 58,
+      "render_dir": "BK02_Risk"
+    },
+    {
+      "document": "INVESTMENT_NEWS_SERVICE_PLAN.docx",
+      "sha256": "a81b1951e1db5e48ff84d5e7a77c2a211608b8846a1fabbb5f9438f3fa409329",
+      "pages": 27,
+      "render_dir": "INVESTMENT_NEWS_SERVICE_PLAN"
+    }
+  ],
+  "visual_review": {
+    "method": "한글 폰트를 지정한 전체 페이지 개요와 변경 부위 확대 검토. 버전 참조 수정 후 영향 페이지 재확인.",
+    "checked": "변경된 영향 표·통제 위치·공개 계약·기획서 구성요소 표·위험 연결표, 흐름도, XLSX 영향 및 통제 표의 줄바꿈",
+    "layout_repairs": "BK02 5.3의 중복 위험별 장문을 중앙 연결표 참조로 축약하여 기존 표 안에 공개 계약 추가. 원래 문단과 서식 유지.",
+    "fontconfig": "docs/preliminary_v0.1/_work/bk01_frontmatter_20261004/fonts.conf",
+    "render_locations": [
+      "docs/preliminary_v0.1/_work/architecture_20261005/render_delivery",
+      "docs/preliminary_v0.1/_work/architecture_20261005/render_checked"
+    ]
+  },
+  "workbook": {
+    "formula_cells_and_caches_unchanged": 6480,
+    "updated_literal_cells": 89,
+    "autofit_range": "01_ItemRegister!A5:Q41",
+    "formulas_recalculated_this_turn": false,
+    "official_rules_approval": false
+  },
+  "limits": [
+    "16개 서비스 시험 미실행. 편익·피해 감소·통제 효과 미입증.",
+    "외부 자동 운영 미승인.",
+    "BK03~07 Word는 이번 수정 범위 밖.",
+    "과거 로컬 원본 경로 부재는 별도 출처 상태로 유지."
+  ],
+  "artifacts": [
+    {
+      "path": "docs/preliminary_v0.1/02_registry.json",
+      "sha256": "b293478dc37cec8f834c33b850020b9302f2252bd56e06eadf77b42174f87cd6"
+    },
+    {
+      "path": "docs/preliminary_v0.1/02_TRACEABILITY.md",
+      "sha256": "956577fd247e221aefe0423d4d93f1da9277b65e69e1434a80339055374bfc80"
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
+      "sha256": "30b910ef587e050b9e64b1c4ba5a4ba24bc864392317bb2501f1bcddeba1fff5"
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
+      "sha256": "67cf0dc46037299bec90f910a6d49b5439ae292c9d548502e9ce5d5c7c4d965b"
+    },
+    {
+      "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+      "sha256": "a81b1951e1db5e48ff84d5e7a77c2a211608b8846a1fabbb5f9438f3fa409329"
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
+      "sha256": "e482028352e00e60edef15b89b78562c5c968ca83482a8029a82a08d5d5e2052"
+    },
+    {
+      "path": "docs/preliminary_v0.1/11_PIPELINE.md",
+      "sha256": "8680da04eae853d52ed7df4d1d3c6db16cb1c2f6295770fe8732016a2532ac42"
+    },
+    {
+      "path": "docs/preliminary_v0.1/11_PIPELINE.png",
+      "sha256": "4ffc72318afe093bd4cd99d302c55e6688f6b633749155e04a9d26884937ce80"
+    },
+    {
+      "path": "docs/preliminary_v0.1/11_PIPELINE.svg",
+      "sha256": "8b7ef4a0887169d44fd9f35cd73af01fa8b6bfc49a766c385bc57f226407f27b"
+    }
+  ],
+  "document_checks": {
+    "check_documents": "pass",
+    "test_document_tools": "pass including invalid architecture component reference rejection",
+    "git_diff_check": "pass",
+    "local_sources": "complete at review time",
+    "direct_risk_test_edges": 36
+  }
+}

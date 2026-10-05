@@ -42,6 +42,17 @@ with tempfile.TemporaryDirectory() as directory:
         raise AssertionError('Broken risk-test reference accepted')
     registry.write_bytes(original)
 
+    value = json.loads(original)
+    value['risks'][0]['components'] = ['A-NOT-REGISTERED']
+    registry.write_text(json.dumps(value))
+    try:
+        check(copy, False)
+    except ValueError as exc:
+        assert 'Unknown architecture component' in str(exc)
+    else:
+        raise AssertionError('Broken risk-architecture reference accepted')
+    registry.write_bytes(original)
+
     plan = copy / 'docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md'
     plan_original = plan.read_bytes()
     plan.write_text(plan.read_text() + '\n검토되지 않은 정책 변경\n')

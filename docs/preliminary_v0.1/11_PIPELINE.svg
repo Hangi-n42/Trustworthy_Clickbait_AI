@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1520" viewBox="0 0 2200 1520">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="70" y="88.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="51" fill="#15283d">CLUE  초기 아키텍처와 공개 차단 경로</text>
+<text x="70" y="137.1" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="26" fill="#536578">예선 설계 v0.4 · 2026-10-05   |   구현·시험 미완료 / 외부 자동 운영 미승인</text>
+<rect x="500" y="190" width="465" height="185" rx="15" fill="#edf4ee" stroke="#b2c9b5" stroke-width="2"/>
+<text x="520" y="239.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">C5  사람 검토</text>
+<text x="520" y="289.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">초기 사용자 결과 전건 사전 승인</text>
+<text x="520" y="328.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">이민건 주검토 · 이현기 대체</text>
+<text x="520" y="367.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">HO-01 · HO-03 · TLD-02</text>
+<rect x="1050" y="190" width="465" height="185" rx="15" fill="#edf4ee" stroke="#b2c9b5" stroke-width="2"/>
+<text x="1070" y="239.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">C8  독립 평가·범위 관리</text>
+<text x="1070" y="289.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">자료 분리 · 축/주제별 오류 확인</text>
+<text x="1070" y="328.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">미검증 유형 승인 제외</text>
+<text x="1070" y="367.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">DATA-01 · MDL-01/02 · HO-02</text>
+<rect x="1600" y="190" width="530" height="185" rx="15" fill="#edf4ee" stroke="#b2c9b5" stroke-width="2"/>
+<text x="1620" y="239.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">C7  운영·권한·정정 관리</text>
+<text x="1620" y="289.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">상태 · 부재/적체 · 권한 · 정정 기록</text>
+<text x="1620" y="328.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">김현석 기술 조치 · 이현기 재개 승인</text>
+<text x="1620" y="367.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">DATA-02 · HO-02/03 · TLD-02 · OPS-01~03</text>
+<polyline points="732,375 732,415 1540,415 1540,490" fill="none" stroke="#61856c" stroke-width="4" stroke-dasharray="10 7"/>
+<polygon points="1540,490 1532.605585920109,474.6923992600045 1547.394414079891,474.6923992600045" fill="#61856c"/>
+<polyline points="1282,375 1282,415 1540,415 1540,490" fill="none" stroke="#61856c" stroke-width="4" stroke-dasharray="10 7"/>
+<polygon points="1540,490 1532.605585920109,474.6923992600045 1547.394414079891,474.6923992600045" fill="#61856c"/>
+<polyline points="1865,375 1865,415 1540,415 1540,490" fill="none" stroke="#61856c" stroke-width="4" stroke-dasharray="10 7"/>
+<polygon points="1540,490 1532.605585920109,474.6923992600045 1547.394414079891,474.6923992600045" fill="#61856c"/>
+<rect x="70" y="490" width="360" height="260" rx="15" fill="#e7eff8" stroke="#a8bed3" stroke-width="2"/>
+<text x="90" y="539.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">C1  입력·버전</text>
+<text x="90" y="589.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">제목·전체 본문·권리</text>
+<text x="90" y="628.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">기사 버전·목록 문맥</text>
+<text x="90" y="667.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">DATA-02</text>
+<rect x="500" y="490" width="360" height="260" rx="15" fill="#e7eff8" stroke="#a8bed3" stroke-width="2"/>
+<text x="520" y="539.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">C2  후보 분석</text>
+<text x="520" y="589.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">IG·SE·HCI·근거 초안</text>
+<text x="520" y="628.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">공개·승인 권한 없음</text>
+<text x="520" y="667.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">MDL-01</text>
+<rect x="930" y="490" width="360" height="260" rx="15" fill="#e7eff8" stroke="#a8bed3" stroke-width="2"/>
+<text x="950" y="539.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">C3  근거 검사</text>
+<text x="950" y="589.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">인용·위치·버전 확인</text>
+<text x="950" y="628.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">조건·부정·문맥 대조</text>
+<text x="950" y="667.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">MDL-01 · MDL-02</text>
+<rect x="1360" y="490" width="360" height="260" rx="15" fill="#e7eff8" stroke="#a8bed3" stroke-width="2"/>
+<text x="1380" y="539.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">C4  공개 조건 확인</text>
+<text x="1380" y="589.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">검사·범위·승인·상태</text>
+<text x="1380" y="628.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">모두 충족한 묶음만 전달</text>
+<text x="1380" y="667.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">MDL-02 · HO-01/02</text>
+<text x="1380" y="706.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">OPS-03</text>
+<rect x="1790" y="490" width="360" height="260" rx="15" fill="#e7eff8" stroke="#a8bed3" stroke-width="2"/>
+<text x="1810" y="539.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">C6  API·화면 표시</text>
+<text x="1810" y="589.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">목록·펼침·상세</text>
+<text x="1810" y="628.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">신호·이유·근거·한계</text>
+<text x="1810" y="667.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">TLD-01/03 · OPS-01/03</text>
+<polyline points="430,605 500,605" fill="none" stroke="#426381" stroke-width="4"/>
+<polygon points="500,605 484.6923992600045,612.3944140798909 484.6923992600045,597.6055859201091" fill="#426381"/>
+<polyline points="860,605 930,605" fill="none" stroke="#426381" stroke-width="4"/>
+<polygon points="930,605 914.6923992600045,612.3944140798909 914.6923992600045,597.6055859201091" fill="#426381"/>
+<polyline points="1290,605 1360,605" fill="none" stroke="#426381" stroke-width="4"/>
+<polygon points="1360,605 1344.6923992600045,612.3944140798909 1344.6923992600045,597.6055859201091" fill="#426381"/>
+<polyline points="1720,605 1790,605" fill="none" stroke="#426381" stroke-width="4"/>
+<polygon points="1790,605 1774.6923992600045,612.3944140798909 1774.6923992600045,597.6055859201091" fill="#426381"/>
+<polyline points="250,750 250,835 1250,835 1250,900" fill="none" stroke="#b46c36" stroke-width="4"/>
+<polygon points="1250,900 1242.605585920109,884.6923992600045 1257.394414079891,884.6923992600045" fill="#b46c36"/>
+<polyline points="1110,750 1110,835 1250,835 1250,900" fill="none" stroke="#b46c36" stroke-width="4"/>
+<polygon points="1250,900 1242.605585920109,884.6923992600045 1257.394414079891,884.6923992600045" fill="#b46c36"/>
+<polyline points="1540,750 1540,835 1250,835 1250,900" fill="none" stroke="#b46c36" stroke-width="4"/>
+<polygon points="1250,900 1242.605585920109,884.6923992600045 1257.394414079891,884.6923992600045" fill="#b46c36"/>
+<rect x="850" y="900" width="810" height="185" rx="15" fill="#fff1df" stroke="#d9b894" stroke-width="2"/>
+<text x="870" y="949.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">분석 보류 또는 기존 묶음 철회</text>
+<text x="870" y="999.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">검사 실패 · 승인 누락 · 범위 이탈 · 상태 확인 불능</text>
+<text x="870" y="1038.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">미승인 신호·설명 숨김 / 이용 가능한 원문 경로 안내</text>
+<text x="870" y="1077.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">입력·근거 보완 → C3 재검사 → C5 해당 단계 승인 → C4 재확인</text>
+<polyline points="1970,750 1970,975 1660,975" fill="none" stroke="#b46c36" stroke-width="4"/>
+<polygon points="1660,975 1675.3076007399955,967.6055859201091 1675.3076007399955,982.3944140798909" fill="#b46c36"/>
+<text x="1760" y="818.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#915425">조회 실패·만료</text>
+<text x="1710" y="859.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#915425">기존 분석도 숨김</text>
+<rect x="70" y="900" width="700" height="185" rx="15" fill="#f0f3f6" stroke="#c8d1d8" stroke-width="2"/>
+<text x="90" y="949.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">공개 전에 확인할 경계</text>
+<text x="90" y="999.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">생성 결과의 화면 직접 전송 금지</text>
+<text x="90" y="1038.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">사람 승인으로 근거·지원 범위 요건 면제 금지</text>
+<text x="90" y="1077.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">기사 차단·강등·언론사 등급화 권한 제외</text>
+<rect x="70" y="1160" width="660" height="195" rx="15" fill="#e7eff8" stroke="#a8bed3" stroke-width="2"/>
+<text x="90" y="1209.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">초기 사용자 시험</text>
+<text x="90" y="1259.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">승인된 결과만 실제 시험 참가자에게 제공</text>
+<text x="90" y="1298.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">기사별 사전 승인 필수 / 두 검토자 부재 시 보류</text>
+<text x="90" y="1337.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">목록·펼침·상세에 동일 공개 정책 적용</text>
+<rect x="770" y="1160" width="660" height="195" rx="15" fill="#e7eff8" stroke="#a8bed3" stroke-width="2"/>
+<text x="790" y="1209.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">비공개 제한 자동 시연</text>
+<text x="790" y="1259.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">관련 시험·팀장 범위 승인 후 시험 화면만 사용</text>
+<text x="790" y="1298.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">세션 표본 20% 올림·최소 5건 / 미만은 전건</text>
+<text x="790" y="1337.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">실사용자 전송 금지 / 종료 전 표본 검수</text>
+<rect x="1470" y="1160" width="660" height="195" rx="15" fill="#f0f3f6" stroke="#c8d1d8" stroke-width="2"/>
+<text x="1490" y="1209.35" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="31" fill="#263445">철회·재개와 운영 한계</text>
+<text x="1490" y="1259.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">관리 화면: 조회 5초 · 만료/철회 반영 10초 목표</text>
+<text x="1490" y="1298.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">재시험·화면 확인·팀장 승인 뒤 재개</text>
+<text x="1490" y="1337.25" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="25" fill="#263445">향후 외부 자동 운영은 별도 평가·승인 필요</text>
+<text x="70" y="1437.1" text-anchor="start" font-family="Pretendard SemiBold, sans-serif" font-size="26" fill="#536578">C1~C8은 논리적 책임 구분. 세부 위험·통제·실패 조건·시험 연결은 11_PIPELINE.md 및 02_TRACEABILITY.md 참조.</text>
+</svg>

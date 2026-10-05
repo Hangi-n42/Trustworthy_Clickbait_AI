@@ -1,10 +1,10 @@
 # 출처와 기준 파일
 
-기준일 2026-10-04. 아래 해시는 현재 계획의 근거 파일을 고정하기 위한 기록이며 서비스 검증 증빙이 아님.
+기준일 2026-10-05. 아래 해시는 현재 계획의 근거 파일을 고정하기 위한 기록이며 서비스 검증 증빙이 아님.
 
 | 파일 | SHA256 |
 |---|---|
-| docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md | e414f61637a72bd348700fc6ce1832a1f8c176b899fec6f48a8886d4c83dff57 |
+| docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md | e625d43a538decfb9cbe04ace5c0726ad78b9443684b5737348466a896f284b1 |
 | Basekit v1.1/TRAITHON_BaseKit01_Impact_v1.1.docx | b0038b997ca1b07a5e3ee43eab631f5be9b96984cb55ed383339188ca3c8710e |
 | Basekit v1.1/TRAITHON_BaseKit02_Risk_v1.1.docx | c0e54a3c31d9cf747a00fd35670f56a1cb3833711489a78037db46e9348d6bfc |
 | Basekit v1.1/TRAITHON_BaseKit03_Transparency_v1.1.docx | fb8a2653adf3a5e0d77fbcbcdcf94d9c49beacb09213fabab4e11551b4797126 |
@@ -17,6 +17,8 @@
 | informations/TRAITHON2026_소개자료(대회 전체 일정 소개, HOW TO TRAITHON)_수정본.pdf | 9dc705ee176de0ce924df72a945792f61770a62f7b2374430c99b4a7e23da26d |
 | docs/evidence/finance_scope_audit_2026-09-20.json | e1e71b12cb71009e35ccfb00d3803e8221496d5a04b1ceffc71e0cbee62acb8d |
 | docs/preliminary_v0.1/CLICKBAIT_DEFINITION_AND_CRITERIA.md | 016c77891c59c4c9d28e231226779be6eed4ab6d47667196fd2fcad62146c5fa |
+
+- 위 `Basekit v1.1/` 경로·해시는 작성에 사용한 과거 로컬 원본의 이력. 현재 공유본은 아래 v0.4 표 및 문서 목록 기준.
 
 ## 적용 위치
 
@@ -53,3 +55,23 @@
 - 2026-10-04 안내 문구·페이지 배치 정리: BK01/BK02의 작성 지시문 제거, 실질 내용 및 기존 글꼴·표 너비·색상 보존. 제목·설명·표 연결과 페이지 나눔 점검, 읽기용 사본 동기화. 검증 기록: `docs/evidence/bk01_bk02_layout_review_2026-10-04.json`.
 
 - 2026-10-04 저장소 정리: 기획·정의 원본을 `docs/preliminary_v0.1/`로 단일화. 기획 MD의 상대 링크만 조정하며 내용 유지. 과거 검토 기록의 경로·해시는 당시 이력으로 보존. BK01~07 보유 최신 Word는 `basekit/`, 과거 흐름도는 `docs/archive/2026-10-01-basekit/`에 보관. BK03~07은 v0.2 Word로 후속 수정 필요.
+
+## v0.4 영향 경로·아키텍처 보완
+
+- 2026-10-05: 영향12개의 긍정·부정 및 직접·간접 경로, 위험12개의 구성요소·요구사항·실패 처리·시험 연결 보완.
+- HO-03을 비공개 제한 시연 세션 감사로 명확화. 초기 사용자 전건 사전 승인과 외부 운영 미승인 유지.
+- BK01 V1.4·BK02 V1.1·기획서·등록부·읽기용 연결표·매트릭스·흐름도 동기화. BK03~07 Word는 보유 최신 v0.2이며 후속 수정 필요.
+- 기존 시험16개·수용 목표·위험 연결 유지. 문서 정합성 검사는 실제 통제 시험 및 주최 측 승인과 별개.
+- 점검 기록: `docs/evidence/architecture_alignment_review_2026-10-05.json`.
+
+| 현재 파일 | SHA256 |
+|---|---|
+| docs/preliminary_v0.1/02_registry.json | b293478dc37cec8f834c33b850020b9302f2252bd56e06eadf77b42174f87cd6 |
+| docs/preliminary_v0.1/02_TRACEABILITY.md | 956577fd247e221aefe0423d4d93f1da9277b65e69e1434a80339055374bfc80 |
+| docs/preliminary_v0.1/basekit/BK01_Impact.docx | 30b910ef587e050b9e64b1c4ba5a4ba24bc864392317bb2501f1bcddeba1fff5 |
+| docs/preliminary_v0.1/basekit/BK02_Risk.docx | 67cf0dc46037299bec90f910a6d49b5439ae292c9d548502e9ce5d5c7c4d965b |
+| docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx | a81b1951e1db5e48ff84d5e7a77c2a211608b8846a1fabbb5f9438f3fa409329 |
+| docs/preliminary_v0.1/basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx | e482028352e00e60edef15b89b78562c5c968ca83482a8029a82a08d5d5e2052 |
+| docs/preliminary_v0.1/11_PIPELINE.md | 8680da04eae853d52ed7df4d1d3c6db16cb1c2f6295770fe8732016a2532ac42 |
+| docs/preliminary_v0.1/11_PIPELINE.png | 4ffc72318afe093bd4cd99d302c55e6688f6b633749155e04a9d26884937ce80 |
+| docs/preliminary_v0.1/11_PIPELINE.svg | 8b7ef4a0887169d44fd9f35cd73af01fa8b6bfc49a766c385bc57f226407f27b |
