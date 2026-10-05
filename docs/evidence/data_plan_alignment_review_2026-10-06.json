@@ -1,0 +1,129 @@
+{
+  "date": "2026-10-06",
+  "scope": "팀원 데이터 분석·개선안 및 팀장 확인에 따른 기획서·BK03~07 내용 정합성 보완. 문서 QA이며 서비스 시험 아님.",
+  "baseline": "이번 수정 직전 문장·표현 교정본. BK01·BK02 및 기존 양식 유지.",
+  "sources": [
+    {
+      "path": "informations/team_reviews/2026-10-05_AIHub_Webis_투자뉴스_기획관점_분석.docx",
+      "sha256": "e3499a0d6a1530991673b374afa7534b80d2385139944d78d9f901f109b6e072"
+    },
+    {
+      "path": "informations/team_reviews/우리팀_BK문서_개선제안_2026-10-06.docx",
+      "sha256": "651896fd0fe414762c2c6f4871578e580aa6f6311e7c92db9a8138500333e229"
+    }
+  ],
+  "policy_authority": "2026-10-06 팀장 대화: 부족 영역의 추가 생성 및 수집 조건부 허용. 10월3일 안내 원문 직접 열람과 구분.",
+  "artifacts": [
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
+      "before_sha256": "ec0bd480a7141b98e0c44c8d4f361c8c793e7edd2667717bf60987f099a51553",
+      "sha256": "db124b7daf8bd13bd9141aa9f557370bcbf15dcf98b632f0457d3036c16bb0ac",
+      "non_document_parts_unchanged": true,
+      "format_structure_preserved": true,
+      "new_content_rows_using_existing_style": [
+        "V1.1"
+      ]
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
+      "before_sha256": "3a64608fcdfc878b25a00c225dd620979ce71312d1cc62d7a925b04b4a493d12",
+      "sha256": "ceed96c9c178ffe3c61a947ba68ecb358eb3e734163d59edd9ad80bec2e90fc8",
+      "non_document_parts_unchanged": true,
+      "format_structure_preserved": true,
+      "new_content_rows_using_existing_style": [
+        "V1.1",
+        "REF-05"
+      ]
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
+      "before_sha256": "20312b3a7df445d6036c0c61cdb25a06eadd13bc93829036e558d8deb6fcf695",
+      "sha256": "9b722de720734e0f4ac17b7389ad3e0ccb542d6b1b7dbcddf1b309093734d277",
+      "non_document_parts_unchanged": true,
+      "format_structure_preserved": true,
+      "new_content_rows_using_existing_style": [
+        "V1.1"
+      ]
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
+      "before_sha256": "a3d188fb908ca514b6187216ebbc2c098820befce3041b798b2ba06e9f1c62ce",
+      "sha256": "5b01bd7a19b34b190be2eec68bbfa8836076e6290961f96365d3f3618d24e657",
+      "non_document_parts_unchanged": true,
+      "format_structure_preserved": true,
+      "new_content_rows_using_existing_style": [
+        "V1.1"
+      ]
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
+      "before_sha256": "5cd08e1f6e96116d20760f61560bce8f4a06ef2ba719219db3a47cc6d213e0a3",
+      "sha256": "0404f2a81a5718a27799c55b9f153959afa0b7a509250a4fae7989b103e9196b",
+      "non_document_parts_unchanged": true,
+      "format_structure_preserved": true,
+      "new_content_rows_using_existing_style": [
+        "V1.1"
+      ]
+    },
+    {
+      "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+      "before_sha256": "895ce600017e79d524b201001492e7d4d1d903ea1e507b80a1912cfc882e1c26",
+      "sha256": "67128664a12822ec2bad7f58558db6b609a92acf6b9c5e297332aa97a90e9071",
+      "non_document_parts_unchanged": true,
+      "format_structure_preserved": true,
+      "new_content_rows_using_existing_style": []
+    }
+  ],
+  "changes": [
+    "추가 생성·수집의 필요성·방법·시험 목적·제공 자료 연결·용도별 권리 기록",
+    "데이터·감독·운영 위험 ID 정정",
+    "P1/P2 추출·정답 제거·후반 문맥 보존",
+    "원천 라벨·프로젝트 판정·공개 승인 분리",
+    "원문/가공 및 동일 기사 게시물 그룹 분할·노출 이력",
+    "오프라인 식별자와 실제 기사 시각·버전 구분",
+    "제목 목록·소개 목록·상세 화면의 동일 문맥 검사",
+    "입력 부족 시험 수용과 공개 보류의 구분",
+    "목록 선택·주장 확인 후 상세 근거·조건 확인하는 사용자 시험 순서"
+  ],
+  "verification": {
+    "plan_markdown_word_content": "pass",
+    "format_structure": "pass; original XML structure equal after excluding edited text and cloned content rows; styles, properties, headers, footers, relationships unchanged",
+    "rendered_pages": 237,
+    "rendered_documents": {
+      "BK03_Transparency": {
+        "pages": 30,
+        "empty_text_pages": []
+      },
+      "BK04_Data": {
+        "pages": 35,
+        "empty_text_pages": []
+      },
+      "BK05_Model": {
+        "pages": 38,
+        "empty_text_pages": []
+      },
+      "BK06_Human_Oversight": {
+        "pages": 52,
+        "empty_text_pages": []
+      },
+      "BK07_Operation_Monitoring": {
+        "pages": 55,
+        "empty_text_pages": []
+      },
+      "INVESTMENT_NEWS_SERVICE_PLAN": {
+        "pages": 27,
+        "empty_text_pages": []
+      }
+    },
+    "visual_review": "전체 페이지 축소판 배치 확인 및 변경된 주요 표·본문 개별 페이지 확대 확인. 관찰 범위에서 잘림·겹침 미발견. 전체 페이지 원배율 전수 검토와 구분.",
+    "empty_text_pages": [],
+    "traceability": "영향12·위험12·통제13·시험16 및 기존 연결 구조 유지. TEST-03-01·04-01·07-01 방법/수용 문구와 상세 실행 조건 보완."
+  },
+  "evidence_boundary": [
+    "팀원 수치는 보고서에 기재된 관측치. 이 작업에서 원자료 재집계 미실행.",
+    "자료 집계는 모델 성능·공개 안전성·사용자 편익 시험 통과의 증거가 아님.",
+    "현재 16개 서비스 시험 미실행 유지, Part B/C 결과 미작성.",
+    "추가 데이터 이용은 포괄적 외부 데이터/API 승인 또는 저작권 허락을 의미하지 않음.",
+    "공식 연결 규칙 승인·운영 승인·외부 공개 수행 없음."
+  ]
+}

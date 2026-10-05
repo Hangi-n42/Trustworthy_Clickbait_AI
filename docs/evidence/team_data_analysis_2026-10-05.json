@@ -1,0 +1,71 @@
+{
+  "record_kind": "Teammate-reported corpus audit; not independently rerun or service-test evidence",
+  "report_date": "2026-10-05",
+  "review_date": "2026-10-06",
+  "sources": [
+    {
+      "path": "informations/team_reviews/2026-10-05_AIHub_Webis_투자뉴스_기획관점_분석.docx",
+      "sha256": "e3499a0d6a1530991673b374afa7534b80d2385139944d78d9f901f109b6e072"
+    },
+    {
+      "path": "informations/team_reviews/우리팀_BK문서_개선제안_2026-10-06.docx",
+      "sha256": "651896fd0fe414762c2c6f4871578e580aa6f6311e7c92db9a8138500333e229"
+    }
+  ],
+  "aihub": {
+    "records": 660085,
+    "training": 586741,
+    "validation": 73344,
+    "p1": 327900,
+    "p2": 332185,
+    "economics_records": 93540,
+    "title_keyword_candidates": 19563,
+    "validation_overlap_original_body": 23950,
+    "validation_overlap_actual_input": 22017,
+    "validation_overlap_actual_input_percent": 30.02,
+    "p1_reference_y_records": 45118,
+    "p2_clickbait_tail_n_records": 168669
+  },
+  "webis": {
+    "pairs": 19538,
+    "binary_unanimous": 6822,
+    "binary_3_to_2": 5375,
+    "mean_threshold_class_disagreement": 847,
+    "post_title_different": 14605,
+    "nonempty_post": 19484,
+    "media_reference_present": 10306,
+    "wide_topic_candidates": 2330
+  },
+  "limitations": [
+    "Counts describe report scope, not unique source articles or suitable investment cases.",
+    "Original URLs, article publication/revision time and live version not established by these fields.",
+    "Reported code, aggregate output and group maps require resolvable locations before reproducibility is claimed.",
+    "No rerun, model call, semantic relabeling or user test in this review.",
+    "Official source totals and analyzed distribution are different scopes."
+  ],
+  "follow_up": {
+    "owner": "이민건",
+    "before": "자료 동결 전",
+    "required": [
+      "원본 배포본 해시·분석 코드·설정·집계 출력 위치",
+      "P1/P2 추출 대조·정답 제거·후반 보존",
+      "정확/유사 그룹 및 A~H 노출 이력",
+      "88그룹 선정·독립 참조·권리별 수용"
+    ],
+    "service_tests": "TEST-04-01 and TEST-04-02 remain unexecuted"
+  },
+  "additional_data_policy": {
+    "status": "팀장 확인 2026-10-06",
+    "rule": "제공 자료를 기본으로 부족 영역의 추가 생성·수집 조건부 허용",
+    "required": [
+      "필요성",
+      "생성·수집 방법",
+      "시험 목적",
+      "제공 자료 및 서비스와의 연결",
+      "용도별 이용 권리"
+    ],
+    "organizer_precheck": "권장",
+    "limit": "외부 API·별도 Webis 자료의 포괄적 허용 또는 권리 승인 아님",
+    "primary_notice": "팀원 문서에서 10월3일 안내 인용. 원문 직접 열람 미확인, 팀장 확인과 구분"
+  }
+}
