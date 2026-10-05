@@ -1,0 +1,137 @@
+{
+  "date": "2026-10-06",
+  "scope": "기획서·BK01~07 문서 정합성·문장·용어 수정. 서비스 구현·성능·운영 검증 제외.",
+  "basis": "이번 작업 직전 파일과 비교. 기존 사용자 수정 유지. 원본 양식 디렉터리 수정 없음.",
+  "corrections": [
+    "일반 입력 결함과 사전 지정한 입력 부족 통제 시험의 수용 기준 분리",
+    "고정 데이터 시험의 내부 식별 정보와 실제 연동의 기사 시각·버전 정보 구분",
+    "공개 기본 4상태×3단계와 세부 10상태·화면 시험 범위 연결",
+    "초기 사용자 사전 승인과 비공개 시연 승인 범위 구분",
+    "적체에 따른 신규 공개 보류와 상태 조회 실패·만료에 따른 기존 표시 숨김 구분",
+    "참가자 간 B/C 배정, 동일 기사 재노출 금지 및 근거 확인 시간·유효 쌍 기준 명시",
+    "현재 버전 참조·용어·명사형 문체 정리. 기존 목표 수치와 승인권 유지"
+  ],
+  "artifacts": [
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
+      "before_sha256": "30b910ef587e050b9e64b1c4ba5a4ba24bc864392317bb2501f1bcddeba1fff5",
+      "sha256": "2bfac20b9eaed1d23b0c05144b5bf05740e9f0751589d9dd2379d957d561ef68",
+      "pages": 58,
+      "changed_package_parts": [
+        "word/document.xml"
+      ],
+      "text_normalized_xml_structure_equal": true,
+      "fonts_styles_tables_headers_footers_margins_preserved": true,
+      "render_matches_current_hash": true
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
+      "before_sha256": "67cf0dc46037299bec90f910a6d49b5439ae292c9d548502e9ce5d5c7c4d965b",
+      "sha256": "89a8336ba874d2f378cd48b7bd5993478894efaff9f2ced61f4c688fdc7ce674",
+      "pages": 58,
+      "changed_package_parts": [
+        "word/document.xml"
+      ],
+      "text_normalized_xml_structure_equal": true,
+      "fonts_styles_tables_headers_footers_margins_preserved": true,
+      "render_matches_current_hash": true
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
+      "before_sha256": "db124b7daf8bd13bd9141aa9f557370bcbf15dcf98b632f0457d3036c16bb0ac",
+      "sha256": "42175244797f1cc7a4aeb98aa68e016ad12fd3e8a0c737d173b5b4ac22a01d5b",
+      "pages": 30,
+      "changed_package_parts": [
+        "word/document.xml"
+      ],
+      "text_normalized_xml_structure_equal": true,
+      "fonts_styles_tables_headers_footers_margins_preserved": true,
+      "render_matches_current_hash": true
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
+      "before_sha256": "ceed96c9c178ffe3c61a947ba68ecb358eb3e734163d59edd9ad80bec2e90fc8",
+      "sha256": "ebe781de281fce74ac859574817a88a129d930acc513301a04ef4c611c39b400",
+      "pages": 36,
+      "changed_package_parts": [
+        "word/document.xml"
+      ],
+      "text_normalized_xml_structure_equal": true,
+      "fonts_styles_tables_headers_footers_margins_preserved": true,
+      "render_matches_current_hash": true
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
+      "before_sha256": "9b722de720734e0f4ac17b7389ad3e0ccb542d6b1b7dbcddf1b309093734d277",
+      "sha256": "fa19999d388c1c3a3d5aca852b448db2b5fba42841d2fcca1778d5e8546b9681",
+      "pages": 39,
+      "changed_package_parts": [
+        "word/document.xml"
+      ],
+      "text_normalized_xml_structure_equal": true,
+      "fonts_styles_tables_headers_footers_margins_preserved": true,
+      "render_matches_current_hash": true
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
+      "before_sha256": "5b01bd7a19b34b190be2eec68bbfa8836076e6290961f96365d3f3618d24e657",
+      "sha256": "9417044c8a655d404e7896fb215ee675c35900445f05f9e9fe0b875c3361ee9c",
+      "pages": 53,
+      "changed_package_parts": [
+        "word/document.xml"
+      ],
+      "text_normalized_xml_structure_equal": true,
+      "fonts_styles_tables_headers_footers_margins_preserved": true,
+      "render_matches_current_hash": true
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
+      "before_sha256": "0404f2a81a5718a27799c55b9f153959afa0b7a509250a4fae7989b103e9196b",
+      "sha256": "eb9714772374dfb13529a9f3e3137f29c25c828b42afe817ba19b128573dc037",
+      "pages": 55,
+      "changed_package_parts": [
+        "word/document.xml"
+      ],
+      "text_normalized_xml_structure_equal": true,
+      "fonts_styles_tables_headers_footers_margins_preserved": true,
+      "render_matches_current_hash": true
+    },
+    {
+      "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+      "before_sha256": "67128664a12822ec2bad7f58558db6b609a92acf6b9c5e297332aa97a90e9071",
+      "sha256": "f5b17b626b5bd2b72a6de7a77fc5007f178c46dcab1718686fba128cb12a5eb3",
+      "pages": 28,
+      "changed_package_parts": [
+        "word/document.xml"
+      ],
+      "text_normalized_xml_structure_equal": true,
+      "fonts_styles_tables_headers_footers_margins_preserved": true,
+      "render_matches_current_hash": true
+    }
+  ],
+  "visual_review": {
+    "rendered_documents": 8,
+    "rendered_pages": 357,
+    "method": "전체 문서의 페이지 모음으로 배치 확인, 변경된 긴 표·요약의 선택 페이지를 확대 확인. 전체 페이지의 원본 배율 개별 검토는 미수행.",
+    "selected_final_native_pages": {
+      "BK01_Impact.docx": [
+        47,
+        48
+      ],
+      "BK03_Transparency.docx": [
+        11,
+        18
+      ],
+      "BK07_Operation_Monitoring.docx": [
+        17
+      ]
+    },
+    "observed": "확인한 수정 표·요약의 잘림·겹침 없음. 내용 길이에 따른 페이지 수 변동, 서식 변경 없음."
+  },
+  "service_tests": {
+    "planned": 16,
+    "executed": 0,
+    "claim": "문서 검사 결과를 서비스 성능·편익·안전 증빙으로 사용 금지"
+  },
+  "remaining": "실제 평가자료·권리·실행 명세 동결과 본선 시험·결과 수집은 기존 계획대로 별도 수행. 외부 자동 공개 미승인."
+}

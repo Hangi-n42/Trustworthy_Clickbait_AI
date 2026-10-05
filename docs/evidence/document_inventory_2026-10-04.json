@@ -1,30 +1,30 @@
 {
-  "date": "2026-10-05",
-  "scope": "현재 공유본 해시와 검토 기록 연결. 2026-10-05 기획·BK01·BK02·매트릭스·흐름도 보완, BK03~07은 기존 검토 이력 유지. 서비스 시험 아님.",
+  "date": "2026-10-06",
+  "scope": "현재 공유본 해시와 검토 기록 연결. 기획서·BK01~07 정합성·용어 수정 및 기존 양식 보존 확인. 서비스 시험 아님.",
   "artifacts": [
     {
       "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
       "kind": "basekit",
-      "sha256": "30b910ef587e050b9e64b1c4ba5a4ba24bc864392317bb2501f1bcddeba1fff5",
-      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
+      "sha256": "2bfac20b9eaed1d23b0c05144b5bf05740e9f0751589d9dd2379d957d561ef68",
+      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
       "pages": 58,
-      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
+      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8"
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
       "kind": "basekit",
-      "sha256": "67cf0dc46037299bec90f910a6d49b5439ae292c9d548502e9ce5d5c7c4d965b",
-      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
+      "sha256": "89a8336ba874d2f378cd48b7bd5993478894efaff9f2ced61f4c688fdc7ce674",
+      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
       "pages": 58,
-      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
+      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8"
     },
     {
       "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
       "kind": "plan",
-      "sha256": "a81b1951e1db5e48ff84d5e7a77c2a211608b8846a1fabbb5f9438f3fa409329",
-      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
-      "pages": 27,
-      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
+      "sha256": "f5b17b626b5bd2b72a6de7a77fc5007f178c46dcab1718686fba128cb12a5eb3",
+      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
+      "pages": 28,
+      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8"
     },
     {
       "path": "docs/preliminary_v0.1/basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
@@ -36,47 +36,47 @@
     {
       "path": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
       "kind": "basekit",
-      "sha256": "5d2de69d1fa6c19f21fe4942d4df42578fc021d732d872baa8fb3047090e800a",
-      "evidence": "docs/evidence/basekit_visual_review_2026-10-01.json",
-      "evidence_sha256": "c20b22da288d1bf6cfd071253e207c32723e0caf60f0e40edc43b40b67245220",
-      "pages": 6,
-      "status": "현재 보유한 최신 Word v0.2. 후속 수정의 출발본이며 최신 정책 반영·공식 양식 전환 필요."
+      "sha256": "42175244797f1cc7a4aeb98aa68e016ad12fd3e8a0c737d173b5b4ac22a01d5b",
+      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
+      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8",
+      "pages": 30,
+      "status": "V1.1 공식 양식 예선 계획서. 팀원 데이터 분석·조건부 보완 정책 반영. Part B/C 실제 결과 미작성."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
       "kind": "basekit",
-      "sha256": "6184f006539d3d204f001211d50c73f07f140c854d990ba9a3596c53b37697e8",
-      "evidence": "docs/evidence/basekit_visual_review_2026-10-01.json",
-      "evidence_sha256": "c20b22da288d1bf6cfd071253e207c32723e0caf60f0e40edc43b40b67245220",
-      "pages": 5,
-      "status": "현재 보유한 최신 Word v0.2. 후속 수정의 출발본이며 최신 정책 반영·공식 양식 전환 필요."
+      "sha256": "ebe781de281fce74ac859574817a88a129d930acc513301a04ef4c611c39b400",
+      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
+      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8",
+      "pages": 36,
+      "status": "V1.1 공식 양식 예선 계획서. 팀원 데이터 분석·조건부 보완 정책 반영. Part B/C 실제 결과 미작성."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
       "kind": "basekit",
-      "sha256": "a73900195e8b07d06ecd82a49511a499d68040da35743c834b444ea059574ddc",
-      "evidence": "docs/evidence/basekit_visual_review_2026-10-01.json",
-      "evidence_sha256": "c20b22da288d1bf6cfd071253e207c32723e0caf60f0e40edc43b40b67245220",
-      "pages": 6,
-      "status": "현재 보유한 최신 Word v0.2. 후속 수정의 출발본이며 최신 정책 반영·공식 양식 전환 필요."
+      "sha256": "fa19999d388c1c3a3d5aca852b448db2b5fba42841d2fcca1778d5e8546b9681",
+      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
+      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8",
+      "pages": 39,
+      "status": "V1.1 공식 양식 예선 계획서. 팀원 데이터 분석·조건부 보완 정책 반영. Part B/C 실제 결과 미작성."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
       "kind": "basekit",
-      "sha256": "9c1630319cc1c25ae0be3c91a00107019c40b68e11c77e2e21d5a7df52f37cd0",
-      "evidence": "docs/evidence/basekit_visual_review_2026-10-01.json",
-      "evidence_sha256": "c20b22da288d1bf6cfd071253e207c32723e0caf60f0e40edc43b40b67245220",
-      "pages": 6,
-      "status": "현재 보유한 최신 Word v0.2. 후속 수정의 출발본이며 최신 정책 반영·공식 양식 전환 필요."
+      "sha256": "9417044c8a655d404e7896fb215ee675c35900445f05f9e9fe0b875c3361ee9c",
+      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
+      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8",
+      "pages": 53,
+      "status": "V1.1 공식 양식 예선 계획서. 팀원 데이터 분석·조건부 보완 정책 반영. Part B/C 실제 결과 미작성."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
       "kind": "basekit",
-      "sha256": "8abf0f512b487cdb497248dbc0356ab98bc6b01140d03daf42451e5056d322b4",
-      "evidence": "docs/evidence/basekit_visual_review_2026-10-01.json",
-      "evidence_sha256": "c20b22da288d1bf6cfd071253e207c32723e0caf60f0e40edc43b40b67245220",
-      "pages": 6,
-      "status": "현재 보유한 최신 Word v0.2. 후속 수정의 출발본이며 최신 정책 반영·공식 양식 전환 필요."
+      "sha256": "eb9714772374dfb13529a9f3e3137f29c25c828b42afe817ba19b128573dc037",
+      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
+      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8",
+      "pages": 55,
+      "status": "V1.1 공식 양식 예선 계획서. 팀원 데이터 분석·조건부 보완 정책 반영. Part B/C 실제 결과 미작성."
     },
     {
       "path": "docs/preliminary_v0.1/11_PIPELINE.png",
