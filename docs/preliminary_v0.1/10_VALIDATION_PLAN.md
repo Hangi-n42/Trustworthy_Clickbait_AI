@@ -229,3 +229,10 @@
 - 정정은 요청·기술 처리·화면 반영을 구분함. 고의 삽입 오류는 통제 시험이며 실제 오류율이 아님. 수정에 사용한 사례의 재통과는 별도 자료 성능과 구분함.
 - [NCCIH Pilot Studies Common Uses and Misuses](https://www.nccih.nih.gov/grants/pilot-studies-common-uses-and-misuses): 보건 연구 방법론의 소규모 시험과 효과 확증 구분을 참고함. 우리 뉴스 서비스의 표본·합격선을 제시하는 근거는 아님.
 - [NIST Exact Binomial Confidence Limits](https://itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbici.htm): 이항 비율의 정확 구간 계산 방법을 참고함. 위험 수용 한도를 정하는 근거는 아님.
+
+## 아키텍처 연결 증빙 수집 보완 2026-10-05
+
+- 시험 표본·성공 기준·역할은 기존 계획 유지. 각 시험 기록에 C1~C8 통제 실행 위치와 공개 차단·철회·화면 반영 결과 추가.
+- 위험별 요구사항·실패 경로는 [초기 아키텍처](11_PIPELINE.md) §5, 예정 EVD는 [중앙 연결표](02_TRACEABILITY.md) §7 참조.
+- 인용 검사 실패·승인 누락·상태 불명·범위 중지에서 C6으로 분석이 누출되지 않는지 확인. 사용자 목록·펼침·상세와 비공개 시연의 전송 경로 분리 확인.
+- 설계 정합성 점검과 본선의 실제 통제 시험을 구분. 현재 16개 서비스 시험 미실행, 외부 자동 운영 미승인.

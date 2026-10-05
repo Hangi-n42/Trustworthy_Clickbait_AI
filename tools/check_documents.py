@@ -73,6 +73,25 @@ def check(root, require_local):
     require(all(t['status'] == '미실행' and t['result'] is None for t in groups['tests'].values()),
             'This version records planned tests only; review evidence and update QA when tests are executed.')
 
+    components = {c['id'] for c in registry['architecture']['components']}
+    require(len(components) == len(registry['architecture']['components']), 'Duplicate architecture IDs')
+    for impact in groups['impacts'].values():
+        require(all(impact.get(k) for k in ('direction', 'direct_path', 'indirect_path', 'use_scene')),
+                f'Missing impact path: {impact["id"]}')
+    for control in groups['controls'].values():
+        require(bool(control.get('components')) and set(control['components']) <= components,
+                f'Unknown architecture component: {control["id"]}')
+    for risk in groups['risks'].values():
+        require(bool(risk.get('components')) and set(risk['components']) <= components,
+                f'Unknown architecture component: {risk["id"]}')
+        require(risk.get('requirement') and risk.get('architecture_failure'),
+                f'Missing requirement or failure response: {risk["id"]}')
+        for control_id in risk['controls']:
+            require(set(risk['components']) & set(groups['controls'][control_id]['components']),
+                    f'Control location missing: {risk["id"]} → {control_id}')
+    for suffix in ('md', 'png', 'svg'):
+        require((package / f'11_PIPELINE.{suffix}').is_file(), f'Missing current pipeline: {suffix}')
+
     # Current registry supersedes historical source hashes at explicitly revised paths.
     historical = json.loads((evidence / 'local_source_manifest.json').read_text())['files']
     sources = {s['path']: s for s in historical}
@@ -129,7 +148,8 @@ def check(root, require_local):
                 source_files_checked=len(checked), local_sources='complete' if not missing else 'incomplete',
                 missing_local_sources=sorted(missing), nonportable_reference_links=len(local_refs),
                 visual_review='current Word hashes match retained review records; no new visual review',
-                pipeline='historical image archived; current submission diagram still needs revision',
+                architecture_components=len(components),
+                pipeline='current design and images present; risk/control locations linked; implementation unverified',
                 service_tests='all unexecuted; this is document QA only')
 
 
