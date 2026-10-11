@@ -1,6 +1,8 @@
 # 출처와 기준 파일
 
-기준일 2026-10-05. 아래 해시는 현재 계획의 근거 파일을 고정하기 위한 기록이며 서비스 검증 증빙이 아님.
+현재 기준일 2026-10-11. 현재 파일 해시는 ../evidence/document_inventory_2026-10-04.json 참조. 아래 날짜별 해시·상태는 당시 이력이며 최신 제출본으로 전용 금지. 서비스 검증 증빙과 구분.
+
+## 작성·수정 당시 출처 이력
 
 | 파일 | SHA256 |
 |---|---|
@@ -18,7 +20,7 @@
 | docs/evidence/finance_scope_audit_2026-09-20.json | e1e71b12cb71009e35ccfb00d3803e8221496d5a04b1ceffc71e0cbee62acb8d |
 | docs/preliminary_v0.1/CLICKBAIT_DEFINITION_AND_CRITERIA.md | 016c77891c59c4c9d28e231226779be6eed4ab6d47667196fd2fcad62146c5fa |
 
-- 위 `Basekit v1.1/` 경로·해시는 작성에 사용한 과거 로컬 원본의 이력. 현재 공유본은 아래 v0.4 표 및 문서 목록 기준.
+- 위 `Basekit v1.1/` 경로·해시는 작성에 사용한 과거 로컬 원본의 이력. 현재 공유본은 문서 목록 기준. 아래 v0.4 표는 10월5일 당시 이력.
 
 ## 적용 위치
 
@@ -50,8 +52,8 @@
 
 - BK02 V1.0은 계획 v0.3의 위험12개·상세7개·지표11개를 공식 양식에 구체화한 작성본임. 위험·시험 정책은 유지함. 문서 검사 기록은 `docs/evidence/bk02_document_review_2026-10-04.json`임.
 
-- 2026-10-04 BK01·BK02 문체 정리: 불필요한 임·함 종결을 명사형으로 정리. 기존 서식·정책·수치·식별자 유지. 현재 파일 해시와 읽기용 사본 동기화. 문체 점검 기록: `docs/evidence/bk01_bk02_nominal_style_review_2026-10-04.json`. 이전 문서 점검 기록은 수정 전 파일에 대한 이력으로 보존.
-- 2026-10-04 페르소나 기반 편집: BK01 25개·BK02 34개 문단의 반복·불명확한 수식·승인 범위·시험 상태 표현 정리. 확정 정책·평가 목표·양식 유지. 현재 파일 검증 기록: `docs/evidence/bk01_bk02_editorial_review_2026-10-04.json`.
+- 2026-10-04 BK01·BK02 문체 정리: 불필요한 임·함 종결을 명사형으로 정리. 기존 서식·정책·수치·식별자 유지. 당시 파일 해시와 읽기용 사본 동기화. 문체 점검 기록: `docs/evidence/bk01_bk02_nominal_style_review_2026-10-04.json`. 이전 문서 점검 기록은 수정 전 파일에 대한 이력으로 보존.
+- 2026-10-04 페르소나 기반 편집: BK01 25개·BK02 34개 문단의 반복·불명확한 수식·승인 범위·시험 상태 표현 정리. 확정 정책·평가 목표·양식 유지. 당시 파일 검증 기록: `docs/evidence/bk01_bk02_editorial_review_2026-10-04.json`.
 - 2026-10-04 안내 문구·페이지 배치 정리: BK01/BK02의 작성 지시문 제거, 실질 내용 및 기존 글꼴·표 너비·색상 보존. 제목·설명·표 연결과 페이지 나눔 점검, 읽기용 사본 동기화. 검증 기록: `docs/evidence/bk01_bk02_layout_review_2026-10-04.json`.
 
 - 2026-10-04 저장소 정리: 기획·정의 원본을 `docs/preliminary_v0.1/`로 단일화. 기획 MD의 상대 링크만 조정하며 내용 유지. 과거 검토 기록의 경로·해시는 당시 이력으로 보존. BK01~07 보유 최신 Word는 `basekit/`, 과거 흐름도는 `docs/archive/2026-10-01-basekit/`에 보관. BK03~07은 v0.2 Word로 후속 수정 필요.
@@ -64,7 +66,7 @@
 - 기존 시험16개·수용 목표·위험 연결 유지. 문서 정합성 검사는 실제 통제 시험 및 주최 측 승인과 별개.
 - 점검 기록: `docs/evidence/architecture_alignment_review_2026-10-05.json`.
 
-| 현재 파일 | SHA256 |
+| 당시 파일 | SHA256 |
 |---|---|
 | docs/preliminary_v0.1/02_registry.json | b293478dc37cec8f834c33b850020b9302f2252bd56e06eadf77b42174f87cd6 |
 | docs/preliminary_v0.1/02_TRACEABILITY.md | 956577fd247e221aefe0423d4d93f1da9277b65e69e1434a80339055374bfc80 |
@@ -79,12 +81,12 @@
 ## BK03~07 공식 예선 계획서 · 2026-10-06
 
 - BK03~07 V1.0: 중앙 v0.4 및 최신 기획·BK01·BK02 기준. 통제13개의 영역별 계획·시험·예정 증빙 상세화.
-- 이전 BK03~07 v0.2 해시는 과거 이력. 아래 해시가 현재 공유본 기준.
+- 이전 BK03~07 v0.2 해시는 과거 이력. 아래 해시는 해당 작업 당시 공유본 기준.
 - 양식·표·글꼴·여백 보존, 명사형 개조식 적용. Part B/C 실제 결과 미작성.
 - 작성 당시 검토 기록: `docs/evidence/bk03_07_preliminary_review_2026-10-06.json`.
-- 최신 문장·안내문·배치 검토: `docs/evidence/bk03_07_editorial_layout_review_2026-10-06.json`. 아래 해시는 교정 후 현재본. 실제 서비스 시험 및 공식 연결 규칙 승인과 구분.
+- 최신 문장·안내문·배치 검토: `docs/evidence/bk03_07_editorial_layout_review_2026-10-06.json`. 아래 해시는 해당 교정 직후 파일. 실제 서비스 시험 및 공식 연결 규칙 승인과 구분.
 
-| 현재 파일 | SHA256 |
+| 당시 파일 | SHA256 |
 |---|---|
 | docs/preliminary_v0.1/basekit/BK03_Transparency.docx | ec0bd480a7141b98e0c44c8d4f361c8c793e7edd2667717bf60987f099a51553 |
 | docs/preliminary_v0.1/basekit/BK04_Data.docx | 3a64608fcdfc878b25a00c225dd620979ce71312d1cc62d7a925b04b4a493d12 |
@@ -96,11 +98,11 @@
 ## 서비스 기획서 문장 교정 · 2026-10-06
 
 - 조건·권한 명확화, BK03~07 작성 상태 갱신, 중복 축약 및 문장 교정. 정책·수치·판정 기준 유지.
-- 10월 5일 기획서 해시는 당시 이력. 아래 해시가 현재 기획서 기준.
+- 10월 5일 기획서 해시는 당시 이력. 아래 해시는 해당 작업 당시 기획서 기준.
 - Word 27쪽 검토, 기존 서식·링크 보존 및 MD 동기화 확인. 실제 서비스 시험 미실행.
 - 검토 기록: `docs/evidence/service_plan_editorial_review_2026-10-06.json`.
 
-| 현재 파일 | SHA256 |
+| 당시 파일 | SHA256 |
 |---|---|
 | docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md | 6888ad1d29099511831e4402545b4ea1ef9077d7d1b584dac6672b77ec9f755b |
 | docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx | 895ce600017e79d524b201001492e7d4d1d903ea1e507b80a1912cfc882e1c26 |
@@ -108,7 +110,7 @@
 
 ## 팀원 데이터 분석·조건부 보완 정책 반영 · 2026-10-06
 
-- 앞선 절의 해시는 각 작업 당시 이력. 아래 해시와 문서 목록이 이번 수정 후 현재본 기준.
+- 앞선 절의 해시는 각 작업 당시 이력. 아래 해시는 해당 수정 직후 파일. 현재본은 문서 목록 기준.
 - 팀원 분석·개선안 전체를 계획 근거로 사용. 원자료 재집계·모델 시험·사용자 시험은 미실행.
 - 부족 영역의 추가 생성·수집 조건부 허용: 팀장 2026-10-06 대화 확인. 필요성·방법·시험 목적·제공 자료와의 연결·용도별 권리 기록. 주최 측 사전 문의 권장.
 - 10월 3일 안내는 팀원 문서에서 인용. 해당 원문 직접 열람과 팀장 확인을 구분. 외부 API·별도 Webis 자료·권리의 포괄적 승인으로 해석 금지.
@@ -119,7 +121,7 @@
 - 수치·원본 해시: `docs/evidence/team_data_analysis_2026-10-05.json`.
 - 문서 검토: `docs/evidence/data_plan_alignment_review_2026-10-06.json`. 모델·사용자·운영 시험 통과 및 주최 측 승인과 구분.
 
-| 자료·현재 파일 | SHA256 |
+| 당시 자료·파일 | SHA256 |
 |---|---|
 | informations/team_reviews/2026-10-05_AIHub_Webis_투자뉴스_기획관점_분석.docx | e3499a0d6a1530991673b374afa7534b80d2385139944d78d9f901f109b6e072 |
 | informations/team_reviews/우리팀_BK문서_개선제안_2026-10-06.docx | 651896fd0fe414762c2c6f4871578e580aa6f6311e7c92db9a8138500333e229 |
@@ -136,3 +138,10 @@
 | docs/preliminary_v0.1/10_VALIDATION_PLAN.md | 05d8a2e0a705a72d4d46ef18d81a67cc6f8733fa5a63f348e6afd54f1faf186c |
 | docs/preliminary_v0.1/11_PIPELINE.md | 82b30dff76cf9aa33194a4dbea4d249320b95c8b40aa3b97a44225843a4f57c2 |
 | docs/preliminary_v0.1/BASEKIT_AUTHORING_GUIDE.md | 5210cb0075508d3da350dfcff1f3745fef244d6deeab23d37d9850a19a3aafcf |
+
+## 최신 제출본 기준 · 2026-10-11
+
+- BK01 V1.4·BK02~07 V1.1 및 중앙 등록부 v0.4. RISK-04 대표 위험과 제출본 메타데이터 정리 반영.
+- 해당 패키지 점검 당시 기록: ../evidence/final_package_review_2026-10-11.json.
+- 최신 내용·파일 해시·후속 교정 범위: ../evidence/document_inventory_2026-10-04.json 및 ../evidence/basekit_persona_editorial_review_2026-10-11.json.
+- 기획·데이터 수치·과거 QA는 당시 출처·범위로 해석. 16개 서비스 시험의 실제 결과 미확보, 외부 자동 운영 미승인.

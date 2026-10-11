@@ -1,96 +1,102 @@
 {
-  "date": "2026-10-06",
-  "scope": "현재 공유본 해시와 검토 기록 연결. 기획서·BK01~07 정합성·용어 수정 및 기존 양식 보존 확인. 서비스 시험 아님.",
+  "date": "2026-10-11",
+  "scope": "최종 예선 문서 후속 문장 교정·출력·연결 내부 점검 및 현재 파일 해시. BK01~07·기획서8개 361쪽. 서비스 시험·제출 승인·접수와 별도.",
   "artifacts": [
     {
       "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
       "kind": "basekit",
-      "sha256": "2bfac20b9eaed1d23b0c05144b5bf05740e9f0751589d9dd2379d957d561ef68",
-      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
+      "sha256": "6c4901c74de762d2d387c7f9a2aec51eb1f866dc992e49769b66131d091a11f4",
+      "evidence": "docs/evidence/basekit_persona_editorial_review_2026-10-11.json",
       "pages": 58,
-      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8"
+      "evidence_sha256": "92794e786197d7ae0aafb4db9417882d0e68e4cf343bc8bca41af62f68888db6",
+      "status": "후속 문장 교정·서식 보존·페이지·중앙 연결 점검. 서비스 시험 미실행·외부 자동 운영 미승인."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
       "kind": "basekit",
-      "sha256": "89a8336ba874d2f378cd48b7bd5993478894efaff9f2ced61f4c688fdc7ce674",
-      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
-      "pages": 58,
-      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8"
+      "sha256": "b9d8351eb1fb7590e92795a7c1c15967929b92621b3c83661d0aa96d5e020d89",
+      "evidence": "docs/evidence/basekit_persona_editorial_review_2026-10-11.json",
+      "pages": 59,
+      "evidence_sha256": "92794e786197d7ae0aafb4db9417882d0e68e4cf343bc8bca41af62f68888db6",
+      "status": "후속 문장 교정·서식 보존·페이지·중앙 연결 점검. 서비스 시험 미실행·외부 자동 운영 미승인."
     },
     {
       "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
       "kind": "plan",
-      "sha256": "f5b17b626b5bd2b72a6de7a77fc5007f178c46dcab1718686fba128cb12a5eb3",
-      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
+      "sha256": "8a477ab322437367d4273780e67c85665c162ce49ce728d0a37263948c3911c2",
+      "evidence": "docs/evidence/basekit_persona_editorial_review_2026-10-11.json",
       "pages": 28,
-      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8"
+      "evidence_sha256": "92794e786197d7ae0aafb4db9417882d0e68e4cf343bc8bca41af62f68888db6",
+      "status": "후속 문장 교정·서식 보존·페이지·중앙 연결 점검. 서비스 시험 미실행·외부 자동 운영 미승인."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
       "kind": "matrix",
-      "sha256": "e482028352e00e60edef15b89b78562c5c968ca83482a8029a82a08d5d5e2052",
-      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
-      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
+      "sha256": "0b0087377122cd76c554fc9a06b862fcef7fe22b14d564c939b3ff2253d2524f",
+      "evidence": "docs/evidence/basekit_persona_editorial_review_2026-10-11.json",
+      "evidence_sha256": "92794e786197d7ae0aafb4db9417882d0e68e4cf343bc8bca41af62f68888db6",
+      "status": "후속 문장 교정·서식 보존·페이지·중앙 연결 점검. 서비스 시험 미실행·외부 자동 운영 미승인."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
       "kind": "basekit",
-      "sha256": "42175244797f1cc7a4aeb98aa68e016ad12fd3e8a0c737d173b5b4ac22a01d5b",
-      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
-      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8",
-      "pages": 30,
-      "status": "V1.1 공식 양식 예선 계획서. 팀원 데이터 분석·조건부 보완 정책 반영. Part B/C 실제 결과 미작성."
+      "sha256": "cca69150e2181bfd7faca033e5e7ebd791522428a2eaa2fc222408e205d207b5",
+      "evidence": "docs/evidence/basekit_persona_editorial_review_2026-10-11.json",
+      "evidence_sha256": "92794e786197d7ae0aafb4db9417882d0e68e4cf343bc8bca41af62f68888db6",
+      "pages": 31,
+      "status": "후속 문장 교정·서식 보존·페이지·중앙 연결 점검. 서비스 시험 미실행·외부 자동 운영 미승인."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
       "kind": "basekit",
-      "sha256": "ebe781de281fce74ac859574817a88a129d930acc513301a04ef4c611c39b400",
-      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
-      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8",
-      "pages": 36,
-      "status": "V1.1 공식 양식 예선 계획서. 팀원 데이터 분석·조건부 보완 정책 반영. Part B/C 실제 결과 미작성."
+      "sha256": "59f83e1b66014c2d07d2f2240ff9917d024f0110ecd232d5b4fdf85776ccea77",
+      "evidence": "docs/evidence/basekit_persona_editorial_review_2026-10-11.json",
+      "evidence_sha256": "92794e786197d7ae0aafb4db9417882d0e68e4cf343bc8bca41af62f68888db6",
+      "pages": 37,
+      "status": "후속 문장 교정·서식 보존·페이지·중앙 연결 점검. 서비스 시험 미실행·외부 자동 운영 미승인."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
       "kind": "basekit",
-      "sha256": "fa19999d388c1c3a3d5aca852b448db2b5fba42841d2fcca1778d5e8546b9681",
-      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
-      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8",
-      "pages": 39,
-      "status": "V1.1 공식 양식 예선 계획서. 팀원 데이터 분석·조건부 보완 정책 반영. Part B/C 실제 결과 미작성."
+      "sha256": "3e5cfa065854bb60091393a0fd7e70aedd7e50f48c49ca34d8d3ffb8d23a9207",
+      "evidence": "docs/evidence/basekit_persona_editorial_review_2026-10-11.json",
+      "evidence_sha256": "92794e786197d7ae0aafb4db9417882d0e68e4cf343bc8bca41af62f68888db6",
+      "pages": 40,
+      "status": "후속 문장 교정·서식 보존·페이지·중앙 연결 점검. 서비스 시험 미실행·외부 자동 운영 미승인."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
       "kind": "basekit",
-      "sha256": "9417044c8a655d404e7896fb215ee675c35900445f05f9e9fe0b875c3361ee9c",
-      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
-      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8",
+      "sha256": "db17b6450d101e1588282de4387f509814b3ea83f8a74fee5d03f23c150458a3",
+      "evidence": "docs/evidence/basekit_persona_editorial_review_2026-10-11.json",
+      "evidence_sha256": "92794e786197d7ae0aafb4db9417882d0e68e4cf343bc8bca41af62f68888db6",
       "pages": 53,
-      "status": "V1.1 공식 양식 예선 계획서. 팀원 데이터 분석·조건부 보완 정책 반영. Part B/C 실제 결과 미작성."
+      "status": "후속 문장 교정·서식 보존·페이지·중앙 연결 점검. 서비스 시험 미실행·외부 자동 운영 미승인."
     },
     {
       "path": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
       "kind": "basekit",
-      "sha256": "eb9714772374dfb13529a9f3e3137f29c25c828b42afe817ba19b128573dc037",
-      "evidence": "docs/evidence/plan_basekit_consistency_review_2026-10-06.json",
-      "evidence_sha256": "6752a8c5b14eaa3a0593832f73dcef7f5fa56a419da113ae24331733bf4e2da8",
+      "sha256": "682182bd12c6f00eaff3e89d210e24fd467293df70fa8bec4bfec5bde98cbcad",
+      "evidence": "docs/evidence/basekit_persona_editorial_review_2026-10-11.json",
+      "evidence_sha256": "92794e786197d7ae0aafb4db9417882d0e68e4cf343bc8bca41af62f68888db6",
       "pages": 55,
-      "status": "V1.1 공식 양식 예선 계획서. 팀원 데이터 분석·조건부 보완 정책 반영. Part B/C 실제 결과 미작성."
+      "status": "후속 문장 교정·서식 보존·페이지·중앙 연결 점검. 서비스 시험 미실행·외부 자동 운영 미승인."
     },
     {
       "path": "docs/preliminary_v0.1/11_PIPELINE.png",
       "kind": "diagram",
       "sha256": "4ffc72318afe093bd4cd99d302c55e6688f6b633749155e04a9d26884937ce80",
-      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
-      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
+      "evidence": "docs/evidence/final_package_review_2026-10-11.json",
+      "evidence_sha256": "3ce25cbb11521e2410d68a401027c0392ccedf116de238d5fead8950a902d379",
+      "status": "최종 내부 문서·출력·연결 검사. 서비스 시험 미실행·외부 자동 운영 미승인."
     },
     {
       "path": "docs/preliminary_v0.1/11_PIPELINE.svg",
       "kind": "diagram",
       "sha256": "8b7ef4a0887169d44fd9f35cd73af01fa8b6bfc49a766c385bc57f226407f27b",
-      "evidence": "docs/evidence/architecture_alignment_review_2026-10-05.json",
-      "evidence_sha256": "443f27f83a6c0fce3e933a92223a1310355de8d1ce8206696b6bc9c409d436e2"
+      "evidence": "docs/evidence/final_package_review_2026-10-11.json",
+      "evidence_sha256": "3ce25cbb11521e2410d68a401027c0392ccedf116de238d5fead8950a902d379",
+      "status": "최종 내부 문서·출력·연결 검사. 서비스 시험 미실행·외부 자동 운영 미승인."
     }
   ]
 }
