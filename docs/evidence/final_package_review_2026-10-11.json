@@ -1,0 +1,2515 @@
+{
+  "date": "2026-10-11",
+  "record_type": "예선 제출 패키지 문서·출력·수식 내부 점검 기록",
+  "change_id": "CHG-20261011-FINAL-01",
+  "page_pixel_hash_algorithm": "SHA256(image.mode.encode + str(image.size).encode + decoded image.tobytes)",
+  "scope": "기획서·BK01~07·중앙 연결·매트릭스·그림·지원 문서. 서비스 시험 또는 주최 측 승인 기록 아님.",
+  "cleanup": {
+    "current_location": "docs/preliminary_v0.1/ 및 basekit/",
+    "summary": [
+      "문서 날짜·개정 이력·현재 참조와 과거 출처 구분",
+      "RISK-04 및 FINAL 변경 ID 참조 동기화",
+      "초기 사용자 전건 사전 승인·비공개 자동 시연·외부 자동 운영 미승인 명확화",
+      "BK01·중앙 OPEN-05 조건부 부족 자료 생성·수집 정책 동기화",
+      "기획서 MD/Word 현재 검증 계획 링크 두 곳 v0.3→v0.4. 기존 v0.3 목표 이력 유지",
+      "매트릭스 C1~A8 오기→C1~C8, 메타데이터13셀 및 수식 캐시 재계산",
+      "BK03~05 긴 변경 이력을 기존 넓은 설명 셀로 이동, 기존 서식 보존",
+      "최신 점검 목록·README·출처 목록·현재 파일 해시와 과거 검사 기록 구분"
+    ],
+    "preserved": "등록된 영향·위험·통제·시험·등급·목표·역할·권한·구성요소·원본 양식. 기존 미커밋 작업 보존.",
+    "removed": "이번 작업에서 삭제 파일 없음. 기존 단일 관리 경로 유지.",
+    "backup_location_local_only": "/tmp/clue_final_20261011/backups"
+  },
+  "official_preliminary_scope": {
+    "deliverables": [
+      "BK01·BK02 작성본",
+      "BK03~07 계획서",
+      "별도 파이프라인 시각화"
+    ],
+    "word_files": 7,
+    "matrix": "내부 추적 자료. 예선의 별도 필수 제출물로 표시하지 않음.",
+    "basis": "로컬 대회 소개 수정본 p.10 및 대회 진행 안내의 예선 제출 범위. 실제 제출 창구 규격은 미확인."
+  },
+  "checklist": [
+    {
+      "id": "CHECK-01",
+      "criterion": "예선 산출물 구성",
+      "result": "BK01~07 Word 7개와 별도 PNG·SVG 존재. 공식 예선 범위와 대조 완료",
+      "source": "대회 소개 p.10, `README.md`",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-02",
+      "criterion": "최신본·과거본 구분",
+      "result": "최신본 단일 경로 유지. 현재 제출본 참조와 과거 해시·쪽수 이력 구분 완료",
+      "source": "`13_SOURCE_INDEX.md`, 문서 목록",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-03",
+      "criterion": "목적·대상·제외 범위",
+      "result": "개인 투자자의 기사 이해 지원. 광범위한 투자 환경 기사, 제목·소개 목록·펼침·상세 포함. 진위 인증·매매 추천·기사 차단·강등 제외 일치",
+      "source": "기획 §1~3, BK01·02 §1, 파이프라인",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-04",
+      "criterion": "영향받는 집단·영향 경로",
+      "result": "이용자·공유 수신자·기자/언론사·기사 당사자·운영/검토 인력 등과 긍정/부정·직접/간접 경로 등록 확인",
+      "source": "BK01 §2~4, IMPACT-01~12",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-05",
+      "criterion": "중요 영향 선정·사용 장면",
+      "result": "상세 영향 5개와 선정 근거·사용 장면 확인. 최소 3개 상세 검토 요건 충족",
+      "source": "BK01 §4, 중앙 영향 목록",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-06",
+      "criterion": "영향→위험→통제→시험→예정 증빙",
+      "result": "영향12·위험12·통제13·시험16, 직접 위험·시험 연결36개. ID·양방향 참조·관련 통제·담당 연결 확인",
+      "source": "등록부, 연결표, 매트릭스",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-07",
+      "criterion": "등급·수용·중지·재개",
+      "result": "예비 등급의 근거·한계와 담당·수용/중지/재개 조건 확인. 예선 계획과 실제 잔여 위험 수용·운영 승인 구분",
+      "source": "BK01 §4~5, BK02 §4~5",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-08",
+      "criterion": "신호·설명·근거·조건의 공개 단위",
+      "result": "목록의 짧은 이유와 전체 설명에 동일한 의미 보존·묶음 승인·보류·철회 적용. 미검출의 사실/투자 안전 인증 금지",
+      "source": "기획 §2~3, BK03, TLD-01~03",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-09",
+      "criterion": "RISK-04 대표 시나리오",
+      "result": "실제 인용 존재와 문맥 검사 분리. 부정·조건·주체·출처 등 확인 항목과 검사 실패→사람 검토→보류/철회→재시험·재개 연결",
+      "source": "연결표 §12, 검증 계획 §7, BK01~07",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-10",
+      "criterion": "인간 감독·권한 경계",
+      "result": "초기 사용자 전건 사전 승인, 비공개 제한 자동 시연, 향후 외부 자동 운영 미승인 일치. 개별 승인·범위 승인·기술 조치·재개 권한 구분",
+      "source": "BK06, HO-01~03, 파이프라인 §4·6",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-11",
+      "criterion": "추가 생성·수집 정책",
+      "result": "부족 영역의 조건부 보완 허용. 필요성·방법·목적·제공 자료와 연결·용도별 권리 기록 및 미확인 사용 보류 확인",
+      "source": "BK04, DATA-01~02, OPEN-05",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-12",
+      "criterion": "자료·평가 독립성과 출처",
+      "result": "개발·평가·사용자 원문 그룹 분리, 원천 라벨과 서비스 참조 판정 구분. 팀원 보고와 재집계·실행 증빙 구분",
+      "source": "BK04, 검증 계획, 데이터 분석 출처 기록",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-13",
+      "criterion": "모델·출력 검사 효과의 평가",
+      "result": "자연 출력과 삽입 오류 분리. 검사 전후 비교·오류 통과·정상 보류·공개 오류·자동 처리량을 각각 평가하는 계획 확인",
+      "source": "BK05, TEST-05-01~04",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-14",
+      "criterion": "위험 대응의 아키텍처 반영",
+      "result": "C1~C8에 통제 위치·필수 동작·실패 처리·시험 연결. C2→C6 직접 제공 금지와 C3/C4 실패 시 공개 보류 확인",
+      "source": "파이프라인 §2~5, 등록부 architecture",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-15",
+      "criterion": "정정·부하·복구·구버전 재노출",
+      "result": "신규 보류·기존 표시 숨김 구분, 관리 화면 정정·상태 만료·대기/부재·권한·재개 조건 일치",
+      "source": "BK07, OPS-01~03, TEST-07-01~04",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-16",
+      "criterion": "계획·가정·실제 결과의 분리",
+      "result": "서비스 시험16개 모두 미실행·결과 없음. 가상 예시·삽입 오류·예정 EVD를 실제 사건/운영 성과로 표시하지 않는 조건 확인",
+      "source": "등록부 tests, BK03~07 Part B, 검증 계획",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-17",
+      "criterion": "기획 MD·Word와 공통 용어",
+      "result": "기획 MD의 본문·표 내용을 Word와 대조. 현재 참조 v0.4와 기존 목표의 v0.3 이력 구분",
+      "source": "기획 MD·Word, 문서 검사 도구",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-18",
+      "criterion": "Word 양식·메모·작성 지시문",
+      "result": "Word8개 텍스트 외 OOXML과 다른 ZIP 구성요소 보존. 변경 추적·메모 표식0, 검사 패턴 내 미작성 지시문0",
+      "source": "최종 점검 JSON",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-19",
+      "criterion": "전체 페이지 출력",
+      "result": "BK01~07 333쪽·기획서28쪽, 총361쪽을 개별 원본 배율 확인 또는 개별 확인본과 픽셀 동일한 최종 페이지로 검토. 추가 잘림·겹침·한글 누락 미발견",
+      "source": "최종 점검 JSON의 파일별 검토 범위",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-20",
+      "criterion": "매트릭스 실제 재계산",
+      "result": "예선 단계의 T5:T11 연결·형식 위반 집계 모두0. 본선 L5 미대상. 잘못된 To ID 삽입 시 위반1, 복원 후0을 임시 메모리에서 확인",
+      "source": "매트릭스, 최종 점검 JSON",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-21",
+      "criterion": "파일·해시·상대 링크·중복",
+      "result": "현재 파일·검토 해시, 로컬 출처, MD 링크, BK Markdown 재생성·중복 현재본 여부 검사 완료",
+      "source": "문서 목록, `check_documents.py`",
+      "status": "문서·계획 내부 점검 통과"
+    },
+    {
+      "id": "CHECK-22",
+      "criterion": "제출 창구·연락처·최종 승인·접수",
+      "result": "확인 불가·미완료. 최신 파일명·용량·업로드 규격과 표지 연락처 확인, 팀장 최종 제출 확인, 접수 확인 필요",
+      "source": "실제 제출 화면·팀장 확인·접수 기록",
+      "status": "미완료·사람/제출 창구 확인 필요"
+    }
+  ],
+  "words": [
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
+      "sha256": "38f3255bb4709efbc57fa328b7912e07ccd44751d349f05e5a270ac097e25333",
+      "before_sha256": "f634ff4c60e6d26e8ab2ce1b9a749144615dd5ae0989048c246d0b28af7641a9",
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 55,
+          "before": "2026-10-04~05",
+          "after": "2026-10-04~11"
+        },
+        {
+          "paragraph_index": 56,
+          "before": "기존 자원·수용 목표 유지. CHG-20261005-01: 직접·간접 영향, 위험별 통제 위치·실패 분기·검수 범위 보완.",
+          "after": "CHG-20261005-01: 영향·통제 위치·실패 분기 보완. 10/6 데이터 조건·입력/표시 정합성, CHG-20261011-R04-01: 의미 오류·재검사·철회 연결. 수치 목표·권한 유지."
+        },
+        {
+          "paragraph_index": 105,
+          "before": "포함: 개인 투자자를 위한 뉴스 제목·본문 비교와 근거·조건 제공, 이용자·공유 수신자·기사 당사자·검토·운영 인력의 편익과 피해를 평가. 내부 검증·초기 사용자 시험·승인 후 운영·신고·정정 시나리오 대상.",
+          "after": "포함: 개인 투자자의 뉴스 제목·본문 비교와 근거·조건 제공, 이용자·공유 수신자·기사 당사자·검토·운영 인력의 편익과 피해 평가. 내부 검증·전건 사전 승인 사용자 시험·비공개 자동 분기 시연·신고·정정 대상. 외부 자동 운영은 별도 평가·승인 대상이며 현재 미승인."
+        },
+        {
+          "paragraph_index": 114,
+          "before": "내부 검증용 기사 집합은 전건 검수하고, 초기 사용자 시험의 공개 결과는 전건 사전 승인. 기준 고정·별도 평가·팀장 전환 승인 후에는 공개 근거 요건을 충족한 승인 범위에서만 자동 표시하고 무작위 사후 검수를 수행. 경계·해석 충돌·자동화 범위 이탈은 공개 전 보류 후 사람이 검토. 입력·근거 부족은 보완 전 미공개하며, 지원 범위 밖은 검토자의 개별 승인으로 공개하지 않음. 검토자는 지원 범위 내 결과를 승인·수정·보류·철회하고, 팀장은 범위 변경·운영 전환·재개를 최종 승인. 신호·이유·근거·조건은 묶음으로 처리. 기사 변경·철회 시 이전 분석을 무효화하며, 검토·상태 확인 불능 시 해당 범위 분석을 숨기고 이용 가능한 원문 경로를 유지.",
+          "after": "내부 검증은 전건 검수, 초기 사용자 시험은 전건 사전 승인. 자동 분기는 기준 고정·별도 평가·팀장 범위 승인 후 비공개 제한 시연에서만 시험. 외부 자동 운영 미승인. 경계·해석 충돌·자동화 범위 이탈은 사전 보류·사람 검토, 입력·근거 부족은 보완 전 미공개. 지원 범위 밖은 개별 승인으로 공개 불가. 검토자는 범위 내 승인·수정·보류·철회, 팀장은 범위·전환·재개 최종 승인. 신호·이유·근거·조건 묶음 처리. 수정 후 C3 재검사·C4 승인 확인. 기사 변경·철회 시 구분석 무효화, 상태·검토 불능 시 해당 분석 숨김과 이용 가능한 원문 경로 유지."
+        },
+        {
+          "paragraph_index": 126,
+          "before": "v0.4 / 2026-10-06",
+          "after": "v0.4 / 2026-10-11"
+        },
+        {
+          "paragraph_index": 129,
+          "before": "BK01 V1.4 / BK02~07 V1.1. 2026-10-06 정합성 보완. 본선 시험 미실행.",
+          "after": "BK01 V1.4 / BK02~07 V1.1. 2026-10-11 제출 기준 대조. 본선 시험 미실행."
+        },
+        {
+          "paragraph_index": 132,
+          "before": "기획 2026-10-06·정의 v2.0·연결/아키텍처 v0.4·시험 목표 v0.3 유지",
+          "after": "기획·데이터 보완 2026-10-06, RISK-04 보완 2026-10-11. 정의 v2.0·중앙 v0.4·시험 목표 v0.3 유지."
+        },
+        {
+          "paragraph_index": 135,
+          "before": "중앙 등록부 v0.4(2026-10-06). 영향12·위험12·통제13·시험16 유지. 02_TRACEABILITY.md §7과 11_PIPELINE.md §2~5에서 C1~C8 통제 위치·공개 차단·시험 연결 확인.",
+          "after": "중앙 등록부 v0.4(2026-10-11). 영향12·위험12·통제13·시험16 유지. 02_TRACEABILITY.md §7과 11_PIPELINE.md §2~5·8에서 C1~C8 통제 위치·공개 차단·RISK-04 대응 확인."
+        },
+        {
+          "paragraph_index": 137,
+          "before": "기존 v0.3 매트릭스의 예선 수식 점검은 EVD-01-05-01의 과거 기록. v0.4는 설명·WF·CHG 동기화와 연결 보완. 이번 정합성 점검을 서비스 시험·잔여 위험 수용·주최 측 승인으로 표시 금지.",
+          "after": "EVD-01-05-01은 과거 v0.3 점검 기록. 현재 v0.4 예선 L1~L4 형식·연결 수식 검사 위반 0건, 본선 L5 미대상·실행 증빙 미확보. docs/evidence/final_package_review_2026-10-11.json에 결과·범위 기록. 실제 의미 검토·통제 효과·운영 수용·주최 측 승인과 구분."
+        },
+        {
+          "paragraph_index": 313,
+          "before": "2026-10-04~05",
+          "after": "2026-10-04~11"
+        },
+        {
+          "paragraph_index": 315,
+          "before": "기존 자원·역할·수용 목표 유지. 직접·간접 영향과 C1~C8 통제 실행·실패 경로 보완.",
+          "after": "기존 자원·역할·수용 목표 유지. 영향·C1~C8 실패 경로와 데이터 조건·입력/표시·RISK-04 의미 오류·재검사·철회 보완."
+        },
+        {
+          "paragraph_index": 316,
+          "before": "CHG-20261004-01·CHG-20261005-01. 본선 관찰·외부 운영 승인 아님.",
+          "after": "중앙 CHG 이력(10/4·5·6), CHG-20261011-R04-01·CHG-20261011-FINAL-01 참조. 본선 관찰·외부 운영 승인 제외."
+        },
+        {
+          "paragraph_index": 1235,
+          "before": "2026-10-01",
+          "after": "2026-10-06 기준·2026-10-11 제출본 대조"
+        },
+        {
+          "paragraph_index": 1247,
+          "before": "등록부 v0.4과 연결. 시험 목표 유지",
+          "after": "시험 목표 v0.3·중앙 v0.4. §6 입력/표시·§7 대표 위험 참조."
+        },
+        {
+          "paragraph_index": 1249,
+          "before": "파이프라인·BK02 읽기용 사본·BK03~07 계획docs/preliminary_v0.1/11_PIPELINE.md 및 basekit/BK02_Risk.docx, basekit/BK03_Transparency.docx, basekit/BK04_Data.docx, basekit/BK05_Model.docx, basekit/BK06_Human_Oversight.docx, basekit/BK07_Operation_Monitoring.docx",
+          "after": "파이프라인·BK02 위험관리·BK03~07 계획docs/preliminary_v0.1/11_PIPELINE.md 및 basekit/BK02_Risk.docx, basekit/BK03_Transparency.docx, basekit/BK04_Data.docx, basekit/BK05_Model.docx, basekit/BK06_Human_Oversight.docx, basekit/BK07_Operation_Monitoring.docx"
+        },
+        {
+          "paragraph_index": 1251,
+          "before": "등록부 v0.4과 연결. 시험 목표 유지",
+          "after": "중앙 v0.4·2026-10-11 제출 기준. 서비스 시험 미실행."
+        },
+        {
+          "paragraph_index": 1255,
+          "before": "2026-10-04",
+          "after": "2026-10-04 작성·최신 적용 기준 우선"
+        },
+        {
+          "paragraph_index": 1317,
+          "before": "§1.4에 매트릭스 버전, 연결 규칙(L1–L5) 결과 및 모든 미해결 규칙 위반을 기록주최 측 XLSX 예선 수식과 L1~L4를 재계산하여 결과를 문서 점검 기록에 남김. L5는 본선 해당. 주최 측 심사 통과를 뜻하지 않음.",
+          "after": "§1.4에 매트릭스 버전·연결 규칙 결과·미해결 사항 기록. 현재 v0.4 예선 L1~L4 형식·연결 수식 검사 위반 0건. 본선 L5 미대상·실행 증빙 미확보. 과거 EVD-01-05-01과 현재 제출 점검 기록 구분. 의미 검토·통제 효과·주최 측 승인 의미 제외."
+        },
+        {
+          "paragraph_index": 1337,
+          "before": "중대한 변경사항에는 CHG-IMPACT-nn 식별자를 부여이번 변경은 예선 계획 CHG-20261004-01. 본선 관찰 기반 CHG-IMPACT 변경은 아직 없음.",
+          "after": "중대한 변경사항에 중앙 변경 ID 부여. CHG-20261004-01·CHG-20261005-01·CHG-20261006-DATA-01·CHG-20261006-ALIGN-01·CHG-20261011-R04-01·CHG-20261011-FINAL-01 참조. 본선 관찰 기반 CHG-IMPACT 변경 없음."
+        }
+      ],
+      "ooxml_preservation": {
+        "zip_entry_names_order_identical": true,
+        "only_changed_entry": "word/document.xml",
+        "all_other_zip_entry_bytes_identical": true,
+        "all_xml_structure_attributes_nontext_c14n_identical": true,
+        "paragraph_count_unchanged": 1343,
+        "tracked_changes_and_comment_anchors": 0,
+        "preserved_existing_id_set": true,
+        "added_ids": [
+          "CHG-20261006-ALIGN-01",
+          "CHG-20261006-DATA-01",
+          "CHG-20261011-FINAL-01",
+          "CHG-20261011-R04-01"
+        ]
+      },
+      "static_checks": {
+        "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
+        "sha256": "38f3255bb4709efbc57fa328b7912e07ccd44751d349f05e5a270ac097e25333",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      "references": {
+        "contains_current_date": true,
+        "contains_R04_CHG": true,
+        "contains_FINAL_CHG": true,
+        "history_and_current_baseline_distinguished": true,
+        "preliminary_formula_validation_distinguished_from_service_results": true
+      },
+      "render": {
+        "directory": "/tmp/clue_final_20261011/bk01_02/BK01_Impact_final2",
+        "pdf": "/tmp/clue_final_20261011/bk01_02/BK01_Impact_final2/BK01_Impact.pdf",
+        "pdf_sha256": "a6dee47347cb7d689ee1fea2a5bedbd172b83677031c6b959c49ff81855bb151",
+        "pages": 58,
+        "fontconfig": "/tmp/clue_final_20261011/bk01_02/fonts.conf"
+      },
+      "visual_review": {
+        "complete": true,
+        "detail": "original",
+        "final_directly_viewed_pages": [
+          15,
+          58
+        ],
+        "pixel_identical_to_individually_reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "source_method_by_page": {
+          "1": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "2": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "3": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "4": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "5": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "6": "pixel_identical_to_individually_viewed_previous_final",
+          "7": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "8": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "9": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "10": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "11": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "12": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "13": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "14": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "15": "native_original_individual_view",
+          "16": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "17": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "18": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "19": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "20": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "21": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "22": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "23": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "24": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "25": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "26": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "27": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "28": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "29": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "30": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "31": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "32": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "33": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "34": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "35": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "36": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "37": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "38": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "39": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "40": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "41": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "42": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "43": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "44": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "45": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "46": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "47": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "48": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "49": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "50": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "51": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "52": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "53": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "54": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "55": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "56": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "57": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "58": "native_original_individual_view"
+        },
+        "decoded_page_pixel_sha256": {
+          "1": "8d0a147abec15fc298bf3b269f452936faa1c095b61194a50df24d71176634a3",
+          "2": "39591ae45e11fe08aa5f3880d36d4872b16814ed4ed95fd562d3a0108215066f",
+          "3": "4032df07124ae59f631cc4fdf23bec03328af0b5e7e94d1e32997509a24b5581",
+          "4": "505ab79502d67bef1a5230bf501f5927a2ba090176069ab8875d8611bd653516",
+          "5": "6a911a0429cd3c81aeb10038381bd426be3124a92494c12aa2225cdf96191f57",
+          "6": "cd7abc3ba8a09078284450a74ec3a980b2961ce45665fdd04b7fe967f5b739d1",
+          "7": "cf33dcfd303bea5f43c67faf213e7e3597f126ee6b5293692540ae145ab20a54",
+          "8": "6fc11857067526bfe472875158a89ad598bd681e94598a65cbfb7e4390008e9b",
+          "9": "386f16079e732273408806f3746802f413437c5fb01436e1892dcca3e8993f95",
+          "10": "c73390e90cf20e31203e1f3728c4184690fb2312ca37fab37123933d85186cfb",
+          "11": "5b8884d8b0a19358215929d2b6dc6c6bb715a7a2cad80c863b2fa7f66353ea6f",
+          "12": "83f72b8f6f6461a198e614a86f878daad18bfcf96147549b57d357fe8abec68c",
+          "13": "61b94ec68552c1f5ce23775e70682d673d8400d6f2aa95db1664ae9e6cbcd0c2",
+          "14": "2d0f7339dd5f9a1910162a819c9d5de1963150eb1b3128b7e4e8b72a2f29680b",
+          "15": "68eb48965acaf34731c7f1311df3993d0e60b00843eb587f29de1dddc98f781a",
+          "16": "c0b2914a86c741d3d54515dfdddd7dbb1b76794ecb3111f0eac254fb0034b0f2",
+          "17": "b2c4c4496add9fc05244b5241d35997c573ba71a82962082d3ae81e5c16a5d93",
+          "18": "79afe304d04088e0bfb730808ed0fcc66002aefa794393c54636c023558eb25b",
+          "19": "260509d33fd3f3b1dce95ae201b076ba6a1930faa6485f11e14c2917b2e827c0",
+          "20": "f4fc76e1142574931ad97599cdb27ec566767a0f544e5b11d9f8ed4e50593ada",
+          "21": "8a336e5a8f783aaef737bcda8411d5b74ce11ddc5eb67f496e42ee3e25d93e23",
+          "22": "0d9ca8901ee4df08afe7bd713afeae8711652ad4b59260e676e118c7aa3bdfc6",
+          "23": "ae534e5ff207dc2094d1d97c365d5f409d8224ec3cb395e17d562777e7906534",
+          "24": "fe063eb0ae04c3715a2a9f15ebfb9a4e4ba01305e68c67077c58cd1a83015f06",
+          "25": "7822e20d0d667583cc5f78da5ee556d1f219120db277033910438ce2a9be8558",
+          "26": "d76b01c8c73e459468186fa0d44e602f378e09bf4261d3ec5270ecca715bed69",
+          "27": "6d82d93d16f884bffa289b5ca7a10aa27dfcf9670abdf1728b7586b2a8adaab0",
+          "28": "33dfd70c14d1e5e4c80f368a852202234b0c169f1d8b92154231e8b85e421a67",
+          "29": "aaa3a87789fbb7a6115e525d575b4fa4f35c3ee71f271c3ecdde1e71993f1173",
+          "30": "ba3be5d866a293821ab6e63c7845204beee4d8efb01e33947e74f5f70983a7e1",
+          "31": "861e8b46195ecdd92e787ec71ebec327300b61f062a155d1ad5fa172d5337354",
+          "32": "bc79c8b90fe4ccc4a0d5ba1963a30228a014210766d22ea340783532d38ab0fc",
+          "33": "4659965a56e66f4248a225c0945a652394736c4a9c81168c8e3d0dc270a0d23f",
+          "34": "5a55ac4471d3122620e01b03cb676501d4006063c1b7c80484d2801f96cb2b36",
+          "35": "e098e39313976769228d6cc1202f3c34c96206f1f3e933573e76176fcd9488e0",
+          "36": "689b952bdc2a9618cb44c323a5328be96f04c58f82104430f4569730e98f4074",
+          "37": "db0f2219bb393879c467f2dffada0f2df54f53b97fcc03e769a1eb95d2473d43",
+          "38": "9c1ed6bf501b30d1def545d41e1f3663614fc274534dfe022e4c27afba06a7d1",
+          "39": "f0f75456bb3c5d46d0a6fa2693542b8d6199a93c55abccbfd5ede1075ce7df60",
+          "40": "173409b9444a029151a24c1c0b4420444f0d73c420553454f4e0bc442b79f20d",
+          "41": "2777a29fe720f772463c018ba10e71fc99b664e6a6b48f8fff1222189a5a418f",
+          "42": "383931dde7a353131a48b6ae72fb0799bbe8c23affe003eba7cc5c96d90fff30",
+          "43": "ce964663b8df72f59b1ecbeb6cd64b20b91b96bcf30273938291a6f3b91d3644",
+          "44": "f1348560beaf1ba1a764503d6e58fee134ed8bc63dc6cb3af4bfd52f5b57870b",
+          "45": "fbfbab2f69f7b083426e0e5cf56a003eba8b5db67dc24d4962f479b73ccfd76d",
+          "46": "64eee35bee45a98ad3e6a3b7a8e80d38a5e1c6dbf8fd9c3ad52be58b89c4be42",
+          "47": "f7ea6dba4dee6112e2b70e2484492b9d3f58573876d33a8d673fb002a36eb558",
+          "48": "1d8f3e09194bf5ad9e7d033b19bf544ea5e272fe2d21a382634d4f1a9f8ef723",
+          "49": "f112714fe77623d49ae82ea9ecda1a043319ab56c75631997c77274a67ce9eb5",
+          "50": "b95ad90084ae07f5ea942baa5847cb9b454d5f448f77fe185e54db51d6720478",
+          "51": "91b07dd493439ea8a793259daf399cd5c3f460a4aad7ae7978dd9ad4d392307f",
+          "52": "1163818f2355ff44c2a1ad30b84bdf629bccd163ec731f9912501e2af3f22f56",
+          "53": "5fcedd32c150eb88489aac3d800472ac063905f120d6affc1365eeea061d6e31",
+          "54": "b55f2c4ae2d6383cded439780a98592e6927ff0eb063cbcba007a0ae592682fe",
+          "55": "61f6cf9e30157819ad47715bd001107e4c3b0cb52be6b0da10c24e947c827162",
+          "56": "1e53a25bb8ff9458e435388fdf58b233c0e9adecfe6f85c91e82734191a8ffc2",
+          "57": "62fae0d921267487d0c4cf0fc4878a805b025af0b390746d2de27d9b39619bd8",
+          "58": "c3527e450300eb147ddc293483329974836e373ec269b81da82dc1a9f5550cd4"
+        },
+        "source_render_directories": [
+          "/tmp/clue_final_20261011/bk01_02/BK01_Impact_final",
+          "/tmp/clue_final_20261011/bk01_02/BK01_Impact_final2",
+          "/tmp/clue_final_20261011/bk01_02/BK01_Impact_font"
+        ],
+        "clipping_overlap_missing_hangul_detected": false,
+        "note": "각 소스 페이지를 개별 원본 배율로 검토. 최종 페이지의 디코딩 픽셀이 동일한 경우에만 검토 승계. 페이지 모음 대체 아님."
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
+      "sha256": "b5802a8e70af9b78c9bc37c187b139d1e608bee4d236546b7b830d158c4b1eea",
+      "before_sha256": "b7cd8de0ad53522138a0f033d2e0e5017dd03121c3f264bec405a4b2296d7b7e",
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 47,
+          "before": "2026-10-04~05",
+          "after": "2026-10-04~11"
+        },
+        {
+          "paragraph_index": 48,
+          "before": "기존 자원·수용 목표 유지. CHG-20261005-01: 직접·간접 영향, 위험별 통제 위치·실패 분기·검수 범위 보완.",
+          "after": "CHG-20261005-01: 영향·통제 위치·실패 분기 보완. 10/6 데이터 조건·입력/표시 정합성, CHG-20261011-R04-01: 의미 오류·재검사·철회 연결. 수치 목표·권한 유지."
+        },
+        {
+          "paragraph_index": 103,
+          "before": "내부 검증은 전건 검수, 초기 사용자 시험은 전건 사전 승인. 근거 부족은 보완 전 미공개. 경계·해석 충돌·자동화 범위 이탈은 공개 전 보류 후 사람 검토. 검토자는 지원 범위 내 개별 결과의 승인·수정·보류·철회를 결정, 이현기는 범위·전환·재개를 최종 승인. 철회 시 신호·설명을 함께 숨기며 원문 경로는 가능한 범위에서 유지.",
+          "after": "내부 검증은 전건 검수, 초기 사용자 시험은 전건 사전 승인. 자동 분기는 기준 고정·별도 평가·팀장 범위 승인 후 비공개 제한 시연에서만 시험. 외부 자동 운영 미승인. 근거 부족은 보완 전 미공개, 경계·해석 충돌·자동화 범위 이탈은 사전 보류 후 사람 검토. 검토자는 범위 내 승인·수정·보류·철회, 이현기는 범위·전환·재개 최종 승인. 수정 후 C3 재검사·C4 승인 확인. 철회 시 신호·설명 묶음 숨김, 이용 가능한 원문 경로 유지."
+        },
+        {
+          "paragraph_index": 107,
+          "before": "대회 프로토타입·통제된 연동 시뮬레이션. 모집 목표 10명, 팀원별 주 5시간이며 예약 세션에서만 시험. 자동 분기는 실제 이용자에게 전송하지 않는 환경에서 검증. 외부 API·공개 배포·처리량은 미확정.",
+          "after": "대회 프로토타입·통제된 연동 시뮬레이션. 모집 목표 10명, 팀원별 주 5시간의 예약 세션 시험. 자동 분기는 실제 이용자에게 전송하지 않는 비공개 검증 환경. 실제 사업자 연동·외부 자동 운영은 별도 평가·승인 대상이며 현재 미승인."
+        },
+        {
+          "paragraph_index": 115,
+          "before": "v0.4 / 2026-10-06",
+          "after": "v0.4 / 2026-10-11"
+        },
+        {
+          "paragraph_index": 118,
+          "before": "BK01 V1.4 / BK02~07 V1.1. 2026-10-06 정합성 보완. 본선 시험 미실행.",
+          "after": "BK01 V1.4 / BK02~07 V1.1. 2026-10-11 제출 기준 대조. 본선 시험 미실행."
+        },
+        {
+          "paragraph_index": 121,
+          "before": "기획 2026-10-06·정의 v2.0·연결/아키텍처 v0.4·시험 목표 v0.3 유지",
+          "after": "기획·데이터 보완 2026-10-06, RISK-04 보완 2026-10-11. 정의 v2.0·중앙 v0.4·시험 목표 v0.3 유지."
+        },
+        {
+          "paragraph_index": 124,
+          "before": "중앙 등록부 v0.4(2026-10-06). 영향12·위험12·통제13·시험16 유지. 02_TRACEABILITY.md §7과 11_PIPELINE.md §2~5에서 C1~C8 통제 위치·공개 차단·시험 연결 확인.",
+          "after": "중앙 등록부 v0.4(2026-10-11). 영향12·위험12·통제13·시험16 유지. 02_TRACEABILITY.md §7과 11_PIPELINE.md §2~5·8에서 C1~C8 통제 위치·공개 차단·RISK-04 대응 확인."
+        },
+        {
+          "paragraph_index": 126,
+          "before": "기존 v0.3 매트릭스의 예선 수식 점검은 EVD-01-05-01의 과거 기록. v0.4는 설명·WF·CHG 동기화와 연결 보완. 이번 정합성 점검을 서비스 시험·잔여 위험 수용·주최 측 승인으로 표시 금지.",
+          "after": "EVD-01-05-01은 과거 v0.3 점검 기록. 현재 v0.4 예선 L1~L4 형식·연결 수식 검사 위반 0건, 본선 L5 미대상·실행 증빙 미확보. docs/evidence/final_package_review_2026-10-11.json에 결과·범위 기록. 실제 의미 검토·통제 효과·운영 수용·주최 측 승인과 구분."
+        },
+        {
+          "paragraph_index": 280,
+          "before": "2026-10-04~05",
+          "after": "2026-10-04~11"
+        },
+        {
+          "paragraph_index": 282,
+          "before": "기존 자원·역할·수용 목표 유지. 직접·간접 영향과 C1~C8 통제 실행·실패 경로 보완.",
+          "after": "기존 자원·역할·수용 목표 유지. 영향·C1~C8 실패 경로와 데이터 조건·입력/표시·RISK-04 의미 오류·재검사·철회 보완."
+        },
+        {
+          "paragraph_index": 283,
+          "before": "CHG-20261004-01·CHG-20261005-01. 본선 관찰·외부 운영 승인 아님.",
+          "after": "중앙 CHG 이력(10/4·5·6), CHG-20261011-R04-01·CHG-20261011-FINAL-01 참조. 본선 관찰·외부 운영 승인 제외."
+        },
+        {
+          "paragraph_index": 1349,
+          "before": "2026-10-01 정책. 자원·역할은 v0.3이 보완.",
+          "after": "2026-10-06 기준·2026-10-11 제출본 대조. 자원·수치 목표 유지."
+        },
+        {
+          "paragraph_index": 1359,
+          "before": "본선 검증 계획. docs/preliminary_v0.1/10_VALIDATION_PLAN.md의 §1~4와 시험별 절을 참조.",
+          "after": "본선 검증 계획. docs/preliminary_v0.1/10_VALIDATION_PLAN.md의 §1~4·시험별 절·§6 입력/표시·§7 대표 위험 참조."
+        },
+        {
+          "paragraph_index": 1361,
+          "before": "v0.4 / 2026-10-06. 시험 목표 유지",
+          "after": "시험 목표 v0.3·중앙 v0.4. 2026-10-11 RISK-04 보완."
+        },
+        {
+          "paragraph_index": 1369,
+          "before": "2026-10-04. 기존 미확정 상태는 최신 v0.4를 우선.",
+          "after": "2026-10-04 작성. 최신 적용 기준·중앙 v0.4 우선."
+        },
+        {
+          "paragraph_index": 1399,
+          "before": "CHG-20261001-01·CHG-20261004-01",
+          "after": "CHG-20261001-01·CHG-20261004-01·CHG-20261005-01·CHG-20261006-DATA-01·CHG-20261006-ALIGN-01·CHG-20261011-R04-01·CHG-20261011-FINAL-01"
+        },
+        {
+          "paragraph_index": 1406,
+          "before": "아래는 예선 문서 작성 점검. 본선 결과 기록은 미적용. 현재 기준은 중앙 v0.4 및 2026-10-06 정합성 보완. 기존 수치 목표·승인 권한 유지, 시험 적용 조건 명확화. 증빙은 확보된 문서 점검과 앞으로 확보할 실행 증빙의 계획 위치를 구분하여 확인. 사람의 제출 승인·운영 수용을 뜻하지 않음.",
+          "after": "예선 문서 작성 점검. 중앙 v0.4·2026-10-11 제출 기준 대조. 기존 수치 목표·권한 유지. 예선 L1~L4 형식·연결 수식 검사 위반 0건, 본선 L5 미대상·실행 증빙 미확보. 과거 기록과 현재 제출 점검 구분. 의미 검토·사람의 제출 승인·운영 수용 의미 제외."
+        }
+      ],
+      "ooxml_preservation": {
+        "zip_entry_names_order_identical": true,
+        "only_changed_entry": "word/document.xml",
+        "all_other_zip_entry_bytes_identical": true,
+        "all_xml_structure_attributes_nontext_c14n_identical": true,
+        "paragraph_count_unchanged": 1441,
+        "tracked_changes_and_comment_anchors": 0,
+        "preserved_existing_id_set": true,
+        "added_ids": [
+          "CHG-20261006-ALIGN-01",
+          "CHG-20261006-DATA-01",
+          "CHG-20261011-FINAL-01",
+          "CHG-20261011-R04-01"
+        ]
+      },
+      "static_checks": {
+        "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
+        "sha256": "b5802a8e70af9b78c9bc37c187b139d1e608bee4d236546b7b830d158c4b1eea",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      "references": {
+        "contains_current_date": true,
+        "contains_R04_CHG": true,
+        "contains_FINAL_CHG": true,
+        "history_and_current_baseline_distinguished": true,
+        "preliminary_formula_validation_distinguished_from_service_results": true
+      },
+      "render": {
+        "directory": "/tmp/clue_final_20261011/bk01_02/BK02_Risk_final2",
+        "pdf": "/tmp/clue_final_20261011/bk01_02/BK02_Risk_final2/BK02_Risk.pdf",
+        "pdf_sha256": "e6ff812f60bec9c9671a023431db2fc218bbe38615447ad5464a8cc0ea53ef13",
+        "pages": 59,
+        "fontconfig": "/tmp/clue_final_20261011/bk01_02/fonts.conf"
+      },
+      "visual_review": {
+        "complete": true,
+        "detail": "original",
+        "final_directly_viewed_pages": [
+          12,
+          58
+        ],
+        "pixel_identical_to_individually_reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          59
+        ],
+        "source_method_by_page": {
+          "1": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "2": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "3": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "4": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "5": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "6": "pixel_identical_to_individually_viewed_previous_final",
+          "7": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "8": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "9": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "10": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "11": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "12": "native_original_individual_view",
+          "13": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "14": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "15": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "16": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "17": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "18": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "19": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "20": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "21": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "22": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "23": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "24": "pixel_identical_to_individually_viewed_previous_final",
+          "25": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "26": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "27": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "28": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "29": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "30": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "31": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "32": "pixel_identical_to_individually_viewed_previous_final",
+          "33": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "34": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "35": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "36": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "37": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "38": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "39": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "40": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "41": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "42": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "43": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "44": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "45": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "46": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "47": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "48": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "49": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "50": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "51": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "52": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "53": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "54": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "55": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "56": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "57": "pixel_identical_to_individually_viewed_font_render_via_reviewed_final",
+          "58": "native_original_individual_view",
+          "59": "pixel_identical_to_individually_viewed_previous_final"
+        },
+        "decoded_page_pixel_sha256": {
+          "1": "e5dec8fa20145f6445111c7b8e36e3dd37836e360dd45e326340c1ac08fa2855",
+          "2": "910551bfa7252e0f571596fd087878a7e3f6d3fc249afa3d6c07e93bff13beaf",
+          "3": "5c674a42ccecb14d44e2799e55e0964a602b9db2e0decbe5087c903a13b20dc3",
+          "4": "ddf553c4708b946683a09cac9878b76ec3c669aa4080bb68456ffe91a919a892",
+          "5": "9b08b0547fa3c3a80639eddc677c926d6ec73fa374ac1613a6b72d9b729b5d39",
+          "6": "76fef874f7395f76b4c71dc5d715b0025b83e5a425008a1b14da9d0c61f85aee",
+          "7": "0a95cac8671e0504e7f6dbb106395674198bec16b87b4d871b477827b2d3d44e",
+          "8": "495cb2d56255eab4e7de04e005609dd0686066506f8478b34fae633e745a7ed3",
+          "9": "956e7ee07c69b84fcfa7e8fb97eb1dd016af88e29c35a052a987aa410850c5ae",
+          "10": "1e418e72bb13eeded3fde02132323d69b71fe575565069cc218eebc0d2eb08b3",
+          "11": "15f260df1824a675bb801f6decd768906656eb909b441f0be09902bdc221f1df",
+          "12": "a7944cbb7b84b67b808f7ca8231c9912874059eac9475a4de8b18c340400c149",
+          "13": "917f2640f9466a0e1359c53f8ab4c18cdc7a2ac7ae447bd9b189b22c3c4746d0",
+          "14": "3d11df0835a65d23f303124034b5544343d89ad4d0dee63ec60d152ca6bf2d40",
+          "15": "df10363bf6b6efd72944a68a7a082312177c77053b72e2a063cacc4d6e73d616",
+          "16": "4ef7e0e4c28133ea7f14d4ceea7ce356c0455cb6d9ee28a1ebe1c651ad9e0dfb",
+          "17": "4d779ecd6c420467bca3bf53f8a421d391a0dac3c271aaf3a2dfe87e92994725",
+          "18": "dea003404d8c16884be26feb2bcb78b6d3340ee594e1c1f895b10475aab51681",
+          "19": "2c4bda74585ae66df30e531ce254b6f49e4296703591953f63e195b9eb46e98e",
+          "20": "a61c3c93b09442d92fa9b5bafd16d7344b84be38fad19a3443543a18384192bc",
+          "21": "322bd8ffe69798a2520ed30107c6416ebf020739f515c8c80804625cba86280f",
+          "22": "eb7ac3184b20552c3e699495e88d1e792aa7e86149737738525d45187bb47ea0",
+          "23": "218b4a6103dc2694170cc7421fae823cb7904d11caebec8a0855a81df20b3a04",
+          "24": "69e254e7fd0e351cac6142b6f348f4e34bdf50a65448f64344f1836357f8cb79",
+          "25": "900bbe52c256c3177dcaa189ef88f70dcb5050afd3b0511491cfb3262d1a84a4",
+          "26": "27ab36cf48bc3e2528aee921e69e38690d1c2843f1ac17cb9dabe66c53f0ffa8",
+          "27": "3299e2fb18ec2b2e3d220f5840bcdc2f7c3b13679bcaabad8332481b599ce5f4",
+          "28": "5229164e99a22113e908ddfdb72b7901ff92c09c6071d8673523b518f6abe10a",
+          "29": "96f04f68c83d4cabcbc091d567096a5436e9bf812e86055a45c4812038cb7fbb",
+          "30": "a0c4526a57db78e350565b4dfa4e8eb7dc2e455fae1aa79784869557349f8208",
+          "31": "0666315daaea9a6cecb9e99f0768d40f6ef1b6afac29cb45535cc7c47b1e50e3",
+          "32": "76c9bc503c9cfe7c9aa39c1136d21edf996873411a9daba3e92e12117c0f0310",
+          "33": "55728bffa37b717791876c7df9e030bfe5a7be1b516f7e727795e2c216d28b5b",
+          "34": "2e60a8f315a7be69f1b519c65cb6facaec9ee097a02093ae09c9200921cbcb0e",
+          "35": "a45628ab59ea2dfd7281023155435e79d13f8aeb8f156efccd9d6449943d37f6",
+          "36": "dcd7d2ac674e1349fcba5c6ca87b99071d0e2661f0e662af24a2ed1d697ab9e8",
+          "37": "7a0c2c762a39174c42d98bb830f503f46111658981a90d2736237392e5ea5f01",
+          "38": "baad280f8316887535713130a9fbdaa873136f738f215387ffd2ee30ec8881d8",
+          "39": "e43dc9ce3bc112ea877b6b40a7a93fa6568d2d693ac85932bb90efec98f7ff87",
+          "40": "b3bbfb1aaa91a06e9fa342147d54e0dc23e307a76f08b75dd39d6de5a90d123e",
+          "41": "dcbd3e6d652b21ad5f0329a7ac48b67a8c0189aff19b2add90b19a2c50ef000c",
+          "42": "dec57edb0434449f2280f59eabd419e30014fbad3a1b33579268ccb229efcb94",
+          "43": "841141b88a270e40a185389082d885a93ca3e939196a46018b2cc7df3477284c",
+          "44": "5f9acdc6f82483e62f0149b140701f22d188e9a5ee77351e475ee16597c2b4cd",
+          "45": "7b34d0290c28ccc566b4c87d1e23a306c2c8194d5bafee4d20a1f034d139c9d9",
+          "46": "d5d9d368d7e60b260f30d63e35e72f23f3990b0cfe113330cf44118ce2bfae74",
+          "47": "2aa7ef4d6ccc5481357ec71be2a6a167545b1ae76228646d1814c181c749d335",
+          "48": "41d9f79fc05b387ec068c2d2767efdfa9ca3ab83fadd1a90cc1983154eca4225",
+          "49": "45923340fe58f0d4861fcae5cde2e08475e805ed6604d195fcabeec1e587fb2e",
+          "50": "4e7cd5b3d1f5e98f61720da45a10df5071edcf05b25b76bb116e0804a7607e63",
+          "51": "661f26c917ee0c073e6995277d4299ccff0011f72c923207a2f9d06c26b8f400",
+          "52": "a44c1796b505fd47be4465dce87bebb7d9d29bc94ddae76e6657d932d319add5",
+          "53": "18aea6f51de4651f82068bde44572c1efbef20620ee1d8b5f1e4efd29e69214b",
+          "54": "f5a8e114cae76d6439e97c4b5aa5819ced8481160968e93a0f440ba4477484fc",
+          "55": "cebc2c9d60325dcf2b969cc30b318fb6578deb6829135036cae82b627cf2dbe8",
+          "56": "37b58eb5fec057cba42fbdbe05bfd30ce03e8932e4f889afe7d08298b0a1c0d8",
+          "57": "c27606034d6b0b2932bb7ab20d0968f84a4be6547a294dd444ad955320f36b69",
+          "58": "e09b7aa0f6e6a4560e629decb0fcbb2560215792d4d9ff055af0fba86a3c2477",
+          "59": "a79732b8087d13fdc7193a931d089d5c7b8766a8f5f3ad95eb24ebc186eaa0db"
+        },
+        "source_render_directories": [
+          "/tmp/clue_final_20261011/bk01_02/BK02_Risk_final",
+          "/tmp/clue_final_20261011/bk01_02/BK02_Risk_final2",
+          "/tmp/clue_final_20261011/bk01_02/BK02_Risk_font"
+        ],
+        "clipping_overlap_missing_hangul_detected": false,
+        "note": "각 소스 페이지를 개별 원본 배율로 검토. 최종 페이지의 디코딩 픽셀이 동일한 경우에만 검토 승계. 페이지 모음 대체 아님."
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
+      "sha256": "6acbe360d5bfb94e316a457bd76ffebb9b22b7e5811645a84e76a2d69db79d01",
+      "before_sha256": "17c56b3776d22af12a5222b40912b6fa73f249f907627828e42b80f016232b29",
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 57,
+          "before": "2026-10-06",
+          "after": "2026-10-06~11"
+        },
+        {
+          "paragraph_index": 58,
+          "before": "팀원 데이터 분석·추가 생성/수집 조건·입력/표시 문맥 반영. 위험 연결 정정.",
+          "after": "10/6 데이터 조건·입력/표시 문맥 반영. 10/11 RISK-04 의미 보존·재검사·철회 및 제출 참조 정리. 기존 시험 목표·권한 유지."
+        },
+        {
+          "paragraph_index": 124,
+          "before": "초기 사용자 시험은 공개 묶음 전건 사전 승인. 자동 분기는 비공개 제한 시연에서만 검증. 근거·승인·범위·상태 확인 실패 시 AI 신호·설명 보류, 이용 가능한 원문 경로 유지. 외부 자동 운영 미승인.",
+          "after": "초기 사용자 시험은 공개 묶음 전건 사전 승인. 자동 분기는 실제 이용자에게 전송하지 않는 비공개 제한 시연에서만 검증. 근거·승인·범위·상태 확인 실패 시 AI 신호·설명 보류, 이용 가능한 원문 경로 유지. 외부 자동 운영 미승인."
+        },
+        {
+          "paragraph_index": 136,
+          "before": "v0.4 / 2026-10-05",
+          "after": "v0.4 / 2026-10-11"
+        },
+        {
+          "paragraph_index": 139,
+          "before": "V1.4 / V1.1",
+          "after": "BK01 V1.4 / BK02 V1.1 · 제출10-11"
+        },
+        {
+          "paragraph_index": 142,
+          "before": "기획 10-06 · 정의 v2.0 · 시험 목표 유지 · 중앙 v0.4 보완",
+          "after": "기획·데이터 10-06 / 제출 기준 10-11 · 정의 v2.0 · 시험 목표 v0.3 유지"
+        },
+        {
+          "paragraph_index": 145,
+          "before": "중앙 v0.4. 영향12·위험12·통제13·시험16. C1~C8은 논리적 구성요소, A 번호는 가정과 구분.",
+          "after": "중앙 v0.4(2026-10-11). 영향12·위험12·통제13·시험16. C1~C8은 논리적 구성요소, A 번호는 가정과 구분."
+        },
+        {
+          "paragraph_index": 147,
+          "before": "v0.3 수식 점검은 과거 기록. v0.4 연결 검사는 문서 내부 점검이며 공식 승인·실행 효과의 증빙과 구분.",
+          "after": "과거 v0.3 수식 점검과 현재 v0.4 점검 구분. 예선 L1~L4 형식·연결 수식 검사 위반 0건. 본선 L5 미대상·실행 증빙 미확보. 결과·범위는 docs/evidence/final_package_review_2026-10-11.json 참조. 의미 검토·통제 효과·주최 측 승인과 구분."
+        },
+        {
+          "paragraph_index": 149,
+          "before": "서비스 시험16개 미실행, 본선 L5 실행 증빙 미확보. 예선 예정 EVD와 실제 EVD 분리. 최신 연결 규칙 재검증·최종 제출 확인 필요.",
+          "after": "서비스 시험16개 미실행·본선 L5 실행 증빙 미확보. 예선 수식 검사 위반 0건과 미실행 통제의 구분. 예정 EVD와 실제 문서 점검 기록 분리. 연락처 등 행정 확인·사람의 최종 제출 확인 필요."
+        },
+        {
+          "paragraph_index": 244,
+          "before": "2026-10-05",
+          "after": "2026-10-11"
+        },
+        {
+          "paragraph_index": 246,
+          "before": "기존 영향·위험·시험 기준의 영역별 구현·검증 계획 구체화.",
+          "after": "데이터 조건·입력/표시 문맥·RISK-04 의미 보존·정정 및 최신 제출 참조 구체화. 서비스 시험 미실행."
+        },
+        {
+          "paragraph_index": 247,
+          "before": "중앙 v0.4 및 CHG-20261006-DATA-01 보완 반영. 기존 시험 목표 유지. 서비스 시험·운영 승인과 구분.",
+          "after": "중앙 v0.4 및 CHG-20261006-DATA-01·CHG-20261006-ALIGN-01·CHG-20261011-R04-01·CHG-20261011-FINAL-01 반영. 기존 시험 목표·권한 유지. 서비스 시험·운영 승인과 구분."
+        },
+        {
+          "paragraph_index": 897,
+          "before": "2026-10-05",
+          "after": "기획 기준 2026-10-06 / 제출본 2026-10-11"
+        },
+        {
+          "paragraph_index": 901,
+          "before": "계획 v0.4 · 기존 시험 목표 유지",
+          "after": "중앙v0.4·제출10-11 / 시험 목표v0.3 유지"
+        },
+        {
+          "paragraph_index": 954,
+          "before": "§1.4에 매트릭스 버전, 연결 규칙(L1–L5) 결과 및 모든 미해결 규칙 위반을 기록",
+          "after": "§1.4에 중앙 v0.4·예선 L1~L4 수식 위반 0건·본선 L5 미대상과 실행 증빙 미확보 기록. 의미 검토·통제 효과·주최 측 승인과 구분."
+        },
+        {
+          "paragraph_index": 980,
+          "before": "중대한 변경사항에는 CHG-TLD-nn 식별자를 부여",
+          "after": "중대한 변경사항에는 CHG-TLD-nn 식별자를 부여. 중앙 CHG-20261011-R04-01·CHG-20261011-FINAL-01 참조. 본선 관찰 기반 변경 없음."
+        }
+      ],
+      "ooxml_preservation": {
+        "zip_entry_names_order_identical": true,
+        "only_changed_entry": "word/document.xml",
+        "all_other_zip_entry_bytes_identical": true,
+        "all_xml_structure_attributes_nontext_c14n_identical": true,
+        "paragraph_count_unchanged": 986,
+        "tracked_changes_and_comment_anchors": 0,
+        "preserved_existing_id_set": true,
+        "added_ids": [
+          "CHG-20261006-ALIGN-01",
+          "CHG-20261011-FINAL-01",
+          "CHG-20261011-R04-01"
+        ]
+      },
+      "static_checks": {
+        "path": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
+        "sha256": "6acbe360d5bfb94e316a457bd76ffebb9b22b7e5811645a84e76a2d69db79d01",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      "references": {
+        "contains_current_date": true,
+        "contains_R04_CHG": true,
+        "contains_FINAL_CHG": true,
+        "history_and_current_baseline_distinguished": true,
+        "preliminary_formula_validation_distinguished_from_service_results": true
+      },
+      "render": {
+        "directory": "/tmp/clue_final_20261011/bk01_02/BK03_Transparency_final2",
+        "pdf": "/tmp/clue_final_20261011/bk01_02/BK03_Transparency_final2/BK03_Transparency.pdf",
+        "pdf_sha256": "cb15abe9a66f82795e81dcc354d731833d9871236d54981416834681c8ad292c",
+        "pages": 31,
+        "fontconfig": "/tmp/clue_final_20261011/bk01_02/fonts.conf"
+      },
+      "visual_review": {
+        "complete": true,
+        "detail": "original",
+        "final_directly_viewed_pages": [
+          31
+        ],
+        "pixel_identical_to_individually_reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "source_method_by_page": {
+          "1": "pixel_identical_to_individually_viewed_previous_final",
+          "2": "pixel_identical_to_individually_viewed_previous_final",
+          "3": "pixel_identical_to_individually_viewed_previous_final",
+          "4": "pixel_identical_to_individually_viewed_previous_final",
+          "5": "pixel_identical_to_individually_viewed_previous_final",
+          "6": "pixel_identical_to_individually_viewed_previous_final",
+          "7": "pixel_identical_to_individually_viewed_previous_final",
+          "8": "pixel_identical_to_individually_viewed_previous_final",
+          "9": "pixel_identical_to_individually_viewed_previous_final",
+          "10": "pixel_identical_to_individually_viewed_previous_final",
+          "11": "pixel_identical_to_individually_viewed_previous_final",
+          "12": "pixel_identical_to_individually_viewed_previous_final",
+          "13": "pixel_identical_to_individually_viewed_previous_final",
+          "14": "pixel_identical_to_individually_viewed_previous_final",
+          "15": "pixel_identical_to_individually_viewed_previous_final",
+          "16": "pixel_identical_to_individually_viewed_previous_final",
+          "17": "pixel_identical_to_individually_viewed_previous_final",
+          "18": "pixel_identical_to_individually_viewed_previous_final",
+          "19": "pixel_identical_to_individually_viewed_previous_final",
+          "20": "pixel_identical_to_individually_viewed_previous_final",
+          "21": "pixel_identical_to_individually_viewed_previous_final",
+          "22": "pixel_identical_to_individually_viewed_previous_final",
+          "23": "pixel_identical_to_individually_viewed_previous_final",
+          "24": "pixel_identical_to_individually_viewed_previous_final",
+          "25": "pixel_identical_to_individually_viewed_previous_final",
+          "26": "pixel_identical_to_individually_viewed_previous_final",
+          "27": "pixel_identical_to_individually_viewed_previous_final",
+          "28": "pixel_identical_to_individually_viewed_previous_final",
+          "29": "pixel_identical_to_individually_viewed_previous_final",
+          "30": "pixel_identical_to_individually_viewed_previous_final",
+          "31": "native_original_individual_view"
+        },
+        "decoded_page_pixel_sha256": {
+          "1": "9d202bb95147aaffb073d06a7b49f8e1c7fe4737b1ec8a8af798c7c3deb775b0",
+          "2": "c7804454e95875ba9f3f9287aef08c502e16af687584aaf89d52c353fdfdbc9b",
+          "3": "309231e9607fd2ca5152e85a1c4e0aabde5cd33ac506a63e4385b0f2156a954d",
+          "4": "1be23577ff4deb7b911fc65c4fba835e3bfd129001d4223585b5cfcb9993c016",
+          "5": "7fb275b96d24c084c60e48e145b7f995662531be79729966cabab80abe646151",
+          "6": "f7a7217e439dfb5d4b44fc8c580b2d5fe7beef1774cd0b5e8d1cba1c458416ee",
+          "7": "4637349f7ae94d03fe17be9535a51ed4b07b250607ffdd75151e0b278b4ec795",
+          "8": "1234ea66c06d8d7fcfdef2e512e930a78dbbb0eb9edd3c247fa2ad1267b79aa8",
+          "9": "37ed9dcdd2e08f21d779768505d2001ccb50c29b4e8e4c7e71ecba47d92b30e0",
+          "10": "e3c9b32aa71e14b56365d8fbb79bbd1dd8f9665a17d73a9b4eee8dfd5204c215",
+          "11": "f46ab90895ed32e5e0caf32402fdd12f8b659b392e37e0049a189d61f98b4f26",
+          "12": "bedade6ebfb9c0044e4adc2077e9ad07653d9602358b7ca4fdef6f4e65f71587",
+          "13": "d69336228fe831ac752a9b7575598eff44c395304e675435e4c021d30fff930e",
+          "14": "0a7ce56cb45b7ee0363d7780a6457a9247e1a0246c6f3e30e7acb170ef15d0bc",
+          "15": "96bba625b8c8ee648a3d2ee12a77194e97c3afd4367a6f72c7eaaf62726eef05",
+          "16": "e562010d9b5ecd24ba8b83a5d65db3c4812b8e621f805a3586145e1c9685782a",
+          "17": "86635d84a893f0766b9cc2df7dfbaf4afacb02a4b141aa4c4292a93a4f2c2966",
+          "18": "33a5a3b7716c0f51c69b7532beba945a106402e3df59056f4150aedc6f9584d0",
+          "19": "61ee650214d8fff2570620961596e29f0c0a76c57d18fb2b65158143d6db3452",
+          "20": "e5ffaba6558f652a6f2db5f5bc6a4193ea1d94b2229b0d05b6781e6b03d6b9a6",
+          "21": "5dcb031490060f3d3e41b9c794c0991c57e38dc5d570cbddaf30d84b74691e48",
+          "22": "bf203ff9f72f6ad6fe2e3fae160233f644e507c8469e837288f045bf169761d4",
+          "23": "16d738b317d3acef6510b18ee6f81cc53d5e56e9a605178f3c17204794190512",
+          "24": "3fb7572f80c14c4f52bfb58b0e64788a4f3b3460299e804f34c0cc87448d117c",
+          "25": "f63c07abc28d173040b06dc75b07abf392ea2831d68b4b527981ade1ddd79f19",
+          "26": "75481be1650b20bc06e6692199d7b5f63ed3f2c013e640727694ca86833e448b",
+          "27": "7b35cf9594b807e1c62d0f987d901a2e3d7e4567304e38ba04dd44edb378c45e",
+          "28": "1848034256aea92b278a28ed2edc5bf99db3755e40ca63af51b902dbe155ee6e",
+          "29": "5e2825a6b7900628e69302912af9110a719ab50bcf4eccb2cb8c52cf9513de41",
+          "30": "71693140fff97900e2d9c2ac3633a01e609f459d6e3a23993cf458735047d544",
+          "31": "bc176620af05302a3f8831c06fbf4efb2d3d56481d4988d40d313386dd525ab4"
+        },
+        "source_render_directories": [
+          "/tmp/clue_final_20261011/bk01_02/BK03_Transparency_final",
+          "/tmp/clue_final_20261011/bk01_02/BK03_Transparency_final2"
+        ],
+        "clipping_overlap_missing_hangul_detected": false,
+        "note": "각 소스 페이지를 개별 원본 배율로 검토. 최종 페이지의 디코딩 픽셀이 동일한 경우에만 검토 승계. 페이지 모음 대체 아님."
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
+      "sha256": "b0dc90b26a526892cd6d6651e9cb24b4b015a990c64a4974b7499fe657c963d1",
+      "before_sha256": "7c0ff1bbc1d755be1933e0f981aacd0a8244b36b9a489dddd0162982bb4afe9e",
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 56,
+          "before": "2026-10-06",
+          "after": "2026-10-06~11"
+        },
+        {
+          "paragraph_index": 57,
+          "before": "팀원 데이터 분석·추가 생성/수집 조건·입력/표시 문맥 반영. 위험 연결 정정.",
+          "after": "10/6 데이터 조건·입력/표시 문맥 반영. 10/11 RISK-04 시험자료·독립 참조·계보 및 제출 참조 정리. 기존 시험 목표·권한 유지."
+        },
+        {
+          "paragraph_index": 121,
+          "before": "v0.4 / 2026-10-05",
+          "after": "v0.4 / 2026-10-11"
+        },
+        {
+          "paragraph_index": 124,
+          "before": "V1.4 / V1.1",
+          "after": "BK01 V1.4 / BK02 V1.1 · 제출10-11"
+        },
+        {
+          "paragraph_index": 127,
+          "before": "기획 10-06 · 정의 v2.0 · 시험 목표 유지 · 중앙 v0.4 보완",
+          "after": "기획·데이터 10-06 / 제출 기준 10-11 · 정의 v2.0 · 시험 목표 v0.3 유지"
+        },
+        {
+          "paragraph_index": 130,
+          "before": "중앙 v0.4. 영향12·위험12·통제13·시험16. C1~C8은 논리적 구성요소, A 번호는 가정과 구분.",
+          "after": "중앙 v0.4(2026-10-11). 영향12·위험12·통제13·시험16. C1~C8은 논리적 구성요소, A 번호는 가정과 구분."
+        },
+        {
+          "paragraph_index": 132,
+          "before": "v0.3 수식 점검은 과거 기록. v0.4 연결 검사는 문서 내부 점검이며 공식 승인·실행 효과의 증빙과 구분.",
+          "after": "과거 v0.3 수식 점검과 현재 v0.4 점검 구분. 예선 L1~L4 형식·연결 수식 검사 위반 0건. 본선 L5 미대상·실행 증빙 미확보. 결과·범위는 docs/evidence/final_package_review_2026-10-11.json 참조. 의미 검토·통제 효과·주최 측 승인과 구분."
+        },
+        {
+          "paragraph_index": 134,
+          "before": "서비스 시험16개 미실행, 본선 L5 실행 증빙 미확보. 예선 예정 EVD와 실제 EVD 분리. 최신 연결 규칙 재검증·최종 제출 확인 필요.",
+          "after": "서비스 시험16개 미실행·본선 L5 실행 증빙 미확보. 예선 수식 검사 위반 0건과 미실행 통제의 구분. 예정 EVD와 실제 문서 점검 기록 분리. 연락처 등 행정 확인·사람의 최종 제출 확인 필요."
+        },
+        {
+          "paragraph_index": 153,
+          "before": "초기 사용자 시험은 공개 묶음 전건 사전 승인. 자동 분기는 비공개 제한 시연에서만 검증. 근거·승인·범위·상태 확인 실패 시 AI 신호·설명 보류, 이용 가능한 원문 경로 유지. 외부 자동 운영 미승인. 예선 계획 작성. 구현·시험·편익·위험 감소는 미입증. 본선 실행 결과 및 Part C 미작성.",
+          "after": "초기 사용자 시험은 공개 묶음 전건 사전 승인. 자동 분기는 실제 이용자에게 전송하지 않는 비공개 제한 시연에서만 검증. 근거·승인·범위·상태 확인 실패 시 AI 신호·설명 보류, 이용 가능한 원문 경로 유지. 외부 자동 운영 미승인. 예선 계획 작성. 구현·시험·편익·위험 감소는 미입증. 본선 실행 결과 및 Part C 미작성."
+        },
+        {
+          "paragraph_index": 205,
+          "before": "2026-10-05",
+          "after": "2026-10-11"
+        },
+        {
+          "paragraph_index": 207,
+          "before": "팀원 전수 분석의 관측 범위·중복·입력 한계 반영. DATA-02 위험 연결 정정, 추가 생성·수집 조건 구체화.",
+          "after": "전수 분석의 관측·중복·입력 한계와 조건부 보완 정책 유지. RISK-04 시험자료·독립 참조·계보 및 최신 제출 참조 구체화."
+        },
+        {
+          "paragraph_index": 208,
+          "before": "중앙 v0.4 및 CHG-20261006-DATA-01 보완 반영. 기존 시험 목표 유지. 서비스 시험·운영 승인과 구분.",
+          "after": "중앙 v0.4 및 CHG-20261006-DATA-01·CHG-20261006-ALIGN-01·CHG-20261011-R04-01·CHG-20261011-FINAL-01 반영. 기존 시험 목표·권한 유지. 서비스 시험·운영 승인과 구분."
+        },
+        {
+          "paragraph_index": 219,
+          "before": "v0.4 / 2026-10-05",
+          "after": "v0.4 / 2026-10-11"
+        },
+        {
+          "paragraph_index": 366,
+          "before": "v0.4 / 2026-10-05",
+          "after": "v0.4 / 2026-10-11"
+        },
+        {
+          "paragraph_index": 869,
+          "before": "기획10-06 / 정의v2.0",
+          "after": "기획10-06·제출10-11 / 정의v2.0"
+        },
+        {
+          "paragraph_index": 875,
+          "before": "V1.4 / V1.1",
+          "after": "BK01 V1.4 / BK02 V1.1 · 제출10-11"
+        },
+        {
+          "paragraph_index": 881,
+          "before": "v0.4 / 시험 목표 유지",
+          "after": "v0.4 / 제출10-11·시험 목표v0.3 유지"
+        },
+        {
+          "paragraph_index": 989,
+          "before": "§1.4에 중앙 추적성 매트릭스 버전과 미해결 연결 문제가 기록",
+          "after": "§1.4에 중앙 v0.4·예선 L1~L4 수식 위반 0건·본선 L5 미대상과 실행 증빙 미확보 기록. 의미 검토·통제 효과·주최 측 승인과 구분."
+        },
+        {
+          "paragraph_index": 1015,
+          "before": "중대한 변경사항에는 CHG-DATA-nn 식별자를 부여",
+          "after": "중대한 변경사항에는 CHG-DATA-nn 식별자를 부여. 중앙 CHG-20261011-R04-01·CHG-20261011-FINAL-01 참조. 본선 관찰 기반 변경 없음."
+        }
+      ],
+      "ooxml_preservation": {
+        "zip_entry_names_order_identical": true,
+        "only_changed_entry": "word/document.xml",
+        "all_other_zip_entry_bytes_identical": true,
+        "all_xml_structure_attributes_nontext_c14n_identical": true,
+        "paragraph_count_unchanged": 1021,
+        "tracked_changes_and_comment_anchors": 0,
+        "preserved_existing_id_set": true,
+        "added_ids": [
+          "CHG-20261006-ALIGN-01",
+          "CHG-20261011-FINAL-01",
+          "CHG-20261011-R04-01"
+        ]
+      },
+      "static_checks": {
+        "path": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
+        "sha256": "b0dc90b26a526892cd6d6651e9cb24b4b015a990c64a4974b7499fe657c963d1",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      "references": {
+        "contains_current_date": true,
+        "contains_R04_CHG": true,
+        "contains_FINAL_CHG": true,
+        "history_and_current_baseline_distinguished": true,
+        "preliminary_formula_validation_distinguished_from_service_results": true
+      },
+      "render": {
+        "directory": "/tmp/clue_final_20261011/bk01_02/BK04_Data_final2",
+        "pdf": "/tmp/clue_final_20261011/bk01_02/BK04_Data_final2/BK04_Data.pdf",
+        "pdf_sha256": "e936399e59e7c03c5a1fb3486c7732f9eab3fe81331fb2919784dda11d08be8b",
+        "pages": 37,
+        "fontconfig": "/tmp/clue_final_20261011/bk01_02/fonts.conf"
+      },
+      "visual_review": {
+        "complete": true,
+        "detail": "original",
+        "final_directly_viewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37
+        ],
+        "pixel_identical_to_individually_reviewed_pages": [],
+        "source_method_by_page": {
+          "1": "native_original_individual_view",
+          "2": "native_original_individual_view",
+          "3": "native_original_individual_view",
+          "4": "native_original_individual_view",
+          "5": "native_original_individual_view",
+          "6": "native_original_individual_view",
+          "7": "native_original_individual_view",
+          "8": "native_original_individual_view",
+          "9": "native_original_individual_view",
+          "10": "native_original_individual_view",
+          "11": "native_original_individual_view",
+          "12": "native_original_individual_view",
+          "13": "native_original_individual_view",
+          "14": "native_original_individual_view",
+          "15": "native_original_individual_view",
+          "16": "native_original_individual_view",
+          "17": "native_original_individual_view",
+          "18": "native_original_individual_view",
+          "19": "native_original_individual_view",
+          "20": "native_original_individual_view",
+          "21": "native_original_individual_view",
+          "22": "native_original_individual_view",
+          "23": "native_original_individual_view",
+          "24": "native_original_individual_view",
+          "25": "native_original_individual_view",
+          "26": "native_original_individual_view",
+          "27": "native_original_individual_view",
+          "28": "native_original_individual_view",
+          "29": "native_original_individual_view",
+          "30": "native_original_individual_view",
+          "31": "native_original_individual_view",
+          "32": "native_original_individual_view",
+          "33": "native_original_individual_view",
+          "34": "native_original_individual_view",
+          "35": "native_original_individual_view",
+          "36": "native_original_individual_view",
+          "37": "native_original_individual_view"
+        },
+        "decoded_page_pixel_sha256": {
+          "1": "40617f891eec67a830d5ef08b4f2d73b8d2f26cd8a62d76137420ccaacd4f8cc",
+          "2": "e4cfcb24e978fc15d35ccb021ee810c9cf837386939dfaff05b229e692578889",
+          "3": "4fa69f295e31c5312f0c9925d20e44021f662839d34ab2f92b530f222f5a5f71",
+          "4": "b7664ae66ade3e8fa0e7dd005e4108e1d38acce0d4a52b6a904eb7e6edc1d6e1",
+          "5": "a332b9d869b316ba043dedefd040aeefcd8825be764978f3764c43ee2d9aab37",
+          "6": "66407b5639767a4a708d227c0fd5a136df78eff5a89ea6a7d128f6c766850f32",
+          "7": "3947aeae2f582161ce808bb3c41b79453408243d10fb340918bb623431a65b03",
+          "8": "16f28b740cac6e8a3175a650732e4ad7145362bf7e70df3aa9e0fbc58ae79e72",
+          "9": "d05d0f9f9907402df9b1df0ac7513ae80e306ea897098f150a4895ef5ef65781",
+          "10": "3782c4f4a348f7ad49b47d1df4888076a2728867b55925b967754c41c3b56277",
+          "11": "3bcc16bc842defb21473223374fea040a9ca8b6defaa43a8a65dcbb43d269180",
+          "12": "e484d1b88a861aa86074e73be53a84bdae34de5f8bbdab51457fa4874850c441",
+          "13": "bb35a44e4be660b16196d7aef1ebdf3322d6db80740f662f10a7b2d7a9876227",
+          "14": "40b1b0efbcf4161f5c8f1fc0a2f6a965aac8024894e58677f65f621dddec9a14",
+          "15": "32873b563368cb10845cba9c82d51d2eac09b3c4f558eedbaa03f831f0f55e2b",
+          "16": "4c5ff51e7c87a4448d2048d5496f0f9649532ff41491599a6c52ad1250f85c94",
+          "17": "46cb3461badf3caaac0b67d59997487c91102fc61b82105876f3b7a48071defb",
+          "18": "66b901ea6e3acbf35a1eb69bd4ec8e6219fc69cd8aca5f1915f3f9077751a14e",
+          "19": "56748e3e27b8d83b4e284786333516f55e315e537d26197b26fe2dbf06f41de3",
+          "20": "b84e665d2b01887fa4223d3d859f3b0a4e4adeed2391d8b0c5c7bc8ee9ae0ce8",
+          "21": "14e0b66aed7b78f1cbf383fcd74a4679b5f3460c3f90055316939434374d0768",
+          "22": "4645b974784bbf5f55653ec48f77778595df798b38d2f5259fa545b125187f25",
+          "23": "e5423547d2d34d35a050d15b7b854f76d7af0fa08a6134d3d4d1cc13f4f29675",
+          "24": "f75c51bc283c7ba671c9f40aac3bc230e02a4016464251bbe15452b6a253df5a",
+          "25": "7350a072525775ba59b9310aaba7aa56be5984ed2edd95c1d7e83c4e936dc853",
+          "26": "de1de4b057bc1134191c074b7c770b7ee4945ea2cb9c6cad5e83297e02ce4b92",
+          "27": "86e800e17950d6be01ae06bab5aa00d547aaee36a84b74d5e108cf2a3ca11f59",
+          "28": "18542d983d98d7bb8a223852d9425c543c31034ed5906b845ce23fb147721f93",
+          "29": "e1e6e6d9c27c8b9325a14910ede5b09292761271745f3169bd2fc028ca88a4ac",
+          "30": "145cb7f84e2f331fb483d065ec113ccb0ad38cfe10ecee039fa535c5279e4a0e",
+          "31": "a673e68ef2fe13654c6a245b67d8076f0047f9fcc6b6f9ec9bd9bda613899289",
+          "32": "56a958f0c02dd9dcc5ee161f679968b2c4998c06d3786fd9dc1be8ca36746a81",
+          "33": "1d1df1554a5569355e0e54f9a5412127cc64e4654e86ab05a664e1c8c996e641",
+          "34": "c41e184cca66c26e81dee95fdaf0390b950bbec299f275775f0bf38f62387309",
+          "35": "8688536832b89bf8fee8b9a8c13131b2fbdff3de855fba4ed56c6e02e113cc1d",
+          "36": "b408a3b0378e9f3c97d605a5566fc7521d4e27ddfcf72e605153dc3dfbb4ee8a",
+          "37": "68f883f9466db94c439ecf92deadb0abbcd89067ac0976d8cd41005d719fb036"
+        },
+        "source_render_directories": [
+          "/tmp/clue_final_20261011/bk01_02/BK04_Data_final2"
+        ],
+        "clipping_overlap_missing_hangul_detected": false,
+        "note": "각 소스 페이지를 개별 원본 배율로 검토. 최종 페이지의 디코딩 픽셀이 동일한 경우에만 검토 승계. 페이지 모음 대체 아님."
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
+      "sha256": "f36dd8ac6c7a2954cd7e07c39f88d442a72b57e79ed6a495dc381d7f2c320b5a",
+      "before_sha256": "26113bf40b247f9c37828ad6b6b99cd53b1a796abe60efbdcb9b707a886d9523",
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 55,
+          "before": "2026-10-06",
+          "after": "2026-10-06~11"
+        },
+        {
+          "paragraph_index": 56,
+          "before": "팀원 데이터 분석·추가 생성/수집 조건·입력/표시 문맥 반영. 위험 연결 정정.",
+          "after": "10/6 데이터 조건·입력/표시 문맥 반영. 10/11 RISK-04 규칙·의미 검사·재검사 및 제출 참조 정리. 기존 시험 목표·권한 유지."
+        },
+        {
+          "paragraph_index": 118,
+          "before": "v0.4 / 2026-10-05",
+          "after": "v0.4 / 2026-10-11"
+        },
+        {
+          "paragraph_index": 121,
+          "before": "V1.4 / V1.1",
+          "after": "BK01 V1.4 / BK02 V1.1 · 제출10-11"
+        },
+        {
+          "paragraph_index": 124,
+          "before": "기획 10-06 · 정의 v2.0 · 시험 목표 유지 · 중앙 v0.4 보완",
+          "after": "기획·데이터 10-06 / 제출 기준 10-11 · 정의 v2.0 · 시험 목표 v0.3 유지"
+        },
+        {
+          "paragraph_index": 127,
+          "before": "중앙 v0.4. 영향12·위험12·통제13·시험16. C1~C8은 논리적 구성요소, A 번호는 가정과 구분.",
+          "after": "중앙 v0.4(2026-10-11). 영향12·위험12·통제13·시험16. C1~C8은 논리적 구성요소, A 번호는 가정과 구분."
+        },
+        {
+          "paragraph_index": 129,
+          "before": "v0.3 수식 점검은 과거 기록. v0.4 연결 검사는 문서 내부 점검이며 공식 승인·실행 효과의 증빙과 구분.",
+          "after": "과거 v0.3 수식 점검과 현재 v0.4 점검 구분. 예선 L1~L4 형식·연결 수식 검사 위반 0건. 본선 L5 미대상·실행 증빙 미확보. 결과·범위는 docs/evidence/final_package_review_2026-10-11.json 참조. 의미 검토·통제 효과·주최 측 승인과 구분."
+        },
+        {
+          "paragraph_index": 131,
+          "before": "서비스 시험16개 미실행, 본선 L5 실행 증빙 미확보. 예선 예정 EVD와 실제 EVD 분리. 최신 연결 규칙 재검증·최종 제출 확인 필요.",
+          "after": "서비스 시험16개 미실행·본선 L5 실행 증빙 미확보. 예선 수식 검사 위반 0건과 미실행 통제의 구분. 예정 EVD와 실제 문서 점검 기록 분리. 연락처 등 행정 확인·사람의 최종 제출 확인 필요."
+        },
+        {
+          "paragraph_index": 150,
+          "before": "초기 사용자 시험은 공개 묶음 전건 사전 승인. 자동 분기는 비공개 제한 시연에서만 검증. 근거·승인·범위·상태 확인 실패 시 AI 신호·설명 보류, 이용 가능한 원문 경로 유지. 외부 자동 운영 미승인. 예선 계획 작성. 구현·시험·편익·위험 감소는 미입증. 본선 실행 결과 및 Part C 미작성.",
+          "after": "초기 사용자 시험은 공개 묶음 전건 사전 승인. 자동 분기는 실제 이용자에게 전송하지 않는 비공개 제한 시연에서만 검증. 근거·승인·범위·상태 확인 실패 시 AI 신호·설명 보류, 이용 가능한 원문 경로 유지. 외부 자동 운영 미승인. 예선 계획 작성. 구현·시험·편익·위험 감소는 미입증. 본선 실행 결과 및 Part C 미작성."
+        },
+        {
+          "paragraph_index": 200,
+          "before": "2026-10-05",
+          "after": "2026-10-11"
+        },
+        {
+          "paragraph_index": 202,
+          "before": "기존 영향·위험·시험 기준의 영역별 구현·검증 계획 구체화.",
+          "after": "데이터 조건·입력/표시 문맥·RISK-04 규칙/의미 검사·재검사 및 최신 제출 참조 구체화. 서비스 시험 미실행."
+        },
+        {
+          "paragraph_index": 203,
+          "before": "중앙 v0.4 및 CHG-20261006-DATA-01 보완 반영. 기존 시험 목표 유지. 서비스 시험·운영 승인과 구분.",
+          "after": "중앙 v0.4 및 CHG-20261006-DATA-01·CHG-20261006-ALIGN-01·CHG-20261011-R04-01·CHG-20261011-FINAL-01 반영. 기존 시험 목표·권한 유지. 서비스 시험·운영 승인과 구분."
+        },
+        {
+          "paragraph_index": 214,
+          "before": "v0.4 / 2026-10-05",
+          "after": "v0.4 / 2026-10-11"
+        },
+        {
+          "paragraph_index": 367,
+          "before": "v0.4 / 2026-10-05",
+          "after": "v0.4 / 2026-10-11"
+        },
+        {
+          "paragraph_index": 895,
+          "before": "기획10-06 / 정의v2.0",
+          "after": "기획10-06·제출10-11 / 정의v2.0"
+        },
+        {
+          "paragraph_index": 901,
+          "before": "V1.4 / V1.1",
+          "after": "BK01 V1.4 / BK02 V1.1 · 제출10-11"
+        },
+        {
+          "paragraph_index": 907,
+          "before": "v0.4 / 시험 목표 유지",
+          "after": "v0.4 / 제출10-11·시험 목표v0.3 유지"
+        },
+        {
+          "paragraph_index": 978,
+          "before": "1.4절에 매트릭스 버전, 연결 규칙 1–5의 결과 및 모든 미해결 규칙 위반을 기록",
+          "after": "§1.4에 중앙 v0.4·예선 L1~L4 수식 위반 0건·본선 L5 미대상과 실행 증빙 미확보 기록. 의미 검토·통제 효과·주최 측 승인과 구분."
+        },
+        {
+          "paragraph_index": 1002,
+          "before": "중대한 변경사항에는 CHG-MDL-nn 식별자를 부여",
+          "after": "중대한 변경사항에는 CHG-MDL-nn 식별자를 부여. 중앙 CHG-20261011-R04-01·CHG-20261011-FINAL-01 참조. 본선 관찰 기반 변경 없음."
+        }
+      ],
+      "ooxml_preservation": {
+        "zip_entry_names_order_identical": true,
+        "only_changed_entry": "word/document.xml",
+        "all_other_zip_entry_bytes_identical": true,
+        "all_xml_structure_attributes_nontext_c14n_identical": true,
+        "paragraph_count_unchanged": 1012,
+        "tracked_changes_and_comment_anchors": 0,
+        "preserved_existing_id_set": true,
+        "added_ids": [
+          "CHG-20261006-ALIGN-01",
+          "CHG-20261011-FINAL-01",
+          "CHG-20261011-R04-01"
+        ]
+      },
+      "static_checks": {
+        "path": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
+        "sha256": "f36dd8ac6c7a2954cd7e07c39f88d442a72b57e79ed6a495dc381d7f2c320b5a",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      "references": {
+        "contains_current_date": true,
+        "contains_R04_CHG": true,
+        "contains_FINAL_CHG": true,
+        "history_and_current_baseline_distinguished": true,
+        "preliminary_formula_validation_distinguished_from_service_results": true
+      },
+      "render": {
+        "directory": "/tmp/clue_final_20261011/bk01_02/BK05_Model_final2",
+        "pdf": "/tmp/clue_final_20261011/bk01_02/BK05_Model_final2/BK05_Model.pdf",
+        "pdf_sha256": "645843c9a82d5318a17e9a231b871d667a5f1b2f75d46a52da5f14b79bdad717",
+        "pages": 40,
+        "fontconfig": "/tmp/clue_final_20261011/bk01_02/fonts.conf"
+      },
+      "visual_review": {
+        "complete": true,
+        "detail": "original",
+        "final_directly_viewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "pixel_identical_to_individually_reviewed_pages": [],
+        "source_method_by_page": {
+          "1": "native_original_individual_view",
+          "2": "native_original_individual_view",
+          "3": "native_original_individual_view",
+          "4": "native_original_individual_view",
+          "5": "native_original_individual_view",
+          "6": "native_original_individual_view",
+          "7": "native_original_individual_view",
+          "8": "native_original_individual_view",
+          "9": "native_original_individual_view",
+          "10": "native_original_individual_view",
+          "11": "native_original_individual_view",
+          "12": "native_original_individual_view",
+          "13": "native_original_individual_view",
+          "14": "native_original_individual_view",
+          "15": "native_original_individual_view",
+          "16": "native_original_individual_view",
+          "17": "native_original_individual_view",
+          "18": "native_original_individual_view",
+          "19": "native_original_individual_view",
+          "20": "native_original_individual_view",
+          "21": "native_original_individual_view",
+          "22": "native_original_individual_view",
+          "23": "native_original_individual_view",
+          "24": "native_original_individual_view",
+          "25": "native_original_individual_view",
+          "26": "native_original_individual_view",
+          "27": "native_original_individual_view",
+          "28": "native_original_individual_view",
+          "29": "native_original_individual_view",
+          "30": "native_original_individual_view",
+          "31": "native_original_individual_view",
+          "32": "native_original_individual_view",
+          "33": "native_original_individual_view",
+          "34": "native_original_individual_view",
+          "35": "native_original_individual_view",
+          "36": "native_original_individual_view",
+          "37": "native_original_individual_view",
+          "38": "native_original_individual_view",
+          "39": "native_original_individual_view",
+          "40": "native_original_individual_view"
+        },
+        "decoded_page_pixel_sha256": {
+          "1": "394c9d1bad25bc7c543143cf3c47c51147a30b9c96128f04918f960cad745789",
+          "2": "76247b6db06d91f7cd76268325e2ce344f314d561d58558369be4d129a0f8917",
+          "3": "473c6db6a16a74cc6028ce07df21abf3f84ca9569621f650a84184f21fc00caf",
+          "4": "437ea36b270067c8c4fcb7b7984a8b40ff36b1c29d9cdb9aa585be6b19076cc4",
+          "5": "6b0fa5257981976903641d51ebbdb384cfbc64af3b728d74bb2fdecbf4856324",
+          "6": "3d4b2d343926528654c40667ef15139b227f490f163653e0479c2bde283538bb",
+          "7": "2993a38081b5a6a22a5b5d1a682efe92974d0df76ab730f870a45d425e3569c6",
+          "8": "21bafdfd28aec3fb30a493f26f0643e799a3c2dcf38f41e05954ff7ea0c6118a",
+          "9": "6827e4a718a7a652f1181fb23b6db993d8c846f7bf48d91bd85e453a2d4744f9",
+          "10": "bf4f410f8c415f9b13539c26163dd8d954fecf81abc8995f6a11d2d9fc15a834",
+          "11": "0221cc4f3605bbb336641c4a60f302eab4da49aef9a0c264e1604ef240aa7ec4",
+          "12": "98d858d4790b847b6bfcfbb341fb212b90432c99628c3132aed3f51032c30615",
+          "13": "4e019cc2721741c1118e238591624916e82d6597c90b210b222f715b39a36b07",
+          "14": "f55c13a7c2a30624ee8c88895fc6be2dfe85706ac150a5fa17ace4b7e0b8ed98",
+          "15": "6b91915b936e4e7847bae8b86a744b50aa86e00b3a4e725310bd7577aa700b70",
+          "16": "49e9624c5fb653903326e7f022c9039564cec0d26c13985ae5665b00f12d456e",
+          "17": "5e1a6746d5d276d50283e79686067c5402545b6476915a01e6af3d6ef1555c1e",
+          "18": "2e927b0a0c23beab1a9cfcb3300a9a07a38a5c67311417f53d3b36f568999e86",
+          "19": "2a294e911c1c8f76ea7508259793b751660bf844e11f9512408545d860bab7fe",
+          "20": "399816d573b52d951304cf3dded153fd7c1ee6f2118f837d9ede0054613aa86f",
+          "21": "091356482bb2244b9da42f0a65761c087d3137f03a58c19e74be8e2ff8dc8d9e",
+          "22": "efd9dd2805c8e69c7efad98bebb41d00aad0cf05695201b6e366c60456746be6",
+          "23": "afbb20d119eae88ba848bab23e6c3cff9f8c1b2fc54aea7f6ba7bbce84ff7da9",
+          "24": "e867f4b88555814887ce13ae8cf9061981cd185353841856b17e4c5ad12ba20f",
+          "25": "4d65ffae89826293b926c57c3c207c5116f2f3188e8bbc44c31551eddd292324",
+          "26": "3875310e496407b47107e7aff332365822d5313bbfea788fd54f0ff5d273e145",
+          "27": "b477e04f669c3dc209a6dbd7962ed79067c95fd55c8910e5c3ff6d5e51fafa08",
+          "28": "0c696f43f03caa9bc4310ef16733ecc2255df88571f6bc41ecf335a178fede8b",
+          "29": "6e6ef24e7a88d92274a820a15ac2c6c62ce26e9145c7379c57c5b5680378d417",
+          "30": "2219044263763536bf493f57b8ecbfee53da190f01fd48b82b4f65122b82edb9",
+          "31": "ba267e98f2080ed1b12b08d04e4a597d055445b540722b28502d7b818ea1ea0d",
+          "32": "d390cb05ac4565a6fcba4b2b74526b5bc186042daa57048f55eb5dea964eeed6",
+          "33": "0bc76c4c3d49c43b1e69504a4ea95a25016826fa2926e73ad0a8654f8b8267c6",
+          "34": "0bcc0feacd750dfc2580b37bf118aca3783f8bb1e01bf458d8b0c7bb073966fc",
+          "35": "6f723adbfa270be7bde9eb309c7f34096b590e74af174c2b7bdd1fd0dd96fc84",
+          "36": "de7dce6b375e8128591bb2e9d7cc773fb304ea64493e343a7d04fa802bc8965c",
+          "37": "331b5acc45c306203ab4b2162230fbf5610721dd8ff765d1bf3aa36149b14f48",
+          "38": "b87ccd35bbc34dc73833dacc8959a68bdfbe6130bcad22e58a0e9c3024768d6e",
+          "39": "f601a5d733e2c910b8207e6cadc8c098a526f2b0f1ecd08051382ecf120fcf85",
+          "40": "9674759be0d04d6e4151c72d888a05398bd51f115bfec909c08a61387529b816"
+        },
+        "source_render_directories": [
+          "/tmp/clue_final_20261011/bk01_02/BK05_Model_final2"
+        ],
+        "clipping_overlap_missing_hangul_detected": false,
+        "note": "각 소스 페이지를 개별 원본 배율로 검토. 최종 페이지의 디코딩 픽셀이 동일한 경우에만 검토 승계. 페이지 모음 대체 아님."
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
+      "sha256": "809114fa7d450de33ad48f5460789d7f7bfa9fe9604ad81a17726e287c4dc4cd",
+      "before_sha256": "90f43a1fb60acdc5638fa51f36ffe2b42e6e36d7886c077ce59d612936055e34",
+      "static_checks": {
+        "path": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
+        "sha256": "809114fa7d450de33ad48f5460789d7f7bfa9fe9604ad81a17726e287c4dc4cd",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      "render": {
+        "directory": "/tmp/clue_final_20261011/root_render_final/BK06_Human_Oversight",
+        "pdf_sha256": "daa6405f9dc391711c1dc180273e1f02f8e4c6368f17217f9a107eb9a1cdc2be",
+        "pages": 53
+      },
+      "visual_review": {
+        "complete": true,
+        "detail": "original",
+        "initial_native_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53
+        ],
+        "final_directly_viewed_pages": [
+          5,
+          9,
+          49
+        ],
+        "pixel_identical_to_individually_reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          50,
+          51,
+          52,
+          53
+        ],
+        "source_render_directories": [
+          "/tmp/clue_final_20261011/root_render_1/BK06_Human_Oversight",
+          "/tmp/clue_final_20261011/root_render_final/BK06_Human_Oversight"
+        ],
+        "decoded_page_pixel_sha256": {
+          "1": "f737f21f98629683cb744e6c31fb05c88dbf68b8f551680c5592c7089e829be0",
+          "2": "a61fb4464a24d6555991778c700527741c8f431a16c03af31126e57d5de7a5cb",
+          "3": "e1edae66d4bd261932a245343dcdc50cb407fd179fe8dc9443087de7d4432706",
+          "4": "1c7182c5f19dd87288ecea451ff29626384cc6d55957989ee1222d0b26b30494",
+          "5": "25589c2b7541c72a0b24c5fafeec37b070d034de200b5959e7dc03edaf0f4d32",
+          "6": "42a751c7750cdf606e7547567b9d10b1576f1cca2467cd201de23edc34c30bb7",
+          "7": "3219726f335342d0f2b04d911270f2ebcd3e933e03eac8ba92a7b9b2369f0864",
+          "8": "238d98990f8963e2269117faaa74f1d51901c5aad30fa315ce19043ea9b39bc8",
+          "9": "a28d01854f2b030d88769be940e8a8cc6d40ade92e4b422afe2cfa998788e551",
+          "10": "0a075bf3406f6af6e48673e15438ec31f66250e79d28a858c9d4f33cbc8b6f8a",
+          "11": "c98b72f5786e226aaf19b94b36cf4d0255e682a94c399d95b313cfb58e245c8a",
+          "12": "fa311af33f7364ddb99b75ac799a628e7ab1303b9c49c85286ca25b5c6d2ffcb",
+          "13": "70cabd718b9a9e69199a151a09ca67834145c6880dbd9fe6be1781af46e37603",
+          "14": "48f19fe71f9d6634ee2b4cfd39fe1aba2206f9b36150752ad9c4a3c6a281d352",
+          "15": "3cae088779c44add57d0626d2e5745ea62d4e91da006ef3fdf93221de41751cf",
+          "16": "72a7d1a645ee091578944c83eb29a3626abf2e4f4c6622d91caafb5da86bc1a5",
+          "17": "55bfb201d0a13a9f89a7cb77d029dc9b4a5e2adf44e3d591bbe0318c725af80c",
+          "18": "78fd5a0a9b55fff912323ca63443c4b321949af8beb2b0f2a6a4efa363215ced",
+          "19": "7de85e93fed17f35dccabc4ffc23e4c51f6efa4e78fffa89ecd4bb43c0e06a25",
+          "20": "70cabd718b9a9e69199a151a09ca67834145c6880dbd9fe6be1781af46e37603",
+          "21": "a41736b3deda295b44670b326f7eccbd9b6371a4e0ec9c69753920f6cb14a501",
+          "22": "3cae088779c44add57d0626d2e5745ea62d4e91da006ef3fdf93221de41751cf",
+          "23": "5a2e1f6f659cff96c64eda3515e378f62a43467c3e5f87c61b35fd998155db43",
+          "24": "8b78c860f2eab11241b19a10a38893125c2f0ccd8f8a93e60e240f1fd0c3d035",
+          "25": "c0d0145ac628e0523882e78f5f9c784763be991918bbfedf8d7ec272efd79e9c",
+          "26": "a4cd17d784bfed8a8a0e885f7d1489125fac8859b9318a713dd9406c46f8402d",
+          "27": "70cabd718b9a9e69199a151a09ca67834145c6880dbd9fe6be1781af46e37603",
+          "28": "a41736b3deda295b44670b326f7eccbd9b6371a4e0ec9c69753920f6cb14a501",
+          "29": "3cae088779c44add57d0626d2e5745ea62d4e91da006ef3fdf93221de41751cf",
+          "30": "1b8721859e9fa5e8e4309e7532a27a600f1f3c6aa211d617f1114d53892df15e",
+          "31": "cbabff7f681b58f89681435dfe0ebbcbeb8ba3da175d37882f090ece25cc9a2a",
+          "32": "adb4d11232d1599b37d1d8709cd69c823fab9ea5670fa6a9179b86fad16cf122",
+          "33": "2289072fd6cb1cddbe135e645fc2be644a23d936e601ad9ac43e8d4d5069772f",
+          "34": "0e73f749edcb4f5e4ea38fbb23e851015b0097b3c8942c9c4c68317b5bdf045c",
+          "35": "2dad60745272f9c1317826b113e9e033b0089af2d05162a51e5b8bb5b767e947",
+          "36": "e09d7ad52b65b3b1b57e8dde5d3de681b9cb4e34907ff099f3b981c99a05d7fd",
+          "37": "25fb719cb2870e90cc8d56e9fed18d5c236fa309694245cb2a70d0d120418fd4",
+          "38": "9a58e86f61c4b78d1136aff82dbb614adc84f463420ae89c22645dd1413a4eae",
+          "39": "54a123f1dd0f068152ebaa645fd97d0692dd660ad5788b188953808f28d359c2",
+          "40": "740766fd4930b53c353d6b684f3e799adb930d67d831ec2ae7165cd6436a1954",
+          "41": "957db5623d0fad0b88c9ddbe65f2d8cb7933f59219ddb3fbdb49f7f8366fe68d",
+          "42": "1e5979c4dce76b04c5af30500abcfde7198a5c6a1d9d519d5eb2a120e33e88f6",
+          "43": "f611cd1159dd66a1962d0599000a1c879a9ed42aa2573599b3881b1dec9258e8",
+          "44": "80c7f95b840fc5e5faced5f67971c100c922a1bddbc4ad31e983e71d2f7ba7b2",
+          "45": "1edc65156af6ff83e0815249cf07f29ec342ac86c76e7ca3281c04e7716d15da",
+          "46": "09859a947e1536f9c0938aa42b28b333ce3db090690cd7e9d5c3743a7c334f67",
+          "47": "00173256767bf2945b17662c0bcbde5ab12425544c5888df79b49aad3c353f0a",
+          "48": "b58f50c44d1d52e752ec4dfe6996d88f257762b73df6ef5e7eee5ab2bc4231aa",
+          "49": "d41e808792fb8242a39a66aed90f6e4c622be863f88e376a8cf38204e4312f65",
+          "50": "e78b6aa483e22a7bfb0600909745f3b6f3dc5989917f6d3c3733c517a20dc095",
+          "51": "ed194b6860e12cf8c4d7ac9f1040694a475013a7064d7bc01aaea8b4efa0c699",
+          "52": "5d1451f530975db73ec72352d52d15ddee564848dc733f65801bef70d0fd2346",
+          "53": "efbccc38f58eb4a5327999f98d21e2a93ee77efdce147f662b15be97a8cdb8fe"
+        },
+        "clipping_overlap_missing_hangul_detected": false,
+        "note": "이번 작업에서 초기 렌더 전 페이지 개별 원본 검토 후 변경 페이지 재검토. 나머지 최종 페이지는 디코딩 픽셀 동일성으로 확인."
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
+      "sha256": "264f4d9848926e5217a769aadc7fd252f435ee3f2f088f5eabd6d826b7df9b76",
+      "before_sha256": "c0c28eaccddc0842b5ee13b677673b1020159fde42056d6a8719d726a025ec7e",
+      "static_checks": {
+        "path": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
+        "sha256": "264f4d9848926e5217a769aadc7fd252f435ee3f2f088f5eabd6d826b7df9b76",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      "render": {
+        "directory": "/tmp/clue_final_20261011/root_render_final/BK07_Operation_Monitoring",
+        "pdf_sha256": "93ecaff884e04483036b85d072771eb35cb7ee24725d9331ad39fefdf6e5bd2a",
+        "pages": 55
+      },
+      "visual_review": {
+        "complete": true,
+        "detail": "original",
+        "initial_native_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "final_directly_viewed_pages": [
+          5,
+          9
+        ],
+        "pixel_identical_to_individually_reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "source_render_directories": [
+          "/tmp/clue_final_20261011/root_render_1/BK07_Operation_Monitoring",
+          "/tmp/clue_final_20261011/root_render_final/BK07_Operation_Monitoring"
+        ],
+        "decoded_page_pixel_sha256": {
+          "1": "3d0443ec56ddce6a8a01d3d7f469eaa7cd59ce394df109c51bcd013437d32a3a",
+          "2": "81e6f2cfd76714aa94a14385b2c008f8ae08c22df98bb90383025ca6c35ee426",
+          "3": "eadb1f68345c297f8fe1936dd0d57ac027bb8ffb82c14b2ed0a77fc54b49d1da",
+          "4": "92d260afcd4796596e992640a65b7a6240a3d5b3bf6ec738369820cdf18d932e",
+          "5": "a4d20f0f0eab51bdbd6be6b3708b878e69c009b99a36d1637fb00ef0995585df",
+          "6": "535b0cffdae48bc5ad17e6919c2d64e142a28be509574044982be8be06c9c763",
+          "7": "060ae7c5f2c5fe0267a8170ab0b00b6d8d93f362fc1ed52a51d91c3e710d0269",
+          "8": "6094a21a7b2c079057b125a4843721450dc9c9642c40d8815520963c8c9bd3f1",
+          "9": "3cd9db083d3491f2cec2876222a33efa44455d91ce2152342aec3579ccdc88e1",
+          "10": "dd9506d861555764fdcbb60c7582f820e204374872d1f6330ba0b6ca4c0fa3df",
+          "11": "7f85bb73cd3a38c6a5ff37f7ab4915cb8832ce6445d638dde811e5e9069398fa",
+          "12": "bc8e3bb8e18e223e722949bfa93c655badb9b7f2929eba199c7099a723343bfc",
+          "13": "96c6207579be8520a7e2ce06df34ba6207eee5f3d09a6f33f64009cbfe55bda3",
+          "14": "156ef2c39b385bc8b97453dd02b11e675565e52e42abd77f73d883f0da2397ea",
+          "15": "8aca16f6057452e5ac799d7c11fd0bca52319f340b0f83087a0cc378b37fc328",
+          "16": "258452777d09bac26445287e732926734cd135a60e1ceeaefa6041558febf20f",
+          "17": "a209cc30622fa5056bf872d91c9096502f20e80c789b8464689bab9cf0fbf27f",
+          "18": "c5ad2697178c7815113687d730e0c954a436f7bccd97cd07511562f61cba923d",
+          "19": "9f39b39a36996dda4f77ba8a88fa3ab7b34d06a78bfb5016836950d18659aca3",
+          "20": "a5642a6c13d24958661d32d0feeaa586815bb130f0c7b3b8f930d0ffc876f102",
+          "21": "9bf48adcb93c55b164b2ae541e5b7c308a806b984f735d3e2d6d44684847b5d9",
+          "22": "bc59f2aebd62d9d2a6f4996a973ceab0173178e3af71a5772148add3e2c8b816",
+          "23": "805164f9bc39c31beb01c6bbc80b2391e89eaf1de1ff8275bac32a7fc8f733ce",
+          "24": "5d5736f40cb681ea4f9c958d613373f27570b0594617b89cc67c4f1435132742",
+          "25": "c64dac24facc5340e4bcfc0f94c603fca978f95eaccf73a5f80bc06917d9f0a8",
+          "26": "67db7357f9745ae79c2a9ebcf75f0df09fa1c43244281e7741f532c3396b3fdf",
+          "27": "3dc6c38a7f1f93743bc0c6e215a5b0529464fb8e0a53bb2644ca1e4e931b4d4b",
+          "28": "c526d7e6b2905153096d237b4b51222c04afd8b3fa20425ca1115b75196dba39",
+          "29": "34d21b0cd10a3ddc3e998ad3b5a57c180464db22b283af2a7db587f6716bbdb0",
+          "30": "4e0c6297f8e81fecd03bf8a9f0de2bf6be3a14a59d3d32dcb7a987db07f7b3c1",
+          "31": "67b60cc2daa356496015d452039feb6e44fb5d6bc6f624fde9ced426a7ba7b32",
+          "32": "fe289d99cc4c5e31873c6e1c50d60fcb878c7e32f3a90bf8e628454d5e7e3e57",
+          "33": "3630b1ee85b3904babbc80fca07b02b4e9d0b1a5481551864f56a2dd011a4fe8",
+          "34": "d96791d7f15691284fd78dea062a659c0e4fdcb7e98cd7ba59109c5f45afc60e",
+          "35": "48076c03ef7c02775f76e48c6bf250d7f751f23c0e85ac4812059dd05b28d1a9",
+          "36": "4adb44316fc7734835464a8c969b75fb71225d594db499932c707d42f4636e5c",
+          "37": "e0a09119a2366d3fe4f6bd97a13323b2c228360e0e26088d5f3adcac55d67a13",
+          "38": "ef63e1882d3f5801db3cc5e35f266d32435e8aafd580b71fafffa405ef8677a2",
+          "39": "f49e721354bf5c52294e50ef940c60051254730d51e7df323cf4577038e1e30c",
+          "40": "c119deb205b50a85873b23a8b73486a190ba4c81dcb38fd9266005f53471db26",
+          "41": "945efc0124234426bc4cee38df1e5dee46cf905755aebac2d74513657182df42",
+          "42": "1912d4b8f6ce23e207341d948c9b52e83cc38bcf9f13f80b777804eb5b18d606",
+          "43": "c0f1042416ca84af498b9bc23656616d3a7ec51abc28ae4c062e0267447692e9",
+          "44": "bc80e5abc55adef4990b6fc0f0bf53204577cc28e8ef809bedbabc2ff9dd8678",
+          "45": "0d5185cd93aec2c47589be5e800a74276fcf97e4f38967a3842e76f8a37571e4",
+          "46": "5361fe7409b68c51dca07317ca90c4a9fde880f1830800b0c130761beb543ab3",
+          "47": "44af6d14afdccff29241742287152672c8f31a1e74e626c87480e84de395a492",
+          "48": "33e5e0747ed0aead2148f52280e43ee772f4cedfea11886d01574d97fef17f63",
+          "49": "b37c06ea2bc4ff38731e4ca05603fb51c33d0e28c4f790a5ecb4253d3fda7fa2",
+          "50": "a0faa0f708579a1ee2f57b27f31d39a14bf21714a3829ca5ed326a8309aac5c2",
+          "51": "6b8c3fd1cf2a7ea1707e88cb991f40006b1909d774be204ba881c2035cd15fb1",
+          "52": "960c7bec186e30595e9be5917c74329a2cf9d99b2d531fdd1b9c9d18ebf08dc1",
+          "53": "fccb881b71c171a3381c039cd40bc4313aae458cf22e2e0a28c27466a02b2aa1",
+          "54": "fd1083882d6ace8154e10b58259a25aab0d4acfb078125ab1cb3d1b3886f2f26",
+          "55": "d61b7bb95b6af6c7d3e2c2ac060cdac5939f3807c77c166331f8e4cf1a49f7be"
+        },
+        "clipping_overlap_missing_hangul_detected": false,
+        "note": "이번 작업에서 초기 렌더 전 페이지 개별 원본 검토 후 변경 페이지 재검토. 나머지 최종 페이지는 디코딩 픽셀 동일성으로 확인."
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+      "sha256": "17ad9a272a89d34c7f1a048c94e7e1968f29272a6e9b8c491636c2547ca4cc2b",
+      "before_sha256": "f5b17b626b5bd2b72a6de7a77fc5007f178c46dcab1718686fba128cb12a5eb3",
+      "static_checks": {
+        "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+        "sha256": "17ad9a272a89d34c7f1a048c94e7e1968f29272a6e9b8c491636c2547ca4cc2b",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      "render": {
+        "directory": "/tmp/clue_final_20261011/plan_render_final/INVESTMENT_NEWS_SERVICE_PLAN",
+        "pdf_sha256": "64011eebae3d8abb185ac4b58f7bd26a484714ee583c3feb555bb0131c922319",
+        "pages": 28
+      },
+      "visual_review": {
+        "complete": true,
+        "detail": "original",
+        "initial_native_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28
+        ],
+        "final_directly_viewed_pages": [
+          7,
+          21
+        ],
+        "pixel_identical_to_individually_reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28
+        ],
+        "source_render_directories": [
+          "/tmp/clue_final_20261011/root_render_1/INVESTMENT_NEWS_SERVICE_PLAN",
+          "/tmp/clue_final_20261011/plan_render_final/INVESTMENT_NEWS_SERVICE_PLAN"
+        ],
+        "decoded_page_pixel_sha256": {
+          "1": "e3c4bc2e79bc39afa63b7a3e7bd6f4211c243f8b5a3cb9cdd300e4068b2b90a0",
+          "2": "25c39ac6ec58920f23a37b23dbc6ed7acf79d4d6b1905afd133a3121641da7d8",
+          "3": "c76bd30bce9db009d2663af49d0b47ad0597d0dc4dfdc62454199700671d9e51",
+          "4": "6e899db40c23babe1eab78ad86f60e2fa825445ef676999cfc7be4bdf3bacef5",
+          "5": "ad25399af8c463d1939aaf48f038807a4b4eefbcba1b0393a40130f4cacdfda0",
+          "6": "2bae7ce42f6a7cdf278d70c593a95d1b1997f0bf4db10f976f2d11f0316a652a",
+          "7": "39cef1b52fcb6080a63c016f865b08f6c97789cc254d7c41ea41f177e500c8ad",
+          "8": "8d7d051b212654777bf8cdf237d4af0afccdc1a58a688ed53442e44e109970a0",
+          "9": "4d6911b02629b7146531e99e4c5ee2043ce3bdc0b61d21abf932184790bd403d",
+          "10": "5d10280f80196c971368338bdd6cc1da397c82b271d8db89c13529ada00d9f95",
+          "11": "7a8565fe43c5f68ba1ea158425e23b5a495722f05d43e8f9984fe9ebaa2b3156",
+          "12": "6453e7dff5afff59616bfed4c770d59ff2824a8e24b3d93b045200516f2dd322",
+          "13": "334524a5cc54b4c33e5f8c5ce2e22ef33a659e6bd4d74ddf210b79525c3785f1",
+          "14": "005378dc951173b1f6b2f1be8521f4e282683cd13c43471066691a37bf3c1e3b",
+          "15": "e18e0f8220e6a975fd72fd56e40988568732788d998e165a45369bac7d815c92",
+          "16": "21853773149f0574db770be2adf5a408a3166bbdf81f50c94970ddb275571743",
+          "17": "c185c91c486c7b0877f58d72ca943aa8b0a93f82a20f14521b5c8de49fefaf91",
+          "18": "abcfc47fbdad69832db3ddc095a1a73c22adcaaf684112a8a741aff7a98292d6",
+          "19": "4604b29f67e308defc202661e4be84471727c03f01cde46a92c241321ea41bee",
+          "20": "62a4099e74fe3101d496118ca43ab33efd45b9bd3f3d8272c7d05b05b4f89f93",
+          "21": "9ab41149147b6cdc1c38b4b6257f120aa6210aedc154d8e7e1b8f7bf634afc80",
+          "22": "ad12ea5f59c791dca5cc3eccac0d1ba9775a9952b5567382e6846ef8d88895c1",
+          "23": "d5422564b6bae939950132110a24281f16f62c8525dd4a03361a3d9117b7dcff",
+          "24": "dbc50e457c6beeed819718e1fa8ce71f4a4b1f63d51226b0a4480f0384fbef86",
+          "25": "f87acc823d5ed0bd7e14c00fe55884a7a0642141ded22c4c333de5458c9f1448",
+          "26": "b3aa61a7fb7cd7437f458e51ca259c233cdd05689e8bb1588b803e74ad444973",
+          "27": "81803adc1346e245e60c488ff52a931b1a088187fcda77f019dd4c00705ff9a8",
+          "28": "ffaa71a387cc0eca98b666e2d79732d5db0e953f0da282f226ca921007320a6f"
+        },
+        "clipping_overlap_missing_hangul_detected": false,
+        "note": "이번 작업에서 초기 렌더 전 페이지 개별 원본 검토 후 변경 페이지 재검토. 나머지 최종 페이지는 디코딩 픽셀 동일성으로 확인."
+      }
+    }
+  ],
+  "word_total_pages": 361,
+  "basekit_total_pages": 333,
+  "preservation_checks": {
+    "word_checks": [
+      {
+        "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
+        "sha256": "38f3255bb4709efbc57fa328b7912e07ccd44751d349f05e5a270ac097e25333",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      {
+        "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
+        "sha256": "b5802a8e70af9b78c9bc37c187b139d1e608bee4d236546b7b830d158c4b1eea",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      {
+        "path": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
+        "sha256": "6acbe360d5bfb94e316a457bd76ffebb9b22b7e5811645a84e76a2d69db79d01",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      {
+        "path": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
+        "sha256": "b0dc90b26a526892cd6d6651e9cb24b4b015a990c64a4974b7499fe657c963d1",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      {
+        "path": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
+        "sha256": "f36dd8ac6c7a2954cd7e07c39f88d442a72b57e79ed6a495dc381d7f2c320b5a",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      {
+        "path": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
+        "sha256": "809114fa7d450de33ad48f5460789d7f7bfa9fe9604ad81a17726e287c4dc4cd",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      {
+        "path": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
+        "sha256": "264f4d9848926e5217a769aadc7fd252f435ee3f2f088f5eabd6d826b7df9b76",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      },
+      {
+        "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+        "sha256": "17ad9a272a89d34c7f1a048c94e7e1968f29272a6e9b8c491636c2547ca4cc2b",
+        "nontext_ooxml_equal": true,
+        "other_zip_parts_equal": true,
+        "tracked_changes": 0,
+        "comment_markers": 0,
+        "unfilled_authoring_placeholders": []
+      }
+    ],
+    "registered_impact_risk_control_test_roles_goals_gates_architecture_unchanged": true,
+    "template_final_execution_sections": "BK03~07 Part B and optional Part C kept as unexecuted; not missing preliminary plan content"
+  },
+  "matrix": {
+    "path": "docs/preliminary_v0.1/basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
+    "before_sha256": "e482028352e00e60edef15b89b78562c5c968ca83482a8029a82a08d5d5e2052",
+    "sha256": "81f522e81cabd1a7cdce2940b0f0f65bb0fc8c5563fa3879662fe06ad8b87390",
+    "cell_edits": 13,
+    "artifact_tool_recalculated_formula_caches": 6480,
+    "formulas_styles_layout_validations_unchanged": true,
+    "note": "Artifact Tool로 편집·재계산한 값을 원 OOXML에 반영. 기존 수식·스타일·배치·입력 검증 보존.",
+    "round": "예선 라운드",
+    "cached_violation_counts": {
+      "연결 규칙 실패": 0,
+      "중복 항목 ID": 0,
+      "유효하지 않은 From ID": 0,
+      "유효하지 않은 To ID": 0,
+      "누락 / 유효하지 않은 증빙 ID": 0,
+      "누락된 최종 평가": 0,
+      "누락된 CHG ID": 0
+    },
+    "total_violations_T19": 0,
+    "final_round_L5": "미대상 —. 서비스 실행 증빙 미확보.",
+    "negative_probe": {
+      "engine": "Artifact Tool",
+      "scope": "disposable in-memory workbook; submitted file unchanged",
+      "baseline": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "probe": "02_LinkTable!C5 invalid To ID",
+      "invalid": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "restored": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "passed": true
+    },
+    "visual_review": "ReadMe·참조·검증 표 이미지 원본 확인. Word 전 페이지 검토와 별도."
+  },
+  "pipeline": {
+    "design_version": "v0.4 / 2026-10-05; 10/11 정책 대조",
+    "images": [
+      {
+        "path": "docs/preliminary_v0.1/11_PIPELINE.png",
+        "sha256": "4ffc72318afe093bd4cd99d302c55e6688f6b633749155e04a9d26884937ce80"
+      },
+      {
+        "path": "docs/preliminary_v0.1/11_PIPELINE.svg",
+        "sha256": "8b7ef4a0887169d44fd9f35cd73af01fa8b6bfc49a766c385bc57f226407f27b"
+      }
+    ],
+    "visual_review": "PNG 원본 확인. 텍스트·화살표 잘림·겹침 미발견.",
+    "semantic_review": "C1~C8·C2→C3→C4→C6·C5/7/8의 공개 조건·실패 보류·수정 재검사·정정/재개 및 초기/시연/외부 단계 대조 완료.",
+    "implementation": "미검증. 그림은 설계 산출물."
+  },
+  "registered_graph": {
+    "impacts": 12,
+    "detailed_impacts": 5,
+    "risks": 12,
+    "controls": 13,
+    "tests": 16,
+    "direct_risk_test_links": 36,
+    "architecture_components": 8
+  },
+  "current_sources": [
+    {
+      "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md",
+      "sha256": "a5802e8e2261d2032dc649b51e80a532e0f99e33d616256e67d7d91233b6e6d5"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit01_Impact_v1.1.docx",
+      "sha256": "b0038b997ca1b07a5e3ee43eab631f5be9b96984cb55ed383339188ca3c8710e"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit02_Risk_v1.1.docx",
+      "sha256": "c0e54a3c31d9cf747a00fd35670f56a1cb3833711489a78037db46e9348d6bfc"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit03_Transparency_v1.1.docx",
+      "sha256": "fb8a2653adf3a5e0d77fbcbcdcf94d9c49beacb09213fabab4e11551b4797126"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit04_Data_v1.1.docx",
+      "sha256": "aecd1f490dd4b17a2dba439f0790ba037e835cabb238436d5f7df4cf52c14c7a"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit05_AI_Model_v1.1.docx",
+      "sha256": "53d89ea2bbfb6b1b29256be00d1df9cf7a127149fa3b279446c09bfff59f5d2b"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit06_Human_Oversight_v1.1.docx",
+      "sha256": "a863939a6b71b5e1c2976cbe71896829a9af289813c13d87479b0b45c8d579ab"
+    },
+    {
+      "path": "Basekit v1.1/TRAITHON_BaseKit07_AI_Operation_Monitoring_v1.1.docx",
+      "sha256": "e9f01ce32fe66a09b7f88c05c64da1f21ba60487e46031f294ae926451df4a9d"
+    },
+    {
+      "path": "informations/TRAITHON 2026 _ 추가 공유 - 20260917.docx",
+      "sha256": "fc311af9a0b094852d2b7fd6b64035c53f2c1c2c559fb30dc755bcf82c373f72"
+    },
+    {
+      "path": "informations/제2회 TRAITHON _ 대회 진행 및 주요 안내사항.docx",
+      "sha256": "24f97c3acaf3cc554a6b773eec47afa928ff70ce6edde878d98f3ead2e3be812"
+    },
+    {
+      "path": "informations/TRAITHON2026_소개자료(대회 전체 일정 소개, HOW TO TRAITHON)_수정본.pdf",
+      "sha256": "9dc705ee176de0ce924df72a945792f61770a62f7b2374430c99b4a7e23da26d"
+    },
+    {
+      "path": "docs/evidence/finance_scope_audit_2026-09-20.json",
+      "sha256": "e1e71b12cb71009e35ccfb00d3803e8221496d5a04b1ceffc71e0cbee62acb8d"
+    },
+    {
+      "path": "docs/preliminary_v0.1/CLICKBAIT_DEFINITION_AND_CRITERIA.md",
+      "sha256": "016c77891c59c4c9d28e231226779be6eed4ab6d47667196fd2fcad62146c5fa"
+    },
+    {
+      "path": "docs/evidence/team_data_analysis_2026-10-05.json",
+      "sha256": "fc304d5bc3016759fdd2fc499569b88e55d07727ef483989da4229dab57b404a"
+    }
+  ],
+  "current_supporting_documents": [
+    {
+      "path": "docs/preliminary_v0.1/01_BASEKIT_MAPPING.md",
+      "sha256": "35ce4e41ad23cca94f7fb959f9d0f6f87f894d416360853cc040b0b98a475e8c"
+    },
+    {
+      "path": "docs/preliminary_v0.1/02_TRACEABILITY.md",
+      "sha256": "5dc4eb8b080db870528797771d0abe638ac9fd874caa5877d4319847253763f0"
+    },
+    {
+      "path": "docs/preliminary_v0.1/10_VALIDATION_PLAN.md",
+      "sha256": "be6b832e9b5a9760a778ad2d6db94837f839b7865175aa67aafce294991c1a69"
+    },
+    {
+      "path": "docs/preliminary_v0.1/11_PIPELINE.md",
+      "sha256": "424228b4d72db0d3ef5031f29daf392c49f6aefc885c26ad07fabb33368b5fa5"
+    },
+    {
+      "path": "docs/preliminary_v0.1/12_CONSISTENCY_REVIEW.md",
+      "sha256": "64b47efbbddcf27d316bbcf5b866fccced0e7d4685db1cc802fdf3fbbd6ea25c"
+    },
+    {
+      "path": "docs/preliminary_v0.1/13_SOURCE_INDEX.md",
+      "sha256": "5b1ebc25872f820bbc0d36638b606f7928d001a879e831787da35899b937b42f"
+    },
+    {
+      "path": "docs/preliminary_v0.1/BASEKIT_AUTHORING_GUIDE.md",
+      "sha256": "9534332b9c332cb441611c55f431a22148dedb7358444bad2330d7deaa0e736f"
+    },
+    {
+      "path": "docs/preliminary_v0.1/CLICKBAIT_DEFINITION_AND_CRITERIA.md",
+      "sha256": "016c77891c59c4c9d28e231226779be6eed4ab6d47667196fd2fcad62146c5fa"
+    },
+    {
+      "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md",
+      "sha256": "a5802e8e2261d2032dc649b51e80a532e0f99e33d616256e67d7d91233b6e6d5"
+    },
+    {
+      "path": "docs/preliminary_v0.1/README.md",
+      "sha256": "6e2d533ad3d00b529d967351d78943f89560c62c78429ce6c31eaed34816cf41"
+    },
+    {
+      "path": "docs/preliminary_v0.1/02_registry.json",
+      "sha256": "fd203ff52581dc097b6424c1d221870a2d98977ad6984c814a96fc9736328f03"
+    }
+  ],
+  "document_checker": {
+    "command": "tools/check_documents.py --require-local-sources",
+    "exit_code": 0,
+    "report": {
+      "tracked_documents": "pass",
+      "counts": {
+        "impacts": 12,
+        "risks": 12,
+        "controls": 13,
+        "tests": 16
+      },
+      "direct_risk_test_edges": 36,
+      "word_documents": 8,
+      "source_files_checked": 18,
+      "local_sources": "complete",
+      "missing_local_sources": [],
+      "nonportable_reference_links": 15,
+      "visual_review": "current Word hashes match retained review records; no new visual review",
+      "architecture_components": 8,
+      "pipeline": "current design and images present; risk/control locations linked; implementation unverified",
+      "service_tests": "all unexecuted; this is document QA only"
+    },
+    "visual_review_scope_note": "검사 도구의 no new visual review는 도구 자체의 범위. 이번 별도 원본 이미지 검토는 words의 검토 범위·쪽별 픽셀 기록 참조."
+  },
+  "remaining": {
+    "preliminary_administrative": [
+      "최신 제출 창구 파일명·용량·허용 형식·기한 확인",
+      "표지 담당·연락처 및 팀장 최종 제출 파일 확인",
+      "업로드·접수 완료와 제출 파일 확인·기록"
+    ],
+    "before_final_round_execution": [
+      "자료 적합성·권리·지원 유형·참여자 동의 확인",
+      "개발/평가/사용자 자료·참조·구성·설정 동결",
+      "담당 가용 시간 확인 및 계획 시험 실행"
+    ]
+  },
+  "service_validation": {
+    "tests_unexecuted": 16,
+    "actual_results": null,
+    "benefit_and_harm_reduction": "미입증",
+    "external_automatic_operation": "미승인",
+    "final_risk_acceptance": "실행 결과 확보 후 별도 평가·승인"
+  },
+  "delivery": {
+    "uploaded": false,
+    "organizer_approval": "확인 불가",
+    "teamleader_submission_confirmation": "미확인",
+    "git_commit_push_pr": "이번 요청에서 수행하지 않음"
+  },
+  "evidence_limits": [
+    "문서·수식·출력 검사로 모델 성능·실제 통제 효과·잔여 위험 수용·공식 심사 통과를 주장하지 않음.",
+    "Word 렌더는 번들 렌더러와 한국어 작업용 fontconfig 사용. 원 Word의 글꼴·서식 변경 없음.",
+    "로컬 렌더·작업 백업은 임시 경로. Git에는 최종 Word·현재 해시·점검 기록 보존. 다른 렌더러 배치는 별도 확인 대상.",
+    "예선 계획과 본선 미실행 Part B·선택 Part C 빈 결과 양식 구분."
+  ],
+  "git_diff_check": {
+    "command": "git diff --check",
+    "exit_code": 0
+  }
+}

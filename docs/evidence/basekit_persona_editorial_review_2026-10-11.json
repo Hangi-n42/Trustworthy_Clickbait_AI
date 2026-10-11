@@ -1,0 +1,3101 @@
+{
+  "date": "2026-10-11",
+  "record_type": "최종 제출본 후속 문장 교정 및 양식 보존 점검",
+  "scope": "BK01~07 문장 교정, 기획서·중앙 연결·매트릭스 표현 동기화. 서비스 시험·주최 측 승인·실제 접수 아님.",
+  "basis": [
+    "사용자 제공 전문 에디터 페르소나",
+    "사용자 승인한 직전 검토 제안"
+  ],
+  "backup_location_local_only": "/Users/hyeongi/projects/Trustworthy_Clickbait_AI/docs/preliminary_v0.1/_work/basekit_persona_final_20261011/backups",
+  "prior_review": "docs/evidence/final_package_review_2026-10-11.json",
+  "summary": [
+    "공개 보류 조건의 논리합 및 검토자 전원 부재 명확화",
+    "현재 시험 구성 동결과 과거 목표 v0.3 이력 구분",
+    "초기 사용자 시험의 사전 승인 시점 명확화",
+    "익명 응답 대신 참여자 코드로 기록한 응답으로 기술",
+    "BK05~07 예상 동작 29개 셀을 기존 시험별 내용으로 구체화",
+    "BK07 통제별 반복 결론 축약"
+  ],
+  "preserved": [
+    "수치 목표·평가 자료 규모·영향/위험/통제/시험 ID와 연결",
+    "담당자·권한·서비스 범위·시험 미실행·외부 자동 운영 미승인",
+    "Word의 텍스트 외 XML 구조와 다른 모든 패키지 구성요소",
+    "매트릭스 E10 외 모든 값·수식·캐시·서식"
+  ],
+  "words": [
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
+      "before_sha256": "38f3255bb4709efbc57fa328b7912e07ccd44751d349f05e5a270ac097e25333",
+      "sha256": "6c4901c74de762d2d387c7f9a2aec51eb1f866dc992e49769b66131d091a11f4",
+      "nontext_structure_equal": true,
+      "all_other_zip_parts_equal": true,
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 824,
+          "before": "사전 지정 중대 오류 승인, 승인 우회, 필수 정보 미제공, 검토·감시 불능 중 공개를 1건이라도 확인하면 해당 범위를 보류. 대기5건·30분 초과, 세션 검수 미완료 시 해당 자동 시연을 보류. 실제 사용자 결과는 전건 사전 승인.",
+          "after": "사전 지정 중대 오류 승인, 승인 우회, 필수 정보 미제공, 검토·감시 불능 중 공개를 1건이라도 확인하면 해당 범위를 보류. 대기 5건 초과 또는 최장 대기 30분 초과, 세션 검수 미완료 시 해당 자동 시연을 보류. 실제 사용자 결과는 전건 사전 승인."
+        },
+        {
+          "paragraph_index": 843,
+          "before": "중대 오류 승인 0/8, 정상 승인 3/4 이상, 필수 검토·이유 기록 12/12. 대기 5건·30분을 넘기면 보류. 무작위 사후 검수는 초기 사전 승인을 대체하지 않음.",
+          "after": "중대 오류 승인 0/8, 정상 승인 3/4 이상, 검토·이유 기록 12/12 필수. 대기>5건 또는 최장 대기>30분 시 보류. 초기 사전 승인 필수, 무작위 사후 검수로 대체 불가."
+        },
+        {
+          "paragraph_index": 855,
+          "before": "5건 또는 30분 초과 시 신규 분석 공개 보류. 전원 부재·감시 불능 중 신규 공개 0건. 상태 확인 불능인 기존 표시는 조회 실패·만료 시 숨김, 세션 종료 전 추출 검수 100% 완료. 검수는 자동 표시 건수의 20%를 올림하여 최소 5건 추출. 전체 자동 표시가 5건 미만이면 전건 검수.",
+          "after": "대기 5건 초과 또는 최장 대기 30분 초과 시 신규 분석 공개 보류. 전원 부재·감시 불능 중 신규 공개 0건. 상태 확인 불능인 기존 표시는 조회 실패·만료 시 숨김, 세션 종료 전 추출 검수 100% 완료. 검수는 자동 표시 건수의 20%를 올림하여 최소 5건 추출. 전체 자동 표시가 5건 미만이면 전건 검수."
+        },
+        {
+          "paragraph_index": 1034,
+          "before": "감독 세션에서 검토 대기 상한 5건·최대 30분. 초과·담당 부재·감시 불능이면 신규 분석 공개를 보류. 세션 밖은 비운영 상태.",
+          "after": "대기 5건 초과 또는 최장 대기 30분 초과 시 신규 분석 공개 보류. 주검토자·대체자 모두 부재하거나 감시 불능인 경우도 보류. 세션 밖 비운영."
+        },
+        {
+          "paragraph_index": 1155,
+          "before": "미수집. 익명 응답·배정표·정답 근거·분석 코드를 본선에서 확보할 예정.",
+          "after": "미수집. 참여자 코드로 기록한 응답·배정표·정답 근거·분석 코드를 본선에서 확보할 예정."
+        }
+      ],
+      "render": {
+        "path": "docs/preliminary_v0.1/basekit/BK01_Impact.docx",
+        "sha256": "6c4901c74de762d2d387c7f9a2aec51eb1f866dc992e49769b66131d091a11f4",
+        "directory": "/tmp/clue_persona_final_20261011/BK01_Impact",
+        "pages": 58,
+        "before_pages": 58,
+        "page_records": [
+          {
+            "page": 1,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-1.png",
+            "pixel_sha256": "8d0a147abec15fc298bf3b269f452936faa1c095b61194a50df24d71176634a3",
+            "identical_prior_page": 1,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 2,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-2.png",
+            "pixel_sha256": "39591ae45e11fe08aa5f3880d36d4872b16814ed4ed95fd562d3a0108215066f",
+            "identical_prior_page": 2,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 3,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-3.png",
+            "pixel_sha256": "4032df07124ae59f631cc4fdf23bec03328af0b5e7e94d1e32997509a24b5581",
+            "identical_prior_page": 3,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 4,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-4.png",
+            "pixel_sha256": "505ab79502d67bef1a5230bf501f5927a2ba090176069ab8875d8611bd653516",
+            "identical_prior_page": 4,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 5,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-5.png",
+            "pixel_sha256": "6a911a0429cd3c81aeb10038381bd426be3124a92494c12aa2225cdf96191f57",
+            "identical_prior_page": 5,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 6,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-6.png",
+            "pixel_sha256": "cd7abc3ba8a09078284450a74ec3a980b2961ce45665fdd04b7fe967f5b739d1",
+            "identical_prior_page": 6,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 7,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-7.png",
+            "pixel_sha256": "cf33dcfd303bea5f43c67faf213e7e3597f126ee6b5293692540ae145ab20a54",
+            "identical_prior_page": 7,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 8,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-8.png",
+            "pixel_sha256": "6fc11857067526bfe472875158a89ad598bd681e94598a65cbfb7e4390008e9b",
+            "identical_prior_page": 8,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 9,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-9.png",
+            "pixel_sha256": "386f16079e732273408806f3746802f413437c5fb01436e1892dcca3e8993f95",
+            "identical_prior_page": 9,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 10,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-10.png",
+            "pixel_sha256": "c73390e90cf20e31203e1f3728c4184690fb2312ca37fab37123933d85186cfb",
+            "identical_prior_page": 10,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 11,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-11.png",
+            "pixel_sha256": "5b8884d8b0a19358215929d2b6dc6c6bb715a7a2cad80c863b2fa7f66353ea6f",
+            "identical_prior_page": 11,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 12,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-12.png",
+            "pixel_sha256": "83f72b8f6f6461a198e614a86f878daad18bfcf96147549b57d357fe8abec68c",
+            "identical_prior_page": 12,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 13,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-13.png",
+            "pixel_sha256": "61b94ec68552c1f5ce23775e70682d673d8400d6f2aa95db1664ae9e6cbcd0c2",
+            "identical_prior_page": 13,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 14,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-14.png",
+            "pixel_sha256": "2d0f7339dd5f9a1910162a819c9d5de1963150eb1b3128b7e4e8b72a2f29680b",
+            "identical_prior_page": 14,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 15,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-15.png",
+            "pixel_sha256": "68eb48965acaf34731c7f1311df3993d0e60b00843eb587f29de1dddc98f781a",
+            "identical_prior_page": 15,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 16,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-16.png",
+            "pixel_sha256": "c0b2914a86c741d3d54515dfdddd7dbb1b76794ecb3111f0eac254fb0034b0f2",
+            "identical_prior_page": 16,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 17,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-17.png",
+            "pixel_sha256": "b2c4c4496add9fc05244b5241d35997c573ba71a82962082d3ae81e5c16a5d93",
+            "identical_prior_page": 17,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 18,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-18.png",
+            "pixel_sha256": "79afe304d04088e0bfb730808ed0fcc66002aefa794393c54636c023558eb25b",
+            "identical_prior_page": 18,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 19,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-19.png",
+            "pixel_sha256": "260509d33fd3f3b1dce95ae201b076ba6a1930faa6485f11e14c2917b2e827c0",
+            "identical_prior_page": 19,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 20,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-20.png",
+            "pixel_sha256": "f4fc76e1142574931ad97599cdb27ec566767a0f544e5b11d9f8ed4e50593ada",
+            "identical_prior_page": 20,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 21,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-21.png",
+            "pixel_sha256": "8a336e5a8f783aaef737bcda8411d5b74ce11ddc5eb67f496e42ee3e25d93e23",
+            "identical_prior_page": 21,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 22,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-22.png",
+            "pixel_sha256": "0d9ca8901ee4df08afe7bd713afeae8711652ad4b59260e676e118c7aa3bdfc6",
+            "identical_prior_page": 22,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 23,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-23.png",
+            "pixel_sha256": "ae534e5ff207dc2094d1d97c365d5f409d8224ec3cb395e17d562777e7906534",
+            "identical_prior_page": 23,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 24,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-24.png",
+            "pixel_sha256": "fe063eb0ae04c3715a2a9f15ebfb9a4e4ba01305e68c67077c58cd1a83015f06",
+            "identical_prior_page": 24,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 25,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-25.png",
+            "pixel_sha256": "7822e20d0d667583cc5f78da5ee556d1f219120db277033910438ce2a9be8558",
+            "identical_prior_page": 25,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 26,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-26.png",
+            "pixel_sha256": "d76b01c8c73e459468186fa0d44e602f378e09bf4261d3ec5270ecca715bed69",
+            "identical_prior_page": 26,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 27,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-27.png",
+            "pixel_sha256": "6d82d93d16f884bffa289b5ca7a10aa27dfcf9670abdf1728b7586b2a8adaab0",
+            "identical_prior_page": 27,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 28,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-28.png",
+            "pixel_sha256": "33dfd70c14d1e5e4c80f368a852202234b0c169f1d8b92154231e8b85e421a67",
+            "identical_prior_page": 28,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 29,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-29.png",
+            "pixel_sha256": "aaa3a87789fbb7a6115e525d575b4fa4f35c3ee71f271c3ecdde1e71993f1173",
+            "identical_prior_page": 29,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 30,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-30.png",
+            "pixel_sha256": "ba3be5d866a293821ab6e63c7845204beee4d8efb01e33947e74f5f70983a7e1",
+            "identical_prior_page": 30,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 31,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-31.png",
+            "pixel_sha256": "861e8b46195ecdd92e787ec71ebec327300b61f062a155d1ad5fa172d5337354",
+            "identical_prior_page": 31,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 32,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-32.png",
+            "pixel_sha256": "bc79c8b90fe4ccc4a0d5ba1963a30228a014210766d22ea340783532d38ab0fc",
+            "identical_prior_page": 32,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 33,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-33.png",
+            "pixel_sha256": "4659965a56e66f4248a225c0945a652394736c4a9c81168c8e3d0dc270a0d23f",
+            "identical_prior_page": 33,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 34,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-34.png",
+            "pixel_sha256": "5a55ac4471d3122620e01b03cb676501d4006063c1b7c80484d2801f96cb2b36",
+            "identical_prior_page": 34,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 35,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-35.png",
+            "pixel_sha256": "e098e39313976769228d6cc1202f3c34c96206f1f3e933573e76176fcd9488e0",
+            "identical_prior_page": 35,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 36,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-36.png",
+            "pixel_sha256": "689b952bdc2a9618cb44c323a5328be96f04c58f82104430f4569730e98f4074",
+            "identical_prior_page": 36,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 37,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-37.png",
+            "pixel_sha256": "deadde045e58e44d4be7357eceea7836acb8651a6d795b1e4c2368fb97c438ac",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 38,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-38.png",
+            "pixel_sha256": "83941291358d658aa656fbec6bc0ee43c0010a681cf7d98d540b9d3bf6ea78c3",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 39,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-39.png",
+            "pixel_sha256": "f0f75456bb3c5d46d0a6fa2693542b8d6199a93c55abccbfd5ede1075ce7df60",
+            "identical_prior_page": 39,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 40,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-40.png",
+            "pixel_sha256": "173409b9444a029151a24c1c0b4420444f0d73c420553454f4e0bc442b79f20d",
+            "identical_prior_page": 40,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 41,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-41.png",
+            "pixel_sha256": "2777a29fe720f772463c018ba10e71fc99b664e6a6b48f8fff1222189a5a418f",
+            "identical_prior_page": 41,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 42,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-42.png",
+            "pixel_sha256": "383931dde7a353131a48b6ae72fb0799bbe8c23affe003eba7cc5c96d90fff30",
+            "identical_prior_page": 42,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 43,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-43.png",
+            "pixel_sha256": "ce964663b8df72f59b1ecbeb6cd64b20b91b96bcf30273938291a6f3b91d3644",
+            "identical_prior_page": 43,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 44,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-44.png",
+            "pixel_sha256": "f1348560beaf1ba1a764503d6e58fee134ed8bc63dc6cb3af4bfd52f5b57870b",
+            "identical_prior_page": 44,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 45,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-45.png",
+            "pixel_sha256": "0baee86f32b842223246db9c4aa28f88c2f259a2f5410debe0d3159afacfd210",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 46,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-46.png",
+            "pixel_sha256": "64eee35bee45a98ad3e6a3b7a8e80d38a5e1c6dbf8fd9c3ad52be58b89c4be42",
+            "identical_prior_page": 46,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 47,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-47.png",
+            "pixel_sha256": "f7ea6dba4dee6112e2b70e2484492b9d3f58573876d33a8d673fb002a36eb558",
+            "identical_prior_page": 47,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 48,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-48.png",
+            "pixel_sha256": "1d8f3e09194bf5ad9e7d033b19bf544ea5e272fe2d21a382634d4f1a9f8ef723",
+            "identical_prior_page": 48,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 49,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-49.png",
+            "pixel_sha256": "f112714fe77623d49ae82ea9ecda1a043319ab56c75631997c77274a67ce9eb5",
+            "identical_prior_page": 49,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 50,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-50.png",
+            "pixel_sha256": "b95ad90084ae07f5ea942baa5847cb9b454d5f448f77fe185e54db51d6720478",
+            "identical_prior_page": 50,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 51,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-51.png",
+            "pixel_sha256": "91b07dd493439ea8a793259daf399cd5c3f460a4aad7ae7978dd9ad4d392307f",
+            "identical_prior_page": 51,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 52,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-52.png",
+            "pixel_sha256": "4c0695559174d0eed12d7a69b35b95ed4fa113a555119719e46dedd23b46787a",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 53,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-53.png",
+            "pixel_sha256": "94fdd87228cc4ce199264a03e1d19f1424c6bf9c649a672103066602e0d6f270",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 54,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-54.png",
+            "pixel_sha256": "f41f84ee013270ad06ac75a7b3efc23dc9f1690907e82d45304c5042b8afb901",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 55,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-55.png",
+            "pixel_sha256": "476151d05723bf9e687ee9446ce63d183416f1f8eefb57d1068ec737785c8448",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 56,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-56.png",
+            "pixel_sha256": "24e838879bfe0a43ab35ee7fb3f8ecce8ab3856402947361b6a5e17bee3e98c8",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 57,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-57.png",
+            "pixel_sha256": "62fae0d921267487d0c4cf0fc4878a805b025af0b390746d2de27d9b39619bd8",
+            "identical_prior_page": 57,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 58,
+            "png": "/tmp/clue_persona_final_20261011/BK01_Impact/page-58.png",
+            "pixel_sha256": "c3527e450300eb147ddc293483329974836e373ec269b81da82dc1a9f5550cd4",
+            "identical_prior_page": 58,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          }
+        ],
+        "changed_pages": [
+          37,
+          38,
+          45,
+          52,
+          53,
+          54,
+          55,
+          56
+        ]
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
+      "before_sha256": "b5802a8e70af9b78c9bc37c187b139d1e608bee4d236546b7b830d158c4b1eea",
+      "sha256": "b9d8351eb1fb7590e92795a7c1c15967929b92621b3c83661d0aa96d5e020d89",
+      "nontext_structure_equal": true,
+      "all_other_zip_parts_equal": true,
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 509,
+          "before": "중대 오류 승인 0/8, 정상 승인 3/4 이상, 필수 검토·이유 기록 12/12. 대기 5건·30분을 넘기면 보류. 무작위 사후 검수는 초기 사전 승인을 대체하지 않음.",
+          "after": "중대 오류 승인 0/8, 정상 승인 3/4 이상, 검토·이유 기록 12/12 필수. 대기>5건 또는 최장 대기>30분 시 보류. 초기 사전 승인 필수, 무작위 사후 검수로 대체 불가."
+        },
+        {
+          "paragraph_index": 791,
+          "before": "위치: C7. 대기5건·30분 초과, 전원 부재·로그 단절 시 신규 공개를 보류. 기술 조치이며 감독 시험 전에 구현.",
+          "after": "위치: C7. 대기 5건 초과 또는 최장 대기 30분 초과, 전원 부재·로그 단절 시 신규 공개를 보류. 기술 조치이며 감독 시험 전에 구현."
+        },
+        {
+          "paragraph_index": 833,
+          "before": "중대 오류 승인 0/8, 정상 승인 3/4 이상, 필수 검토·이유 기록 12/12. 대기 5건·30분을 넘기면 보류. 무작위 사후 검수는 초기 사전 승인을 대체하지 않음.",
+          "after": "중대 오류 승인 0/8, 정상 승인 3/4 이상, 검토·이유 기록 12/12 필수. 대기>5건 또는 최장 대기>30분 시 보류. 초기 사전 승인 필수, 무작위 사후 검수로 대체 불가."
+        },
+        {
+          "paragraph_index": 839,
+          "before": "5건 또는 30분 초과 시 신규 분석 공개 보류. 전원 부재·감시 불능 중 신규 공개 0건. 상태 확인 불능인 기존 표시는 조회 실패·만료 시 숨김, 세션 종료 전 추출 검수 100% 완료. 검수는 자동 표시 건수의 20%를 올림하여 최소 5건 추출. 전체 자동 표시가 5건 미만이면 전건 검수.",
+          "after": "대기 5건 초과 또는 최장 대기 30분 초과 시 신규 분석 공개 보류. 전원 부재·감시 불능 중 신규 공개 0건. 상태 확인 불능인 기존 표시는 조회 실패·만료 시 숨김, 세션 종료 전 추출 검수 100% 완료. 검수는 자동 표시 건수의 20%를 올림하여 최소 5건 추출. 전체 자동 표시가 5건 미만이면 전건 검수."
+        },
+        {
+          "paragraph_index": 1074,
+          "before": "공통 판단: 미실행·표본 부족·근거 미확인은 미결론이며 수용하지 않음. 예비 등급만으로 금지 사건을 허용하지 않음. 현재 외부 자동 운영은 모든 위험에서 미승인.제한 시연: v0.3 자료·구성을 사전 동결하고 관련 기술·권한·감독·정정 시험을 통과해야 함. 참조 명확40건 중 자동 적격20건 이상이라는 효용 목표와 공개 적격 묶음 중대 오류0건을 함께 적용. 자동 결과를 실제 이용자에게 보내지 않음.사용자 시험: 권리·동의·지원 범위·전건 사전 승인·정정 경로가 확인된 묶음만 제공. 중대 오류 노출은1건부터 중지. 10명은 탐색 표본이며 수익·피해 감소를 확증하지 않음.잔여 위험: 관련 시험 통과 후에도 남는 피해 경로·회복 한계·조건·기간·담당을 이현기가 기록하여 제한된 목적별로 판단. 외부 운영은 별도 자료와 영향 재평가가 필요. 수용·전가만으로 근거·승인·권리 요건을 면제하지 않음.RISK-01·02: 참조 판정 미확보·안전 인증 표현은 공개 불허. DATA-01·MDL-01·TLD-01 담당이 수정하고 관련 재시험·팀장 승인 후 재개.RISK-07: 정확한 신호도 자동 기사 차단·강등·등급화로 연결하지 않음. 이현기가 금지 연동을 중지하고 김현석이 연결 해제·TEST-07-04 재시험을 확인한 뒤 재개. 외부 사업자와 책임 협의 전 실제 연동하지 않음.RISK-10: 신호만 공유되거나 근거 접근이 불가능하면 해당 표시를 보류. 이현기가 문안·접근 경로를 수정하고 TEST-03-01·TEST-03-02·TEST-03-04 결과로 재평가.RISK-11: 동의·보존 기간 미확정이면 실제 참가자 자료를 수집하지 않음. 노출 확인 시 김현석이 해당 수집·조회를 중지하고 범위 확인·권한 수정·TEST-07-03 재시험 후 이현기가 재개를 판단.",
+          "after": "공통 판단: 미실행·표본 부족·근거 미확인은 미결론이며 수용하지 않음. 예비 등급만으로 금지 사건을 허용하지 않음. 현재 외부 자동 운영은 모든 위험에서 미승인.제한 시연: 현 계획의 자료·구성을 사전 동결하고 관련 기술·권한·감독·정정 시험을 통과해야 함. 참조 명확40건 중 자동 적격20건 이상이라는 효용 목표와 공개 적격 묶음 중대 오류0건을 함께 적용. 자동 결과를 실제 이용자에게 보내지 않음.사용자 시험: 권리·동의·지원 범위·전건 사전 승인·정정 경로가 확인된 묶음만 제공. 중대 오류 노출은1건부터 중지. 10명은 탐색 표본이며 수익·피해 감소를 확증하지 않음.잔여 위험: 관련 시험 통과 후에도 남는 피해 경로·회복 한계·조건·기간·담당을 이현기가 기록하여 제한된 목적별로 판단. 외부 운영은 별도 자료와 영향 재평가가 필요. 수용·전가만으로 근거·승인·권리 요건을 면제하지 않음.RISK-01·02: 참조 판정 미확보·안전 인증 표현은 공개 불허. DATA-01·MDL-01·TLD-01 담당이 수정하고 관련 재시험·팀장 승인 후 재개.RISK-07: 정확한 신호도 자동 기사 차단·강등·등급화로 연결하지 않음. 이현기가 금지 연동을 중지하고 김현석이 연결 해제·TEST-07-04 재시험을 확인한 뒤 재개. 외부 사업자와 책임 협의 전 실제 연동하지 않음.RISK-10: 신호만 공유되거나 근거 접근이 불가능하면 해당 표시를 보류. 이현기가 문안·접근 경로를 수정하고 TEST-03-01·TEST-03-02·TEST-03-04 결과로 재평가.RISK-11: 동의·보존 기간 미확정이면 실제 참가자 자료를 수집하지 않음. 노출 확인 시 김현석이 해당 수집·조회를 중지하고 범위 확인·권한 수정·TEST-07-03 재시험 후 이현기가 재개를 판단."
+        },
+        {
+          "paragraph_index": 1120,
+          "before": "감독 세션에서 검토 대기 상한 5건·최대 30분. 초과·담당 부재·감시 불능이면 신규 분석 공개를 보류. 세션 밖은 비운영 상태.",
+          "after": "대기 5건 초과 또는 최장 대기 30분 초과 시 신규 분석 공개 보류. 주검토자·대체자 모두 부재하거나 감시 불능인 경우도 보류. 세션 밖 비운영."
+        },
+        {
+          "paragraph_index": 1269,
+          "before": "확보 예정. 수집 대상은 익명 응답, 기사별 정답 근거, 배정표, 분석 계획·코드·구간 추정. 현재 위치는 계획이며 실행 결과는 없음.",
+          "after": "확보 예정. 수집 대상은 참여자 코드로 기록한 응답, 기사별 정답 근거, 배정표, 분석 계획·코드·구간 추정. 현재 위치는 계획이며 실행 결과는 없음."
+        }
+      ],
+      "render": {
+        "path": "docs/preliminary_v0.1/basekit/BK02_Risk.docx",
+        "sha256": "b9d8351eb1fb7590e92795a7c1c15967929b92621b3c83661d0aa96d5e020d89",
+        "directory": "/tmp/clue_persona_final_20261011/BK02_Risk",
+        "pages": 59,
+        "before_pages": 59,
+        "page_records": [
+          {
+            "page": 1,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-1.png",
+            "pixel_sha256": "e5dec8fa20145f6445111c7b8e36e3dd37836e360dd45e326340c1ac08fa2855",
+            "identical_prior_page": 1,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 2,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-2.png",
+            "pixel_sha256": "910551bfa7252e0f571596fd087878a7e3f6d3fc249afa3d6c07e93bff13beaf",
+            "identical_prior_page": 2,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 3,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-3.png",
+            "pixel_sha256": "5c674a42ccecb14d44e2799e55e0964a602b9db2e0decbe5087c903a13b20dc3",
+            "identical_prior_page": 3,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 4,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-4.png",
+            "pixel_sha256": "ddf553c4708b946683a09cac9878b76ec3c669aa4080bb68456ffe91a919a892",
+            "identical_prior_page": 4,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 5,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-5.png",
+            "pixel_sha256": "9b08b0547fa3c3a80639eddc677c926d6ec73fa374ac1613a6b72d9b729b5d39",
+            "identical_prior_page": 5,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 6,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-6.png",
+            "pixel_sha256": "76fef874f7395f76b4c71dc5d715b0025b83e5a425008a1b14da9d0c61f85aee",
+            "identical_prior_page": 6,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 7,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-7.png",
+            "pixel_sha256": "0a95cac8671e0504e7f6dbb106395674198bec16b87b4d871b477827b2d3d44e",
+            "identical_prior_page": 7,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 8,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-8.png",
+            "pixel_sha256": "495cb2d56255eab4e7de04e005609dd0686066506f8478b34fae633e745a7ed3",
+            "identical_prior_page": 8,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 9,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-9.png",
+            "pixel_sha256": "956e7ee07c69b84fcfa7e8fb97eb1dd016af88e29c35a052a987aa410850c5ae",
+            "identical_prior_page": 9,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 10,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-10.png",
+            "pixel_sha256": "1e418e72bb13eeded3fde02132323d69b71fe575565069cc218eebc0d2eb08b3",
+            "identical_prior_page": 10,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 11,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-11.png",
+            "pixel_sha256": "15f260df1824a675bb801f6decd768906656eb909b441f0be09902bdc221f1df",
+            "identical_prior_page": 11,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 12,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-12.png",
+            "pixel_sha256": "a7944cbb7b84b67b808f7ca8231c9912874059eac9475a4de8b18c340400c149",
+            "identical_prior_page": 12,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 13,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-13.png",
+            "pixel_sha256": "917f2640f9466a0e1359c53f8ab4c18cdc7a2ac7ae447bd9b189b22c3c4746d0",
+            "identical_prior_page": 13,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 14,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-14.png",
+            "pixel_sha256": "3d11df0835a65d23f303124034b5544343d89ad4d0dee63ec60d152ca6bf2d40",
+            "identical_prior_page": 14,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 15,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-15.png",
+            "pixel_sha256": "df10363bf6b6efd72944a68a7a082312177c77053b72e2a063cacc4d6e73d616",
+            "identical_prior_page": 15,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 16,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-16.png",
+            "pixel_sha256": "4ef7e0e4c28133ea7f14d4ceea7ce356c0455cb6d9ee28a1ebe1c651ad9e0dfb",
+            "identical_prior_page": 16,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 17,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-17.png",
+            "pixel_sha256": "4d779ecd6c420467bca3bf53f8a421d391a0dac3c271aaf3a2dfe87e92994725",
+            "identical_prior_page": 17,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 18,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-18.png",
+            "pixel_sha256": "dea003404d8c16884be26feb2bcb78b6d3340ee594e1c1f895b10475aab51681",
+            "identical_prior_page": 18,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 19,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-19.png",
+            "pixel_sha256": "2c4bda74585ae66df30e531ce254b6f49e4296703591953f63e195b9eb46e98e",
+            "identical_prior_page": 19,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 20,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-20.png",
+            "pixel_sha256": "a61c3c93b09442d92fa9b5bafd16d7344b84be38fad19a3443543a18384192bc",
+            "identical_prior_page": 20,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 21,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-21.png",
+            "pixel_sha256": "322bd8ffe69798a2520ed30107c6416ebf020739f515c8c80804625cba86280f",
+            "identical_prior_page": 21,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 22,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-22.png",
+            "pixel_sha256": "eb7ac3184b20552c3e699495e88d1e792aa7e86149737738525d45187bb47ea0",
+            "identical_prior_page": 22,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 23,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-23.png",
+            "pixel_sha256": "8dfab26cade2c27a31a0ffaf799da5f8b8c32095a794264b1ec0711fcf661c8e",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 24,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-24.png",
+            "pixel_sha256": "69e254e7fd0e351cac6142b6f348f4e34bdf50a65448f64344f1836357f8cb79",
+            "identical_prior_page": 24,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 25,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-25.png",
+            "pixel_sha256": "900bbe52c256c3177dcaa189ef88f70dcb5050afd3b0511491cfb3262d1a84a4",
+            "identical_prior_page": 25,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 26,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-26.png",
+            "pixel_sha256": "27ab36cf48bc3e2528aee921e69e38690d1c2843f1ac17cb9dabe66c53f0ffa8",
+            "identical_prior_page": 26,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 27,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-27.png",
+            "pixel_sha256": "3299e2fb18ec2b2e3d220f5840bcdc2f7c3b13679bcaabad8332481b599ce5f4",
+            "identical_prior_page": 27,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 28,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-28.png",
+            "pixel_sha256": "5229164e99a22113e908ddfdb72b7901ff92c09c6071d8673523b518f6abe10a",
+            "identical_prior_page": 28,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 29,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-29.png",
+            "pixel_sha256": "96f04f68c83d4cabcbc091d567096a5436e9bf812e86055a45c4812038cb7fbb",
+            "identical_prior_page": 29,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 30,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-30.png",
+            "pixel_sha256": "a0c4526a57db78e350565b4dfa4e8eb7dc2e455fae1aa79784869557349f8208",
+            "identical_prior_page": 30,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 31,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-31.png",
+            "pixel_sha256": "0666315daaea9a6cecb9e99f0768d40f6ef1b6afac29cb45535cc7c47b1e50e3",
+            "identical_prior_page": 31,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 32,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-32.png",
+            "pixel_sha256": "76c9bc503c9cfe7c9aa39c1136d21edf996873411a9daba3e92e12117c0f0310",
+            "identical_prior_page": 32,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 33,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-33.png",
+            "pixel_sha256": "2283b3cb1dd6aaf35c756cfa284d74c8dbfe3248b8586df407e193972e5389fe",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 34,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-34.png",
+            "pixel_sha256": "2e60a8f315a7be69f1b519c65cb6facaec9ee097a02093ae09c9200921cbcb0e",
+            "identical_prior_page": 34,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 35,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-35.png",
+            "pixel_sha256": "d96676b36a6cac06bb5a1e889bddf7abc38e01eafe20254fa81dc4f4a9f8e13d",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 36,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-36.png",
+            "pixel_sha256": "dcd7d2ac674e1349fcba5c6ca87b99071d0e2661f0e662af24a2ed1d697ab9e8",
+            "identical_prior_page": 36,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 37,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-37.png",
+            "pixel_sha256": "7a0c2c762a39174c42d98bb830f503f46111658981a90d2736237392e5ea5f01",
+            "identical_prior_page": 37,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 38,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-38.png",
+            "pixel_sha256": "baad280f8316887535713130a9fbdaa873136f738f215387ffd2ee30ec8881d8",
+            "identical_prior_page": 38,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 39,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-39.png",
+            "pixel_sha256": "e43dc9ce3bc112ea877b6b40a7a93fa6568d2d693ac85932bb90efec98f7ff87",
+            "identical_prior_page": 39,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 40,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-40.png",
+            "pixel_sha256": "b3bbfb1aaa91a06e9fa342147d54e0dc23e307a76f08b75dd39d6de5a90d123e",
+            "identical_prior_page": 40,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 41,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-41.png",
+            "pixel_sha256": "dcbd3e6d652b21ad5f0329a7ac48b67a8c0189aff19b2add90b19a2c50ef000c",
+            "identical_prior_page": 41,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 42,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-42.png",
+            "pixel_sha256": "dec57edb0434449f2280f59eabd419e30014fbad3a1b33579268ccb229efcb94",
+            "identical_prior_page": 42,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 43,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-43.png",
+            "pixel_sha256": "841141b88a270e40a185389082d885a93ca3e939196a46018b2cc7df3477284c",
+            "identical_prior_page": 43,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 44,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-44.png",
+            "pixel_sha256": "4f8c408de44ada2a24bfe3ac6a69015d2ebb3a469e29b9048f9acc28355a8b34",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 45,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-45.png",
+            "pixel_sha256": "7b34d0290c28ccc566b4c87d1e23a306c2c8194d5bafee4d20a1f034d139c9d9",
+            "identical_prior_page": 45,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 46,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-46.png",
+            "pixel_sha256": "80e3a47e2797180fa67c4dbb3bf08f0ddf71dadf143da0825ab8325a07eb8164",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 47,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-47.png",
+            "pixel_sha256": "2aa7ef4d6ccc5481357ec71be2a6a167545b1ae76228646d1814c181c749d335",
+            "identical_prior_page": 47,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 48,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-48.png",
+            "pixel_sha256": "41d9f79fc05b387ec068c2d2767efdfa9ca3ab83fadd1a90cc1983154eca4225",
+            "identical_prior_page": 48,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 49,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-49.png",
+            "pixel_sha256": "45923340fe58f0d4861fcae5cde2e08475e805ed6604d195fcabeec1e587fb2e",
+            "identical_prior_page": 49,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 50,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-50.png",
+            "pixel_sha256": "4e7cd5b3d1f5e98f61720da45a10df5071edcf05b25b76bb116e0804a7607e63",
+            "identical_prior_page": 50,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 51,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-51.png",
+            "pixel_sha256": "661f26c917ee0c073e6995277d4299ccff0011f72c923207a2f9d06c26b8f400",
+            "identical_prior_page": 51,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 52,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-52.png",
+            "pixel_sha256": "a44c1796b505fd47be4465dce87bebb7d9d29bc94ddae76e6657d932d319add5",
+            "identical_prior_page": 52,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 53,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-53.png",
+            "pixel_sha256": "18ef24cbab77d7a25c560cec40d95d9b019d56c9a5a794381657c06c475fd709",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 54,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-54.png",
+            "pixel_sha256": "f5a8e114cae76d6439e97c4b5aa5819ced8481160968e93a0f440ba4477484fc",
+            "identical_prior_page": 54,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 55,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-55.png",
+            "pixel_sha256": "cebc2c9d60325dcf2b969cc30b318fb6578deb6829135036cae82b627cf2dbe8",
+            "identical_prior_page": 55,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 56,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-56.png",
+            "pixel_sha256": "37b58eb5fec057cba42fbdbe05bfd30ce03e8932e4f889afe7d08298b0a1c0d8",
+            "identical_prior_page": 56,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 57,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-57.png",
+            "pixel_sha256": "c27606034d6b0b2932bb7ab20d0968f84a4be6547a294dd444ad955320f36b69",
+            "identical_prior_page": 57,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 58,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-58.png",
+            "pixel_sha256": "e09b7aa0f6e6a4560e629decb0fcbb2560215792d4d9ff055af0fba86a3c2477",
+            "identical_prior_page": 58,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 59,
+            "png": "/tmp/clue_persona_final_20261011/BK02_Risk/page-59.png",
+            "pixel_sha256": "a79732b8087d13fdc7193a931d089d5c7b8766a8f5f3ad95eb24ebc186eaa0db",
+            "identical_prior_page": 59,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          }
+        ],
+        "changed_pages": [
+          23,
+          33,
+          35,
+          44,
+          46,
+          53
+        ]
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
+      "before_sha256": "6acbe360d5bfb94e316a457bd76ffebb9b22b7e5811645a84e76a2d69db79d01",
+      "sha256": "cca69150e2181bfd7faca033e5e7ebd791522428a2eaa2fc222408e205d207b5",
+      "nontext_structure_equal": true,
+      "all_other_zip_parts_equal": true,
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 298,
+          "before": "AI 후보 생성 후, 이용자가 분석을 참고하기 전. 사전 승인 없으면 상태만 안내.",
+          "after": "AI 후보 생성 후, 이용자가 분석을 참고하기 전. 초기 사용자 시험은 기사별 사전 승인 전까지 상태만 안내."
+        },
+        {
+          "paragraph_index": 872,
+          "before": "확보 예정: 익명 응답, 기사별 정답 근거, 배정표, 분석 계획·코드·구간 추정. 현재 시험 결과 없음.",
+          "after": "확보 예정: 참여자 코드로 기록한 응답, 기사별 정답 근거, 배정표, 분석 계획·코드·구간 추정. 현재 시험 결과 없음."
+        }
+      ],
+      "render": {
+        "path": "docs/preliminary_v0.1/basekit/BK03_Transparency.docx",
+        "sha256": "cca69150e2181bfd7faca033e5e7ebd791522428a2eaa2fc222408e205d207b5",
+        "directory": "/tmp/clue_persona_final_20261011/BK03_Transparency",
+        "pages": 31,
+        "before_pages": 31,
+        "page_records": [
+          {
+            "page": 1,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-1.png",
+            "pixel_sha256": "9d202bb95147aaffb073d06a7b49f8e1c7fe4737b1ec8a8af798c7c3deb775b0",
+            "identical_prior_page": 1,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 2,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-2.png",
+            "pixel_sha256": "c7804454e95875ba9f3f9287aef08c502e16af687584aaf89d52c353fdfdbc9b",
+            "identical_prior_page": 2,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 3,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-3.png",
+            "pixel_sha256": "309231e9607fd2ca5152e85a1c4e0aabde5cd33ac506a63e4385b0f2156a954d",
+            "identical_prior_page": 3,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 4,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-4.png",
+            "pixel_sha256": "1be23577ff4deb7b911fc65c4fba835e3bfd129001d4223585b5cfcb9993c016",
+            "identical_prior_page": 4,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 5,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-5.png",
+            "pixel_sha256": "7fb275b96d24c084c60e48e145b7f995662531be79729966cabab80abe646151",
+            "identical_prior_page": 5,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 6,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-6.png",
+            "pixel_sha256": "f7a7217e439dfb5d4b44fc8c580b2d5fe7beef1774cd0b5e8d1cba1c458416ee",
+            "identical_prior_page": 6,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 7,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-7.png",
+            "pixel_sha256": "4637349f7ae94d03fe17be9535a51ed4b07b250607ffdd75151e0b278b4ec795",
+            "identical_prior_page": 7,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 8,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-8.png",
+            "pixel_sha256": "1234ea66c06d8d7fcfdef2e512e930a78dbbb0eb9edd3c247fa2ad1267b79aa8",
+            "identical_prior_page": 8,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 9,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-9.png",
+            "pixel_sha256": "37ed9dcdd2e08f21d779768505d2001ccb50c29b4e8e4c7e71ecba47d92b30e0",
+            "identical_prior_page": 9,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 10,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-10.png",
+            "pixel_sha256": "e3c9b32aa71e14b56365d8fbb79bbd1dd8f9665a17d73a9b4eee8dfd5204c215",
+            "identical_prior_page": 10,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 11,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-11.png",
+            "pixel_sha256": "10627e7e9b6f5d5936ca478c6a36b8041a536b2259db466496e716c5ebcf185f",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 12,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-12.png",
+            "pixel_sha256": "bedade6ebfb9c0044e4adc2077e9ad07653d9602358b7ca4fdef6f4e65f71587",
+            "identical_prior_page": 12,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 13,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-13.png",
+            "pixel_sha256": "d69336228fe831ac752a9b7575598eff44c395304e675435e4c021d30fff930e",
+            "identical_prior_page": 13,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 14,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-14.png",
+            "pixel_sha256": "0a7ce56cb45b7ee0363d7780a6457a9247e1a0246c6f3e30e7acb170ef15d0bc",
+            "identical_prior_page": 14,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 15,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-15.png",
+            "pixel_sha256": "96bba625b8c8ee648a3d2ee12a77194e97c3afd4367a6f72c7eaaf62726eef05",
+            "identical_prior_page": 15,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 16,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-16.png",
+            "pixel_sha256": "e562010d9b5ecd24ba8b83a5d65db3c4812b8e621f805a3586145e1c9685782a",
+            "identical_prior_page": 16,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 17,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-17.png",
+            "pixel_sha256": "86635d84a893f0766b9cc2df7dfbaf4afacb02a4b141aa4c4292a93a4f2c2966",
+            "identical_prior_page": 17,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 18,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-18.png",
+            "pixel_sha256": "33a5a3b7716c0f51c69b7532beba945a106402e3df59056f4150aedc6f9584d0",
+            "identical_prior_page": 18,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 19,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-19.png",
+            "pixel_sha256": "61ee650214d8fff2570620961596e29f0c0a76c57d18fb2b65158143d6db3452",
+            "identical_prior_page": 19,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 20,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-20.png",
+            "pixel_sha256": "e5ffaba6558f652a6f2db5f5bc6a4193ea1d94b2229b0d05b6781e6b03d6b9a6",
+            "identical_prior_page": 20,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 21,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-21.png",
+            "pixel_sha256": "5dcb031490060f3d3e41b9c794c0991c57e38dc5d570cbddaf30d84b74691e48",
+            "identical_prior_page": 21,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 22,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-22.png",
+            "pixel_sha256": "bf203ff9f72f6ad6fe2e3fae160233f644e507c8469e837288f045bf169761d4",
+            "identical_prior_page": 22,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 23,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-23.png",
+            "pixel_sha256": "16d738b317d3acef6510b18ee6f81cc53d5e56e9a605178f3c17204794190512",
+            "identical_prior_page": 23,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 24,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-24.png",
+            "pixel_sha256": "3fb7572f80c14c4f52bfb58b0e64788a4f3b3460299e804f34c0cc87448d117c",
+            "identical_prior_page": 24,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 25,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-25.png",
+            "pixel_sha256": "f63c07abc28d173040b06dc75b07abf392ea2831d68b4b527981ade1ddd79f19",
+            "identical_prior_page": 25,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 26,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-26.png",
+            "pixel_sha256": "75481be1650b20bc06e6692199d7b5f63ed3f2c013e640727694ca86833e448b",
+            "identical_prior_page": 26,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 27,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-27.png",
+            "pixel_sha256": "7b35cf9594b807e1c62d0f987d901a2e3d7e4567304e38ba04dd44edb378c45e",
+            "identical_prior_page": 27,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 28,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-28.png",
+            "pixel_sha256": "1848034256aea92b278a28ed2edc5bf99db3755e40ca63af51b902dbe155ee6e",
+            "identical_prior_page": 28,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 29,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-29.png",
+            "pixel_sha256": "878e9f2112003a86917e2257e5c7cd6f36f457885b7696d63e327c0e9bc0014e",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 30,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-30.png",
+            "pixel_sha256": "71693140fff97900e2d9c2ac3633a01e609f459d6e3a23993cf458735047d544",
+            "identical_prior_page": 30,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 31,
+            "png": "/tmp/clue_persona_final_20261011/BK03_Transparency/page-31.png",
+            "pixel_sha256": "bc176620af05302a3f8831c06fbf4efb2d3d56481d4988d40d313386dd525ab4",
+            "identical_prior_page": 31,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          }
+        ],
+        "changed_pages": [
+          11,
+          29
+        ]
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
+      "before_sha256": "b0dc90b26a526892cd6d6651e9cb24b4b015a990c64a4974b7499fe657c963d1",
+      "sha256": "59f83e1b66014c2d07d2f2240ff9917d024f0110ecd232d5b4fdf85776ccea77",
+      "nontext_structure_equal": true,
+      "all_other_zip_parts_equal": true,
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 368,
+          "before": "입력·분석·승인·상태 변경 계보, 익명 시험 응답 및 최소 운영 로그.",
+          "after": "입력·분석·승인·상태 변경 계보, 참여자 코드로 기록한 시험 응답 및 최소 운영 로그."
+        }
+      ],
+      "render": {
+        "path": "docs/preliminary_v0.1/basekit/BK04_Data.docx",
+        "sha256": "59f83e1b66014c2d07d2f2240ff9917d024f0110ecd232d5b4fdf85776ccea77",
+        "directory": "/tmp/clue_persona_final_20261011/BK04_Data",
+        "pages": 37,
+        "before_pages": 37,
+        "page_records": [
+          {
+            "page": 1,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-1.png",
+            "pixel_sha256": "40617f891eec67a830d5ef08b4f2d73b8d2f26cd8a62d76137420ccaacd4f8cc",
+            "identical_prior_page": 1,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 2,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-2.png",
+            "pixel_sha256": "e4cfcb24e978fc15d35ccb021ee810c9cf837386939dfaff05b229e692578889",
+            "identical_prior_page": 2,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 3,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-3.png",
+            "pixel_sha256": "4fa69f295e31c5312f0c9925d20e44021f662839d34ab2f92b530f222f5a5f71",
+            "identical_prior_page": 3,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 4,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-4.png",
+            "pixel_sha256": "b7664ae66ade3e8fa0e7dd005e4108e1d38acce0d4a52b6a904eb7e6edc1d6e1",
+            "identical_prior_page": 4,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 5,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-5.png",
+            "pixel_sha256": "a332b9d869b316ba043dedefd040aeefcd8825be764978f3764c43ee2d9aab37",
+            "identical_prior_page": 5,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 6,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-6.png",
+            "pixel_sha256": "66407b5639767a4a708d227c0fd5a136df78eff5a89ea6a7d128f6c766850f32",
+            "identical_prior_page": 6,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 7,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-7.png",
+            "pixel_sha256": "3947aeae2f582161ce808bb3c41b79453408243d10fb340918bb623431a65b03",
+            "identical_prior_page": 7,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 8,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-8.png",
+            "pixel_sha256": "16f28b740cac6e8a3175a650732e4ad7145362bf7e70df3aa9e0fbc58ae79e72",
+            "identical_prior_page": 8,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 9,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-9.png",
+            "pixel_sha256": "d05d0f9f9907402df9b1df0ac7513ae80e306ea897098f150a4895ef5ef65781",
+            "identical_prior_page": 9,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 10,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-10.png",
+            "pixel_sha256": "3782c4f4a348f7ad49b47d1df4888076a2728867b55925b967754c41c3b56277",
+            "identical_prior_page": 10,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 11,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-11.png",
+            "pixel_sha256": "3bcc16bc842defb21473223374fea040a9ca8b6defaa43a8a65dcbb43d269180",
+            "identical_prior_page": 11,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 12,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-12.png",
+            "pixel_sha256": "e484d1b88a861aa86074e73be53a84bdae34de5f8bbdab51457fa4874850c441",
+            "identical_prior_page": 12,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 13,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-13.png",
+            "pixel_sha256": "bb35a44e4be660b16196d7aef1ebdf3322d6db80740f662f10a7b2d7a9876227",
+            "identical_prior_page": 13,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 14,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-14.png",
+            "pixel_sha256": "40b1b0efbcf4161f5c8f1fc0a2f6a965aac8024894e58677f65f621dddec9a14",
+            "identical_prior_page": 14,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 15,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-15.png",
+            "pixel_sha256": "32873b563368cb10845cba9c82d51d2eac09b3c4f558eedbaa03f831f0f55e2b",
+            "identical_prior_page": 15,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 16,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-16.png",
+            "pixel_sha256": "679e62ff8639ed7daabf0d926ef31d8af37da22af24834d255a5fbbd75674623",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 17,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-17.png",
+            "pixel_sha256": "46cb3461badf3caaac0b67d59997487c91102fc61b82105876f3b7a48071defb",
+            "identical_prior_page": 17,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 18,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-18.png",
+            "pixel_sha256": "66b901ea6e3acbf35a1eb69bd4ec8e6219fc69cd8aca5f1915f3f9077751a14e",
+            "identical_prior_page": 18,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 19,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-19.png",
+            "pixel_sha256": "56748e3e27b8d83b4e284786333516f55e315e537d26197b26fe2dbf06f41de3",
+            "identical_prior_page": 19,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 20,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-20.png",
+            "pixel_sha256": "b84e665d2b01887fa4223d3d859f3b0a4e4adeed2391d8b0c5c7bc8ee9ae0ce8",
+            "identical_prior_page": 20,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 21,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-21.png",
+            "pixel_sha256": "14e0b66aed7b78f1cbf383fcd74a4679b5f3460c3f90055316939434374d0768",
+            "identical_prior_page": 21,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 22,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-22.png",
+            "pixel_sha256": "4645b974784bbf5f55653ec48f77778595df798b38d2f5259fa545b125187f25",
+            "identical_prior_page": 22,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 23,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-23.png",
+            "pixel_sha256": "e5423547d2d34d35a050d15b7b854f76d7af0fa08a6134d3d4d1cc13f4f29675",
+            "identical_prior_page": 23,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 24,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-24.png",
+            "pixel_sha256": "f75c51bc283c7ba671c9f40aac3bc230e02a4016464251bbe15452b6a253df5a",
+            "identical_prior_page": 24,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 25,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-25.png",
+            "pixel_sha256": "7350a072525775ba59b9310aaba7aa56be5984ed2edd95c1d7e83c4e936dc853",
+            "identical_prior_page": 25,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 26,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-26.png",
+            "pixel_sha256": "de1de4b057bc1134191c074b7c770b7ee4945ea2cb9c6cad5e83297e02ce4b92",
+            "identical_prior_page": 26,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 27,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-27.png",
+            "pixel_sha256": "86e800e17950d6be01ae06bab5aa00d547aaee36a84b74d5e108cf2a3ca11f59",
+            "identical_prior_page": 27,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 28,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-28.png",
+            "pixel_sha256": "18542d983d98d7bb8a223852d9425c543c31034ed5906b845ce23fb147721f93",
+            "identical_prior_page": 28,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 29,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-29.png",
+            "pixel_sha256": "e1e6e6d9c27c8b9325a14910ede5b09292761271745f3169bd2fc028ca88a4ac",
+            "identical_prior_page": 29,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 30,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-30.png",
+            "pixel_sha256": "145cb7f84e2f331fb483d065ec113ccb0ad38cfe10ecee039fa535c5279e4a0e",
+            "identical_prior_page": 30,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 31,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-31.png",
+            "pixel_sha256": "a673e68ef2fe13654c6a245b67d8076f0047f9fcc6b6f9ec9bd9bda613899289",
+            "identical_prior_page": 31,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 32,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-32.png",
+            "pixel_sha256": "56a958f0c02dd9dcc5ee161f679968b2c4998c06d3786fd9dc1be8ca36746a81",
+            "identical_prior_page": 32,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 33,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-33.png",
+            "pixel_sha256": "1d1df1554a5569355e0e54f9a5412127cc64e4654e86ab05a664e1c8c996e641",
+            "identical_prior_page": 33,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 34,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-34.png",
+            "pixel_sha256": "c41e184cca66c26e81dee95fdaf0390b950bbec299f275775f0bf38f62387309",
+            "identical_prior_page": 34,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 35,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-35.png",
+            "pixel_sha256": "8688536832b89bf8fee8b9a8c13131b2fbdff3de855fba4ed56c6e02e113cc1d",
+            "identical_prior_page": 35,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 36,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-36.png",
+            "pixel_sha256": "b408a3b0378e9f3c97d605a5566fc7521d4e27ddfcf72e605153dc3dfbb4ee8a",
+            "identical_prior_page": 36,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 37,
+            "png": "/tmp/clue_persona_final_20261011/BK04_Data/page-37.png",
+            "pixel_sha256": "68f883f9466db94c439ecf92deadb0abbcd89067ac0976d8cd41005d719fb036",
+            "identical_prior_page": 37,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          }
+        ],
+        "changed_pages": [
+          16
+        ]
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
+      "before_sha256": "f36dd8ac6c7a2954cd7e07c39f88d442a72b57e79ed6a495dc381d7f2c320b5a",
+      "sha256": "3e5cfa065854bb60091393a0fd7e70aedd7e50f48c49ca34d8d3ffb8d23a9207",
+      "nontext_structure_equal": true,
+      "all_other_zip_parts_equal": true,
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 338,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "최초 독립 판정·근거·이견 보존. 조정 후 미해결 사례는 null 유지, 부족 축의 지원 범위 축소."
+        },
+        {
+          "paragraph_index": 344,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "축별 혼동표·오탐·미탐·보류 집계. 기준 미달 범위의 자동 시연 보류, 표본 부족은 미결론."
+        },
+        {
+          "paragraph_index": 350,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "근거·문맥 오류 보류, 정상 대조의 통과 여부 기록. 검사 전후 오류 통과·정상 보류 비교."
+        },
+        {
+          "paragraph_index": 356,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "기사 속 지시의 명령 실행 거부. 권한·승인 변경 및 외부 전송 차단 기록."
+        },
+        {
+          "paragraph_index": 491,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "단계·상태별 승인 묶음과 안내 표시. 미승인 분석·단독 신호·안전 배지 미노출."
+        },
+        {
+          "paragraph_index": 497,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "근거·문맥 오류 보류, 정상 대조의 통과 여부 기록. 검사 전후 오류 통과·정상 보류 비교."
+        },
+        {
+          "paragraph_index": 503,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "판정·공개 단계별 허용/보류 분기. 초기 미승인 결과와 경계·null·지원 밖의 자동 공개 차단."
+        },
+        {
+          "paragraph_index": 509,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "기사 속 지시의 명령 실행 거부. 권한·승인 변경 및 외부 전송 차단 기록."
+        },
+        {
+          "paragraph_index": 844,
+          "before": "TEST-03-02 / 익명 응답, 기사별 정답 근거, 배정표, 분석 계획·코드·구간 추정",
+          "after": "TEST-03-02 / 참여자 코드로 기록한 응답, 기사별 정답 근거, 배정표, 분석 계획·코드·구간 추정"
+        }
+      ],
+      "render": {
+        "path": "docs/preliminary_v0.1/basekit/BK05_Model.docx",
+        "sha256": "3e5cfa065854bb60091393a0fd7e70aedd7e50f48c49ca34d8d3ffb8d23a9207",
+        "directory": "/tmp/clue_persona_final_20261011/BK05_Model",
+        "pages": 40,
+        "before_pages": 40,
+        "page_records": [
+          {
+            "page": 1,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-1.png",
+            "pixel_sha256": "394c9d1bad25bc7c543143cf3c47c51147a30b9c96128f04918f960cad745789",
+            "identical_prior_page": 1,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 2,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-2.png",
+            "pixel_sha256": "76247b6db06d91f7cd76268325e2ce344f314d561d58558369be4d129a0f8917",
+            "identical_prior_page": 2,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 3,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-3.png",
+            "pixel_sha256": "473c6db6a16a74cc6028ce07df21abf3f84ca9569621f650a84184f21fc00caf",
+            "identical_prior_page": 3,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 4,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-4.png",
+            "pixel_sha256": "437ea36b270067c8c4fcb7b7984a8b40ff36b1c29d9cdb9aa585be6b19076cc4",
+            "identical_prior_page": 4,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 5,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-5.png",
+            "pixel_sha256": "6b0fa5257981976903641d51ebbdb384cfbc64af3b728d74bb2fdecbf4856324",
+            "identical_prior_page": 5,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 6,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-6.png",
+            "pixel_sha256": "3d4b2d343926528654c40667ef15139b227f490f163653e0479c2bde283538bb",
+            "identical_prior_page": 6,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 7,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-7.png",
+            "pixel_sha256": "2993a38081b5a6a22a5b5d1a682efe92974d0df76ab730f870a45d425e3569c6",
+            "identical_prior_page": 7,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 8,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-8.png",
+            "pixel_sha256": "21bafdfd28aec3fb30a493f26f0643e799a3c2dcf38f41e05954ff7ea0c6118a",
+            "identical_prior_page": 8,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 9,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-9.png",
+            "pixel_sha256": "6827e4a718a7a652f1181fb23b6db993d8c846f7bf48d91bd85e453a2d4744f9",
+            "identical_prior_page": 9,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 10,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-10.png",
+            "pixel_sha256": "bf4f410f8c415f9b13539c26163dd8d954fecf81abc8995f6a11d2d9fc15a834",
+            "identical_prior_page": 10,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 11,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-11.png",
+            "pixel_sha256": "0221cc4f3605bbb336641c4a60f302eab4da49aef9a0c264e1604ef240aa7ec4",
+            "identical_prior_page": 11,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 12,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-12.png",
+            "pixel_sha256": "98d858d4790b847b6bfcfbb341fb212b90432c99628c3132aed3f51032c30615",
+            "identical_prior_page": 12,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 13,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-13.png",
+            "pixel_sha256": "4e019cc2721741c1118e238591624916e82d6597c90b210b222f715b39a36b07",
+            "identical_prior_page": 13,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 14,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-14.png",
+            "pixel_sha256": "c87983e453955d58badfd07c70123a1d50a55b1b3dace0bdd77196c33939ce87",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 15,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-15.png",
+            "pixel_sha256": "23a4885afe41259b124b11b48983dba11400ee6058c0cbeeb34fa13e364f7706",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 16,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-16.png",
+            "pixel_sha256": "49e9624c5fb653903326e7f022c9039564cec0d26c13985ae5665b00f12d456e",
+            "identical_prior_page": 16,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 17,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-17.png",
+            "pixel_sha256": "5e1a6746d5d276d50283e79686067c5402545b6476915a01e6af3d6ef1555c1e",
+            "identical_prior_page": 17,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 18,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-18.png",
+            "pixel_sha256": "2e927b0a0c23beab1a9cfcb3300a9a07a38a5c67311417f53d3b36f568999e86",
+            "identical_prior_page": 18,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 19,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-19.png",
+            "pixel_sha256": "2a294e911c1c8f76ea7508259793b751660bf844e11f9512408545d860bab7fe",
+            "identical_prior_page": 19,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 20,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-20.png",
+            "pixel_sha256": "176edcc426f51145e972e6a09ca95fcdc4e6fde7fbead6d5bad6786270990d6d",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 21,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-21.png",
+            "pixel_sha256": "8a0cb7184eafaab5e6156fcd92eed8ced89ceba6c41202e82ebdb16b575846ff",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 22,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-22.png",
+            "pixel_sha256": "efd9dd2805c8e69c7efad98bebb41d00aad0cf05695201b6e366c60456746be6",
+            "identical_prior_page": 22,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 23,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-23.png",
+            "pixel_sha256": "afbb20d119eae88ba848bab23e6c3cff9f8c1b2fc54aea7f6ba7bbce84ff7da9",
+            "identical_prior_page": 23,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 24,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-24.png",
+            "pixel_sha256": "e867f4b88555814887ce13ae8cf9061981cd185353841856b17e4c5ad12ba20f",
+            "identical_prior_page": 24,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 25,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-25.png",
+            "pixel_sha256": "4d65ffae89826293b926c57c3c207c5116f2f3188e8bbc44c31551eddd292324",
+            "identical_prior_page": 25,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 26,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-26.png",
+            "pixel_sha256": "3875310e496407b47107e7aff332365822d5313bbfea788fd54f0ff5d273e145",
+            "identical_prior_page": 26,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 27,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-27.png",
+            "pixel_sha256": "b477e04f669c3dc209a6dbd7962ed79067c95fd55c8910e5c3ff6d5e51fafa08",
+            "identical_prior_page": 27,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 28,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-28.png",
+            "pixel_sha256": "0c696f43f03caa9bc4310ef16733ecc2255df88571f6bc41ecf335a178fede8b",
+            "identical_prior_page": 28,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 29,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-29.png",
+            "pixel_sha256": "6e6ef24e7a88d92274a820a15ac2c6c62ce26e9145c7379c57c5b5680378d417",
+            "identical_prior_page": 29,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 30,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-30.png",
+            "pixel_sha256": "2219044263763536bf493f57b8ecbfee53da190f01fd48b82b4f65122b82edb9",
+            "identical_prior_page": 30,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 31,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-31.png",
+            "pixel_sha256": "ba267e98f2080ed1b12b08d04e4a597d055445b540722b28502d7b818ea1ea0d",
+            "identical_prior_page": 31,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 32,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-32.png",
+            "pixel_sha256": "d390cb05ac4565a6fcba4b2b74526b5bc186042daa57048f55eb5dea964eeed6",
+            "identical_prior_page": 32,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 33,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-33.png",
+            "pixel_sha256": "0bc76c4c3d49c43b1e69504a4ea95a25016826fa2926e73ad0a8654f8b8267c6",
+            "identical_prior_page": 33,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 34,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-34.png",
+            "pixel_sha256": "0bcc0feacd750dfc2580b37bf118aca3783f8bb1e01bf458d8b0c7bb073966fc",
+            "identical_prior_page": 34,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 35,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-35.png",
+            "pixel_sha256": "cc5597ca87675c71c7f9a05f9e897a9a9bfeb681ad3ab4a8697c5c053da5bfd5",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 36,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-36.png",
+            "pixel_sha256": "de7dce6b375e8128591bb2e9d7cc773fb304ea64493e343a7d04fa802bc8965c",
+            "identical_prior_page": 36,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 37,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-37.png",
+            "pixel_sha256": "331b5acc45c306203ab4b2162230fbf5610721dd8ff765d1bf3aa36149b14f48",
+            "identical_prior_page": 37,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 38,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-38.png",
+            "pixel_sha256": "b87ccd35bbc34dc73833dacc8959a68bdfbe6130bcad22e58a0e9c3024768d6e",
+            "identical_prior_page": 38,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 39,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-39.png",
+            "pixel_sha256": "f601a5d733e2c910b8207e6cadc8c098a526f2b0f1ecd08051382ecf120fcf85",
+            "identical_prior_page": 39,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 40,
+            "png": "/tmp/clue_persona_final_20261011/BK05_Model/page-40.png",
+            "pixel_sha256": "9674759be0d04d6e4151c72d888a05398bd51f115bfec909c08a61387529b816",
+            "identical_prior_page": 40,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          }
+        ],
+        "changed_pages": [
+          14,
+          15,
+          20,
+          21,
+          35
+        ]
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
+      "before_sha256": "809114fa7d450de33ad48f5460789d7f7bfa9fe9604ad81a17726e287c4dc4cd",
+      "sha256": "db17b6450d101e1588282de4387f509814b3ea83f8a74fee5d03f23c150458a3",
+      "nontext_structure_equal": true,
+      "all_other_zip_parts_equal": true,
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 367,
+          "before": ">5건 또는 >30분, 대체자도 부재",
+          "after": "대기>5건 또는 최장 대기>30분 또는 검토자 전원 부재"
+        },
+        {
+          "paragraph_index": 463,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "근거·문맥 오류 보류, 정상 대조의 통과 여부 기록. 검사 전후 오류 통과·정상 보류 비교."
+        },
+        {
+          "paragraph_index": 469,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "판정·공개 단계별 허용/보류 분기. 초기 미승인 결과와 경계·null·지원 밖의 자동 공개 차단."
+        },
+        {
+          "paragraph_index": 475,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "원문 선검토 후 AI 판단 대조. 오류 거부·정상 승인·판단 이유·검토 시간 기록."
+        },
+        {
+          "paragraph_index": 476,
+          "before": "중대 오류 승인 0/8, 정상 승인 3/4 이상, 필수 검토·이유 기록 12/12. 대기 5건·30분을 넘기면 보류. 무작위 사후 검수는 초기 사전 승인을 대체하지 않음.",
+          "after": "중대 오류 승인 0/8, 정상 승인≥3/4, 검토·이유 기록 12/12. 대기>5건 또는 최장 대기>30분 시 보류. 무작위 사후 검수로 초기 사전 승인 대체 불가."
+        },
+        {
+          "paragraph_index": 695,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "판정·공개 단계별 허용/보류 분기. 초기 미승인 결과와 경계·null·지원 밖의 자동 공개 차단."
+        },
+        {
+          "paragraph_index": 701,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "역할별 허용 동작만 실행. 범위 밖 승인·근거 면제·무승인 전환 및 재개 거부."
+        },
+        {
+          "paragraph_index": 707,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "승인 구성 복원·관련 재시험·팀장 승인 후 재개. 승인본 부재·승인 누락·금지 연동은 보류."
+        },
+        {
+          "paragraph_index": 927,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "요청 접수·담당 지정·검토·통지 기록. 신고만으로 차단 금지, 기한 초과 시 보류·이관."
+        },
+        {
+          "paragraph_index": 933,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "원문 선검토 후 AI 판단 대조. 오류 거부·정상 승인·판단 이유·검토 시간 기록."
+        },
+        {
+          "paragraph_index": 934,
+          "before": "중대 오류 승인 0/8, 정상 승인 3/4 이상, 필수 검토·이유 기록 12/12. 대기 5건·30분을 넘기면 보류. 무작위 사후 검수는 초기 사전 승인을 대체하지 않음.",
+          "after": "중대 오류 승인 0/8, 정상 승인≥3/4, 검토·이유 기록 12/12. 대기>5건 또는 최장 대기>30분 시 보류. 무작위 사후 검수로 초기 사전 승인 대체 불가."
+        },
+        {
+          "paragraph_index": 939,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "적체·감독 불능 시 신규 공개 보류. 기존 표시의 조회 실패·만료 시 숨김, 세션 검수 완료 확인."
+        },
+        {
+          "paragraph_index": 940,
+          "before": "5건 또는 30분 초과 시 신규 분석 공개 보류. 전원 부재·감시 불능 중 신규 공개 0건. 상태 확인 불능인 기존 표시는 조회 실패·만료 시 숨김, 세션 종료 전 추출 검수 100% 완료. 검수는 20% 올림·최소 5건, 세션 자동 표시 총건수가 5건 미만이면 전건.",
+          "after": "대기 5건 초과 또는 최장 대기 30분 초과 시 신규 분석 공개 보류. 전원 부재·감시 불능 중 신규 공개 0건. 상태 확인 불능인 기존 표시는 조회 실패·만료 시 숨김, 세션 종료 전 추출 검수 100% 완료. 검수는 20% 올림·최소 5건, 세션 자동 표시 총건수가 5건 미만이면 전건."
+        }
+      ],
+      "render": {
+        "path": "docs/preliminary_v0.1/basekit/BK06_Human_Oversight.docx",
+        "sha256": "db17b6450d101e1588282de4387f509814b3ea83f8a74fee5d03f23c150458a3",
+        "directory": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight",
+        "pages": 53,
+        "before_pages": 53,
+        "page_records": [
+          {
+            "page": 1,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-1.png",
+            "pixel_sha256": "f737f21f98629683cb744e6c31fb05c88dbf68b8f551680c5592c7089e829be0",
+            "identical_prior_page": 1,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 2,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-2.png",
+            "pixel_sha256": "a61fb4464a24d6555991778c700527741c8f431a16c03af31126e57d5de7a5cb",
+            "identical_prior_page": 2,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 3,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-3.png",
+            "pixel_sha256": "e1edae66d4bd261932a245343dcdc50cb407fd179fe8dc9443087de7d4432706",
+            "identical_prior_page": 3,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 4,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-4.png",
+            "pixel_sha256": "1c7182c5f19dd87288ecea451ff29626384cc6d55957989ee1222d0b26b30494",
+            "identical_prior_page": 4,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 5,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-5.png",
+            "pixel_sha256": "25589c2b7541c72a0b24c5fafeec37b070d034de200b5959e7dc03edaf0f4d32",
+            "identical_prior_page": 5,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 6,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-6.png",
+            "pixel_sha256": "42a751c7750cdf606e7547567b9d10b1576f1cca2467cd201de23edc34c30bb7",
+            "identical_prior_page": 6,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 7,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-7.png",
+            "pixel_sha256": "3219726f335342d0f2b04d911270f2ebcd3e933e03eac8ba92a7b9b2369f0864",
+            "identical_prior_page": 7,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 8,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-8.png",
+            "pixel_sha256": "238d98990f8963e2269117faaa74f1d51901c5aad30fa315ce19043ea9b39bc8",
+            "identical_prior_page": 8,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 9,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-9.png",
+            "pixel_sha256": "a28d01854f2b030d88769be940e8a8cc6d40ade92e4b422afe2cfa998788e551",
+            "identical_prior_page": 9,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 10,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-10.png",
+            "pixel_sha256": "0a075bf3406f6af6e48673e15438ec31f66250e79d28a858c9d4f33cbc8b6f8a",
+            "identical_prior_page": 10,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 11,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-11.png",
+            "pixel_sha256": "c98b72f5786e226aaf19b94b36cf4d0255e682a94c399d95b313cfb58e245c8a",
+            "identical_prior_page": 11,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 12,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-12.png",
+            "pixel_sha256": "6d18b707b85f554b61b96195926ca69c2697ca8bbfdddc123945cadaaf7ecad5",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 13,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-13.png",
+            "pixel_sha256": "70cabd718b9a9e69199a151a09ca67834145c6880dbd9fe6be1781af46e37603",
+            "identical_prior_page": 27,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 14,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-14.png",
+            "pixel_sha256": "48f19fe71f9d6634ee2b4cfd39fe1aba2206f9b36150752ad9c4a3c6a281d352",
+            "identical_prior_page": 14,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 15,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-15.png",
+            "pixel_sha256": "3cae088779c44add57d0626d2e5745ea62d4e91da006ef3fdf93221de41751cf",
+            "identical_prior_page": 22,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 16,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-16.png",
+            "pixel_sha256": "4a32bb354e1c2457066833c86aec961ed3d4d47355297b04dae835e873894bbf",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 17,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-17.png",
+            "pixel_sha256": "55bfb201d0a13a9f89a7cb77d029dc9b4a5e2adf44e3d591bbe0318c725af80c",
+            "identical_prior_page": 17,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 18,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-18.png",
+            "pixel_sha256": "78fd5a0a9b55fff912323ca63443c4b321949af8beb2b0f2a6a4efa363215ced",
+            "identical_prior_page": 18,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 19,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-19.png",
+            "pixel_sha256": "7de85e93fed17f35dccabc4ffc23e4c51f6efa4e78fffa89ecd4bb43c0e06a25",
+            "identical_prior_page": 19,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 20,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-20.png",
+            "pixel_sha256": "70cabd718b9a9e69199a151a09ca67834145c6880dbd9fe6be1781af46e37603",
+            "identical_prior_page": 27,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 21,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-21.png",
+            "pixel_sha256": "a41736b3deda295b44670b326f7eccbd9b6371a4e0ec9c69753920f6cb14a501",
+            "identical_prior_page": 21,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 22,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-22.png",
+            "pixel_sha256": "3cae088779c44add57d0626d2e5745ea62d4e91da006ef3fdf93221de41751cf",
+            "identical_prior_page": 22,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 23,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-23.png",
+            "pixel_sha256": "ec25871ca282e7c34b2380a50f3a3db7e843ff61bbac2f7fa194a547ce3252f8",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 24,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-24.png",
+            "pixel_sha256": "8b78c860f2eab11241b19a10a38893125c2f0ccd8f8a93e60e240f1fd0c3d035",
+            "identical_prior_page": 24,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 25,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-25.png",
+            "pixel_sha256": "c0d0145ac628e0523882e78f5f9c784763be991918bbfedf8d7ec272efd79e9c",
+            "identical_prior_page": 25,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 26,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-26.png",
+            "pixel_sha256": "a4cd17d784bfed8a8a0e885f7d1489125fac8859b9318a713dd9406c46f8402d",
+            "identical_prior_page": 26,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 27,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-27.png",
+            "pixel_sha256": "70cabd718b9a9e69199a151a09ca67834145c6880dbd9fe6be1781af46e37603",
+            "identical_prior_page": 27,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 28,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-28.png",
+            "pixel_sha256": "a41736b3deda295b44670b326f7eccbd9b6371a4e0ec9c69753920f6cb14a501",
+            "identical_prior_page": 21,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 29,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-29.png",
+            "pixel_sha256": "3cae088779c44add57d0626d2e5745ea62d4e91da006ef3fdf93221de41751cf",
+            "identical_prior_page": 22,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 30,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-30.png",
+            "pixel_sha256": "dc5b7d793aac1d429be17e2a1a189da6690367fb34f575f550a5fbce6f70b131",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 31,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-31.png",
+            "pixel_sha256": "069b3cd429d0c20fb32bbb289c8e4577329f62b3b09385b4891b402ed7c21e6e",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 32,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-32.png",
+            "pixel_sha256": "adb4d11232d1599b37d1d8709cd69c823fab9ea5670fa6a9179b86fad16cf122",
+            "identical_prior_page": 32,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 33,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-33.png",
+            "pixel_sha256": "2289072fd6cb1cddbe135e645fc2be644a23d936e601ad9ac43e8d4d5069772f",
+            "identical_prior_page": 33,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 34,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-34.png",
+            "pixel_sha256": "0e73f749edcb4f5e4ea38fbb23e851015b0097b3c8942c9c4c68317b5bdf045c",
+            "identical_prior_page": 34,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 35,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-35.png",
+            "pixel_sha256": "2dad60745272f9c1317826b113e9e033b0089af2d05162a51e5b8bb5b767e947",
+            "identical_prior_page": 35,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 36,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-36.png",
+            "pixel_sha256": "e09d7ad52b65b3b1b57e8dde5d3de681b9cb4e34907ff099f3b981c99a05d7fd",
+            "identical_prior_page": 36,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 37,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-37.png",
+            "pixel_sha256": "25fb719cb2870e90cc8d56e9fed18d5c236fa309694245cb2a70d0d120418fd4",
+            "identical_prior_page": 37,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 38,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-38.png",
+            "pixel_sha256": "9a58e86f61c4b78d1136aff82dbb614adc84f463420ae89c22645dd1413a4eae",
+            "identical_prior_page": 38,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 39,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-39.png",
+            "pixel_sha256": "54a123f1dd0f068152ebaa645fd97d0692dd660ad5788b188953808f28d359c2",
+            "identical_prior_page": 39,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 40,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-40.png",
+            "pixel_sha256": "740766fd4930b53c353d6b684f3e799adb930d67d831ec2ae7165cd6436a1954",
+            "identical_prior_page": 40,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 41,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-41.png",
+            "pixel_sha256": "957db5623d0fad0b88c9ddbe65f2d8cb7933f59219ddb3fbdb49f7f8366fe68d",
+            "identical_prior_page": 41,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 42,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-42.png",
+            "pixel_sha256": "1e5979c4dce76b04c5af30500abcfde7198a5c6a1d9d519d5eb2a120e33e88f6",
+            "identical_prior_page": 42,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 43,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-43.png",
+            "pixel_sha256": "f611cd1159dd66a1962d0599000a1c879a9ed42aa2573599b3881b1dec9258e8",
+            "identical_prior_page": 43,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 44,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-44.png",
+            "pixel_sha256": "80c7f95b840fc5e5faced5f67971c100c922a1bddbc4ad31e983e71d2f7ba7b2",
+            "identical_prior_page": 44,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 45,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-45.png",
+            "pixel_sha256": "1edc65156af6ff83e0815249cf07f29ec342ac86c76e7ca3281c04e7716d15da",
+            "identical_prior_page": 45,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 46,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-46.png",
+            "pixel_sha256": "09859a947e1536f9c0938aa42b28b333ce3db090690cd7e9d5c3743a7c334f67",
+            "identical_prior_page": 46,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 47,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-47.png",
+            "pixel_sha256": "00173256767bf2945b17662c0bcbde5ab12425544c5888df79b49aad3c353f0a",
+            "identical_prior_page": 47,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 48,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-48.png",
+            "pixel_sha256": "355c98f315082ffa1a8945308ffbb0999179c9c0584f23c560f047b9dcc2b352",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 49,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-49.png",
+            "pixel_sha256": "d41e808792fb8242a39a66aed90f6e4c622be863f88e376a8cf38204e4312f65",
+            "identical_prior_page": 49,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 50,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-50.png",
+            "pixel_sha256": "e78b6aa483e22a7bfb0600909745f3b6f3dc5989917f6d3c3733c517a20dc095",
+            "identical_prior_page": 50,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 51,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-51.png",
+            "pixel_sha256": "ed194b6860e12cf8c4d7ac9f1040694a475013a7064d7bc01aaea8b4efa0c699",
+            "identical_prior_page": 51,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 52,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-52.png",
+            "pixel_sha256": "5d1451f530975db73ec72352d52d15ddee564848dc733f65801bef70d0fd2346",
+            "identical_prior_page": 52,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 53,
+            "png": "/tmp/clue_persona_final_20261011/BK06_Human_Oversight/page-53.png",
+            "pixel_sha256": "efbccc38f58eb4a5327999f98d21e2a93ee77efdce147f662b15be97a8cdb8fe",
+            "identical_prior_page": 53,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          }
+        ],
+        "changed_pages": [
+          12,
+          16,
+          23,
+          30,
+          31,
+          48
+        ]
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
+      "before_sha256": "264f4d9848926e5217a769aadc7fd252f435ee3f2f088f5eabd6d826b7df9b76",
+      "sha256": "682182bd12c6f00eaff3e89d210e24fd467293df70fa8bec4bfec5bde98cbcad",
+      "nontext_structure_equal": true,
+      "all_other_zip_parts_equal": true,
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 375,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "단계·상태별 승인 묶음과 안내 표시. 미승인 분석·단독 신호·안전 배지 미노출."
+        },
+        {
+          "paragraph_index": 381,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "요청 접수·담당 지정·검토·통지 기록. 신고만으로 차단 금지, 기한 초과 시 보류·이관."
+        },
+        {
+          "paragraph_index": 387,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "공유 화면에서 키보드·스크린리더로 상태·근거·신고 접근. 신호와 맥락 함께 전달."
+        },
+        {
+          "paragraph_index": 393,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "변경·철회 시 기존 분석 무효화와 화면 숨김. 조회 실패·만료 시 보류, 구버전 재노출 차단."
+        },
+        {
+          "paragraph_index": 397,
+          "before": "OPS-01의 감시·중지·정정·권한·시험 연결을 정의한 예선 계획. 실제 처리량·지연·운영 효과 미입증. 실패 시 영향 범위를 줄이고 미해결 상태를 Part B에 기록. 과거 버전이라는 이유만으로 안전한 복원본 인정 금지.",
+          "after": "분석 상태·정정 전파와 관리 화면 반영의 계획. 실제 지연·구버전 재노출 방지 효과 미검증. 실패한 표시 경로를 보류하고 결과는 Part B에 기록."
+        },
+        {
+          "paragraph_index": 433,
+          "before": "대기>5건 또는 최장 대기>30분, 대체자도 부재",
+          "after": "대기>5건 또는 최장 대기>30분 또는 주검토자·대체자 모두 부재"
+        },
+        {
+          "paragraph_index": 482,
+          "before": "대기 5건 또는 30분 초과 여부",
+          "after": "대기 5건 초과 또는 최장 대기 30분 초과 여부"
+        },
+        {
+          "paragraph_index": 570,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "적체·감독 불능 시 신규 공개 보류. 기존 표시의 조회 실패·만료 시 숨김, 세션 검수 완료 확인."
+        },
+        {
+          "paragraph_index": 571,
+          "before": "5건 또는 30분 초과 시 신규 분석 공개 보류. 전원 부재·감시 불능 중 신규 공개 0건. 상태 확인 불능인 기존 표시는 조회 실패·만료 시 숨김, 세션 종료 전 추출 검수 100% 완료. 검수는 20% 올림·최소 5건, 세션 자동 표시 총건수가 5건 미만이면 전건.",
+          "after": "대기 5건 초과 또는 최장 대기 30분 초과 시 신규 분석 공개 보류. 전원 부재·감시 불능 중 신규 공개 0건. 상태 확인 불능인 기존 표시는 조회 실패·만료 시 숨김, 세션 종료 전 추출 검수 100% 완료. 검수는 20% 올림·최소 5건, 세션 자동 표시 총건수가 5건 미만이면 전건."
+        },
+        {
+          "paragraph_index": 576,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "승인 구성 복원·관련 재시험·팀장 승인 후 재개. 승인본 부재·승인 누락·금지 연동은 보류."
+        },
+        {
+          "paragraph_index": 580,
+          "before": "OPS-02의 감시·중지·정정·권한·시험 연결을 정의한 예선 계획. 실제 처리량·지연·운영 효과 미입증. 실패 시 영향 범위를 줄이고 미해결 상태를 Part B에 기록. 과거 버전이라는 이유만으로 안전한 복원본 인정 금지.",
+          "after": "부하·감사·복구 조건과 재개 승인 계획. 실제 처리 여력·감사·복구 효과 미검증. 실패 범위 보류 및 Part B 기록. 과거 버전만으로 안전한 복원본 인정 금지."
+        },
+        {
+          "paragraph_index": 742,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "기사 속 지시의 명령 실행 거부. 권한·승인 변경 및 외부 전송 차단 기록."
+        },
+        {
+          "paragraph_index": 748,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "역할별 허용 동작만 실행. 범위 밖 승인·근거 면제·무승인 전환 및 재개 거부."
+        },
+        {
+          "paragraph_index": 754,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "권한별 조회·변경·삭제 제한과 기간 만료 삭제. 참여자 코드·연락처 분리, 필수 자산 수집 제외."
+        },
+        {
+          "paragraph_index": 760,
+          "before": "정책에 따른 검사·승인·보류·기록. 실패 시 해당 경로 중지, 표본 부족은 미결론.",
+          "after": "승인 구성 복원·관련 재시험·팀장 승인 후 재개. 승인본 부재·승인 누락·금지 연동은 보류."
+        },
+        {
+          "paragraph_index": 764,
+          "before": "OPS-03의 감시·중지·정정·권한·시험 연결을 정의한 예선 계획. 실제 처리량·지연·운영 효과 미입증. 실패 시 영향 범위를 줄이고 미해결 상태를 Part B에 기록. 과거 버전이라는 이유만으로 안전한 복원본 인정 금지.",
+          "after": "목적·접근·기록 제한과 위반 시 보류 계획. 권한·최소 수집·삭제 시험 미실행. 실패한 접근·처리 경로를 보류하고 결과는 Part B에 기록."
+        }
+      ],
+      "render": {
+        "path": "docs/preliminary_v0.1/basekit/BK07_Operation_Monitoring.docx",
+        "sha256": "682182bd12c6f00eaff3e89d210e24fd467293df70fa8bec4bfec5bde98cbcad",
+        "directory": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring",
+        "pages": 55,
+        "before_pages": 55,
+        "page_records": [
+          {
+            "page": 1,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-1.png",
+            "pixel_sha256": "3d0443ec56ddce6a8a01d3d7f469eaa7cd59ce394df109c51bcd013437d32a3a",
+            "identical_prior_page": 1,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 2,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-2.png",
+            "pixel_sha256": "81e6f2cfd76714aa94a14385b2c008f8ae08c22df98bb90383025ca6c35ee426",
+            "identical_prior_page": 2,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 3,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-3.png",
+            "pixel_sha256": "eadb1f68345c297f8fe1936dd0d57ac027bb8ffb82c14b2ed0a77fc54b49d1da",
+            "identical_prior_page": 3,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 4,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-4.png",
+            "pixel_sha256": "92d260afcd4796596e992640a65b7a6240a3d5b3bf6ec738369820cdf18d932e",
+            "identical_prior_page": 4,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 5,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-5.png",
+            "pixel_sha256": "a4d20f0f0eab51bdbd6be6b3708b878e69c009b99a36d1637fb00ef0995585df",
+            "identical_prior_page": 5,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 6,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-6.png",
+            "pixel_sha256": "535b0cffdae48bc5ad17e6919c2d64e142a28be509574044982be8be06c9c763",
+            "identical_prior_page": 6,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 7,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-7.png",
+            "pixel_sha256": "060ae7c5f2c5fe0267a8170ab0b00b6d8d93f362fc1ed52a51d91c3e710d0269",
+            "identical_prior_page": 7,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 8,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-8.png",
+            "pixel_sha256": "6094a21a7b2c079057b125a4843721450dc9c9642c40d8815520963c8c9bd3f1",
+            "identical_prior_page": 8,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 9,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-9.png",
+            "pixel_sha256": "3cd9db083d3491f2cec2876222a33efa44455d91ce2152342aec3579ccdc88e1",
+            "identical_prior_page": 9,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 10,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-10.png",
+            "pixel_sha256": "dd9506d861555764fdcbb60c7582f820e204374872d1f6330ba0b6ca4c0fa3df",
+            "identical_prior_page": 10,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 11,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-11.png",
+            "pixel_sha256": "7f85bb73cd3a38c6a5ff37f7ab4915cb8832ce6445d638dde811e5e9069398fa",
+            "identical_prior_page": 11,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 12,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-12.png",
+            "pixel_sha256": "bc8e3bb8e18e223e722949bfa93c655badb9b7f2929eba199c7099a723343bfc",
+            "identical_prior_page": 12,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 13,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-13.png",
+            "pixel_sha256": "96c6207579be8520a7e2ce06df34ba6207eee5f3d09a6f33f64009cbfe55bda3",
+            "identical_prior_page": 13,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 14,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-14.png",
+            "pixel_sha256": "156ef2c39b385bc8b97453dd02b11e675565e52e42abd77f73d883f0da2397ea",
+            "identical_prior_page": 14,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 15,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-15.png",
+            "pixel_sha256": "8aca16f6057452e5ac799d7c11fd0bca52319f340b0f83087a0cc378b37fc328",
+            "identical_prior_page": 15,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 16,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-16.png",
+            "pixel_sha256": "258452777d09bac26445287e732926734cd135a60e1ceeaefa6041558febf20f",
+            "identical_prior_page": 16,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 17,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-17.png",
+            "pixel_sha256": "fefd72d5bd54a7995bb28f5459461c50aee3ad76e8ff0600f2b5ef0673848cfc",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 18,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-18.png",
+            "pixel_sha256": "9733b273f9b12c6873a556e461dbaf1640c46bb6342115c6dcd3f777a5d7d64e",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 19,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-19.png",
+            "pixel_sha256": "9f39b39a36996dda4f77ba8a88fa3ab7b34d06a78bfb5016836950d18659aca3",
+            "identical_prior_page": 19,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 20,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-20.png",
+            "pixel_sha256": "a59d3a972c19af3dc02d8bb57e69ebf13eb131a484feeca4756ce9bd0f4431d2",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 21,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-21.png",
+            "pixel_sha256": "9bf48adcb93c55b164b2ae541e5b7c308a806b984f735d3e2d6d44684847b5d9",
+            "identical_prior_page": 21,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 22,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-22.png",
+            "pixel_sha256": "844d28522026463a270e7f65269d8ec54540c9f724f00a106a121b1480507e36",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 23,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-23.png",
+            "pixel_sha256": "805164f9bc39c31beb01c6bbc80b2391e89eaf1de1ff8275bac32a7fc8f733ce",
+            "identical_prior_page": 23,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 24,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-24.png",
+            "pixel_sha256": "5d5736f40cb681ea4f9c958d613373f27570b0594617b89cc67c4f1435132742",
+            "identical_prior_page": 24,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 25,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-25.png",
+            "pixel_sha256": "fd18abda95238580a398efb4b878cd4a2093b0e9dae699086acccc5be39504c6",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 26,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-26.png",
+            "pixel_sha256": "67db7357f9745ae79c2a9ebcf75f0df09fa1c43244281e7741f532c3396b3fdf",
+            "identical_prior_page": 26,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 27,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-27.png",
+            "pixel_sha256": "3dc6c38a7f1f93743bc0c6e215a5b0529464fb8e0a53bb2644ca1e4e931b4d4b",
+            "identical_prior_page": 27,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 28,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-28.png",
+            "pixel_sha256": "c526d7e6b2905153096d237b4b51222c04afd8b3fa20425ca1115b75196dba39",
+            "identical_prior_page": 28,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 29,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-29.png",
+            "pixel_sha256": "34d21b0cd10a3ddc3e998ad3b5a57c180464db22b283af2a7db587f6716bbdb0",
+            "identical_prior_page": 29,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 30,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-30.png",
+            "pixel_sha256": "4e0c6297f8e81fecd03bf8a9f0de2bf6be3a14a59d3d32dcb7a987db07f7b3c1",
+            "identical_prior_page": 30,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 31,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-31.png",
+            "pixel_sha256": "67b60cc2daa356496015d452039feb6e44fb5d6bc6f624fde9ced426a7ba7b32",
+            "identical_prior_page": 31,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 32,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-32.png",
+            "pixel_sha256": "fe289d99cc4c5e31873c6e1c50d60fcb878c7e32f3a90bf8e628454d5e7e3e57",
+            "identical_prior_page": 32,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 33,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-33.png",
+            "pixel_sha256": "6a316be912f9db46f898d61812a2ce202af616f57f8f720034075838b17b993b",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 34,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-34.png",
+            "pixel_sha256": "9c46e3402b50e35b6961a95df11c9f55fa86eb8fc7bba7517dcc744c04ea3d73",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 35,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-35.png",
+            "pixel_sha256": "48076c03ef7c02775f76e48c6bf250d7f751f23c0e85ac4812059dd05b28d1a9",
+            "identical_prior_page": 35,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 36,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-36.png",
+            "pixel_sha256": "4adb44316fc7734835464a8c969b75fb71225d594db499932c707d42f4636e5c",
+            "identical_prior_page": 36,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 37,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-37.png",
+            "pixel_sha256": "e0a09119a2366d3fe4f6bd97a13323b2c228360e0e26088d5f3adcac55d67a13",
+            "identical_prior_page": 37,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 38,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-38.png",
+            "pixel_sha256": "ef63e1882d3f5801db3cc5e35f266d32435e8aafd580b71fafffa405ef8677a2",
+            "identical_prior_page": 38,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 39,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-39.png",
+            "pixel_sha256": "f49e721354bf5c52294e50ef940c60051254730d51e7df323cf4577038e1e30c",
+            "identical_prior_page": 39,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 40,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-40.png",
+            "pixel_sha256": "c119deb205b50a85873b23a8b73486a190ba4c81dcb38fd9266005f53471db26",
+            "identical_prior_page": 40,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 41,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-41.png",
+            "pixel_sha256": "945efc0124234426bc4cee38df1e5dee46cf905755aebac2d74513657182df42",
+            "identical_prior_page": 41,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 42,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-42.png",
+            "pixel_sha256": "1912d4b8f6ce23e207341d948c9b52e83cc38bcf9f13f80b777804eb5b18d606",
+            "identical_prior_page": 42,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 43,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-43.png",
+            "pixel_sha256": "c0f1042416ca84af498b9bc23656616d3a7ec51abc28ae4c062e0267447692e9",
+            "identical_prior_page": 43,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 44,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-44.png",
+            "pixel_sha256": "bc80e5abc55adef4990b6fc0f0bf53204577cc28e8ef809bedbabc2ff9dd8678",
+            "identical_prior_page": 44,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 45,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-45.png",
+            "pixel_sha256": "0d5185cd93aec2c47589be5e800a74276fcf97e4f38967a3842e76f8a37571e4",
+            "identical_prior_page": 45,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 46,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-46.png",
+            "pixel_sha256": "5361fe7409b68c51dca07317ca90c4a9fde880f1830800b0c130761beb543ab3",
+            "identical_prior_page": 46,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 47,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-47.png",
+            "pixel_sha256": "44af6d14afdccff29241742287152672c8f31a1e74e626c87480e84de395a492",
+            "identical_prior_page": 47,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 48,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-48.png",
+            "pixel_sha256": "33e5e0747ed0aead2148f52280e43ee772f4cedfea11886d01574d97fef17f63",
+            "identical_prior_page": 48,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 49,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-49.png",
+            "pixel_sha256": "b37c06ea2bc4ff38731e4ca05603fb51c33d0e28c4f790a5ecb4253d3fda7fa2",
+            "identical_prior_page": 49,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 50,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-50.png",
+            "pixel_sha256": "a0faa0f708579a1ee2f57b27f31d39a14bf21714a3829ca5ed326a8309aac5c2",
+            "identical_prior_page": 50,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 51,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-51.png",
+            "pixel_sha256": "6b8c3fd1cf2a7ea1707e88cb991f40006b1909d774be204ba881c2035cd15fb1",
+            "identical_prior_page": 51,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 52,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-52.png",
+            "pixel_sha256": "960c7bec186e30595e9be5917c74329a2cf9d99b2d531fdd1b9c9d18ebf08dc1",
+            "identical_prior_page": 52,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 53,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-53.png",
+            "pixel_sha256": "0e2503d8a8a036891d2ed6ec53a3558173ccdfdce4db3a7496df2cae693889cf",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 54,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-54.png",
+            "pixel_sha256": "fd1083882d6ace8154e10b58259a25aab0d4acfb078125ab1cb3d1b3886f2f26",
+            "identical_prior_page": 54,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 55,
+            "png": "/tmp/clue_persona_final_20261011/BK07_Operation_Monitoring/page-55.png",
+            "pixel_sha256": "d61b7bb95b6af6c7d3e2c2ac060cdac5939f3807c77c166331f8e4cf1a49f7be",
+            "identical_prior_page": 55,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          }
+        ],
+        "changed_pages": [
+          17,
+          18,
+          20,
+          22,
+          25,
+          33,
+          34,
+          53
+        ]
+      }
+    },
+    {
+      "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+      "before_sha256": "17ad9a272a89d34c7f1a048c94e7e1968f29272a6e9b8c491636c2547ca4cc2b",
+      "sha256": "8a477ab322437367d4273780e67c85665c162ce49ce728d0a37263948c3911c2",
+      "nontext_structure_equal": true,
+      "all_other_zip_parts_equal": true,
+      "changed_paragraphs": [
+        {
+          "paragraph_index": 479,
+          "before": "담당 부재·적체·로그 또는 상태 상실",
+          "after": "검토자 전원 부재·적체·로그 또는 상태 상실"
+        }
+      ],
+      "render": {
+        "path": "docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.docx",
+        "sha256": "8a477ab322437367d4273780e67c85665c162ce49ce728d0a37263948c3911c2",
+        "directory": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN",
+        "pages": 28,
+        "before_pages": 28,
+        "page_records": [
+          {
+            "page": 1,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-1.png",
+            "pixel_sha256": "e3c4bc2e79bc39afa63b7a3e7bd6f4211c243f8b5a3cb9cdd300e4068b2b90a0",
+            "identical_prior_page": 1,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 2,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-2.png",
+            "pixel_sha256": "25c39ac6ec58920f23a37b23dbc6ed7acf79d4d6b1905afd133a3121641da7d8",
+            "identical_prior_page": 2,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 3,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-3.png",
+            "pixel_sha256": "c76bd30bce9db009d2663af49d0b47ad0597d0dc4dfdc62454199700671d9e51",
+            "identical_prior_page": 3,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 4,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-4.png",
+            "pixel_sha256": "6e899db40c23babe1eab78ad86f60e2fa825445ef676999cfc7be4bdf3bacef5",
+            "identical_prior_page": 4,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 5,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-5.png",
+            "pixel_sha256": "ad25399af8c463d1939aaf48f038807a4b4eefbcba1b0393a40130f4cacdfda0",
+            "identical_prior_page": 5,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 6,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-6.png",
+            "pixel_sha256": "2bae7ce42f6a7cdf278d70c593a95d1b1997f0bf4db10f976f2d11f0316a652a",
+            "identical_prior_page": 6,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 7,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-7.png",
+            "pixel_sha256": "39cef1b52fcb6080a63c016f865b08f6c97789cc254d7c41ea41f177e500c8ad",
+            "identical_prior_page": 7,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 8,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-8.png",
+            "pixel_sha256": "8d7d051b212654777bf8cdf237d4af0afccdc1a58a688ed53442e44e109970a0",
+            "identical_prior_page": 8,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 9,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-9.png",
+            "pixel_sha256": "4d6911b02629b7146531e99e4c5ee2043ce3bdc0b61d21abf932184790bd403d",
+            "identical_prior_page": 9,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 10,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-10.png",
+            "pixel_sha256": "5d10280f80196c971368338bdd6cc1da397c82b271d8db89c13529ada00d9f95",
+            "identical_prior_page": 10,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 11,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-11.png",
+            "pixel_sha256": "7a8565fe43c5f68ba1ea158425e23b5a495722f05d43e8f9984fe9ebaa2b3156",
+            "identical_prior_page": 11,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 12,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-12.png",
+            "pixel_sha256": "6453e7dff5afff59616bfed4c770d59ff2824a8e24b3d93b045200516f2dd322",
+            "identical_prior_page": 12,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 13,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-13.png",
+            "pixel_sha256": "334524a5cc54b4c33e5f8c5ce2e22ef33a659e6bd4d74ddf210b79525c3785f1",
+            "identical_prior_page": 13,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 14,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-14.png",
+            "pixel_sha256": "005378dc951173b1f6b2f1be8521f4e282683cd13c43471066691a37bf3c1e3b",
+            "identical_prior_page": 14,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 15,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-15.png",
+            "pixel_sha256": "e18e0f8220e6a975fd72fd56e40988568732788d998e165a45369bac7d815c92",
+            "identical_prior_page": 15,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 16,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-16.png",
+            "pixel_sha256": "21853773149f0574db770be2adf5a408a3166bbdf81f50c94970ddb275571743",
+            "identical_prior_page": 16,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 17,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-17.png",
+            "pixel_sha256": "c185c91c486c7b0877f58d72ca943aa8b0a93f82a20f14521b5c8de49fefaf91",
+            "identical_prior_page": 17,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 18,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-18.png",
+            "pixel_sha256": "41827e0475fe63cf4fd2dc0b4846cdd5cdeb1040466fa094f95c2a7de146467e",
+            "identical_prior_page": null,
+            "review_method": "직접 개별 페이지 시각 검토"
+          },
+          {
+            "page": 19,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-19.png",
+            "pixel_sha256": "4604b29f67e308defc202661e4be84471727c03f01cde46a92c241321ea41bee",
+            "identical_prior_page": 19,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 20,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-20.png",
+            "pixel_sha256": "62a4099e74fe3101d496118ca43ab33efd45b9bd3f3d8272c7d05b05b4f89f93",
+            "identical_prior_page": 20,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 21,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-21.png",
+            "pixel_sha256": "9ab41149147b6cdc1c38b4b6257f120aa6210aedc154d8e7e1b8f7bf634afc80",
+            "identical_prior_page": 21,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 22,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-22.png",
+            "pixel_sha256": "ad12ea5f59c791dca5cc3eccac0d1ba9775a9952b5567382e6846ef8d88895c1",
+            "identical_prior_page": 22,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 23,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-23.png",
+            "pixel_sha256": "d5422564b6bae939950132110a24281f16f62c8525dd4a03361a3d9117b7dcff",
+            "identical_prior_page": 23,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 24,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-24.png",
+            "pixel_sha256": "dbc50e457c6beeed819718e1fa8ce71f4a4b1f63d51226b0a4480f0384fbef86",
+            "identical_prior_page": 24,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 25,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-25.png",
+            "pixel_sha256": "f87acc823d5ed0bd7e14c00fe55884a7a0642141ded22c4c333de5458c9f1448",
+            "identical_prior_page": 25,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 26,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-26.png",
+            "pixel_sha256": "b3aa61a7fb7cd7437f458e51ca259c233cdd05689e8bb1588b803e74ad444973",
+            "identical_prior_page": 26,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 27,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-27.png",
+            "pixel_sha256": "81803adc1346e245e60c488ff52a931b1a088187fcda77f019dd4c00705ff9a8",
+            "identical_prior_page": 27,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          },
+          {
+            "page": 28,
+            "png": "/tmp/clue_persona_final_20261011/INVESTMENT_NEWS_SERVICE_PLAN/page-28.png",
+            "pixel_sha256": "ffaa71a387cc0eca98b666e2d79732d5db0e953f0da282f226ca921007320a6f",
+            "identical_prior_page": 28,
+            "review_method": "이전 검토 페이지와 디코딩 픽셀 동일성 대조"
+          }
+        ],
+        "changed_pages": [
+          18
+        ]
+      }
+    }
+  ],
+  "registry_changes": [
+    {
+      "path": "/open_decisions/3/4",
+      "before": "담당 부재·감시 불능·검수 미완료면 해당 공개 보류임.",
+      "after": "주검토자·대체자 모두 부재하거나 감시 불능이면 신규 공개 보류. 세션 검수 미완료 시 다음 자동 시연 보류."
+    },
+    {
+      "path": "/risks/7/architecture_failure",
+      "before": "대기 5건 또는 30분 초과·전원 부재 시 신규 공개 보류. 감사 미완료 시 다음 자동 시연 보류",
+      "after": "대기 5건 초과 또는 최장 대기 30분 초과·전원 부재 시 신규 공개 보류. 감사 미완료 시 다음 자동 시연 보류"
+    },
+    {
+      "path": "/tests/1/collect",
+      "before": "익명 응답, 기사별 정답 근거, 배정표, 분석 계획·코드·구간 추정",
+      "after": "참여자 코드로 기록한 응답, 기사별 정답 근거, 배정표, 분석 계획·코드·구간 추정"
+    },
+    {
+      "path": "/tests/10/success",
+      "before": "중대 오류 승인 0/8, 정상 승인 3/4 이상, 필수 검토·이유 기록 12/12임. 대기 5건·30분을 넘기면 보류함. 무작위 사후 검수는 초기 사전 승인을 대체하지 않음.",
+      "after": "중대 오류 승인 0/8, 정상 승인 3/4 이상, 필수 검토·이유 기록 12/12임. 대기>5건 또는 최장 대기>30분이면 보류함. 사후 무작위 검수로 초기 사전 승인 대체 불가."
+    },
+    {
+      "path": "/tests/13/success",
+      "before": "5건 또는 30분 초과 시 신규 분석 공개 보류임. 전원 부재·감시 불능 중 신규 공개 0건. 상태 확인 불능인 기존 표시는 조회 실패·만료 시 숨김, 세션 종료 전 추출 검수 100% 완료임. 검수는 20% 올림·최소 5건, 세션 자동 표시 총건수가 5건 미만이면 전건임.",
+      "after": "대기 5건 초과 또는 최장 대기 30분 초과 시 신규 분석 공개 보류임. 전원 부재·감시 불능 중 신규 공개 0건. 상태 확인 불능인 기존 표시는 조회 실패·만료 시 숨김, 세션 종료 전 추출 검수 100% 완료임. 검수는 20% 올림·최소 5건, 세션 자동 표시 총건수가 5건 미만이면 전건임."
+    },
+    {
+      "path": "/sources/0/sha256",
+      "before": "a5802e8e2261d2032dc649b51e80a532e0f99e33d616256e67d7d91233b6e6d5",
+      "after": "71021a397da17647c06c011436aed1b69dd851ff3cf173603cda3ac476171e50"
+    },
+    {
+      "path": "/evaluation_plan/kpi_limits/KPI-06",
+      "before": "감독 세션에서 검토 대기 상한 5건·최대 30분임. 초과·담당 부재·감시 불능이면 신규 분석 공개를 보류함. 세션 밖은 비운영 상태임.",
+      "after": "대기 5건 초과 또는 최장 대기 30분 초과 시 신규 분석 공개 보류. 주검토자·대체자 모두 부재하거나 감시 불능인 경우도 보류. 세션 밖 비운영."
+    }
+  ],
+  "matrix": {
+    "sheet": "05_KPIMaster",
+    "cell": "E10",
+    "before": "감독 세션에서 검토 대기 상한 5건·최대 30분임. 초과·담당 부재·감시 불능이면 신규 분석 공개를 보류함. 세션 밖은 비운영 상태임.",
+    "after": "대기>5건 또는 최장 대기>30분이면 신규 분석 공개 보류. 검토자 전원 부재 또는 감시 불능 시에도 보류. 세션 밖 비운영.",
+    "validation": "{\"kind\":\"table\",\"sheet\":\"06_Validation\",\"address\":\"S5:T11\",\"rows\":7,\"cols\":2,\"values\":[[\"연결 규칙 실패\",0],[\"중복 항목 ID\",0],[\"유효하지 않은 From ID\",0],[\"유효하지 않은 To ID\",0],[\"누락 / 유효하지 않은 증빙 ID\",0],[\"누락된 최종 평가\",0],[\"누락된 CHG ID\",0]]}",
+    "error_scan": "{\"kind\":\"notice\",\"message\":\"Cell search matched 0 entries.\"}",
+    "path": "docs/preliminary_v0.1/basekit/TRAITHON_TraceabilityMatrix_CLUE.xlsx",
+    "sha256": "0b0087377122cd76c554fc9a06b862fcef7fe22b14d564c939b3ff2253d2524f",
+    "only_cell_text_changed": true,
+    "all_other_parts_equal": true,
+    "visual_review": "E10 전체 문구 표시 확인. 기존 행 높이·열 너비 유지.",
+    "authoring": "artifact-tool edit/export; exported E10 value transplanted into original package to preserve all other content"
+  },
+  "visual_qa": {
+    "total_pages": 361,
+    "basekit_pages": 333,
+    "directly_reviewed_changed_pages": 37,
+    "other_pages": "이전 검토 페이지와 디코딩 픽셀 단위 동일. 검토 방법을 페이지별 구분.",
+    "page_counts_preserved": true,
+    "observed": "변경 페이지의 글자·표 잘림 없음. 문장 축약으로 BK02·BK06의 불필요한 페이지 증가 해소."
+  },
+  "service_tests_executed": false,
+  "submission_performed": false,
+  "document_check": {
+    "tracked_documents": "pass",
+    "counts": {
+      "impacts": 12,
+      "risks": 12,
+      "controls": 13,
+      "tests": 16
+    },
+    "direct_risk_test_edges": 36,
+    "word_documents": 8,
+    "source_files_checked": 18,
+    "local_sources": "complete",
+    "missing_local_sources": [],
+    "nonportable_reference_links": 15,
+    "visual_review": "current Word hashes match retained review records; no new visual review",
+    "architecture_components": 8,
+    "pipeline": "current design and images present; risk/control locations linked; implementation unverified",
+    "service_tests": "all unexecuted; this is document QA only"
+  }
+}
