@@ -26,6 +26,8 @@ def test_pinned_config_rejects_branch_and_invalid_precision():
         validate_runtime_config({**config, "double_quant": "yes"})
     with pytest.raises(ValueError):
         validate_runtime_config({**config, "max_generation_seconds": 0})
+    with pytest.raises(ValueError):
+        validate_runtime_config({**config, "placement": "invalid"})
 
 
 def test_full_input_and_generation_budget_never_silently_truncate():

@@ -58,6 +58,8 @@ def validate_runtime_config(config):
             raise ValueError("model/code revision must be full commit SHA")
     if config.get("precision", "4bit") not in ("4bit", "float16"):
         raise ValueError("unsupported precision")
+    if config.get("placement", "auto") not in ("auto", "cpu_head"):
+        raise ValueError("unsupported placement")
     budget = config.get("max_new_tokens", 1024)
     if type(budget) is not int or not 1 <= budget <= 4096:
         raise ValueError("invalid generation budget")
@@ -127,6 +129,9 @@ def run_inference(article, config, output_dir):
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+        if config.get("placement") == "cpu_head":
+            torch.set_num_threads(8)
+        manifest["torch_cpu_threads"] = torch.get_num_threads()
 
         manifest["libraries"] = {
             "torch": torch.__version__,
@@ -172,6 +177,8 @@ def run_inference(article, config, output_dir):
             "device_map": "auto",
             "dtype": torch.float16,
         }
+        if config.get("placement") == "cpu_head":
+            options["device_map"] = {"model": 0, "lm_head": "cpu"}
         mode = config.get("precision", "4bit")
         if mode == "4bit":
             options["quantization_config"] = BitsAndBytesConfig(
@@ -179,6 +186,7 @@ def run_inference(article, config, output_dir):
                 bnb_4bit_quant_type="nf4",
                 bnb_4bit_compute_dtype=torch.float16,
                 bnb_4bit_use_double_quant=config.get("double_quant", True),
+                llm_int8_enable_fp32_cpu_offload=config.get("placement") == "cpu_head",
             )
         elif mode != "float16":
             raise ValueError("precision must be 4bit or float16")
@@ -193,6 +201,7 @@ def run_inference(article, config, output_dir):
         }
         model = AutoModelForCausalLM.from_pretrained(MODEL, **options)
         model.eval()
+        manifest["lm_head_dtype"] = str(model.lm_head.weight.dtype)
         manifest["resolved_revision"] = getattr(model.config, "_commit_hash", None)
         if torch.cuda.is_available():
             torch.cuda.reset_peak_memory_stats()

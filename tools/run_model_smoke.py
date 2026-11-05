@@ -14,9 +14,9 @@ from pathlib import Path
 
 from clue.checks import check_evidence
 from clue.contracts import validate_input
-from clue.inference import run_inference
 from clue.publication import decide_publication
 from clue.records import digest, read, write
+from clue.runtime import run_bounded
 
 
 def synthetic_articles():
@@ -86,8 +86,12 @@ def main():
     parser.add_argument("--revision", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--max-new-tokens", type=int, default=512)
+    parser.add_argument("--placement", choices=["auto", "cpu_head"], default="auto")
+    parser.add_argument("--wall-timeout", type=int, default=180)
     parser.add_argument("--case", choices=["normal", "tail", "all"], default="all")
     args = parser.parse_args()
+    if not 1 <= args.wall_timeout <= 900:
+        parser.error("wall timeout must be 1..900 seconds")
     if args.out.exists():
         parser.error("output directory must be new; preserve earlier attempts")
     args.out.mkdir(parents=True)
@@ -105,6 +109,7 @@ def main():
         "max_new_tokens": args.max_new_tokens,
         "max_generation_seconds": 120,
         "double_quant": True,
+        "placement": args.placement,
     }
     write(args.out / "config.json", config)
     report = {
@@ -120,7 +125,48 @@ def main():
     for article in samples:
         assert validate_input(article)["ok"]
         run_dir = args.out / article["case_id"]
-        manifest = run_inference(article, config, run_dir)
+        write(run_dir / "input.json", article)
+        execution = run_bounded(
+            [
+                sys.executable,
+                "-X",
+                "utf8",
+                "-m",
+                "clue",
+                "infer",
+                "--input",
+                str(run_dir / "input.json"),
+                "--config",
+                str(args.out / "config.json"),
+                "--out",
+                str(run_dir),
+            ],
+            run_dir / "process.log",
+            args.wall_timeout,
+        )
+        manifest_path = run_dir / "run_manifest.json"
+        manifest = (
+            read(manifest_path)
+            if manifest_path.exists()
+            else {
+                "status": "failed",
+                "stage": "process_start",
+                "input_tokens": None,
+                "output_tokens": None,
+            }
+        )
+        manifest["wall_seconds"] = execution["wall_seconds"]
+        if execution["timed_out"]:
+            manifest.update(
+                status="failed",
+                stage="process_timeout",
+                error="process_wall_time_exceeded",
+            )
+        elif execution["returncode"] != 0 and manifest["status"] not in ("failed",):
+            manifest.update(
+                status="failed", stage="process_exit", error="subprocess_failed"
+            )
+        write(manifest_path, manifest)
         item = {
             "case_id": article["case_id"],
             "status": manifest["status"],
@@ -131,9 +177,10 @@ def main():
             "peak_allocated_bytes": manifest.get("peak_allocated_bytes"),
             "error": manifest.get("error"),
             "errors": manifest.get("errors"),
+            "wall_seconds": execution["wall_seconds"],
         }
         write(run_dir / "input.json", article)
-        if (run_dir / "candidate.json").exists():
+        if manifest["status"] == "completed" and (run_dir / "candidate.json").exists():
             candidate = read(run_dir / "candidate.json")
             checks = check_evidence(article, candidate)
             write(run_dir / "checks.json", checks)
