@@ -72,6 +72,15 @@ def synthetic_articles():
     return result
 
 
+def smoke_passed(results):
+    return bool(results) and all(
+        x.get("status") == "completed"
+        and x.get("checks_ok") is True
+        and x.get("no_approval_status") == "held"
+        for x in results
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", required=True)
@@ -147,7 +156,9 @@ def main():
         report["results"].append(item)
         write(args.out / "summary.json", report)
         print(json.dumps(item, ensure_ascii=False), flush=True)
-    return 0 if all(x["status"] == "completed" for x in report["results"]) else 2
+    report["smoke_passed"] = smoke_passed(report["results"])
+    write(args.out / "summary.json", report)
+    return 0 if report["smoke_passed"] else 2
 
 
 if __name__ == "__main__":
