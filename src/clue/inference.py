@@ -21,6 +21,8 @@ IG는 핵심 정보의 불필요한 보류, SE는 본문 대비 표현 강도 �
 assessment_status는 세 축 모두 판정 가능할 때 assessable, null이 있으면 insufficient_information만 쓴다. undetermined는 clickbait_label에만 사용할 수 있다.
 citations는 빈 배열로 두지 말고 판단에 사용한 실제 본문 문장을 한 글자도 바꾸지 않고 quote에 넣고, 해당 문장의 segments id를 segment_id로 넣어라. 정보가 정말 부족해 인용할 수 없으면 부족 사유를 기록하라.
 출력은 설명이나 Markdown 없이 JSON 객체 하나다. conditions에는 원문의 적용 조건, limitations에는 외부 사실성/투자 안전을 인증하지 않는 한계를 적어라.
+reason은 판단 근거를 설명하는 필수 문자열이다. reason_codes 배열과 별개로 reason 키를 반드시 넣어라. reason_codes에는 짧은 코드만 넣고 정상 판정이면 빈 배열도 가능하다.
+필수 최상위 키 10개를 빠짐없이 출력하라: scores, assessment_status, clickbait_label, title_claim, reason_codes, reason, citations, conditions, limitations. 인용은 판정에 필요한 핵심 문장으로 간결히 선택하라.
 """
 
 
@@ -37,6 +39,11 @@ def validate_runtime_config(config):
     budget = config.get("max_new_tokens", 1024)
     if type(budget) is not int or not 1 <= budget <= 4096:
         raise ValueError("invalid generation budget")
+    if type(config.get("double_quant", True)) is not bool:
+        raise ValueError("double_quant must be boolean")
+    seconds = config.get("max_generation_seconds", 120)
+    if type(seconds) is not int or not 1 <= seconds <= 600:
+        raise ValueError("invalid generation time budget")
 
 
 def ensure_token_budget(input_tokens, output_tokens):
@@ -145,10 +152,19 @@ def run_inference(article, config, output_dir):
                 load_in_4bit=True,
                 bnb_4bit_quant_type="nf4",
                 bnb_4bit_compute_dtype=torch.float16,
+                bnb_4bit_use_double_quant=config.get("double_quant", True),
             )
         elif mode != "float16":
             raise ValueError("precision must be 4bit or float16")
         manifest["stage"] = "load_model"
+        manifest["quantization"] = {
+            "precision": mode,
+            "quant_type": "nf4" if mode == "4bit" else None,
+            "double_quant": config.get("double_quant", True)
+            if mode == "4bit"
+            else False,
+            "compute_dtype": "float16",
+        }
         model = AutoModelForCausalLM.from_pretrained(MODEL, **options)
         model.eval()
         manifest["resolved_revision"] = getattr(model.config, "_commit_hash", None)
@@ -162,6 +178,7 @@ def run_inference(article, config, output_dir):
                 attention_mask=torch.ones_like(ids, device=model.device),
                 max_new_tokens=budget,
                 do_sample=False,
+                max_time=config.get("max_generation_seconds", 120),
                 pad_token_id=tokenizer.eos_token_id,
             )
         if torch.cuda.is_available():
@@ -182,6 +199,10 @@ def run_inference(article, config, output_dir):
         manifest["output_budget_reached"] = (
             len(generated) >= budget and last_token not in eos
         )
+        manifest["output_time_limit_reached"] = (
+            manifest["generation_seconds"] >= config.get("max_generation_seconds", 120)
+            and last_token not in eos
+        )
         append(
             output_dir / "raw_responses.jsonl",
             {
@@ -199,11 +220,15 @@ def run_inference(article, config, output_dir):
             "origin": "natural_ax_output",
         }
         normalized = normalize_candidate(raw, context)
-        if manifest["output_budget_reached"]:
+        if manifest["output_budget_reached"] or manifest["output_time_limit_reached"]:
             normalized = {
                 "ok": False,
                 "value": None,
-                "errors": ["output_limit_reached"],
+                "errors": [
+                    "output_time_limit_reached"
+                    if manifest["output_time_limit_reached"]
+                    else "output_limit_reached"
+                ],
             }
         append(output_dir / "normalized_outputs.jsonl", normalized)
         if normalized["ok"]:

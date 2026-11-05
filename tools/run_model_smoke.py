@@ -85,7 +85,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--max-new-tokens", type=int, default=1024)
+    parser.add_argument("--max-new-tokens", type=int, default=512)
     parser.add_argument("--case", choices=["normal", "tail", "all"], default="all")
     args = parser.parse_args()
     if args.out.exists():
@@ -103,6 +103,8 @@ def main():
         "code_revision": code_revision,
         "precision": "4bit",
         "max_new_tokens": args.max_new_tokens,
+        "max_generation_seconds": 120,
+        "double_quant": True,
     }
     write(args.out / "config.json", config)
     report = {
