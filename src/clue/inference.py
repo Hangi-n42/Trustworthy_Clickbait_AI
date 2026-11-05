@@ -22,7 +22,7 @@ assessment_status는 세 축 모두 판정 가능할 때 assessable, null이 있
 citations는 빈 배열로 두지 말고 판단에 사용한 실제 본문 문장을 한 글자도 바꾸지 않고 quote에 넣고, 해당 문장의 segments id를 segment_id로 넣어라. 정보가 정말 부족해 인용할 수 없으면 부족 사유를 기록하라.
 출력은 설명이나 Markdown 없이 JSON 객체 하나다. conditions에는 원문의 적용 조건, limitations에는 외부 사실성/투자 안전을 인증하지 않는 한계를 적어라.
 reason은 판단 근거를 설명하는 필수 문자열이다. reason_codes 배열과 별개로 reason 키를 반드시 넣어라. reason_codes에는 짧은 코드만 넣고 정상 판정이면 빈 배열도 가능하다.
-필수 최상위 키 10개를 빠짐없이 출력하라: scores, assessment_status, clickbait_label, title_claim, reason_codes, reason, citations, conditions, limitations. 인용은 판정에 필요한 핵심 문장으로 간결히 선택하라.
+필수 최상위 키 9개를 빠짐없이 출력하라: scores, assessment_status, clickbait_label, title_claim, reason_codes, reason, citations, conditions, limitations. 인용은 판정에 필요한 핵심 문장으로 간결히 선택하라.
 """
 
 
