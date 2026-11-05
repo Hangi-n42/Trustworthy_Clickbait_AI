@@ -1,6 +1,7 @@
 """Strict, fail-closed input and model-candidate contracts."""
 
 import json
+import re
 
 AXES = ("IG", "SE", "HCI")
 
@@ -198,6 +199,14 @@ def validate_candidate(candidate):
 
 
 def normalize_candidate(raw_text, context):
+    transforms = []
+    if isinstance(raw_text, str):
+        fence = re.fullmatch(
+            r"\s*```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```\s*", raw_text
+        )
+        if fence:
+            raw_text = fence.group(1)
+            transforms.append("unwrap_json_fence")
     try:
         value = json.loads(raw_text)
     except (ValueError, TypeError):
@@ -216,4 +225,6 @@ def normalize_candidate(raw_text, context):
     ):
         if key in context:
             value[key] = context[key]
-    return validate_candidate(value)
+    normalized = validate_candidate(value)
+    normalized["transforms"] = transforms
+    return normalized

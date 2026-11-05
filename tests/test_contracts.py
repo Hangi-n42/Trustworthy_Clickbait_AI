@@ -33,6 +33,17 @@ def test_normalize_parse_failure_not_normal(article):
     assert normalize_candidate("not json", article)["value"] is None
 
 
+def test_only_complete_json_fence_can_be_normalized(article, candidate):
+    import json
+
+    text = json.dumps(candidate)
+    wrapped = normalize_candidate("```json\n" + text + "\n```", article)
+    assert wrapped["ok"]
+    assert wrapped["transforms"] == ["unwrap_json_fence"]
+    assert not normalize_candidate("explanation\n" + text, article)["ok"]
+    assert not normalize_candidate(text + "\nextra text", article)["ok"]
+
+
 def test_unknown_context_rejected(article):
     article["display_context"]["status"] = "unknown"
     assert not validate_input(article)["ok"]
