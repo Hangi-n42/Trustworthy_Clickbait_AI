@@ -23,7 +23,29 @@ citations는 빈 배열로 두지 말고 판단에 사용한 실제 본문 문�
 출력은 설명이나 Markdown 없이 JSON 객체 하나다. conditions에는 원문의 적용 조건, limitations에는 외부 사실성/투자 안전을 인증하지 않는 한계를 적어라.
 reason은 판단 근거를 설명하는 필수 문자열이다. reason_codes 배열과 별개로 reason 키를 반드시 넣어라. reason_codes에는 짧은 코드만 넣고 정상 판정이면 빈 배열도 가능하다.
 필수 최상위 키 9개를 빠짐없이 출력하라: scores, assessment_status, clickbait_label, title_claim, reason_codes, reason, citations, conditions, limitations. 인용은 판정에 필요한 핵심 문장으로 간결히 선택하라.
+입력의 full_body_segments는 전체 본문을 빠짐없이 분할한 것이다. 각 객체의 id와 text가 직접 대응한다. 인용할 text가 들어 있는 객체의 id를 segment_id로 사용하라. 본문에 등장하는 순서를 추측해 다른 id를 붙이지 말아라.
 """
+
+
+def build_model_payload(article):
+    # Preserve every source character exactly once while making citation IDs
+    # explicit beside their text; raw source is recorded separately unchanged.
+    value = {k: v for k, v in article.items() if k not in ("body", "segments")}
+    spans = []
+    previous = 0
+    for segment in article["segments"]:
+        start, end = segment["start"], segment["end"]
+        spans.append(
+            {
+                **segment,
+                "separator_before": article["body"][previous:start],
+                "text": article["body"][start:end],
+            }
+        )
+        previous = end
+    value["full_body_segments"] = spans
+    value["body_suffix"] = article["body"][previous:]
+    return value
 
 
 def validate_runtime_config(config):
@@ -123,8 +145,12 @@ def run_inference(article, config, output_dir):
         tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=revision)
         messages = [
             {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": json.dumps(article, ensure_ascii=False)},
+            {
+                "role": "user",
+                "content": json.dumps(build_model_payload(article), ensure_ascii=False),
+            },
         ]
+        manifest["input_representation"] = "full_body_segments_v1"
         ids = tokenizer.apply_chat_template(
             messages, tokenize=True, add_generation_prompt=True, return_tensors="pt"
         )
