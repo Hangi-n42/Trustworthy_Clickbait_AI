@@ -1,6 +1,6 @@
 # CLUE 모델·검사·승인 CLI
 
-현재 구현은 #10/#14의 로컬 최소 경로다. 허용된 기술 입력은 아직 미인계여서 실제 A.X 추론·팀원 교차 재현·팀 정책 승인은 미실행이다. 자동 테스트의 합성 데이터는 실제 기사·모델 결과가 아니다.
+현재 구현은 #10/#14의 로컬 최소 경로다. 실제 A.X를 GPU에서 실행한 합성 기사 점검까지 수행했다. 전체 스모크는 긴 사례의 판단 불가로 미통과이며 세부 결과는 local-smoke-results.md 참조. 허용 데이터 입력·팀원 교차 재현·팀 정책 승인은 아직 미확보다. 합성 자료의 실제 모델 응답과 자동 테스트 fixture를 구분한다.
 
 ## 설치와 기본 검사 (PowerShell)
 
@@ -13,7 +13,34 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m clue environment
 ```
 
-추론은 별도 의존성이 필요하다. GPU용 torch 설치는 공식 PyTorch 설치 안내에서 실제 드라이버에 맞춰 진행하고, 설치된 버전과 CUDA 접근을 확인한다. 그 뒤 `python -m pip install -e '.[inference]'`로 모델 도구를 설치한다. 이 extra는 호환 범위이며 이 장비에서 추론 검증한 lock 파일이 아니다. 현재 PC는 RTX 4060 Ti 8GB이고 모델 실행 가능 여부는 아직 미확인이다. 다운로드·추론을 자동 실행하지 않는다.
+Windows 11 / Python 3.11 / RTX 4060 Ti 8GB에서 PyTorch 2.7.1+cu128의 CUDA 텐서 연산과 bitsandbytes 0.50.2의 NF4 연산을 확인했다. 추론 도구는 Transformers 4.57.6·Accelerate 1.15.0이다. 실제 설치 버전은 requirements-windows-lock.txt에 고정했다. 동일 환경의 재설치는 **아래 순서로 하나씩 완료한 뒤** 다음 명령을 실행한다. 다른 GPU/OS에서 같은 성공을 보장하는 lock은 아니다.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+.\.venv\Scripts\python.exe -m pip install -r docs/model/requirements-windows-lock.txt
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe -m pip check
+```
+
+추론 extra는 일반 호환 범위다. 기존 CUDA 설치 도중에 다른 pip 설치를 겹치거나, 검증 없이 CPU 빌드로 교체하지 않는다.
+
+## 실제 모델과 합성 기사 점검
+
+모델은 공식 skt/A.X-4.0-Light의 `ba21c20ea1b31ded1ec3e2fb432335077dc4be98` 리비전을 사용한다. 다운로드 캐시/원응답은 Git 제외 경로에 보존한다.
+
+```powershell
+$env:HF_HOME=Join-Path (Get-Location) '.clue-private/huggingface'
+.\.venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('skt/A.X-4.0-Light', revision='ba21c20ea1b31ded1ec3e2fb432335077dc4be98', allow_patterns=['*.json','*.txt','*.safetensors'], max_workers=3)"
+# 모든 파일의 다운로드가 완료된 이후 로컬 파일만 사용한다.
+$env:HF_HUB_OFFLINE='1'
+$env:TRANSFORMERS_OFFLINE='1'
+$smokeOut=Join-Path '.clue-private/smoke' (Get-Date -Format 'yyyyMMdd-HHmmss')
+.\.venv\Scripts\python.exe -X utf8 tools/run_model_smoke.py --revision ba21c20ea1b31ded1ec3e2fb432335077dc4be98 --placement cpu_head --wall-timeout 180 --out $smokeOut
+```
+
+명령은 직접 작성한 합성 기사 두 건을 실제 A.X로 추론한다. 입력은 data_origin=synthetic, 출력 출처는 실제 모델 생성임을 별도로 기록한다. 사람 승인 없이 제공이 보류되는지 확인하며, 승인이나 데이터셋 정확도·사용자 효과를 생성하지 않는다. summary.json과 사례별 manifest·원응답·검사를 확인한다. 정규화·근거 검사·무승인 보류 중 하나라도 실패하면 종료 코드2다. 최초 실행 시 CLUE_REVIEW_KEY가 없으면 프로세스 안에서만 쓸 임시 키를 만들고 기록하지 않으므로, 그 후보를 나중에 승인용으로 재사용할 수 없다. 운영 검토를 하려면 별도 접근 제한 키를 제공하고 새 실행부터 수행한다.
+
+각 사례는 별도 프로세스로 실행해 GPU 자원을 회수한다. --wall-timeout은 로딩 포함 프로세스 제한이며 초과 시 자신이 만든 프로세스 트리만 종료한다. 내부 max_generation_seconds=120은 토큰 단계 사이에 확인하는 제한으로, 초기 연산을 즉시 끊는 보장이 아니다. cpu_head는 출력층 가중치를 CPU 메모리에 오프로딩하는 배치이며, auto 옵션보다 항상 빠르다는 뜻이 아니다. 현재 8GB 장비에서는 이 구성으로 두 사례가 각각 약36초·52초에 끝났다. 새 입력의 긴 본문은 별도로 검증해야 한다.
 
 실행 데이터·키·정책·응답은 저장소 밖 접근 제한 경로에 보관한다. Windows에서는 해당 폴더의 NTFS 권한을 승인된 운영자/검토 계정으로 제한해야 한다. HMAC 키와 정책 파일을 모델 입력·공유 로그에 넣지 않는다. 아래 경로는 사용자가 준비할 위치의 예시다.
 
@@ -29,10 +56,10 @@ python -m clue check --input $casePath --case-id DEV-001 --candidate "$runPath\c
 config.json 예시:
 
 ```json
-{"revision":"실제 Hugging Face 모델 commit SHA","code_revision":"실제 git commit SHA","precision":"4bit","max_new_tokens":1024}
+{"revision":"실제 Hugging Face 모델 commit SHA","code_revision":"실제 git commit SHA","precision":"4bit","double_quant":true,"placement":"cpu_head","max_new_tokens":512,"max_generation_seconds":120}
 ```
 
-공식 모델은 skt/A.X-4.0-Light로 고정한다. revision/code_revision을 실제 SHA로 채운다. 전체 본문+프롬프트+생성 예산이 16,384를 넘으면 자르지 않고 실패한다. 입력/출력 토큰·생성 시간·torch 할당 최대 메모리·모델 배치·라이브러리 버전을 manifest에 남긴다. torch peak는 프로세스의 전체 GPU 메모리나 전력·실서비스 지연을 뜻하지 않는다. OOM/의존성/파싱 오류는 manifest의 stage/error에서 확인한다. 재시도는 원 디렉터리를 덮어쓰지 않고 새 run 경로로 실행한다.
+공식 모델은 skt/A.X-4.0-Light로 고정한다. revision/code_revision을 실제 SHA로 채운다. 전체 본문은 문단별 id/text와 원래 공백 구간을 함께 전달하며 원본 그대로 복원되는지 검사한다. 실제 전송 표현과 변하지 않은 원본은 요청 기록에 별도로 남긴다. 본문+프롬프트+생성 예산이 16,384를 넘으면 자르지 않고 실패한다. 입력/출력 토큰·생성 시간·torch 할당 최대 메모리·모델 배치·라이브러리 버전을 manifest에 남긴다. torch peak는 프로세스의 전체 GPU 메모리나 전력·실서비스 지연을 뜻하지 않는다. 정확한 JSON 코드 블록 하나의 포장만 정규화하고 transforms에 기록하며, 잘못된 점수·필드·인용을 생성해 보정하지 않는다. OOM/의존성/파싱 오류는 manifest의 stage/error에서 확인한다. 재시도는 원 디렉터리를 덮어쓰지 않고 새 run 경로로 실행한다.
 
 ## 사람 검토와 제공
 
