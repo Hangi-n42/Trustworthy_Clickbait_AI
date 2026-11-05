@@ -1,0 +1,240 @@
+"""Local CLI: internal review output is distinct from public output."""
+
+import argparse
+import getpass
+import importlib.metadata
+import json
+import os
+import platform
+import subprocess
+import time
+from pathlib import Path
+
+from .checks import check_evidence
+from .contracts import validate_input
+from .inference import run_inference
+from .provenance import revise_candidate
+from .publication import decide_publication
+from .records import append, digest, read, write
+from .review import CONTEXT_KEYS, make_review
+
+
+def emit(value):
+    print(json.dumps(value, ensure_ascii=False, allow_nan=False))
+
+
+def load_article(path, case_id=None):
+    path = Path(path)
+    if path.suffix.lower() == ".jsonl":
+        if not case_id:
+            raise ValueError("JSONL input requires --case-id")
+        matches = []
+        with path.open(encoding="utf-8-sig") as stream:
+            for line in stream:
+                if line.strip():
+                    row = json.loads(line)
+                    if not isinstance(row, dict):
+                        raise ValueError("input row must be an object")
+                    if row.get("case_id") == case_id:
+                        matches.append(row)
+        if len(matches) != 1:
+            raise ValueError("case_id must match exactly one row")
+        return matches[0]
+    value = read(path)
+    if not isinstance(value, dict):
+        raise ValueError("input must be an object")
+    if case_id and value.get("case_id") != case_id:
+        raise ValueError("case_id mismatch")
+    return value
+
+
+def environment():
+    versions = {}
+    for name in ("torch", "transformers", "accelerate", "bitsandbytes"):
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = None
+    try:
+        gpu = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=name,memory.total,driver_version",
+                "--format=csv,noheader",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        hardware = gpu.stdout.strip() if gpu.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        hardware = None
+    return {
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "gpu": hardware,
+        "packages": versions,
+        "model_tested": False,
+    }
+
+
+def publish_record(article, candidate, review, policy, out, secret):
+    out = Path(out)
+    outcome = decide_publication(article, candidate, review, policy, secret=secret)
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        append(
+            out / "publication_log.jsonl",
+            {
+                "timestamp": time.time(),
+                "case_id": article.get("case_id"),
+                "analysis_id": candidate.get("analysis_id"),
+                "article_hash": digest(article),
+                "candidate_hash": digest(candidate),
+                "policy_hash": digest(policy),
+                "review_hash": digest(review),
+                "outcome": outcome,
+            },
+        )
+    except OSError:
+        return {"status": "held", "reasons": ["publication_log_unavailable"]}
+    return outcome
+
+
+def main():
+    parser = argparse.ArgumentParser(description="CLUE local development pipeline")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("environment")
+    for name in ("validate", "infer", "check", "review", "publish", "revise"):
+        p = sub.add_parser(name)
+        p.add_argument("--input", required=True, type=Path)
+        p.add_argument("--case-id")
+        if name in ("check", "review", "publish", "revise"):
+            p.add_argument("--candidate", required=True, type=Path)
+        if name in ("infer", "check", "review", "publish", "revise"):
+            p.add_argument("--out", required=True, type=Path)
+        if name in ("review", "publish"):
+            p.add_argument("--policy", required=True, type=Path)
+        if name == "infer":
+            p.add_argument("--config", required=True, type=Path)
+        if name == "publish":
+            p.add_argument("--review", type=Path)
+        if name == "revise":
+            p.add_argument("--edits", required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        if args.command == "environment":
+            emit(environment())
+            return 0
+        article = load_article(args.input, args.case_id)
+        if args.command == "validate":
+            outcome = validate_input(article)
+            emit(
+                {
+                    "ok": outcome["ok"],
+                    "errors": outcome["errors"],
+                    "case_id": article.get("case_id"),
+                }
+            )
+            return 0 if outcome["ok"] else 2
+        if args.command == "infer":
+            outcome = run_inference(article, read(args.config), args.out)
+            emit(
+                {
+                    "status": outcome["status"],
+                    "stage": outcome["stage"],
+                    "run_id": outcome["run_id"],
+                    "manifest": str(args.out / "run_manifest.json"),
+                }
+            )
+            return 0 if outcome["status"] == "completed" else 2
+        if args.command == "review":
+            # The reviewer must see the original first, before candidate output is read.
+            print("내부 검토 전용 — 원문 선확인", file=__import__("sys").stderr)
+            print(
+                json.dumps(article, ensure_ascii=False, indent=2),
+                file=__import__("sys").stderr,
+            )
+            if input("원문을 먼저 확인했다면 READ 입력: ").strip() != "READ":
+                raise ValueError("original not confirmed")
+        candidate = read(args.candidate)
+        if not isinstance(candidate, dict):
+            raise ValueError("candidate must be an object")
+        if args.command == "revise":
+            value = revise_candidate(
+                article,
+                candidate,
+                read(args.edits),
+                os.environ.get("CLUE_REVIEW_KEY", ""),
+            )
+            if args.out.exists():
+                raise ValueError("new revision directory required")
+            args.out.mkdir(parents=True)
+            write(args.out / "parent_candidate.json", candidate)
+            write(args.out / "candidate.json", value)
+            emit({"status": "revised", "analysis_version": value["analysis_version"]})
+            return 0
+        if args.command == "check":
+            outcome = check_evidence(article, candidate)
+            args.out.mkdir(parents=True, exist_ok=True)
+            append(
+                args.out / "checks.jsonl",
+                {
+                    "timestamp": time.time(),
+                    "case_id": article.get("case_id"),
+                    "analysis_id": candidate.get("analysis_id"),
+                    **outcome,
+                },
+            )
+            emit(outcome)
+            return 0 if outcome["ok"] else 2
+        policy = read(args.policy)
+        if not isinstance(policy, dict):
+            raise ValueError("policy must be an object")
+        secret = os.environ.get("CLUE_REVIEW_KEY", "")
+        if args.command == "review":
+            print(
+                json.dumps(candidate, ensure_ascii=False, indent=2),
+                file=__import__("sys").stderr,
+            )
+            context = {
+                k: input(f"문맥 {k} 일치 확인(y/n): ").strip().lower() == "y"
+                for k in sorted(CONTEXT_KEYS)
+            }
+            decision = input("결정(approve/hold): ").strip()
+            reason = input("판단 근거: ").strip()
+            record = make_review(
+                article,
+                candidate,
+                policy,
+                account=getpass.getuser(),
+                secret=secret,
+                decision=decision,
+                reason=reason,
+                context=context,
+            )
+            args.out.mkdir(parents=True, exist_ok=True)
+            append(args.out / "review_decisions.jsonl", record)
+            write(args.out / "review.json", record)
+            emit({"decision": decision, "review": str(args.out / "review.json")})
+            return 0
+        outcome = publish_record(
+            article,
+            candidate,
+            read(args.review) if args.review else None,
+            policy,
+            args.out,
+            secret,
+        )
+        emit(outcome)
+        return 0 if outcome["status"] == "provided" else 2
+    except (ValueError, TypeError, KeyError, OSError, EOFError) as exc:
+        # Never echo untrusted input or model text in public error output.
+        emit(
+            {
+                "status": "held",
+                "reasons": ["command_failed"],
+                "error_type": type(exc).__name__,
+            }
+        )
+        return 2

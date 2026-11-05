@@ -11,7 +11,7 @@ root = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as directory:
     copy = Path(directory)
     (copy / 'docs').mkdir()
-    for folder in ('preliminary_v0.1', 'evidence'):
+    for folder in ('preliminary_v0.1', 'evidence', 'final_round', 'model'):
         shutil.copytree(root / 'docs' / folder, copy / 'docs' / folder,
                         ignore=shutil.ignore_patterns('_work', 'data_profile*',
                                                      'finance_scope_audit*', 'source_manifest*'))
