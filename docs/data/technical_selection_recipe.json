@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "role": "technical",
+  "status": "pending_scope_context_and_permissions",
+  "handling": "Reconstruct only using your individually authorized local data. Do not circulate the independent recipe to model operators before both first judgments. No article text or source answers in this recipe.",
+  "entries": [
+    {
+      "dataset": "aihub",
+      "archive_sha256": "9712e23e2451a6415545360690283f6e8bf613cc70009fe63198dc4d0db0dace",
+      "member_name_sha256": "a6822c6bef6bac740d266ac09b5f99b4ee57c47b40f18327b1ae9a3475286e12",
+      "pair_sha256": "b2c7aa033e72aa5cee8007467e2634c4911a6fb3dd82d4faed2134f0b7747d68",
+      "input_sha256": "c864627a0dfec307ee3b505038c29c6a457ca6de786ccfb0856413b94587ab65",
+      "metadata": {
+        "body_version": "sha256:6345df94946e75eb79a9cd9504281bc9667a0042edf077194a44d8cb53f748ff",
+        "case_id": "DEV-001",
+        "context_version": "unconfirmed-original-display-v1",
+        "data_origin": "unconfirmed",
+        "display_context": {
+          "status": "unavailable",
+          "text": ""
+        },
+        "exposure": {
+          "purpose": "development",
+          "reserved": false
+        },
+        "rights": {
+          "inference": null,
+          "quotation": null
+        },
+        "source_group_id": "G-a9a6f6830d222e3d262e8880b37f43fa145b0dbe7e65b3f578431dddccb96814",
+        "source_url": null
+      }
+    },
+    {
+      "dataset": "aihub",
+      "archive_sha256": "e9f9743ba1bb46349e1f599393fdeec9cd0c4cb416c1bb758a47b36764024978",
+      "member_name_sha256": "e0f065a7db4d1bba98824e74df0c5b506814263e6e0df9de8c6ed5cdb9001d2a",
+      "pair_sha256": "86d4afa6a004cc4904785f10d241b04377358402f5083fdb5d4a4db792e67918",
+      "input_sha256": "eaf9071e2b7933d25cb48fc796016e487ff254366897f7b97d5a07ce13153351",
+      "metadata": {
+        "body_version": "sha256:924678d683fa11cdb486d75e7cd255d83661de935e58be62519ab89e8a8b9b4e",
+        "case_id": "DEV-002",
+        "context_version": "unconfirmed-original-display-v1",
+        "data_origin": "unconfirmed",
+        "display_context": {
+          "status": "unavailable",
+          "text": ""
+        },
+        "exposure": {
+          "purpose": "development",
+          "reserved": false
+        },
+        "rights": {
+          "inference": null,
+          "quotation": null
+        },
+        "source_group_id": "G-0fe1337aa3689ebd22c9299ddcd966b9edffbc7920eec073111a3d71f01269d2",
+        "source_url": null
+      }
+    },
+    {
+      "dataset": "webis",
+      "archive_sha256": "6973ff3e9798aa796f9bf46dc0614536d2e46e1930c1583d30390e147e75e748",
+      "member_name_sha256": "dea1365a0f6de2152fb75db56491718d6b85056cc3e25314a00614de4c9816c1",
+      "pair_sha256": "f4c48c413fab2598f8cd656c1ce623a4a6ccef1c5cdf667bca431fe4aa25b3e2",
+      "input_sha256": "f8064a97d1de28eea7445c5e94c87987bb1a8364c9d66f9612253497bf0a78c1",
+      "metadata": {
+        "body_version": "sha256:e9f7530d6eabc256e671591257120c342aa361750d713eb1763f1af24c30cf8e",
+        "case_id": "DEV-003",
+        "context_version": "unconfirmed-original-display-v1",
+        "data_origin": "unconfirmed",
+        "display_context": {
+          "status": "unavailable",
+          "text": ""
+        },
+        "exposure": {
+          "purpose": "development",
+          "reserved": false
+        },
+        "rights": {
+          "inference": null,
+          "quotation": null
+        },
+        "source_group_id": "G-6daa1382663caa05aeb95cba98111054fb7ebb85e2e97ca39981e001827d15a0",
+        "source_url": null
+      }
+    }
+  ]
+}

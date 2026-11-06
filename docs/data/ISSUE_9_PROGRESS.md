@@ -4,6 +4,8 @@
 
 현재 기준: [#8 인계 결정](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/8), [#9 데이터 입력](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9), [#11 최초 독립 판정](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/11), [#13 후속 집계·설명 참조](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/13). GitHub의 11/05~07 결정이 과거 10월 착수 날짜보다 우선.
 
+첫 단계의 실제 검토 요청 내용·코드 공유 순서는 [STEP_1_REVIEW_REQUEST.md](STEP_1_REVIEW_REQUEST.md)에 정리. 개발 연결용3건의 원문 없는 목록은 `docs/data/technical_selection_recipe.json`에 준비했으며, 독립 판정용8건의 목록은 Git 제외 경로에 유지.
+
 ## 이번에 확보한 결과
 
 | 구분 | 실제 처리·관찰 |
