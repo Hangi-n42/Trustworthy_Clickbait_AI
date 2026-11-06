@@ -62,3 +62,18 @@ python3 tools/profile_competition_data.py \
 - [로컬 원본 준비](../docs/LOCAL_SOURCES.md) 후 실행. 대용량 전체 읽기를 포함하므로 문서 검사 때 자동 실행하지 않음.
 - 원문 라벨 감사이며 의미 재판정·모델 추론이 아님.
 - 기사 발췌·개인 경로를 포함한 결과는 로컬 보존. 공유 시 별도 집계 사용.
+
+## #9 정답 없는 입력 준비
+
+`prepare_data_handoff.py`는 Python 3.11 이상·표준 라이브러리만 사용. 원천 라벨/계보는 별도 private 목록에 두고, P1·P2·Webis의 기술 입력과 사람 독립 판정 제안본을 구분. 새 출력 폴더에만 작성하며 추론·권리 승인·공유를 수행하지 않음.
+
+```sh
+python3.13 tools/prepare_data_handoff.py \
+  --aihub data/raw/aihub_71338 --webis data/raw/webis_clickbait17 \
+  --output data/work/issue-9-recheck
+python3.13 tools/test_data_handoff.py
+```
+
+- [현재 결과·재현·다음 순서](../docs/data/ISSUE_9_PROGRESS.md), [사용 조건 확인](../docs/data/RIGHTS_CHECK.md).
+- 미확인 권리와 실제 표시 문맥은 미확인으로 유지하므로 입력 초안은 모델 실행 검증에서 거부됨. 빈 사람 판정을 AI로 채우지 않음.
+- 전체 작업 폴더에는 정답·기사 원문이 포함됨. Git에 넣거나 그대로 팀 공유하지 않고, 확인된 용도·권한의 중립 패킷만 별도 인계.

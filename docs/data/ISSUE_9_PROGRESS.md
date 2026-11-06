@@ -1,0 +1,80 @@
+# #9 데이터 준비 진행 기록
+
+기준일: 2026-11-07 KST. 담당 이민건. **로컬 준비 진행 / 팀 인계·이슈 완료 아님.**
+
+현재 기준: [#8 인계 결정](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/8), [#9 데이터 입력](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9), [#11 최초 독립 판정](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/11), [#13 후속 집계·설명 참조](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/13). GitHub의 11/05~07 결정이 과거 10월 착수 날짜보다 우선.
+
+## 이번에 확보한 결과
+
+| 구분 | 실제 처리·관찰 |
+|---|---|
+| AI-Hub 원본 보관 | 원천·라벨 ZIP 168개, 2,600,832,464바이트. 이전 복사 단계에서 원본과 SHA-256 일치 확인 |
+| AI-Hub 라벨 JSON | Training 586,741건·Validation 73,344건, 총 660,085건 재파싱. 파싱 오류 0건 |
+| AI-Hub 원천 JSON | ZIP 내부 파일명 대조 범위. 원천 JSON 660,085건의 본문은 이번 전수 파싱 대상이 아님 |
+| Webis | 지정 train ZIP 937,094,590바이트. instances/truth 각 19,538건, ID 누락·중복 0건. 이미지 미사용 |
+| Webis 파일 대응 | ZIP 이름은 train, 내부 폴더 이름은 validation. 공식 레코드의 지정 train ZIP MD5와 실제 MD5 일치. 별도 validation 보류본을 가져와 사용한 결과가 아님 |
+| 입력 부족 | Webis postText 빈값 54건. 기사 제목으로 조용히 대체하지 않고 후보에서 제외 |
+| 과거 중복 재확인 | AI-Hub 유효 제목·본문 쌍의 Training/Validation 공유에 해당하는 Validation 22,017건. 두 Part를 합친 수치이며 같은 Part끼리는 P1 50건·P2 50건 |
+| 기술 입력 초안 | AI-Hub P1·P2·Webis 각 1건, 총 3건. 사람이 투자 관련성을 확인한 상태는 아님 |
+| 초기 독립 판정 제안 | 한국어 8건. 분량·화면 문맥·지원 주제의 팀장 승인 전 제안본 |
+| 용도 분리 | 기술 3그룹과 초기 판정 제안 8그룹의 정확 일치 연결 그룹 교집합 0. 나머지 552,559그룹은 미배정 후보 풀로 보존 |
+
+Webis 지정 ZIP의 MD5: `8f074f3f035393b81a559bfc8bd9a467`. [공식 파일 목록](https://zenodo.org/records/5530410)과 일치. 전체 코퍼스 규모와 이번에 보유·분석한 배포본의 크기는 구분.
+
+그룹은 공백 정규화한 원래 본문·실제 가공 본문을 잇는 연결 성분으로 구성. 문장 일부가 겹치는 유사 기사·동일 사건 계열까지 확인한 것은 아님. 미배정 풀을 최종 평가셋·사용자셋으로 승인한 것도 아님.
+
+## 실제 로컬 파일
+
+아래 경로는 Git에서 제외되어 새 clone에 포함되지 않음. 원문·정답을 Git/이슈에 첨부하지 않는 #8·#9의 기준 적용.
+
+| 경로 | 용도·열람 범위 |
+|---|---|
+| `data/profiles/issue-9-2026-11-07/corpus-audit.json` | 재분석 원기록. 기사 제목 예시가 포함되어 일반 요약으로 그대로 공유 금지 |
+| `data/work/issue-9-2026-11-07/summary.json` | 입력 준비량·미확인·그룹 분리 요약 |
+| `data/work/issue-9-2026-11-07/technical/inputs.pending.jsonl` | 개발자 연결용 3건. 권리·문맥 미확정으로 실행 불가 초안 |
+| `data/work/issue-9-2026-11-07/independent/articles.pending.jsonl` | 같은 중립 기사 8건. 최초 판정 전 모델 전송 예약 차단 |
+| `data/work/issue-9-2026-11-07/independent/articles.pending.md` | 사람이 읽는 전체 본문·문단 위치 사본. 판정 시작 전 조건 확인 |
+| `data/work/issue-9-2026-11-07/independent/blank_judgments.jsonl` | 8건×3축 빈 판정 양식. not_started와 null·0 구분 |
+| `data/work/issue-9-2026-11-07/private/` | 원천 라벨·출처 파일명·선정 계보·그룹 DB. 중립 패킷에 동봉 금지 |
+| `data/work/issue-9-2026-11-07/validation.json` | 개발자의 실제 검증 함수로 확인한 예상 거부 결과 |
+| `data/work/issue-9-2026-11-07/run_provenance.json` | 실행 코드 사본·후속 메타데이터 보완·원본 목록 연결 |
+
+로컬 디렉터리 권한은 현재 OS 사용자 기준. 서로 다른 팀원의 Drive 권한·독립 접근이 검증된 상태는 아님. `private/`를 포함한 전체 작업 폴더를 한 번에 공유하지 않음.
+
+## 완료 기준별 상태
+
+| #9 기준 | 상태 | 확보 근거·남은 일 |
+|---|---|---|
+| C1 배포본·권리 | 부분 | 원본·배포본 대응과 일반 조건 확인. 실제 신청 승인 범위·추론/인용/팀 공유의 용도별 근거 미확인 |
+| C2 전체 현황 | 부분 | 보유 라벨 JSON·Webis 전수 파싱, 원천 ZIP 파일명 대조. 원천 JSON 본문·의미 품질·유사 기사 계열 전수 검증은 미수행 |
+| C3 첫 기술 입력 | 준비/수신 검토 대기 | 3건과 코드포인트 문단 위치 준비. 실제 문맥·권리 확정, 김현석의 로딩·스키마 수락 필요 |
+| C4 동일 중립 패킷 | 준비/접근 검증 대기 | 정답·AI·상대 판정 없는 동일 8건. 두 사람의 실제 수령·분리 접근은 미확인 |
+| C5 분량·후보 분리 | 제안/승인 대기 | N_initial=8 시작 분량 제안. 기술 그룹과 분리, 미배정 후보 보존. 주제/경계·불가 유형 포괄과 소요 충분성 미검증 |
+| C6 한계·후속 | 기록 완료/해결 전 | 아래 순서로 미확인 보완. 필수 조건 충족·검토자 확인 전 #9를 닫지 않음 |
+
+## 다음 순서
+
+1. **사용 조건:** 실제 다운로드 신청·승인 범위와 팀원별 이용 자격을 확인. 로컬 추론, 내부 원문 열람·인용, Drive 업로드, 외부 API, 시연·제출을 구분해 근거 기록. [RIGHTS_CHECK.md](RIGHTS_CHECK.md) 참조.
+2. **표시 문맥·첫 분량 합의:** 원래 뉴스 화면의 소개·잘림은 미확보. 원 화면을 확인하거나, ‘전체 제목·소개 없음·잘림 없음’의 별도 시험 화면을 팀장이 승인. 실제 소개 부재로 소급 기록하지 않음. 초기 8건의 투자 주제 적합성·소요·미포괄을 사람 확인 후 분량 승인.
+3. **형식 대조:** 개발자 계약의 case_id·source_group_id·본문 해시·코드포인트 문단 위치를 확인. 승인된 메타데이터로 새 버전 생성 후 검증. 초안의 null 권리를 true로 일괄 치환하지 않음.
+4. **실제 인계:** 허용된 접근 제한 Drive에 필요한 패킷만 공유. 김현석의 읽기/파싱과 두 판정자의 동일 자료 수령·정답 비노출 확인. GitHub 인계 코멘트에 실제 링크·버전·미충족을 기록.
+5. **#11 사람 판정:** 조건 충족 후 민건님 본인이 원문을 읽고 IG·SE·HCI·인용·위치·이유·소요를 기록. AI가 작성한 점수/근거를 사람의 최초 독립 판정으로 사용하지 않음. 두 최초본 제출까지 AI·상대 결과 미열람.
+6. **#13 후속:** 두 최초본 제출 후 이견 대조. 별도로 고정 생성 설명의 오류 참조 작성. 자동 검사 결과 미열람 조건은 유지.
+
+## 재현
+
+Python 3.11 이상. 원문 내용과 정답은 터미널에 출력하지 않음. 새 출력 폴더 사용.
+
+```sh
+python3.13 tools/profile_competition_data.py \
+  --aihub data/raw/aihub_71338 --webis data/raw/webis_clickbait17 \
+  --output data/profiles/issue-9-recheck/corpus-audit.json
+python3.13 tools/prepare_data_handoff.py \
+  --aihub data/raw/aihub_71338 --webis data/raw/webis_clickbait17 \
+  --output data/work/issue-9-recheck
+python3.13 tools/test_data_handoff.py
+```
+
+개발자 계약 대조: `feat/clue-model-pipeline`의 `src/clue/contracts.py`, Git blob `a44aa37173c7a9ec8a52648590319c9156f3d32d`. 허용되지 않은 필드 추가 없이 전달. 기술 3건은 문맥/추론 권리, 독립 판정 8건은 추가로 모델 사용 예약 경계가 의도적으로 미충족. 따라서 현재 모델 검증 실패를 데이터 오류를 숨겨 통과시킨 것으로 보고하지 않음.
+
+새 코드·합성 테스트·이 입력 검증은 모델 정확도·사용자 효과·서비스 시험16개의 통과 증거가 아님. 현재 모델 호출·Drive 업로드·GitHub 댓글 게시·이슈 종료 미수행.
