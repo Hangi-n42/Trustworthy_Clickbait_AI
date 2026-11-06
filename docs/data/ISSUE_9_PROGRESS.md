@@ -1,10 +1,12 @@
 # #9 데이터 준비 진행 기록
 
-기준일: 2026-11-07 KST. 담당 이민건. **로컬 준비 진행 / 팀 인계·이슈 완료 아님.**
+기준일: 2026-11-07 KST. 담당 이민건. **코드·검토 요청 게시 완료 / 팀원 수신 검토·이슈 완료 아님.**
 
 현재 기준: [#8 인계 결정](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/8), [#9 데이터 입력](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9), [#11 최초 독립 판정](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/11), [#13 후속 집계·설명 참조](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/13). GitHub의 11/05~07 결정이 과거 10월 착수 날짜보다 우선.
 
 첫 단계의 실제 검토 요청 내용·코드 공유 순서는 [STEP_1_REVIEW_REQUEST.md](STEP_1_REVIEW_REQUEST.md)에 정리. 개발 연결용3건의 원문 없는 목록은 `docs/data/technical_selection_recipe.json`에 준비했으며, 독립 판정용8건의 목록은 Git 제외 경로에 유지.
+
+게시 기록: [Draft PR #17](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/17), [#9 첫 입력 검토 요청 댓글](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9#issuecomment-6691087132). 사용자 승인 후 `alsrjs951` 계정으로 게시·재조회 확인. #9는 열린 상태이며 팀장/개발자의 답변·실제 수신 검증은 대기.
 
 ## 이번에 확보한 결과
 
@@ -94,4 +96,4 @@ python3.13 tools/reconstruct_data_handoff.py \
 
 개발자 계약 대조: `feat/clue-model-pipeline`의 `src/clue/contracts.py`, Git blob `a44aa37173c7a9ec8a52648590319c9156f3d32d`. 허용되지 않은 필드 추가 없이 전달. 기술 3건은 문맥/추론 권리, 독립 판정 8건은 추가로 모델 사용 예약 경계가 의도적으로 미충족. 따라서 현재 모델 검증 실패를 데이터 오류를 숨겨 통과시킨 것으로 보고하지 않음.
 
-새 코드·합성 테스트·이 입력 검증은 모델 정확도·사용자 효과·서비스 시험16개의 통과 증거가 아님. 현재 모델 호출·Drive 업로드·GitHub 댓글 게시·이슈 종료 미수행.
+새 코드·합성 테스트·이 입력 검증은 모델 정확도·사용자 효과·서비스 시험16개의 통과 증거가 아님. GitHub 코드·검토 요청 게시만 수행했으며 모델 호출·Drive 원문 업로드·팀원 수신 수락·이슈 종료는 미수행.
