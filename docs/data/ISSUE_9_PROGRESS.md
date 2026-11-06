@@ -26,6 +26,10 @@
 - 로컬 확인 기록: `data/work/issue-9-drive-delivery-v2/drive_upload_receipt.json`, 화면 `upload-confirmation.jpg`. 로컬 SHA-256·크기와 업로드 성공 UI를 기록했으며 서버 체크섬은 조회하지 않음.
 - 원천 정답·AI 결과·개인 최초 판정은 업로드하지 않음. 사람 판정0건, #9 열린 상태 유지. ZIP 내부 `packet_manifest.json`의 업로드 미수행 값은 패키지 생성 당시 상태이며 실제 업로드 상태는 별도 확인 기록 기준.
 
+### #11 개인 판정 준비
+
+같은8건의 개인 작성 파일과 비공개 빈 기계 판독 사본을 `data/reviews/issue-11-alsrjs951-initial8-v2/`에 준비. 원본 기사 데이터 일치와 Git 제외 확인. [한 건씩 작성하는 안내](ISSUE_11_REVIEW_GUIDE.md)에 기록·보존 절차 정리. 기사별 AI 점수/해석은 생성하지 않았고 실제 사람 판정·제출은 아직0건.
+
 ```sh
 python3.13 tools/finalize_initial_review_packet.py \
   --source data/work/issue-9-2026-11-07/independent \
