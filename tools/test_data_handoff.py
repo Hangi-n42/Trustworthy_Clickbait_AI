@@ -10,6 +10,7 @@ from zipfile import ZipFile
 from prepare_data_handoff import (Groups, INPUT_FIELDS, build, canonical,
                                   extract_aihub, segments)
 from reconstruct_data_handoff import reconstruct
+from finalize_initial_review_packet import finalize
 
 
 class HandoffTests(unittest.TestCase):
@@ -133,6 +134,25 @@ class HandoffTests(unittest.TestCase):
                 tampered.write_text(canonical(recipe))
                 with self.assertRaisesRegex(ValueError, 'must_not_grant_permission'):
                     reconstruct(tampered, aihub, webis, root / ('bad-' + role))
+            decision = Path(__file__).resolve().parents[1] / 'docs/data/INITIAL_REVIEW_DECISION_2026-11-07.json'
+            approved = root / 'approved-context'
+            finalize(outputs[0] / 'independent', decision, approved)
+            before = [json.loads(s) for s in (outputs[0] / 'independent/articles.pending.jsonl').read_text().splitlines()]
+            after = [json.loads(s) for s in (approved / 'articles.jsonl').read_text().splitlines()]
+            for old, new in zip(before, after):
+                for field in ('case_id', 'source_group_id', 'title', 'body', 'body_version', 'segments', 'rights', 'exposure'):
+                    self.assertEqual(old[field], new[field])
+                self.assertEqual(new['display_context'], {'status': 'absent', 'text': ''})
+                self.assertNotEqual(old['context_version'], new['context_version'])
+            with ZipFile(approved.with_suffix('.zip')) as z:
+                self.assertEqual(len(z.namelist()), 6)
+                self.assertTrue(all('private' not in name for name in z.namelist()))
+            forms_path = outputs[0] / 'independent/blank_judgments.jsonl'
+            forms = [json.loads(s) for s in forms_path.read_text().splitlines()]
+            forms[0]['axes']['IG']['score'] = 0
+            forms_path.write_text(''.join(canonical(s)+'\n' for s in forms))
+            with self.assertRaisesRegex(ValueError, 'existing human judgment'):
+                finalize(outputs[0] / 'independent', decision, root / 'must-not-overwrite')
 
 
 if __name__ == '__main__':

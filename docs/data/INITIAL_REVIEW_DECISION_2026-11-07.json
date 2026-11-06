@@ -1,0 +1,21 @@
+{
+  "decision_id": "ISSUE9-INITIAL8-TITLEONLY-20261107",
+  "date_kst": "2026-11-07",
+  "source_url": "https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9#issuecomment-6691760707",
+  "decision_author": "Hangi-n42",
+  "approved_initial_count": 8,
+  "reader_view": {
+    "title": "full",
+    "introduction": "not_displayed_in_test",
+    "title_truncation": false
+  },
+  "assessor_view": {
+    "human": ["full_title", "full_body"],
+    "model": ["full_title", "full_body"]
+  },
+  "scope": "initial_review_test_condition_only",
+  "original_news_screen": "unavailable_not_inferred",
+  "inference_quotation_or_transfer_rights": "not_decided_by_this_comment",
+  "human_judgments": "not_started",
+  "final_evaluation_or_external_operation": "not_approved"
+}

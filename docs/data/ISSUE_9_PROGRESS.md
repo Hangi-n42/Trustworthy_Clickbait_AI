@@ -1,12 +1,29 @@
 # #9 데이터 준비 진행 기록
 
-기준일: 2026-11-07 KST. 담당 이민건. **코드·검토 요청 게시 완료 / 팀원 수신 검토·이슈 완료 아님.**
+기준일: 2026-11-07 KST. 담당 이민건. **팀장의 첫8건·시험 조건 동의 확인 / Drive 접근·실제 인계 대기.**
 
 현재 기준: [#8 인계 결정](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/8), [#9 데이터 입력](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9), [#11 최초 독립 판정](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/11), [#13 후속 집계·설명 참조](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/13). GitHub의 11/05~07 결정이 과거 10월 착수 날짜보다 우선.
 
 첫 단계의 실제 검토 요청 내용·코드 공유 순서는 [STEP_1_REVIEW_REQUEST.md](STEP_1_REVIEW_REQUEST.md)에 정리. 개발 연결용3건의 원문 없는 목록은 `docs/data/technical_selection_recipe.json`에 준비했으며, 독립 판정용8건의 목록은 Git 제외 경로에 유지.
 
-게시 기록: [Draft PR #17](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/17), [#9 첫 입력 검토 요청 댓글](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9#issuecomment-6691087132). 사용자 승인 후 `alsrjs951` 계정으로 게시·재조회 확인. #9는 열린 상태이며 팀장/개발자의 답변·실제 수신 검증은 대기.
+게시 기록: [Draft PR #17](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/17), [#9 첫 입력 검토 요청 댓글](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9#issuecomment-6691087132). 사용자 승인 후 `alsrjs951` 계정으로 게시·재조회 확인. #9는 열린 상태. 개발자의 실제 로딩/수신 검증은 대기.
+
+## 팀장 답변 반영 · 2026-11-07
+
+- [팀장 답변](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9#issuecomment-6691760707): 독자는 제목 전체만 본 조건으로 통일, 사람 판정자와 모델은 제목·전체 본문 확인. 초기8건 동의, 지정 Drive 업로드 요청.
+- [기계 판독 결정 기록](INITIAL_REVIEW_DECISION_2026-11-07.json)에 원 화면 문맥 미확보와 시험용 조건을 구분. 이 답변을 추론/인용·외부 전송 권리나 최종 평가 승인으로 확대하지 않음.
+- `data/work/issue-9-initial8-approved-context-v2/`에 같은8건의 제목·본문·위치·본문 해시를 유지한 `articles.jsonl`, 읽기용 `review_articles.txt`, `blank_judgments.jsonl`, 안내·결정·체크섬 목록 준비. ZIP은 같은 경로의 `.zip` 파일. 원천 정답·AI 출력·개인 판정 미포함, 사람 판정은 미작성.
+- 새 문맥에서8건 전부 문맥 검증 충족. 추론 권리 미확인과 독립 판정 전 모델 사용 예약은 유지하여 모델 실행 검증은 계속 거부. 6개 파일의 ZIP 무결성과 Git 제외 확인.
+- 연결된 Google Drive 계정에서는 지정 폴더 메타데이터404, 브라우저에서도 ‘액세스 권한 필요’ 확인. 사용자에게 접근 가능한 별도 학교 계정이 있음을 확인했으며 연결 변경 안내 중. 폴더가 비어 있다고 결론 내리지 않음. 실제 업로드·공유 권한 변경·인계 완료 미수행.
+
+```sh
+python3.13 tools/finalize_initial_review_packet.py \
+  --source data/work/issue-9-2026-11-07/independent \
+  --decision docs/data/INITIAL_REVIEW_DECISION_2026-11-07.json \
+  --output data/work/issue-9-initial8-approved-context-v2
+```
+
+기존 출력은 덮어쓰지 않음. 재현에는 새 출력 폴더 사용. 개인별 판정 파일은 서로의 최초본 제출 전 공유하지 않도록 별도 사본에서 작성.
 
 ## 이번에 확보한 결과
 
@@ -20,7 +37,7 @@
 | 입력 부족 | Webis postText 빈값 54건. 기사 제목으로 조용히 대체하지 않고 후보에서 제외 |
 | 과거 중복 재확인 | AI-Hub 유효 제목·본문 쌍의 Training/Validation 공유에 해당하는 Validation 22,017건. 두 Part를 합친 수치이며 같은 Part끼리는 P1 50건·P2 50건 |
 | 기술 입력 초안 | AI-Hub P1·P2·Webis 각 1건, 총 3건. 사람이 투자 관련성을 확인한 상태는 아님 |
-| 초기 독립 판정 제안 | 한국어 8건. 분량·화면 문맥·지원 주제의 팀장 승인 전 제안본 |
+| 초기 독립 판정 | 한국어8건 시작 분량·제목 전체만 보는 독자 조건에 팀장 동의. 개별 주제 적합성·실제 판정/수신·평가 충분성은 미확인 |
 | 용도 분리 | 기술 3그룹과 초기 판정 제안 8그룹의 정확 일치 연결 그룹 교집합 0. 나머지 552,559그룹은 미배정 후보 풀로 보존 |
 | 신청·보유 확인 | 사용자 확인: 팀원 모두 각자 신청, 현재 로컬 원본은 민건님 본인 신청 자료. 신청 조건 문서는 별도 확인 필요 |
 | 원문 없는 재구성 | 기술3건·독립 판정8건의 역할별 재구성 목록 준비. 로컬 원본에서 재생성한 두 파일이 초안과 바이트 단위 동일. 타 팀원의 실행 확인은 미수행 |
@@ -57,7 +74,7 @@ Webis 지정 ZIP의 MD5: `8f074f3f035393b81a559bfc8bd9a467`. [공식 파일 목�
 | C2 전체 현황 | 부분 | 보유 라벨 JSON·Webis 전수 파싱, 원천 ZIP 파일명 대조. 원천 JSON 본문·의미 품질·유사 기사 계열 전수 검증은 미수행 |
 | C3 첫 기술 입력 | 준비/수신 검토 대기 | 3건과 코드포인트 문단 위치 준비. 실제 문맥·권리 확정, 김현석의 로딩·스키마 수락 필요 |
 | C4 동일 중립 패킷 | 준비/접근 검증 대기 | 정답·AI·상대 판정 없는 동일 8건. 두 사람의 실제 수령·분리 접근은 미확인 |
-| C5 분량·후보 분리 | 제안/승인 대기 | N_initial=8 시작 분량 제안. 기술 그룹과 분리, 미배정 후보 보존. 주제/경계·불가 유형 포괄과 소요 충분성 미검증 |
+| C5 분량·후보 분리 | 첫8건 동의/추가 검증 필요 | N_initial=8 시작 동의 확보. 기술 그룹과 분리, 미배정 후보 보존. 주제/경계·불가 유형 포괄과 소요 충분성·최종 평가/사용자 예약 설계는 미검증 |
 | C6 한계·후속 | 기록 완료/해결 전 | 아래 순서로 미확인 보완. 필수 조건 충족·검토자 확인 전 #9를 닫지 않음 |
 
 ## 다음 순서

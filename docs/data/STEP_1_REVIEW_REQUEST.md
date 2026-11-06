@@ -1,6 +1,6 @@
 # 1단계: #9 첫 입력 검토 요청 · 게시 완료/답변 대기
 
-2026-11-07. 사용자 게시 승인 후 브랜치 업로드·[Draft PR #17](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/17) 생성·[#9 검토 요청 댓글](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9#issuecomment-6691087132) 게시 완료. 작성 계정 `alsrjs951`, PR Draft 상태와 #9 열린 상태 확인. 팀원 답변·실제 수신 검증은 아직 없음.
+2026-11-07. 사용자 게시 승인 후 브랜치 업로드·[Draft PR #17](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/17) 생성·[#9 검토 요청 댓글](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9#issuecomment-6691087132) 게시 완료. 작성 계정 `alsrjs951`, PR Draft 상태와 #9 열린 상태 확인. [팀장 답변](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/9#issuecomment-6691760707)에서 첫8건·시험 조건 동의 확인. 개발자 실제 수신/로딩은 대기.
 
 ## 이미 확인한 내용
 
@@ -51,4 +51,4 @@ python tools/reconstruct_data_handoff.py \
 
 1. `codex/data-handoff-issue-9` 업로드와 Draft PR #17 생성 완료. 이슈 자동 종료 문구 제외.
 2. 실제 PR/파일 링크를 연결해 #9에 한 번 게시하고 작성자·댓글 URL 확인 완료. 기사 원문·정답·개인 판정은 게시하지 않음.
-3. 다음: 현석님의 실제 재구성·스키마 대조와 현기님의 시험 조건·초기 분량 검토 답변 확인. 본인 답변 전 형식 수락·권리·문맥·분량 승인값을 대신 작성하지 않음. #11 판정은 선행 조건 충족 후 진행.
+3. 팀장의 첫8건·시험 조건 동의는 확인하여 별도 결정 기록과 v2 검토 패킷 반영. 다음은 Drive 접근 가능한 계정 연결·실제 업로드와 현석님의 재구성·스키마 대조. 권리·실제 수신 수락·사람 판정 완료를 대신 작성하지 않음.
