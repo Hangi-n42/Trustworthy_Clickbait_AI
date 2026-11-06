@@ -86,6 +86,31 @@ def write_jsonl(path, rows):
     path.write_text(''.join(canonical(row) + '\n' for row in rows), encoding='utf-8')
 
 
+def write_recipes(output, technical, review, manifest):
+    """Text-free reconstruction indices; no source names, labels, or article text."""
+    by_case = {row['case_id']: row for row in manifest}
+    hashes = {}
+    for folder, payloads in (('technical', technical), ('independent', review)):
+        entries = []
+        for payload in payloads:
+            row = by_case[payload['case_id']]
+            archive = Path(row['archive'])
+            if archive not in hashes:
+                with archive.open('rb') as stream:
+                    hashes[archive] = hashlib.file_digest(stream, 'sha256').hexdigest()
+            member = row['member'].rsplit(':', 1)[0] if row['dataset'] == 'webis' else row['member']
+            entries.append({'dataset': row['dataset'], 'archive_sha256': hashes[archive],
+                            'member_name_sha256': sha(member), 'pair_sha256': row['pair_hash'],
+                            'input_sha256': row['input_sha256'],
+                            'metadata': {k: v for k, v in payload.items()
+                                         if k not in ('title', 'body', 'segments')}})
+        write_json(output / folder / 'selection.recipe.json', {
+            'schema_version': 1, 'role': folder, 'status': 'pending_scope_context_and_permissions',
+            'handling': 'Use individually authorized local ZIPs. Keep independent recipes from model '
+                        'operators before both first judgments. Reconstruction certifies no permission.',
+            'entries': entries})
+
+
 def neutral_payload(row, title, body):
     """Drafts deliberately fail the model permission/context gates until verified."""
     initial_review = row.get('role') == 'initial_review_proposal'
@@ -262,6 +287,7 @@ def build(aihub, webis, output):
     write_jsonl(output / 'technical/inputs.pending.jsonl', technical)
     write_jsonl(output / 'independent/articles.pending.jsonl', review)
     write_jsonl(private / 'case_manifest.jsonl', manifest)
+    write_recipes(output, technical, review, manifest)
     template = []
     for row in review:
         template.append({'case_id': row['case_id'], 'body_version': row['body_version'],

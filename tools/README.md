@@ -77,3 +77,4 @@ python3.13 tools/test_data_handoff.py
 - [현재 결과·재현·다음 순서](../docs/data/ISSUE_9_PROGRESS.md), [사용 조건 확인](../docs/data/RIGHTS_CHECK.md).
 - 미확인 권리와 실제 표시 문맥은 미확인으로 유지하므로 입력 초안은 모델 실행 검증에서 거부됨. 빈 사람 판정을 AI로 채우지 않음.
 - 전체 작업 폴더에는 정답·기사 원문이 포함됨. Git에 넣거나 그대로 팀 공유하지 않고, 확인된 용도·권한의 중립 패킷만 별도 인계.
+- `reconstruct_data_handoff.py`는 원문 없는 역할별 `selection.recipe.json`과 각자 신청한 원본 ZIP으로 같은 입력을 재생성. ZIP·입력 해시 불일치, 권리/문맥을 임의 승인하는 목록은 거부. 실제 사용 권리·수신자의 실행 수락을 인증하는 도구는 아님. 명령은 위 진행 기록 참조.

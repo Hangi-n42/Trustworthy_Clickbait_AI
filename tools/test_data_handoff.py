@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 from prepare_data_handoff import (Groups, INPUT_FIELDS, build, canonical,
                                   extract_aihub, segments)
+from reconstruct_data_handoff import reconstruct
 
 
 class HandoffTests(unittest.TestCase):
@@ -118,6 +119,20 @@ class HandoffTests(unittest.TestCase):
                     build(aihub, webis, out)
             for file in ('technical/inputs.pending.jsonl', 'independent/articles.pending.jsonl'):
                 self.assertEqual((outputs[0] / file).read_bytes(), (outputs[1] / file).read_bytes())
+            for role, original in (('technical', 'inputs.pending.jsonl'),
+                                   ('independent', 'articles.pending.jsonl')):
+                recipe_path = outputs[0] / role / 'selection.recipe.json'
+                restored = root / ('reconstructed-' + role)
+                receipt = reconstruct(recipe_path, aihub, webis, restored)
+                self.assertTrue(receipt['all_input_hashes_match'])
+                self.assertEqual((restored / 'inputs.pending.jsonl').read_bytes(),
+                                 (outputs[0] / role / original).read_bytes())
+                recipe = json.loads(recipe_path.read_text())
+                recipe['entries'][0]['metadata']['rights']['inference'] = True
+                tampered = root / ('tampered-' + role + '.json')
+                tampered.write_text(canonical(recipe))
+                with self.assertRaisesRegex(ValueError, 'must_not_grant_permission'):
+                    reconstruct(tampered, aihub, webis, root / ('bad-' + role))
 
 
 if __name__ == '__main__':
