@@ -111,7 +111,7 @@ def check(root, require_local):
     inventory = json.loads((evidence / 'document_inventory_2026-10-04.json').read_text())
     docs = sorted((package / 'basekit').glob('BK*.docx'))
     expected = {x['path'] for x in inventory['artifacts'] if x['kind'] == 'basekit'}
-    require({str(d.relative_to(root)) for d in docs} == expected, 'Basekit inventory mismatch')
+    require({d.relative_to(root).as_posix() for d in docs} == expected, 'Basekit inventory mismatch')
     require(not (list(package.glob('BK*.md')) + list((package / 'basekit').glob('BK*.md'))), 'Removed Basekit Markdown was regenerated')
     for name in ('INVESTMENT_NEWS_SERVICE_PLAN.md', 'INVESTMENT_NEWS_SERVICE_PLAN.docx',
                  'CLICKBAIT_DEFINITION_AND_CRITERIA.md', 'BASEKIT_AUTHORING_GUIDE.md'):
@@ -138,7 +138,7 @@ def check(root, require_local):
             if not target.is_relative_to(root):
                 local_refs.add(link)
                 continue
-            relative = str(target.relative_to(root))
+            relative = target.relative_to(root).as_posix()
             if relative.startswith(('Basekit v1.1/', 'informations/')):
                 local_refs.add(relative)
                 continue

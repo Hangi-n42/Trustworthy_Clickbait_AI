@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-05",
+  "actual_ax_inference": "completed_on_authored_synthetic_inputs",
+  "actual_dataset_inference": "not_executed_missing_permitted_input",
+  "human_approval": "not_performed",
+  "team_reproduction": "not_performed",
+  "issue_10": "incomplete_team_data_and_reproduction_pending",
+  "issue_14": "incomplete_human_review_and_team_reproduction_pending",
+  "model_smoke": {
+    "latest_attempt": "attempt-005",
+    "exit_code": 2,
+    "passed": false,
+    "reason": "tail_case_undetermined",
+    "report": "local-smoke-results.json"
+  },
+  "review": "fresh reviewer confirmed no new important bugs and 54 passing unit/CLI tests",
+  "checks": {
+    "unit_and_cli_tests": {
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "exit_code": 0,
+      "stdout": "......................................................                   [100%]\n54 passed in 1.15s",
+      "stderr": ""
+    },
+    "lint": {
+      "command": [
+        ".venv\\Scripts\\ruff.exe",
+        "check",
+        "src",
+        "tests",
+        "tools/run_model_smoke.py",
+        "--select",
+        "E9,F,I"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!",
+      "stderr": ""
+    },
+    "document_regressions": {
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "tools/test_document_tools.py"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: shareable copy, missing sources, broken reference, stale plan, modified Word, broken current link",
+      "stderr": ""
+    },
+    "document_check": {
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "tools/check_documents.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"tracked_documents\": \"pass\",\n  \"counts\": {\n    \"impacts\": 12,\n    \"risks\": 12,\n    \"controls\": 13,\n    \"tests\": 16\n  },\n  \"direct_risk_test_edges\": 36,\n  \"word_documents\": 8,\n  \"source_files_checked\": 3,\n  \"local_sources\": \"incomplete\",\n  \"missing_local_sources\": [\n    \"Basekit v1.1/TRAITHON_BaseKit01_Impact_v1.1.docx\",\n    \"Basekit v1.1/TRAITHON_BaseKit02_Risk_v1.1.docx\",\n    \"Basekit v1.1/TRAITHON_BaseKit03_Transparency_v1.1.docx\",\n    \"Basekit v1.1/TRAITHON_BaseKit04_Data_v1.1.docx\",\n    \"Basekit v1.1/TRAITHON_BaseKit05_AI_Model_v1.1.docx\",\n    \"Basekit v1.1/TRAITHON_BaseKit06_Human_Oversight_v1.1.docx\",\n    \"Basekit v1.1/TRAITHON_BaseKit07_AI_Operation_Monitoring_v1.1.docx\",\n    \"docs/evidence/finance_scope_audit_2026-09-20.json\",\n    \"informations/TRAITHON 2026 _ 추가 공유 - 20260917.docx\",\n    \"informations/TRAITHON 최종 결과물 이해하기1.png\",\n    \"informations/TRAITHON 최종 결과물이해하기2.png\",\n    \"informations/TRAITHON2026_소개자료(대회 전체 일정 소개, HOW TO TRAITHON)_수정본.pdf\",\n    \"informations/제2회 TRAITHON _ 대회 진행 및 주요 안내사항.docx\",\n    \"informations/트레이톤 2026 첫 주 가이드.png\",\n    \"informations/사전학습자료.txt\"\n  ],\n  \"nonportable_reference_links\": 15,\n  \"visual_review\": \"current Word hashes match retained review records; no new visual review\",\n  \"architecture_components\": 8,\n  \"pipeline\": \"current design and images present; risk/control locations linked; implementation unverified\",\n  \"service_tests\": \"all unexecuted; this is document QA only\"\n}",
+      "stderr": ""
+    },
+    "dependency_check": {
+      "command": [
+        ".venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exit_code": 0,
+      "stdout": "No broken requirements found.",
+      "stderr": ""
+    },
+    "diff_whitespace": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "warning: in the working copy of 'docs/model/requirements-windows-lock.txt', CRLF will be replaced by LF the next time Git touches it"
+    }
+  }
+}

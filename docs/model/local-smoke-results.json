@@ -1,0 +1,262 @@
+{
+  "date": "2026-11-05",
+  "model": "skt/A.X-4.0-Light",
+  "model_revision": "ba21c20ea1b31ded1ec3e2fb432335077dc4be98",
+  "gpu": "RTX 4060 Ti 8GB",
+  "input_origin": "synthetic",
+  "dataset_performance_evaluated": false,
+  "human_approval_performed": false,
+  "team_reproduction_performed": false,
+  "versions": {
+    "torch": "2.7.1+cu128",
+    "transformers": "4.57.6",
+    "accelerate": "1.15.0",
+    "bitsandbytes": "0.50.2",
+    "huggingface_hub": "0.36.2",
+    "hf_xet": "1.8.0",
+    "hf_transfer": "0.1.9"
+  },
+  "weights": [
+    {
+      "file": "model-00001-of-00003.safetensors",
+      "bytes": 4987786168,
+      "sha256": "2f80502d7d801be45497f1391d82f0ff2e4afb7f0c26cbe988fcd3455d768655",
+      "matches_official": true
+    },
+    {
+      "file": "model-00002-of-00003.safetensors",
+      "bytes": 4932751024,
+      "sha256": "1725192e45669b4b6ee825aaa79832a82b2f92e9dac18a68a7f69d0bcfa5feec",
+      "matches_official": true
+    },
+    {
+      "file": "model-00003-of-00003.safetensors",
+      "bytes": 4598751568,
+      "sha256": "cfdeb1f54032d8b6a34b235a4f9f2a67325b1a3dfc26f7d271964ae1b1950822",
+      "matches_official": true
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": "attempt-001",
+      "config": {
+        "revision": "ba21c20ea1b31ded1ec3e2fb432335077dc4be98",
+        "code_revision": "ee2cc5d847425a079e1606d312841cf82f9e0e7c",
+        "precision": "4bit",
+        "max_new_tokens": 1024
+      },
+      "smoke_passed": false,
+      "results": [
+        {
+          "case_id": "SYNTHETIC-NORMAL",
+          "status": "failed",
+          "stage": "normalization",
+          "input_tokens": 480,
+          "output_tokens": 164,
+          "generation_seconds": 5.258819399998174,
+          "peak_allocated_bytes": 5367401984,
+          "error": null,
+          "errors": [
+            "parse_failure"
+          ]
+        },
+        {
+          "case_id": "SYNTHETIC-TAIL",
+          "status": "failed",
+          "stage": "load_model",
+          "input_tokens": 1810,
+          "output_tokens": null,
+          "generation_seconds": null,
+          "peak_allocated_bytes": null,
+          "error": "Some modules are dispatched on the CPU or the disk. Make sure you have enough GPU RAM to fit the quantized model. If you want to dispatch the model on the CPU or the disk while keeping these modules in 32-bit, you need to set `llm_int8_enable_fp32_cpu_offload=True` and pass a custom `device_map` to `from_pretrained`. Check https://huggingface.co/docs/transformers/main/en/main_classes/quantization#offload-between-cpu-and-gpu for more details. ",
+          "errors": null
+        }
+      ],
+      "raw_records": ".clue-private/smoke/attempt-001"
+    },
+    {
+      "attempt": "attempt-002",
+      "config": {
+        "revision": "ba21c20ea1b31ded1ec3e2fb432335077dc4be98",
+        "code_revision": "f9b23685f1bfdd539ebafd8d69e6a4f4917a1a55",
+        "precision": "4bit",
+        "max_new_tokens": 1024
+      },
+      "smoke_passed": false,
+      "results": [
+        {
+          "case_id": "SYNTHETIC-NORMAL",
+          "status": "failed",
+          "stage": "normalization",
+          "input_tokens": 715,
+          "output_tokens": 316,
+          "generation_seconds": 11.001038000002154,
+          "peak_allocated_bytes": 5404946944,
+          "error": null,
+          "errors": [
+            "missing_reason"
+          ]
+        },
+        {
+          "case_id": "SYNTHETIC-TAIL",
+          "status": "completed",
+          "stage": "normalization",
+          "input_tokens": 2045,
+          "output_tokens": 296,
+          "generation_seconds": 136.51142519999848,
+          "peak_allocated_bytes": 6532693504,
+          "error": null,
+          "errors": [],
+          "checks_ok": false,
+          "checks_errors": [
+            "undetermined",
+            "citation_not_at_location"
+          ],
+          "no_approval_status": "held",
+          "candidate_label": "undetermined"
+        }
+      ],
+      "raw_records": ".clue-private/smoke/attempt-002"
+    },
+    {
+      "attempt": "attempt-003",
+      "config": {
+        "revision": "ba21c20ea1b31ded1ec3e2fb432335077dc4be98",
+        "code_revision": "c474dfef3509db8b82d24f6d98a108975f910ad6",
+        "precision": "4bit",
+        "max_new_tokens": 512,
+        "max_generation_seconds": 120,
+        "double_quant": true
+      },
+      "smoke_passed": false,
+      "results": [
+        {
+          "case_id": "SYNTHETIC-NORMAL",
+          "status": "completed",
+          "stage": "normalization",
+          "input_tokens": 807,
+          "output_tokens": 219,
+          "generation_seconds": 7.591799000001629,
+          "peak_allocated_bytes": 5144548352,
+          "error": null,
+          "errors": [],
+          "checks_ok": false,
+          "checks_errors": [
+            "citation_not_at_location"
+          ],
+          "no_approval_status": "held",
+          "candidate_label": "non_clickbait"
+        },
+        {
+          "case_id": "SYNTHETIC-TAIL",
+          "status": "completed",
+          "stage": "normalization",
+          "input_tokens": 2137,
+          "output_tokens": 290,
+          "generation_seconds": 53.162685699993744,
+          "peak_allocated_bytes": 6341975552,
+          "error": null,
+          "errors": [],
+          "checks_ok": false,
+          "checks_errors": [
+            "undetermined",
+            "citation_not_at_location"
+          ],
+          "no_approval_status": "held",
+          "candidate_label": "undetermined"
+        }
+      ],
+      "raw_records": ".clue-private/smoke/attempt-003"
+    },
+    {
+      "attempt": "attempt-004",
+      "config": {
+        "revision": "ba21c20ea1b31ded1ec3e2fb432335077dc4be98",
+        "code_revision": "35c96d5e70af300c440358936961fdd99fd75982",
+        "precision": "4bit",
+        "max_new_tokens": 512,
+        "max_generation_seconds": 120,
+        "double_quant": true
+      },
+      "smoke_passed": false,
+      "results": [
+        {
+          "case_id": "SYNTHETIC-NORMAL",
+          "status": "completed",
+          "stage": "normalization",
+          "input_tokens": 907,
+          "output_tokens": 204,
+          "generation_seconds": 7.9465399000037,
+          "peak_allocated_bytes": 5203246080,
+          "error": null,
+          "errors": [],
+          "checks_ok": true,
+          "checks_errors": [],
+          "no_approval_status": "held",
+          "candidate_label": "non_clickbait"
+        },
+        {
+          "case_id": "SYNTHETIC-TAIL",
+          "status": "failed",
+          "stage": "operator_interrupt",
+          "error": "operator_stopped_after_resource_stall",
+          "wall_seconds": 259.3598539829254,
+          "output_tokens": null,
+          "generation_seconds": null
+        }
+      ],
+      "raw_records": ".clue-private/smoke/attempt-004"
+    },
+    {
+      "attempt": "attempt-005",
+      "config": {
+        "revision": "ba21c20ea1b31ded1ec3e2fb432335077dc4be98",
+        "code_revision": "3ac8b72afe9a6b9cbdcaab83f309f61e40efdde9",
+        "precision": "4bit",
+        "max_new_tokens": 512,
+        "max_generation_seconds": 120,
+        "double_quant": true,
+        "placement": "cpu_head"
+      },
+      "smoke_passed": false,
+      "results": [
+        {
+          "case_id": "SYNTHETIC-NORMAL",
+          "status": "completed",
+          "stage": "normalization",
+          "input_tokens": 907,
+          "output_tokens": 204,
+          "generation_seconds": 25.628314999994473,
+          "peak_allocated_bytes": 4956294144,
+          "error": null,
+          "errors": [],
+          "wall_seconds": 35.75818399999844,
+          "checks_ok": true,
+          "checks_errors": [],
+          "no_approval_status": "held",
+          "candidate_label": "non_clickbait"
+        },
+        {
+          "case_id": "SYNTHETIC-TAIL",
+          "status": "completed",
+          "stage": "normalization",
+          "input_tokens": 2585,
+          "output_tokens": 273,
+          "generation_seconds": 41.85295010000118,
+          "peak_allocated_bytes": 6244789760,
+          "error": null,
+          "errors": [],
+          "wall_seconds": 52.15124270000524,
+          "checks_ok": false,
+          "checks_errors": [
+            "undetermined"
+          ],
+          "no_approval_status": "held",
+          "candidate_label": "undetermined"
+        }
+      ],
+      "raw_records": ".clue-private/smoke/attempt-005"
+    }
+  ],
+  "latest_smoke_passed": false
+}
