@@ -2,21 +2,26 @@ import hmac
 import time
 
 from .checks import check_evidence
-from .contracts import valid_policy
+from .context import context_check_errors
+from .contracts import valid_control_origins, valid_policy
 from .provenance import verify_provenance
 from .records import digest
 from .review import CONTEXT_KEYS, sign
 
 
-def decide_publication(article, candidate, review, policy, *, secret, now=None):
+def decide_publication(
+    article, candidate, review, policy, *, secret, context_check=None, now=None
+):
     if not valid_policy(policy):
         return {"status": "held", "reasons": ["invalid_policy"]}
     now = time.time() if now is None else now
     errors = check_evidence(article, candidate)["errors"]
     mode = policy.get("execution_mode", "natural")
-    if mode == "natural" and not verify_provenance(article, candidate, secret):
-        errors.append("unverified_provenance")
-    if mode == "synthetic_control" and candidate.get("origin") != "synthetic_control":
+    if mode == "natural":
+        if not verify_provenance(article, candidate, secret):
+            errors.append("unverified_provenance")
+        errors.extend(context_check_errors(article, candidate, context_check, secret))
+    elif not valid_control_origins(article, candidate):
         errors.append("invalid_control_origin")
     if policy.get("enabled") is not True:
         errors.append("disabled")
@@ -40,6 +45,8 @@ def decide_publication(article, candidate, review, policy, *, secret, now=None):
             or record["policy_hash"] != digest(policy)
         ):
             raise ValueError("stale_review")
+        if mode == "natural" and record.get("context_check_hash") != digest(context_check):
+            raise ValueError("stale_context_check")
         if policy.get("reviewers", {}).get(record["account"]) != record["reviewer"]:
             raise ValueError("unauthorized_review")
         if set(record["context"]) != CONTEXT_KEYS or any(

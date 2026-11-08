@@ -2,7 +2,7 @@
 
 현재 구현은 #10/#14의 로컬 최소 경로다. 실제 A.X를 GPU에서 실행한 합성 기사 점검까지 수행했다. 전체 스모크는 긴 사례의 판단 불가로 미통과이며 세부 결과는 local-smoke-results.md 참조. 허용 데이터 입력·팀원 교차 재현·팀 정책 승인은 아직 미확보다. 합성 자료의 실제 모델 응답과 자동 테스트 fixture를 구분한다.
 
-**최신 #14와의 차이(11/06 확인):** 조건·부정·대상·확실성의 자동 문맥 검사가 필수가 됐으나 현재는 규칙 검사와 사람 문맥 확인만 구현했다. 자동 검사 누락/실패 차단·사람 수정 후 자동 재검사·#13 사람 참조 비교는 미구현/미실행이며 이슈 완료나 사용자 제공 승인을 의미하지 않는다. 공통 인계의 지정 Drive 업로드와 팀원 접근 검증도 남아 있다.
+자동 문맥 검사는 아래 `check --config`에서 실행한다. 자연 출력의 제공에는 같은 기사·후보에 대한 자동 검사 통과와 사람의 사전 승인이 모두 필요하다. #13 독립 참조 비교와 운영 수용은 별도 검증 항목이다.
 
 ## 설치와 기본 검사 (PowerShell)
 
@@ -52,7 +52,7 @@ $casePath='D:\CLUE-private\inputs.jsonl'
 $runPath='D:\CLUE-private\runs\run-001'
 python -m clue validate --input $casePath --case-id DEV-001
 python -m clue infer --input $casePath --case-id DEV-001 --config D:\CLUE-private\config.json --out $runPath
-python -m clue check --input $casePath --case-id DEV-001 --candidate "$runPath\candidate.json" --out $runPath
+python -m clue check --input $casePath --case-id DEV-001 --candidate "$runPath\candidate.json" --config D:\CLUE-private\config.json --out $runPath
 ```
 
 config.json 예시:
@@ -62,6 +62,10 @@ config.json 예시:
 ```
 
 공식 모델은 skt/A.X-4.0-Light로 고정한다. revision/code_revision을 실제 SHA로 채운다. 전체 본문은 문단별 id/text와 원래 공백 구간을 함께 전달하며 원본 그대로 복원되는지 검사한다. 실제 전송 표현과 변하지 않은 원본은 요청 기록에 별도로 남긴다. 본문+프롬프트+생성 예산이 16,384를 넘으면 자르지 않고 실패한다. 입력/출력 토큰·생성 시간·torch 할당 최대 메모리·모델 배치·라이브러리 버전을 manifest에 남긴다. torch peak는 프로세스의 전체 GPU 메모리나 전력·실서비스 지연을 뜻하지 않는다. 정확한 JSON 코드 블록 하나의 포장만 정규화하고 transforms에 기록하며, 잘못된 점수·필드·인용을 생성해 보정하지 않는다. OOM/의존성/파싱 오류는 manifest의 stage/error에서 확인한다. 재시도는 원 디렉터리를 덮어쓰지 않고 새 run 경로로 실행한다.
+
+`infer`의 `held`는 정상적으로 기록한 판단 불가다. 종료 코드는 0이며 후보·원응답·보류 사유를 확인할 수 있다. 문법·필수 필드 오류는 `failed`와 종료 코드 2로 구분한다.
+
+`check --config`는 전체 원문만으로 제목의 핵심 주장을 먼저 대조하고, 제목만 보는 추가 주장·조건 역할 검사와 전체 문구의 원문 대조를 이어서 실행한다. 같은 모델을 로딩한 상태에서 각각 새 요청을 보낸다. 후보 조건이 있는 경우 조건 역할을 별도 요청으로도 확인하며, 두 검사에서 배경과 적용 제약이 충돌하면 해당 조건을 판단 불가로 기록한다. 검사 요청·원응답·항목별 결과는 `context/`에 저장한다. 조건은 항목 ID별로 적용 제약·배경·판단 불가를 기록하며, 누락된 항목이 있으면 검사 미완료로 처리한다. 설명 검사에서 원문 위치와 후보 필드 참조를 구분하고, 후보 필드만으로 일치나 불일치의 원문 근거를 충족할 수 없다. 불일치·판단 불가·출력 실패는 보류한다. `--config` 없이 호출하면 규칙 검사만 실행하며 자동 검사 기록은 생성하지 않는다. 재검사는 새 출력 경로에서 실행한다.
 
 ## 사람 검토와 제공
 
@@ -73,18 +77,18 @@ config.json 예시:
 
 `config_id`는 candidate.json의 값을 확인해 범위 승인 후 정책에 대조한다. 승인된 로컬 시험 범위에 한해 운영자가 enabled를 true로 전환한다. 계정은 `python -c "import getpass; print(getpass.getuser())"`로 확인한다. OS 계정과 환경을 신뢰하는 단일 호스트 시연용이며 외부 서비스 인증이나 악의적 로컬 운영자 방어는 구현하지 않았다. 같은 운영 계정에서 개발자와 검토자를 서로 독립된 인증 주체라고 주장하지 않는다.
 
-운영자가 최소32자의 난수 키를 접근 제한된 환경 변수 CLUE_REVIEW_KEY에 **infer 실행 전부터** 주입한다. 키가 없으면 추론 출처 서명과 승인을 만들 수 없다. 추론/검토/제공은 같은 키를 사용한다. 키는 원문/프롬프트에 넣지 않는다.
+운영자가 최소32자의 난수 키를 접근 제한된 환경 변수 CLUE_REVIEW_KEY에 **infer 실행 전부터** 주입한다. 키가 없으면 추론 출처 서명과 승인을 만들 수 없다. 추론·자동 검사·검토·제공은 같은 키를 사용한다. 키는 원문/프롬프트에 넣지 않는다.
 
-정책의 execution_mode 기본값은 natural이다. 이 모드는 호스트 추론의 서명된 출처 기록 또는 유효한 수정 계보가 있는 후보만 허용한다. 합성 제어 시험만 execution_mode를 synthetic_control로 명시하며 candidate origin도 synthetic_control이어야 한다. 제공 결과에는 mode와 origin이 포함되어 실제 A.X 결과로 오인하지 않게 한다. 로컬 키를 가진 운영자를 신뢰하므로 원격 하드웨어 증명은 아니다.
+정책의 execution_mode 기본값은 natural이다. 이 모드는 호스트 추론의 서명된 출처 기록 또는 유효한 수정 계보가 있는 후보만 허용한다. 합성 제어 시험은 정책 `execution_mode=synthetic_control`, 기사 `data_origin=synthetic`, 후보 `origin=synthetic_control`을 모두 요구한다. 제공 결과에는 mode와 origin이 포함되어 실제 A.X 결과로 오인하지 않게 한다. 로컬 키를 가진 운영자를 신뢰하므로 원격 하드웨어 증명은 아니다.
 
 ```powershell
 python -m clue review --input $casePath --case-id DEV-001 --candidate "$runPath\candidate.json" --policy D:\CLUE-private\policy.json --out $runPath
 python -m clue publish --input $casePath --case-id DEV-001 --candidate "$runPath\candidate.json" --policy D:\CLUE-private\policy.json --review "$runPath\review.json" --out $runPath
 ```
 
-review는 원문 확인 후 READ를 입력해야 후보를 보여준다. 5개 문맥 확인·결정·사유를 기록한다. 이는 실제 원문 이해를 기계적으로 증명하지 않으므로 독립 검토 기록과 팀 확인이 필요하다. 검토 인터페이스에는 민감 원문/후보가 표시된다. publish만 사용자 제공 결과다. held 출력에는 미승인 후보 설명을 넣지 않는다. 종료 코드 0=해당 명령 성공, 2=보류/실패다.
+review는 원문 확인 후 READ를 입력하면 자동 검사 기록과 후보를 보여준다. 5개 문맥 확인·결정·사유를 기록한다. review와 publish는 기본으로 출력 폴더의 `context/check.json`을 읽으며, 별도 경로는 `--context-check`로 지정한다. 이는 실제 원문 이해를 기계적으로 증명하지 않으므로 독립 검토 기록과 팀 확인이 필요하다. 검토 인터페이스에는 민감 원문/후보가 표시된다. publish만 사용자 제공 결과다. held 출력에는 미승인 후보 설명을 넣지 않는다. 종료 코드 0=해당 명령 성공, 2=보류/실패다.
 
-신호 없음도 근거와 승인·한계를 필요로 한다. 본문/문맥/후보/정책 변경 시 이전 승인은 무효다. 사람 수정은 새 분석 버전으로 보존하고 check/review/publish를 다시 실행한다. 정책/원문 경로는 CLI 호출마다 최신 로컬 사본을 읽는다. 뉴스 공급자 변경 감지·외부 캐시 철회는 아직 구현하지 않았다.
+신호 없음도 근거와 승인·한계를 필요로 한다. 본문·문맥·후보·정책·자동 검사 기록이 바뀌면 이전 승인은 무효다. 중복 키가 있는 모델 응답은 파싱 실패로 기록한다. 이전 검사기 버전의 기록은 다시 검사하고 승인해야 제공할 수 있다. 사람 수정은 새 분석 버전으로 보존하고 check/review/publish를 다시 실행한다. 정책/원문 경로는 CLI 호출마다 최신 로컬 사본을 읽는다. 뉴스 공급자 변경 감지·외부 캐시 철회는 아직 구현하지 않았다.
 
 후보를 직접 편집하면 출처 서명이 무효가 된다. 변경할 설명/점수/근거 필드만 edits.json에 넣고 다음 명령으로 새 버전과 부모 기록을 만든다. 기존 버전을 덮어쓰지 않으며 새 버전은 check/review/publish가 다시 필요하다.
 

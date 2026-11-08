@@ -60,3 +60,47 @@ def test_invalid_input_does_not_load_model(tmp_path):
     assert result["status"] == "failed"
     assert result["stage"] == "input"
     assert (tmp_path / "run_manifest.json").exists()
+
+
+@pytest.mark.parametrize(
+    "label, scores, status, expected_errors",
+    [
+        ("undetermined", {"IG": None, "SE": 0, "HCI": 0}, "held", []),
+        ("non_clickbait", {"IG": 0, "SE": 0, "HCI": 0}, "failed", ["missing_citations"]),
+    ],
+)
+def test_infer_distinguishes_hold_from_missing_evidence_error(
+    tmp_path, monkeypatch, capsys, article, candidate, label, scores, status, expected_errors
+):
+    import json
+    import sys
+
+    from clue import inference
+    from clue.cli import main
+    from clue.records import read, write
+
+    candidate.update(
+        scores=scores,
+        clickbait_label=label,
+        assessment_status="insufficient_information" if status == "held" else "assessable",
+        citations=[],
+    )
+    monkeypatch.setattr(inference, "generate_response", lambda *args: json.dumps(candidate))
+    monkeypatch.setenv("CLUE_REVIEW_KEY", "t" * 40)
+    write(tmp_path / "article.json", article)
+    write(tmp_path / "config.json", {"revision": "a" * 40, "code_revision": "b" * 40})
+    out = tmp_path / "run"
+    monkeypatch.setattr(sys, "argv", [
+        "clue", "infer", "--input", str(tmp_path / "article.json"),
+        "--config", str(tmp_path / "config.json"), "--out", str(out),
+    ])
+
+    assert main() == (0 if status == "held" else 2)
+    assert json.loads(capsys.readouterr().out)["status"] == status
+    manifest = read(out / "run_manifest.json")
+    assert manifest["status"] == status and manifest["errors"] == expected_errors
+    if status == "held":
+        assert manifest["hold_reasons"] == ["undetermined"]
+        assert read(out / "candidate.json")["citations"] == []
+    else:
+        assert not (out / "candidate.json").exists()

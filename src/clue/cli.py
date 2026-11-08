@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 from .checks import check_evidence
+from .context import run_context_check
 from .contracts import validate_input
 from .inference import run_inference
 from .provenance import revise_candidate
@@ -78,9 +79,11 @@ def environment():
     }
 
 
-def publish_record(article, candidate, review, policy, out, secret):
+def publish_record(article, candidate, review, policy, out, secret, *, context_check=None):
     out = Path(out)
-    outcome = decide_publication(article, candidate, review, policy, secret=secret)
+    outcome = decide_publication(
+        article, candidate, review, policy, secret=secret, context_check=context_check
+    )
     try:
         out.mkdir(parents=True, exist_ok=True)
         append(
@@ -93,6 +96,7 @@ def publish_record(article, candidate, review, policy, out, secret):
                 "candidate_hash": digest(candidate),
                 "policy_hash": digest(policy),
                 "review_hash": digest(review),
+                "context_check_hash": digest(context_check),
                 "outcome": outcome,
             },
         )
@@ -115,8 +119,9 @@ def main():
             p.add_argument("--out", required=True, type=Path)
         if name in ("review", "publish"):
             p.add_argument("--policy", required=True, type=Path)
-        if name == "infer":
-            p.add_argument("--config", required=True, type=Path)
+            p.add_argument("--context-check", type=Path)
+        if name in ("infer", "check"):
+            p.add_argument("--config", required=name == "infer", type=Path)
         if name == "publish":
             p.add_argument("--review", type=Path)
         if name == "revise":
@@ -145,9 +150,10 @@ def main():
                     "stage": outcome["stage"],
                     "run_id": outcome["run_id"],
                     "manifest": str(args.out / "run_manifest.json"),
+                    "hold_reasons": outcome.get("hold_reasons", []),
                 }
             )
-            return 0 if outcome["status"] == "completed" else 2
+            return 0 if outcome["status"] in ("completed", "held") else 2
         if args.command == "review":
             # The reviewer must see the original first, before candidate output is read.
             print("내부 검토 전용 — 원문 선확인", file=__import__("sys").stderr)
@@ -174,8 +180,23 @@ def main():
             write(args.out / "candidate.json", value)
             emit({"status": "revised", "analysis_version": value["analysis_version"]})
             return 0
+        secret = os.environ.get("CLUE_REVIEW_KEY", "")
         if args.command == "check":
             outcome = check_evidence(article, candidate)
+            if args.config:
+                context_dir = args.out / "context"
+                receipt = run_context_check(
+                    article, candidate, read(args.config), context_dir, secret=secret
+                )
+                outcome["rule_errors"] = outcome["errors"]
+                outcome["errors"] = outcome["rule_errors"] + [
+                    e for e in receipt["errors"] if e not in outcome["rule_errors"]
+                ]
+                outcome["ok"] = outcome["ok"] and receipt["status"] == "passed"
+                outcome["context_check_status"] = receipt["status"]
+                outcome["context_check"] = str(context_dir / "check.json")
+            else:
+                outcome["context_check_status"] = "not_run"
             args.out.mkdir(parents=True, exist_ok=True)
             append(
                 args.out / "checks.jsonl",
@@ -191,8 +212,14 @@ def main():
         policy = read(args.policy)
         if not isinstance(policy, dict):
             raise ValueError("policy must be an object")
-        secret = os.environ.get("CLUE_REVIEW_KEY", "")
+        check_path = args.context_check or args.out / "context" / "check.json"
+        context_check = read(check_path) if check_path.is_file() else None
         if args.command == "review":
+            if context_check is not None:
+                print(
+                    json.dumps(context_check, ensure_ascii=False, indent=2),
+                    file=__import__("sys").stderr,
+                )
             print(
                 json.dumps(candidate, ensure_ascii=False, indent=2),
                 file=__import__("sys").stderr,
@@ -212,6 +239,7 @@ def main():
                 decision=decision,
                 reason=reason,
                 context=context,
+                context_check=context_check,
             )
             args.out.mkdir(parents=True, exist_ok=True)
             append(args.out / "review_decisions.jsonl", record)
@@ -225,6 +253,7 @@ def main():
             policy,
             args.out,
             secret,
+            context_check=context_check,
         )
         emit(outcome)
         return 0 if outcome["status"] == "provided" else 2

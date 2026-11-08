@@ -1,7 +1,8 @@
 import pytest
 
 from clue.publication import decide_publication
-from clue.review import make_review
+from clue.records import digest
+from clue.review import make_review, sign
 
 SECRET = "test-only-secret-32-characters-long"
 CONTEXT = {x: True for x in ("subject", "scope", "negation", "conditions", "certainty")}
@@ -28,6 +29,29 @@ def test_valid_bundle(article, candidate, policy):
     )
     assert result["status"] == "provided"
     assert result["bundle"]["citations"] == candidate["citations"]
+
+
+@pytest.mark.parametrize("data_origin", ["permitted_dataset", "unconfirmed", None])
+def test_control_mode_holds_non_synthetic_input_even_with_signed_approval(
+    article, candidate, policy, data_origin
+):
+    review = approve(article, candidate, policy)
+    if data_origin is None:
+        del article["data_origin"]
+    else:
+        article["data_origin"] = data_origin
+    # Recreate an approval the previous gate could issue for this input.
+    review.pop("signature")
+    review["article_hash"] = digest(article)
+    review["signature"] = sign(review, SECRET)
+    result = decide_publication(
+        article, candidate, review, policy, secret=SECRET, now=1001
+    )
+    assert result["status"] == "held"
+    assert result["reasons"] == ["invalid_control_origin"]
+    assert "bundle" not in result
+    with pytest.raises(ValueError, match="synthetic controls"):
+        approve(article, candidate, policy)
 
 
 @pytest.mark.parametrize(

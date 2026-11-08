@@ -62,7 +62,7 @@ def test_bad_reviewers_cannot_crash_gate(article, candidate, policy):
 
 
 def test_natural_receipt_and_revised_candidate_need_fresh_approval(
-    article, candidate, policy
+    article, candidate, policy, monkeypatch, tmp_path
 ):
     policy["execution_mode"] = "natural"
     candidate["origin"] = "natural_ax_output"
@@ -70,20 +70,32 @@ def test_natural_receipt_and_revised_candidate_need_fresh_approval(
     context = {
         k: True for k in ["subject", "scope", "negation", "conditions", "certainty"]
     }
+    import json
+
+    from clue import context as checker
+
+    config = {"revision": "a" * 40, "code_revision": "b" * 40}
+    match = {"status": "match", "locations": ["p1"], "reason": "원문 대조"}
+    def fake_generate(_article, messages, *_args):
+        if messages[0]["content"] == checker.PROBE_PROMPT:
+            return json.dumps({"status": "conflict", "quote": article["body"], "reason": "원문 대조"})
+        if messages[0]["content"] == checker.FIELD_PROMPT:
+            return json.dumps({
+                "added_title_details": [], "background_condition_ids": [], "uncertain": False
+            })
+        if messages[0]["content"] == checker.ROLE_PROMPT:
+            return json.dumps({"condition_roles": {"c1": "constraint"}})
+        return json.dumps(dict.fromkeys(checker.CHECKS, match))
+
+    monkeypatch.setattr(checker, "generate_response", fake_generate)
+    receipt = checker.run_context_check(article, sealed, config, tmp_path / "original", secret=KEY)
     review = make_review(
-        article,
-        sealed,
-        policy,
-        account="tester",
-        secret=KEY,
-        decision="approve",
-        reason="checked",
-        context=context,
+        article, sealed, policy, account="tester", secret=KEY, decision="approve",
+        reason="checked", context=context, context_check=receipt,
     )
-    assert (
-        decide_publication(article, sealed, review, policy, secret=KEY)["status"]
-        == "provided"
-    )
+    assert decide_publication(
+        article, sealed, review, policy, secret=KEY, context_check=receipt
+    )["status"] == "provided"
     edited = copy.deepcopy(sealed)
     edited["reason"] = "manual change same version"
     with pytest.raises(ValueError):
@@ -98,7 +110,7 @@ def test_natural_receipt_and_revised_candidate_need_fresh_approval(
             context=context,
         )
     revised = revise_candidate(article, sealed, {"reason": "new version"}, KEY)
-    assert (
-        decide_publication(article, revised, review, policy, secret=KEY)["status"]
-        == "held"
+    result = decide_publication(
+        article, revised, review, policy, secret=KEY, context_check=receipt
     )
+    assert result["status"] == "held" and "context_check_stale" in result["reasons"]

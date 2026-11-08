@@ -10,7 +10,7 @@ contracts → inference → checks → review → publication 순서다. records
 
 검토자는 원문 선확인 후 후보를 보고 주체·범위·부정·조건·확실성을 확인한다. 승인 기록은 기사/후보/정책 해시·OS 계정·시각을 HMAC으로 묶는다. 자연 출력은 추론 어댑터가 만든 출처 서명을 요구한다. 직접 편집은 서명을 무효화하며 revise 명령만 부모 계보를 보존해 버전을 증가시킨다. 제공 시 규칙·현재 입력/정책·승인·출처를 다시 검사하고 로그를 저장한 뒤 사용자 결과를 출력한다.
 
-합성 제어 시험은 정책 execution_mode=synthetic_control 및 후보 origin=synthetic_control을 모두 요구한다. 결과에 모드/출처를 유지한다. 이 모드는 실제 모델 추론을 증명하지 않는다.
+합성 제어 시험은 정책 `execution_mode=synthetic_control`, 기사 `data_origin=synthetic`, 후보 `origin=synthetic_control`을 모두 요구한다. 결과에 모드/출처를 유지한다. 이 모드는 실제 모델 추론을 증명하지 않는다.
 
 ## 신뢰 경계와 검증
 

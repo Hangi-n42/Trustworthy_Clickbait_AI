@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from clue.contracts import combine_scores, normalize_candidate, validate_input
@@ -33,9 +35,14 @@ def test_normalize_parse_failure_not_normal(article):
     assert normalize_candidate("not json", article)["value"] is None
 
 
-def test_only_complete_json_fence_can_be_normalized(article, candidate):
-    import json
+def test_duplicate_score_key_is_a_parse_failure(article, candidate):
+    raw = json.dumps(candidate).replace(
+        json.dumps(candidate["scores"]), '{"IG": 0, "SE": 0, "HCI": 0, "HCI": 2}'
+    )
+    assert normalize_candidate(raw, article)["errors"] == ["parse_failure"]
 
+
+def test_only_complete_json_fence_can_be_normalized(article, candidate):
     text = json.dumps(candidate)
     wrapped = normalize_candidate("```json\n" + text + "\n```", article)
     assert wrapped["ok"]

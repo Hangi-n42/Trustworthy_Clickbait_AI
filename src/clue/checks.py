@@ -13,6 +13,8 @@ def check_evidence(article, candidate):
         errors.append("quotation_not_permitted")
     if candidate["clickbait_label"] == "undetermined":
         errors.append("undetermined")
+    if candidate["clickbait_label"] in ("clickbait", "borderline") and not candidate["reason_codes"]:
+        errors.append("missing_reason_codes")
     segments = {
         s["id"]: article["body"][s["start"] : s["end"]] for s in article["segments"]
     }

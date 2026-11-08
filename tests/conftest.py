@@ -15,6 +15,7 @@ def article():
         "rights": {"inference": True, "quotation": True},
         "exposure": {"purpose": "development", "reserved": False},
         "source_url": None,
+        "data_origin": "synthetic",
     }
 
 
