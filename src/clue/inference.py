@@ -31,7 +31,7 @@ reason은 판단 근거를 설명하는 필수 문자열이다. reason_codes 배
 def build_model_payload(article):
     # Preserve every source character exactly once while making citation IDs
     # explicit beside their text; raw source is recorded separately unchanged.
-    value = {k: v for k, v in article.items() if k not in ("body", "segments")}
+    value = {k: v for k, v in article.items() if k not in ("body", "segments", "exposure")}
     spans = []
     previous = 0
     for segment in article["segments"]:
@@ -217,7 +217,7 @@ def generate_response(article, messages, config, manifest, request_path, session
             torch.mps.empty_cache()
 
 
-def run_inference(article, config, output_dir):
+def run_inference(article, config, output_dir, *, evaluation=False):
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     manifest = {
@@ -229,6 +229,7 @@ def run_inference(article, config, output_dir):
         "python": platform.python_version(),
         "model": MODEL,
         "config": config,
+        "evaluation": evaluation,
         "input_hash": digest(article),
         "input_origin": article.get("data_origin", "unconfirmed")
         if isinstance(article, dict)
@@ -249,7 +250,7 @@ def run_inference(article, config, output_dir):
         raise ValueError("use a new run directory")
     write(output_dir / "run_manifest.json", manifest)
     try:
-        checked = validate_input(article)
+        checked = validate_input(article, evaluation=evaluation)
         if not checked["ok"]:
             raise ValueError(",".join(checked["errors"]))
         manifest["stage"] = "config"

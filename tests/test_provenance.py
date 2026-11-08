@@ -81,11 +81,16 @@ def test_natural_receipt_and_revised_candidate_need_fresh_approval(
             return json.dumps({"status": "conflict", "quote": article["body"], "reason": "원문 대조"})
         if messages[0]["content"] == checker.FIELD_PROMPT:
             return json.dumps({
-                "added_title_details": [], "background_condition_ids": [], "uncertain": False
+                "title_status": "supported",
+                "added_title_details": [],
+                "condition_roles": {"c1": "constraint"},
             })
-        if messages[0]["content"] == checker.ROLE_PROMPT:
-            return json.dumps({"condition_roles": {"c1": "constraint"}})
-        return json.dumps(dict.fromkeys(checker.CHECKS, match))
+        if messages[0]["content"] == checker.BACKGROUND_PROMPT:
+            return json.dumps({"background_condition_ids": []})
+        return json.dumps({
+            **dict.fromkeys(checker.CHECKS, match),
+            "title_claim": {**match, "locations": ["title"]},
+        })
 
     monkeypatch.setattr(checker, "generate_response", fake_generate)
     receipt = checker.run_context_check(article, sealed, config, tmp_path / "original", secret=KEY)
