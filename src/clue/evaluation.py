@@ -83,8 +83,11 @@ def evaluate_context(manifest_path, references_path, *, secret):
         raise ValueError("invalid evaluation split")
     independent = split == "independent"
     exposed = manifest.get("development_groups", [])
-    if not isinstance(exposed, list) or not all(isinstance(group, str) and group for group in exposed):
+    if not isinstance(exposed, list) or not all(
+        isinstance(group, str) and group.strip() for group in exposed
+    ):
         raise ValueError("invalid development group list")
+    exposed_groups = {group.strip() for group in exposed}
     approval = manifest.get("approval_ref")
     if independent and (not exposed or not isinstance(approval, str) or not approval.strip()):
         raise ValueError("independent evaluation requires development groups and approval reference")
@@ -113,8 +116,8 @@ def evaluate_context(manifest_path, references_path, *, secret):
         frozen_pairs.add(pair)
         if not validate_input(article, evaluation=independent)["ok"]:
             raise ValueError("input is outside the declared evaluation split")
-        group = article["source_group_id"]
-        if independent and group in exposed:
+        group = article["source_group_id"].strip()
+        if independent and group in exposed_groups:
             raise ValueError("development group present in independent evaluation")
         if independent and (
             reference.get("kind") != "independent_explanation"

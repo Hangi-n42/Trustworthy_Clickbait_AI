@@ -16,7 +16,7 @@ from .inference import MODEL, build_model_payload, generate_response, validate_r
 from .provenance import signature
 from .records import append, digest, write
 
-CONTEXT_VERSION = "ax-context-v11"
+CONTEXT_VERSION = "ax-context-v12"
 CHECKS = ("title_claim", "conditions", "reason_scores", "subject_scope", "negation", "certainty")
 DRAFT_FIELDS = {
     "제목 주장": "title_claim",
@@ -306,7 +306,11 @@ def run_context_check(article, candidate, config, output_dir, *, secret, evaluat
                 record["title_findings"] = finding
                 if finding["added"]:
                     errors.append("context_added_title_details")
-                if finding["unlocalized"] or fields["title_status"] == "unknown":
+                if (
+                    finding["unlocalized"]
+                    or fields["title_status"] == "unknown"
+                    or (fields["title_status"] == "added" and not finding["added"])
+                ):
                     errors.append("context_unknown_title_detail")
             if "condition_roles" in fields:
                 roles = fields["condition_roles"]

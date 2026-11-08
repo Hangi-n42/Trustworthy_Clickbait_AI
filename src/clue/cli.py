@@ -17,7 +17,7 @@ from .evaluation import evaluate_context
 from .inference import run_inference
 from .provenance import revise_candidate
 from .publication import decide_publication
-from .records import append, digest, read, write
+from .records import append, decode_json, digest, read, write
 from .review import CONTEXT_KEYS, make_review
 
 
@@ -34,7 +34,7 @@ def load_article(path, case_id=None):
         with path.open(encoding="utf-8-sig") as stream:
             for line in stream:
                 if line.strip():
-                    row = json.loads(line)
+                    row = decode_json(line)
                     if not isinstance(row, dict):
                         raise ValueError("input row must be an object")
                     if row.get("case_id") == case_id:

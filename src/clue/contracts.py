@@ -1,7 +1,8 @@
 """Strict, fail-closed input and model-candidate contracts."""
 
-import json
 import re
+
+from .records import decode_json
 
 AXES = ("IG", "SE", "HCI")
 
@@ -208,15 +209,6 @@ def validate_candidate(candidate):
     return result(candidate, errors)
 
 
-def _unique_object(pairs):
-    fields = {}
-    for key, value in pairs:
-        if key in fields:
-            raise ValueError("duplicate_model_json_key")
-        fields[key] = value
-    return fields
-
-
 def decode_model_json(raw_text):
     transforms = []
     if isinstance(raw_text, str):
@@ -226,7 +218,7 @@ def decode_model_json(raw_text):
         if fence:
             raw_text = fence.group(1)
             transforms.append("unwrap_json_fence")
-    return json.loads(raw_text, object_pairs_hook=_unique_object), transforms
+    return decode_json(raw_text), transforms
 
 
 def normalize_candidate(raw_text, context):

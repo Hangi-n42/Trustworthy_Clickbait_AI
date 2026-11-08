@@ -1,8 +1,8 @@
-# 자동 문맥 검사 v11 검증과 독립 평가
+# 자동 문맥 검사 검증과 독립 평가
 
 - 대상 이슈 [#20 제목 의역](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/20) · [#21 원문 근거](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/21) · [#22 독립 비교](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/22) · [#23 비용](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/23).
 - 비교 단위는 기사와 후보 출력의 쌍. 개발 사례 재실행, 코드 회귀 시험, 독립 참조 비교를 별도 기록.
-- 제목 의역은 제목만 보는 검사와 전체 원문 검사의 결과를 함께 사용. 후보에 정확히 있는 의미 추가 구절이 확인되면 모델의 `supported` 표기와 관계없이 보류.
+- 제목 의역은 제목만 보는 검사와 전체 원문 검사의 결과를 함께 사용. 후보에 정확히 있는 의미 추가 구절이 확인되면 모델의 `supported` 표기와 관계없이 보류. 추가로 판정했으나 구절을 특정하지 못하면 판단 불가로 보류.
 - 검사 사유는 호스트가 판정 상태에 맞춰 기록. `audit_source_quotes`는 검증된 위치에서 직접 복사한 원문이며, 자유 문장과 전체 요청·응답은 접근 제한 경로에 보관. 실제 원문 인용과 근거 관련성은 구분.
 - 기본 검사 요청은 제목·본문 HCI, 제목·조건 역할, 전체 설명의 세 단계. 조건이 있고 기본 검사에서 제공 가능성이 남은 후보에는 별도 배경·조건 교차 검사 추가. 조건 분류 충돌은 보류.
 
@@ -20,7 +20,7 @@ python -m clue evaluate-context --manifest "$MANIFEST" --references "$REFERENCES
 ```
 
 - 전 과정에 같은 `CLUE_REVIEW_KEY` 사용. 예약 평가는 내부 분석·비교 범위이며 제공 시 개발 입력 검사에서 보류.
-- `MANIFEST`는 JSON 객체. `split`은 `development` 또는 `independent`. 독립 목록에 `approval_ref`, `development_groups` 필요. `candidate_config_hash`와 `checker_config_hash`는 해당 구성 JSON에 `clue.records.digest`를 적용한 값.
+- `MANIFEST`는 JSON 객체. `split`은 `development` 또는 `independent`. 독립 목록에 `approval_ref`, `development_groups` 필요. 원문 그룹 비교 시 양끝 공백 제거. `candidate_config_hash`와 `checker_config_hash`는 해당 구성 JSON에 `clue.records.digest`를 적용한 값.
 - `samples`의 각 행에는 `sample_id`, `kind`(`natural` 또는 `injected`), 목록 기준 `article`·`candidate`·`context_check` 파일 경로, `article_hash`·`candidate_hash` 기재. 자연 출력은 추론 서명 확인. 삽입 출력은 `human_revision` 또는 `synthetic_control`로 별도 관리. 같은 기사와 후보 해시 쌍의 중복 집계 거부.
 - `REFERENCES`는 각 행에 동일 `sample_id`·원문 및 후보 해시·`judgments`를 둔 JSON 배열. 검사 항목 `title_claim`, `conditions`, `reason_scores`, `subject_scope`, `negation`, `certainty`마다 `status`(`match/mismatch/unknown`), `locations`, `reason` 기재. 독립 참조는 `kind=independent_explanation`, `reviewer_id`, `checker_unseen=true`, `other_reviews_unseen=true` 추가. 미열람 확인과 승인 근거는 실제 인계 기록으로 대조.
 - 출력은 자연·삽입 별로 원문 그룹 수, 정상·오류·미해결, 검사 상태·판단 불가·실패·누락을 분리. 오류 통과는 오류 참조 중 통과, 정상 보류는 정상 참조 중 미통과. 하나 이상 오류가 있으면 오류, 오류 없이 미해결이 있으면 미해결. 분모가 비면 비율은 `null`.
@@ -45,3 +45,10 @@ python -m clue evaluate-context --manifest "$MANIFEST" --references "$REFERENCES
 - 일반 의역·근거 관련성·공통 모델 오류는 독립 참조 필요. #13의 고정 출력별 설명 참조 인계와 사용자 시험, MPS 장치 피크와 다른 장비 지연은 미확인.
 - 최종 코드에서 DEV-002 후보를 새로 생성하고 검사까지 실행. 후보 생성 프로세스 42.58초, 검사 프로세스 68.86초, 합계 111.44초. 후보 정규화 완료 후 문맥 검사 보류. 두 프로세스의 별도 모델 로딩 포함.
 - 자동 테스트 103개 통과. 제공 가능성이 남은 후보의 조건 교차 검사와 예약 평가의 제공 보류는 제어 입력으로 확인.
+
+## v12 최종 검토
+
+- 제목 검사가 의미 추가를 보고했지만 지목한 구절이 원제목에도 있으면 판단 불가로 보류. 주체를 뒤바꾼 제어 입력으로 검사 보류 및 승인 거부 확인.
+- 평가 목록과 참조를 포함한 JSON 입력은 중복 키 거부. 원문 그룹 비교는 양끝 공백을 무시해 동일한 개발 그룹의 혼입 차단.
+- 이전 버전의 문맥 검사 기록은 v12에서 재검사하고 다시 승인.
+- 자동 테스트 107개 통과. v11 실제 응답 5건의 원문·후보 해시와 요청을 대조해 v12에서 재생. 개발 원본 3건과 신규 생성 후보 1건 보류, 수정 대조 1건 문맥 검사 통과 유지. 시간은 위 v11 실제 실행에서 측정.

@@ -1,3 +1,4 @@
+import json
 from copy import deepcopy
 import sys
 
@@ -110,6 +111,7 @@ def test_cli_writes_compared_report(tmp_path, frozen_samples, monkeypatch):
 
 @pytest.mark.parametrize("problem, reason", [
     ("leakage", "development group"),
+    ("leakage_whitespace", "development group"),
     ("missing_reference", "do not match"),
     ("moved_output", "hash mismatch"),
     ("seen_checker", "attestation"),
@@ -122,6 +124,8 @@ def test_comparison_rejects_unfrozen_or_exposed_inputs(
     manifest, references = frozen_samples
     if problem == "leakage":
         manifest["development_groups"].append("group-0")
+    elif problem == "leakage_whitespace":
+        manifest["development_groups"].append("group-0 ")
     elif problem == "missing_reference":
         references.pop()
     elif problem == "moved_output":
@@ -137,3 +141,16 @@ def test_comparison_rejects_unfrozen_or_exposed_inputs(
         manifest["candidate_config_hash"] = "0" * 64
     with pytest.raises(ValueError, match=reason):
         evaluate(tmp_path, manifest, references)
+
+
+def test_comparison_rejects_conflicting_duplicate_reference_key(tmp_path, frozen_samples):
+    manifest, references = frozen_samples
+    frozen = tmp_path / "frozen.json"
+    judged = tmp_path / "references.json"
+    write(frozen, manifest)
+    raw = json.dumps(references).replace(
+        '"checker_unseen": true', '"checker_unseen": false, "checker_unseen": true', 1
+    )
+    judged.write_text(raw, encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate_json_key"):
+        evaluate_context(frozen, judged, secret=KEY)

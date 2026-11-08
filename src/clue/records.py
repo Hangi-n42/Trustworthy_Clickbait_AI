@@ -19,8 +19,21 @@ def digest(value):
     ).hexdigest()
 
 
+def _unique_object(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError("duplicate_json_key")
+        fields[key] = value
+    return fields
+
+
+def decode_json(text):
+    return json.loads(text, object_pairs_hook=_unique_object)
+
+
 def read(path):
-    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    return decode_json(Path(path).read_text(encoding="utf-8-sig"))
 
 
 def write(path, value):

@@ -165,7 +165,7 @@ def test_duplicate_conditions_hold_even_with_signed_approval(
         make_review(article, candidate, policy, context_check=receipt, **arguments)
 
 
-@pytest.mark.parametrize("version", ["ax-context-v9", "ax-context-v10"])
+@pytest.mark.parametrize("version", ["ax-context-v9", "ax-context-v10", "ax-context-v11"])
 def test_receipt_from_previous_parser_version_is_stale(
     article, candidate, context_receipt, version
 ):
@@ -280,6 +280,33 @@ def test_literal_addition_is_not_overridden_by_model_supported_label(
     assert receipt["errors"] == ["context_added_title_details"]
 
 
+def test_detected_semantic_addition_is_held_when_its_words_are_in_the_title(
+    article, candidate, policy, context_receipt
+):
+    policy["execution_mode"] = "natural"
+    article["title"] = "Alpha plans to acquire Beta"
+    article["body"] = article["title"] + "."
+    article["segments"][0]["end"] = len(article["body"])
+    candidate.update(
+        title_claim="Beta plans to acquire Alpha",
+        scores={"IG": 0, "SE": 0, "HCI": 0},
+        clickbait_label="non_clickbait",
+        citations=[{"segment_id": "p1", "quote": article["body"]}],
+        conditions=[],
+        origin="natural_ax_output",
+    )
+    candidate = seal_candidate(article, candidate, KEY, raw_hash="a" * 64)
+    receipt = context_receipt(article, candidate, field_status="added", field_detail="Beta")
+    assert receipt["status"] == "held"
+    assert receipt["errors"] == ["context_unknown_title_detail"]
+    with pytest.raises(ValueError, match="unresolved evidence/context"):
+        make_review(
+            article, candidate, policy, account="tester", secret=KEY,
+            decision="approve", reason="fixture",
+            context=dict.fromkeys(CONTEXT_KEYS, True), context_check=receipt,
+        )
+
+
 
 def test_missing_location_is_only_valid_for_no_negation_or_unknown():
     item = {"status": "match", "locations": [], "reason": "부정 표현 없음"}
@@ -295,7 +322,9 @@ def test_title_checks_equivalent_relative_month_and_rejects_unlocalized_claim(
 ):
     article["title"] = "내달 중순에 발표"
     candidate["title_claim"] = "다음 달 중순 발표 예정이다"
-    good = context_receipt(article, candidate, field_detail="다음 달 중순")
+    good = context_receipt(
+        article, candidate, field_status="supported", field_detail="다음 달 중순"
+    )
     assert good["status"] == "passed"
     assert good["title_findings"]["same_as_title"] == ["다음 달 중순"]
 
@@ -377,7 +406,8 @@ def test_invalid_title_detail_preserves_checked_conditions(article, candidate, c
     assert record["field_probe"]["added_title_details"] == []
     assert record["field_probe"]["unlocalized_detail_count"] == 1
     assert record["errors"] == [
-        "context_background_as_condition", "context_check_incomplete", "invalid_field_probe"
+        "context_unknown_title_detail", "context_background_as_condition",
+        "context_check_incomplete", "invalid_field_probe",
     ]
 
 
