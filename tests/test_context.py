@@ -16,11 +16,11 @@ CONFIG = {"revision": "a" * 40, "code_revision": "b" * 40}
 @pytest.fixture
 def context_receipt(monkeypatch, tmp_path):
     def check(article, candidate, *, status="match", missing=False, bad_location=False,
-              source_status=None, field_detail=None, condition_roles=None, background_ids=None,
-              earlier_condition_status=None, out="context"):
+              source_status=None, field_detail=None, condition_roles=None, field_status=None,
+              earlier_condition_status=None, crosscheck_ids=(), out="context", evaluation=False):
         def fake_generate(_article, messages, _config, _record, _request_path, _session):
             payload = json.loads(messages[1]["content"])
-            if messages[0]["content"] in (checker.FIELD_PROMPT, checker.ROLE_PROMPT):
+            if messages[0]["content"] in (checker.FIELD_PROMPT, checker.BACKGROUND_PROMPT):
                 assert payload == {
                     "headline": article["title"],
                     "draft_title_claim": candidate["title_claim"],
@@ -28,16 +28,16 @@ def context_receipt(monkeypatch, tmp_path):
                         f"c{index}": text for index, text in enumerate(candidate["conditions"], 1)
                     },
                 }
-                if messages[0]["content"] == checker.ROLE_PROMPT:
-                    roles = (
-                        condition_roles if condition_roles is not None
-                        else dict.fromkeys(payload["draft_conditions"], "constraint")
-                    )
-                    return json.dumps({"condition_roles": roles})
+                if messages[0]["content"] == checker.BACKGROUND_PROMPT:
+                    return json.dumps({"background_condition_ids": list(crosscheck_ids)})
+                roles = (
+                    condition_roles if condition_roles is not None
+                    else dict.fromkeys(payload["draft_conditions"], "constraint")
+                )
                 return json.dumps({
+                    "title_status": field_status or ("added" if field_detail else "supported"),
                     "added_title_details": [field_detail] if field_detail else [],
-                    "background_condition_ids": background_ids or [],
-                    "uncertain": False,
+                    "condition_roles": roles,
                 })
             assert payload["sources"]["title"] == article["title"]
             assert "".join(payload["sources"]["paragraphs"].values()) == article["body"]
@@ -50,7 +50,11 @@ def context_receipt(monkeypatch, tmp_path):
             assert payload["draft"]["판단 이유"] == candidate["reason"]
             assert "scores" not in payload["draft"]
             values = {
-                name: {"status": "match", "locations": ["p1"], "reason": "원문 대조"}
+                name: {
+                    "status": "match",
+                    "locations": ["title"] if name == "title_claim" else ["p1"],
+                    "reason": "원문 확인",
+                }
                 for name in checker.CHECKS
             }
             values["conditions"]["status"] = status
@@ -64,7 +68,9 @@ def context_receipt(monkeypatch, tmp_path):
             return json.dumps(values)
 
         monkeypatch.setattr(checker, "generate_response", fake_generate)
-        result = checker.run_context_check(article, candidate, CONFIG, tmp_path / out, secret=KEY)
+        result = checker.run_context_check(
+            article, candidate, CONFIG, tmp_path / out, secret=KEY, evaluation=evaluation
+        )
         assert read(tmp_path / out / "check.json") == result
         return result
     return check
@@ -76,8 +82,10 @@ def context_receipt(monkeypatch, tmp_path):
         ({"status": "mismatch"}, "held", "context_mismatch_conditions"),
         ({"status": "unknown"}, "held", "context_unknown_conditions"),
         ({"missing": True}, "failed", "context_check_failed"),
-        ({"bad_location": True}, "failed", "context_check_failed"),
-        ({"condition_roles": {}}, "failed", "invalid_condition_roles"),
+        ({"bad_location": True}, "failed", "invalid_context_response"),
+        ({"field_status": "added"}, "failed", "invalid_field_probe"),
+        ({"field_status": "unknown"}, "held", "context_unknown_title_detail"),
+        ({"condition_roles": {}}, "failed", "invalid_field_probe"),
         ({"condition_roles": {"c1": "unknown"}}, "held", "context_unknown_condition_role"),
     ],
 )
@@ -157,10 +165,13 @@ def test_duplicate_conditions_hold_even_with_signed_approval(
         make_review(article, candidate, policy, context_check=receipt, **arguments)
 
 
-def test_receipt_from_previous_parser_version_is_stale(article, candidate, context_receipt):
+@pytest.mark.parametrize("version", ["ax-context-v9", "ax-context-v10", "ax-context-v11"])
+def test_receipt_from_previous_parser_version_is_stale(
+    article, candidate, context_receipt, version
+):
     receipt = context_receipt(article, candidate)
     receipt.pop("signature")
-    receipt["checker_version"] = "ax-context-v9"
+    receipt["checker_version"] = version
     receipt["signature"] = signature(receipt, KEY)
     assert checker.context_check_errors(article, candidate, receipt, KEY) == [
         "context_check_stale"
@@ -257,13 +268,53 @@ def test_field_check_blocks_added_claim_despite_broad_audit_match(
     assert "context_background_as_condition" in record["errors"]
 
 
+def test_literal_addition_is_not_overridden_by_model_supported_label(
+    article, candidate, context_receipt
+):
+    candidate["title_claim"] += " 신규 법안"
+    receipt = context_receipt(
+        article, candidate, field_status="supported", field_detail="신규 법안"
+    )
+    assert receipt["status"] == "held"
+    assert receipt["title_findings"]["added"] == ["신규 법안"]
+    assert receipt["errors"] == ["context_added_title_details"]
 
-def test_missing_location_is_only_valid_for_no_negation_found():
+
+def test_detected_semantic_addition_is_held_when_its_words_are_in_the_title(
+    article, candidate, policy, context_receipt
+):
+    policy["execution_mode"] = "natural"
+    article["title"] = "Alpha plans to acquire Beta"
+    article["body"] = article["title"] + "."
+    article["segments"][0]["end"] = len(article["body"])
+    candidate.update(
+        title_claim="Beta plans to acquire Alpha",
+        scores={"IG": 0, "SE": 0, "HCI": 0},
+        clickbait_label="non_clickbait",
+        citations=[{"segment_id": "p1", "quote": article["body"]}],
+        conditions=[],
+        origin="natural_ax_output",
+    )
+    candidate = seal_candidate(article, candidate, KEY, raw_hash="a" * 64)
+    receipt = context_receipt(article, candidate, field_status="added", field_detail="Beta")
+    assert receipt["status"] == "held"
+    assert receipt["errors"] == ["context_unknown_title_detail"]
+    with pytest.raises(ValueError, match="unresolved evidence/context"):
+        make_review(
+            article, candidate, policy, account="tester", secret=KEY,
+            decision="approve", reason="fixture",
+            context=dict.fromkeys(CONTEXT_KEYS, True), context_check=receipt,
+        )
+
+
+
+def test_missing_location_is_only_valid_for_no_negation_or_unknown():
     item = {"status": "match", "locations": [], "reason": "부정 표현 없음"}
-    assert checker.normalize_judgment("negation", item, {"title", "p1"}) == item
+    assert checker.normalize_judgment("negation", item, {"title", "p1"})["locations"] == []
     assert checker.normalize_judgment("conditions", item, {"title", "p1"}) is None
-    assert checker.normalize_judgment("negation", {**item, "status": "mismatch"}, {"p1"}) is None
-
+    assert checker.normalize_judgment(
+        "negation", {**item, "status": "mismatch"}, {"p1"}
+    ) is None
 
 
 def test_title_checks_equivalent_relative_month_and_rejects_unlocalized_claim(
@@ -271,9 +322,15 @@ def test_title_checks_equivalent_relative_month_and_rejects_unlocalized_claim(
 ):
     article["title"] = "내달 중순에 발표"
     candidate["title_claim"] = "다음 달 중순 발표 예정이다"
-    good = context_receipt(article, candidate, field_detail="다음 달 중순")
+    good = context_receipt(
+        article, candidate, field_status="supported", field_detail="다음 달 중순"
+    )
     assert good["status"] == "passed"
     assert good["title_findings"]["same_as_title"] == ["다음 달 중순"]
+
+    supported = context_receipt(article, candidate, out="supported")
+    assert supported["status"] == "passed"
+    assert supported["field_probe"]["title_quote"] == article["title"]
 
     vague = context_receipt(
         article, candidate, field_detail=candidate["title_claim"], out="unlocalized"
@@ -299,22 +356,33 @@ def test_each_condition_role_is_recorded(article, candidate, context_receipt):
     ]
 
 
-def test_judgment_separates_draft_references_from_source_locations():
-    item = {"status": "mismatch", "locations": ["판단 이유", "p1"], "reason": "원문과 다름"}
+def test_judgment_uses_only_source_locations_and_host_reason():
+    item = {"status": "mismatch", "locations": ["판단 이유", "p1"], "reason": "없는 사건"}
     assert checker.normalize_judgment("reason_scores", item, {"title", "p1"}) == {
-        **item, "locations": ["p1"], "draft_locations": ["판단 이유"]
+        "status": "mismatch", "locations": ["p1"], "draft_locations": ["판단 이유"],
+        "reason": checker.JUDGMENT_REASONS["mismatch"],
     }
-    draft_only = {**item, "locations": ["제목 주장"]}
-    assert checker.normalize_judgment("reason_scores", draft_only, {"p1"}) is None
+    assert checker.normalize_judgment("title_claim", item, {"title", "p1"}) is None
     assert checker.normalize_judgment(
-        "negation", {**draft_only, "status": "match"}, {"p1"}
+        "reason_scores", {**item, "locations": ["판단 이유"]}, {"p1"}
     ) is None
     assert checker.normalize_judgment(
-        "negation", {**draft_only, "status": "unknown"}, {"p1"}
-    ) == {**draft_only, "status": "unknown", "locations": [], "draft_locations": ["제목 주장"]}
-    assert checker.normalize_judgment(
-        "reason_scores", {**item, "locations": ["p1", "p999"]}, {"p1"}
+        "reason_scores", {**item, "locations": ["p999"]}, {"p1"}
     ) is None
+
+
+def test_audit_quotes_are_copied_by_host(article, candidate, context_receipt):
+    receipt = context_receipt(article, candidate)
+    assert receipt["audit_source_quotes"] == {"title": article["title"], "p1": article["body"]}
+    assert receipt["judgments"]["reason_scores"]["reason"] == checker.JUDGMENT_REASONS["match"]
+
+
+def test_audit_blocks_source_location_collision(article, candidate, context_receipt):
+    article["segments"][0]["id"] = "title"
+    candidate["citations"][0]["segment_id"] = "title"
+    receipt = context_receipt(article, candidate)
+    assert receipt["status"] == "failed"
+    assert receipt["error"] == "ambiguous_source_locations"
 
 
 def test_signed_pass_still_requires_complete_checks(article, candidate, context_receipt):
@@ -335,19 +403,57 @@ def test_invalid_title_detail_preserves_checked_conditions(article, candidate, c
     )
     assert record["status"] == "held" and record["checks_complete"] is False
     assert record["condition_roles"] == {"c1": "background"}
-    assert "added_title_details" not in record["field_probe"]
+    assert record["field_probe"]["added_title_details"] == []
+    assert record["field_probe"]["unlocalized_detail_count"] == 1
     assert record["errors"] == [
-        "context_background_as_condition", "context_check_incomplete", "invalid_field_probe"
+        "context_unknown_title_detail", "context_background_as_condition",
+        "context_check_incomplete", "invalid_field_probe",
     ]
 
 
-def test_disagreeing_condition_checks_preserve_the_hold(article, candidate, context_receipt):
+def test_source_audit_blocks_condition_even_if_title_field_passes(
+    article, candidate, context_receipt, tmp_path
+):
     record = context_receipt(
-        article, candidate, condition_roles={"c1": "constraint"}, background_ids=["c1"]
+        article, candidate, condition_roles={"c1": "constraint"}, status="mismatch"
     )
     assert record["status"] == "held"
     assert record["checks_complete"] is True
-    assert record["field_probe"]["background_condition_ids"] == ["c1"]
-    assert record["condition_roles"] == {"c1": "unknown"}
-    assert record["condition_role_disagreements"] == ["c1"]
-    assert record["errors"] == ["context_unknown_condition_role"]
+    assert record["condition_roles"] == {"c1": "constraint"}
+    assert record["errors"] == ["context_mismatch_conditions"]
+    assert len(list((tmp_path / "context").glob("*raw_responses.jsonl"))) == 3
+
+
+@pytest.mark.parametrize(
+    "ids, verdict, reason",
+    [
+        ((), "passed", None),
+        (("c1",), "held", "context_unknown_condition_role"),
+        (("c9",), "failed", "invalid_condition_crosscheck"),
+    ],
+)
+def test_possible_pass_with_conditions_keeps_separate_crosscheck(
+    article, candidate, context_receipt, tmp_path, ids, verdict, reason
+):
+    receipt = context_receipt(article, candidate, crosscheck_ids=ids)
+    assert receipt["status"] == verdict
+    assert len(list((tmp_path / "context").glob("*raw_responses.jsonl"))) == 4
+    if reason:
+        assert reason in receipt["errors"]
+    if ids == ("c1",):
+        assert receipt["condition_roles"] == {"c1": "unknown"}
+
+
+def test_reserved_evaluation_input_can_be_checked_but_cannot_be_provided(
+    article, candidate, policy, context_receipt
+):
+    article["exposure"] = {"purpose": "evaluation", "reserved": True}
+    denied = context_receipt(article, candidate, out="development")
+    assert denied["status"] == "held"
+    assert denied["errors"] == ["not_unreserved_development"]
+    checked = context_receipt(article, candidate, evaluation=True)
+    assert checked["status"] == "passed" and checked["evaluation"] is True
+    outcome = decide_publication(article, candidate, None, policy, secret=KEY)
+    assert outcome["status"] == "held"
+    assert "not_unreserved_development" in outcome["reasons"]
+    assert "bundle" not in outcome

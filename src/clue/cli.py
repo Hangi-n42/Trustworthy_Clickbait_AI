@@ -13,10 +13,11 @@ from pathlib import Path
 from .checks import check_evidence
 from .context import run_context_check
 from .contracts import validate_input
+from .evaluation import evaluate_context
 from .inference import run_inference
 from .provenance import revise_candidate
 from .publication import decide_publication
-from .records import append, digest, read, write
+from .records import append, decode_json, digest, read, write
 from .review import CONTEXT_KEYS, make_review
 
 
@@ -33,7 +34,7 @@ def load_article(path, case_id=None):
         with path.open(encoding="utf-8-sig") as stream:
             for line in stream:
                 if line.strip():
-                    row = json.loads(line)
+                    row = decode_json(line)
                     if not isinstance(row, dict):
                         raise ValueError("input row must be an object")
                     if row.get("case_id") == case_id:
@@ -109,10 +110,16 @@ def main():
     parser = argparse.ArgumentParser(description="CLUE local development pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("environment")
+    evaluation = sub.add_parser("evaluate-context")
+    evaluation.add_argument("--manifest", required=True, type=Path)
+    evaluation.add_argument("--references", required=True, type=Path)
+    evaluation.add_argument("--out", required=True, type=Path)
     for name in ("validate", "infer", "check", "review", "publish", "revise"):
         p = sub.add_parser(name)
         p.add_argument("--input", required=True, type=Path)
         p.add_argument("--case-id")
+        if name in ("validate", "infer", "check"):
+            p.add_argument("--evaluation", action="store_true")
         if name in ("check", "review", "publish", "revise"):
             p.add_argument("--candidate", required=True, type=Path)
         if name in ("infer", "check", "review", "publish", "revise"):
@@ -131,9 +138,19 @@ def main():
         if args.command == "environment":
             emit(environment())
             return 0
+        if args.command == "evaluate-context":
+            report_path = args.out / "evaluation.json"
+            if report_path.exists():
+                raise ValueError("use a new evaluation output directory")
+            report = evaluate_context(
+                args.manifest, args.references, secret=os.environ.get("CLUE_REVIEW_KEY", "")
+            )
+            write(report_path, report)
+            emit({"status": "compared", "report": str(report_path)})
+            return 0
         article = load_article(args.input, args.case_id)
         if args.command == "validate":
-            outcome = validate_input(article)
+            outcome = validate_input(article, evaluation=args.evaluation)
             emit(
                 {
                     "ok": outcome["ok"],
@@ -143,7 +160,7 @@ def main():
             )
             return 0 if outcome["ok"] else 2
         if args.command == "infer":
-            outcome = run_inference(article, read(args.config), args.out)
+            outcome = run_inference(article, read(args.config), args.out, evaluation=args.evaluation)
             emit(
                 {
                     "status": outcome["status"],
@@ -182,11 +199,12 @@ def main():
             return 0
         secret = os.environ.get("CLUE_REVIEW_KEY", "")
         if args.command == "check":
-            outcome = check_evidence(article, candidate)
+            outcome = check_evidence(article, candidate, evaluation=args.evaluation)
             if args.config:
                 context_dir = args.out / "context"
                 receipt = run_context_check(
-                    article, candidate, read(args.config), context_dir, secret=secret
+                    article, candidate, read(args.config), context_dir,
+                    secret=secret, evaluation=args.evaluation,
                 )
                 outcome["rule_errors"] = outcome["errors"]
                 outcome["errors"] = outcome["rule_errors"] + [

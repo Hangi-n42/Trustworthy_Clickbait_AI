@@ -53,6 +53,7 @@ def test_prompt_segments_preserve_entire_body_and_exact_locations(article):
         assert article["body"][span["start"] : span["end"]] == span["text"]
     assert payload["title"] == article["title"]
     assert "body" not in payload
+    assert "exposure" not in payload
 
 
 def test_invalid_input_does_not_load_model(tmp_path):
@@ -62,6 +63,7 @@ def test_invalid_input_does_not_load_model(tmp_path):
     assert (tmp_path / "run_manifest.json").exists()
 
 
+@pytest.mark.parametrize("evaluation", [False, True])
 @pytest.mark.parametrize(
     "label, scores, status, expected_errors",
     [
@@ -70,7 +72,8 @@ def test_invalid_input_does_not_load_model(tmp_path):
     ],
 )
 def test_infer_distinguishes_hold_from_missing_evidence_error(
-    tmp_path, monkeypatch, capsys, article, candidate, label, scores, status, expected_errors
+    tmp_path, monkeypatch, capsys, article, candidate, label, scores, status,
+    expected_errors, evaluation,
 ):
     import json
     import sys
@@ -87,17 +90,21 @@ def test_infer_distinguishes_hold_from_missing_evidence_error(
     )
     monkeypatch.setattr(inference, "generate_response", lambda *args: json.dumps(candidate))
     monkeypatch.setenv("CLUE_REVIEW_KEY", "t" * 40)
+    if evaluation:
+        article["exposure"] = {"purpose": "evaluation", "reserved": True}
     write(tmp_path / "article.json", article)
     write(tmp_path / "config.json", {"revision": "a" * 40, "code_revision": "b" * 40})
     out = tmp_path / "run"
     monkeypatch.setattr(sys, "argv", [
         "clue", "infer", "--input", str(tmp_path / "article.json"),
         "--config", str(tmp_path / "config.json"), "--out", str(out),
+        *(["--evaluation"] if evaluation else []),
     ])
 
     assert main() == (0 if status == "held" else 2)
     assert json.loads(capsys.readouterr().out)["status"] == status
     manifest = read(out / "run_manifest.json")
+    assert manifest["evaluation"] is evaluation
     assert manifest["status"] == status and manifest["errors"] == expected_errors
     if status == "held":
         assert manifest["hold_reasons"] == ["undetermined"]

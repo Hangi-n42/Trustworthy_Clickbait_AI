@@ -2,8 +2,9 @@ from .contracts import validate_candidate, validate_input
 from .records import digest
 
 
-def check_evidence(article, candidate):
-    errors = validate_input(article)["errors"] + validate_candidate(candidate)["errors"]
+def check_evidence(article, candidate, *, evaluation=False):
+    errors = validate_input(article, evaluation=evaluation)["errors"]
+    errors += validate_candidate(candidate)["errors"]
     if errors:
         return {"ok": False, "errors": errors}
     for key in ("case_id", "body_version", "context_version"):

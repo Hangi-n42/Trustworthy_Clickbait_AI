@@ -1,7 +1,8 @@
 """Strict, fail-closed input and model-candidate contracts."""
 
-import json
 import re
+
+from .records import decode_json
 
 AXES = ("IG", "SE", "HCI")
 
@@ -73,7 +74,7 @@ def combine_scores(scores):
     return "non_clickbait"
 
 
-def validate_input(payload):
+def validate_input(payload, *, evaluation=False):
     errors = []
     if not isinstance(payload, dict):
         return result(None, ["input_not_object"])
@@ -110,12 +111,13 @@ def validate_input(payload):
     if not isinstance(rights, dict) or rights.get("inference") is not True:
         errors.append("inference_not_permitted")
     exposure = payload.get("exposure", {})
+    purpose = "evaluation" if evaluation else "development"
     if (
         not isinstance(exposure, dict)
-        or exposure.get("purpose") != "development"
-        or exposure.get("reserved") is not False
+        or exposure.get("purpose") != purpose
+        or exposure.get("reserved") is not evaluation
     ):
-        errors.append("not_unreserved_development")
+        errors.append("not_reserved_evaluation" if evaluation else "not_unreserved_development")
     segments = payload.get("segments")
     body = payload.get("body", "")
     if not isinstance(segments, list) or not segments:
@@ -207,15 +209,6 @@ def validate_candidate(candidate):
     return result(candidate, errors)
 
 
-def _unique_object(pairs):
-    fields = {}
-    for key, value in pairs:
-        if key in fields:
-            raise ValueError("duplicate_model_json_key")
-        fields[key] = value
-    return fields
-
-
 def decode_model_json(raw_text):
     transforms = []
     if isinstance(raw_text, str):
@@ -225,7 +218,7 @@ def decode_model_json(raw_text):
         if fence:
             raw_text = fence.group(1)
             transforms.append("unwrap_json_fence")
-    return json.loads(raw_text, object_pairs_hook=_unique_object), transforms
+    return decode_json(raw_text), transforms
 
 
 def normalize_candidate(raw_text, context):
