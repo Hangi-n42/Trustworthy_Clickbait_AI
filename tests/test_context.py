@@ -4,10 +4,10 @@ import pytest
 
 from clue import context as checker
 from clue.checks import check_evidence
-from clue.provenance import seal_candidate
+from clue.provenance import seal_candidate, signature
 from clue.publication import decide_publication
-from clue.records import read
-from clue.review import CONTEXT_KEYS, make_review
+from clue.records import digest, read
+from clue.review import CONTEXT_KEYS, make_review, sign
 
 KEY = "test-only-context-key-at-least-32-characters"
 CONFIG = {"revision": "a" * 40, "code_revision": "b" * 40}
@@ -16,7 +16,8 @@ CONFIG = {"revision": "a" * 40, "code_revision": "b" * 40}
 @pytest.fixture
 def context_receipt(monkeypatch, tmp_path):
     def check(article, candidate, *, status="match", missing=False, bad_location=False,
-              source_status=None, field_detail=None, condition_roles=None, background_ids=None, out="context"):
+              source_status=None, field_detail=None, condition_roles=None, background_ids=None,
+              earlier_condition_status=None, out="context"):
         def fake_generate(_article, messages, _config, _record, _request_path, _session):
             payload = json.loads(messages[1]["content"])
             if messages[0]["content"] in (checker.FIELD_PROMPT, checker.ROLE_PROMPT):
@@ -57,6 +58,9 @@ def context_receipt(monkeypatch, tmp_path):
                 del values["negation"]
             if bad_location:
                 values["conditions"]["locations"] = ["p99"]
+            if earlier_condition_status is not None:
+                earlier = {"conditions": {**values["conditions"], "status": earlier_condition_status}}
+                return json.dumps(earlier)[:-1] + "," + json.dumps(values)[1:]
             return json.dumps(values)
 
         monkeypatch.setattr(checker, "generate_response", fake_generate)
@@ -118,6 +122,48 @@ def test_natural_publication_requires_fresh_context_and_human_approval(
     receipt["judgments"]["conditions"]["reason"] = "기록 변경"
     assert checker.context_check_errors(article, candidate, receipt, KEY) == [
         "context_check_invalid"
+    ]
+
+
+@pytest.mark.parametrize(
+    "earlier, later", [("mismatch", "match"), ("match", "mismatch")]
+)
+def test_duplicate_conditions_hold_even_with_signed_approval(
+    article, candidate, policy, context_receipt, earlier, later
+):
+    policy["execution_mode"] = "natural"
+    candidate["origin"] = "natural_ax_output"
+    candidate = seal_candidate(article, candidate, KEY, raw_hash="a" * 64)
+    arguments = {
+        "account": "tester", "secret": KEY, "decision": "approve",
+        "reason": "확인", "context": dict.fromkeys(CONTEXT_KEYS, True),
+    }
+    clean = context_receipt(article, candidate, out="clean")
+    approval = make_review(article, candidate, policy, context_check=clean, **arguments)
+    receipt = context_receipt(
+        article, candidate, status=later, earlier_condition_status=earlier
+    )
+    # Bind the signed approval to this receipt to test the context gate on its own.
+    approval.pop("signature")
+    approval["context_check_hash"] = digest(receipt)
+    approval["signature"] = sign(approval, KEY)
+    outcome = decide_publication(
+        article, candidate, approval, policy, secret=KEY, context_check=receipt
+    )
+    assert outcome["status"] == "held"
+    assert outcome["reasons"] == ["context_check_failed"]
+    assert "bundle" not in outcome
+    with pytest.raises(ValueError, match="unresolved evidence/context"):
+        make_review(article, candidate, policy, context_check=receipt, **arguments)
+
+
+def test_receipt_from_previous_parser_version_is_stale(article, candidate, context_receipt):
+    receipt = context_receipt(article, candidate)
+    receipt.pop("signature")
+    receipt["checker_version"] = "ax-context-v9"
+    receipt["signature"] = signature(receipt, KEY)
+    assert checker.context_check_errors(article, candidate, receipt, KEY) == [
+        "context_check_stale"
     ]
 
 

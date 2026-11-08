@@ -3,7 +3,7 @@ import time
 
 from .checks import check_evidence
 from .context import context_check_errors
-from .contracts import valid_policy
+from .contracts import valid_control_origins, valid_policy
 from .provenance import verify_provenance
 from .records import digest
 from .review import CONTEXT_KEYS, sign
@@ -21,7 +21,7 @@ def decide_publication(
         if not verify_provenance(article, candidate, secret):
             errors.append("unverified_provenance")
         errors.extend(context_check_errors(article, candidate, context_check, secret))
-    if mode == "synthetic_control" and candidate.get("origin") != "synthetic_control":
+    elif not valid_control_origins(article, candidate):
         errors.append("invalid_control_origin")
     if policy.get("enabled") is not True:
         errors.append("disabled")

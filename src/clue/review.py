@@ -6,7 +6,7 @@ import time
 
 from .checks import check_evidence
 from .context import context_check_errors
-from .contracts import valid_policy
+from .contracts import valid_control_origins, valid_policy
 from .provenance import verify_provenance
 from .records import digest
 
@@ -30,11 +30,8 @@ def make_review(
     natural = policy.get("execution_mode", "natural") == "natural"
     if natural and not verify_provenance(article, candidate, secret):
         raise ValueError("unverified inference or revision provenance")
-    if (
-        policy.get("execution_mode") == "synthetic_control"
-        and candidate.get("origin") != "synthetic_control"
-    ):
-        raise ValueError("synthetic controls require explicit origin")
+    if not natural and not valid_control_origins(article, candidate):
+        raise ValueError("synthetic controls require explicit article and candidate origins")
     reviewer = policy.get("reviewers", {}).get(account)
     if not reviewer:
         raise ValueError("unauthorized OS account")

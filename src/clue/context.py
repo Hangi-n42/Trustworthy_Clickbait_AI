@@ -16,7 +16,7 @@ from .inference import MODEL, build_model_payload, generate_response, validate_r
 from .provenance import signature
 from .records import append, digest, write
 
-CONTEXT_VERSION = "ax-context-v9"
+CONTEXT_VERSION = "ax-context-v10"
 CHECKS = ("title_claim", "conditions", "reason_scores", "subject_scope", "negation", "certainty")
 DRAFT_FIELDS = {
     "제목 주장": "title_claim",

@@ -79,7 +79,7 @@ config.json 예시:
 
 운영자가 최소32자의 난수 키를 접근 제한된 환경 변수 CLUE_REVIEW_KEY에 **infer 실행 전부터** 주입한다. 키가 없으면 추론 출처 서명과 승인을 만들 수 없다. 추론·자동 검사·검토·제공은 같은 키를 사용한다. 키는 원문/프롬프트에 넣지 않는다.
 
-정책의 execution_mode 기본값은 natural이다. 이 모드는 호스트 추론의 서명된 출처 기록 또는 유효한 수정 계보가 있는 후보만 허용한다. 합성 제어 시험만 execution_mode를 synthetic_control로 명시하며 candidate origin도 synthetic_control이어야 한다. 제공 결과에는 mode와 origin이 포함되어 실제 A.X 결과로 오인하지 않게 한다. 로컬 키를 가진 운영자를 신뢰하므로 원격 하드웨어 증명은 아니다.
+정책의 execution_mode 기본값은 natural이다. 이 모드는 호스트 추론의 서명된 출처 기록 또는 유효한 수정 계보가 있는 후보만 허용한다. 합성 제어 시험은 정책 `execution_mode=synthetic_control`, 기사 `data_origin=synthetic`, 후보 `origin=synthetic_control`을 모두 요구한다. 제공 결과에는 mode와 origin이 포함되어 실제 A.X 결과로 오인하지 않게 한다. 로컬 키를 가진 운영자를 신뢰하므로 원격 하드웨어 증명은 아니다.
 
 ```powershell
 python -m clue review --input $casePath --case-id DEV-001 --candidate "$runPath\candidate.json" --policy D:\CLUE-private\policy.json --out $runPath
@@ -88,7 +88,7 @@ python -m clue publish --input $casePath --case-id DEV-001 --candidate "$runPath
 
 review는 원문 확인 후 READ를 입력하면 자동 검사 기록과 후보를 보여준다. 5개 문맥 확인·결정·사유를 기록한다. review와 publish는 기본으로 출력 폴더의 `context/check.json`을 읽으며, 별도 경로는 `--context-check`로 지정한다. 이는 실제 원문 이해를 기계적으로 증명하지 않으므로 독립 검토 기록과 팀 확인이 필요하다. 검토 인터페이스에는 민감 원문/후보가 표시된다. publish만 사용자 제공 결과다. held 출력에는 미승인 후보 설명을 넣지 않는다. 종료 코드 0=해당 명령 성공, 2=보류/실패다.
 
-신호 없음도 근거와 승인·한계를 필요로 한다. 본문·문맥·후보·정책·자동 검사 기록이 바뀌면 이전 승인은 무효다. 사람 수정은 새 분석 버전으로 보존하고 check/review/publish를 다시 실행한다. 정책/원문 경로는 CLI 호출마다 최신 로컬 사본을 읽는다. 뉴스 공급자 변경 감지·외부 캐시 철회는 아직 구현하지 않았다.
+신호 없음도 근거와 승인·한계를 필요로 한다. 본문·문맥·후보·정책·자동 검사 기록이 바뀌면 이전 승인은 무효다. 중복 키가 있는 모델 응답은 파싱 실패로 기록한다. 이전 검사기 버전의 기록은 다시 검사하고 승인해야 제공할 수 있다. 사람 수정은 새 분석 버전으로 보존하고 check/review/publish를 다시 실행한다. 정책/원문 경로는 CLI 호출마다 최신 로컬 사본을 읽는다. 뉴스 공급자 변경 감지·외부 캐시 철회는 아직 구현하지 않았다.
 
 후보를 직접 편집하면 출처 서명이 무효가 된다. 변경할 설명/점수/근거 필드만 edits.json에 넣고 다음 명령으로 새 버전과 부모 기록을 만든다. 기존 버전을 덮어쓰지 않으며 새 버전은 check/review/publish가 다시 필요하다.
 
