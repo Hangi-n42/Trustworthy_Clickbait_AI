@@ -83,6 +83,8 @@ def test_natural_receipt_and_revised_candidate_need_fresh_approval(
             return json.dumps({
                 "added_title_details": [], "background_condition_ids": [], "uncertain": False
             })
+        if messages[0]["content"] == checker.ROLE_PROMPT:
+            return json.dumps({"condition_roles": {"c1": "constraint"}})
         return json.dumps(dict.fromkeys(checker.CHECKS, match))
 
     monkeypatch.setattr(checker, "generate_response", fake_generate)
