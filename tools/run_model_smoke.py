@@ -162,7 +162,7 @@ def main():
                 stage="process_timeout",
                 error="process_wall_time_exceeded",
             )
-        elif execution["returncode"] != 0 and manifest["status"] not in ("failed",):
+        elif execution["returncode"] != 0 and manifest["status"] not in ("failed", "held"):
             manifest.update(
                 status="failed", stage="process_exit", error="subprocess_failed"
             )
@@ -180,7 +180,7 @@ def main():
             "wall_seconds": execution["wall_seconds"],
         }
         write(run_dir / "input.json", article)
-        if manifest["status"] == "completed" and (run_dir / "candidate.json").exists():
+        if manifest["status"] in ("completed", "held") and (run_dir / "candidate.json").exists():
             candidate = read(run_dir / "candidate.json")
             checks = check_evidence(article, candidate)
             write(run_dir / "checks.json", checks)

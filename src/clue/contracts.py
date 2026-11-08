@@ -185,7 +185,9 @@ def validate_candidate(candidate):
     except ValueError:
         errors.append("invalid_scores")
     citations = candidate.get("citations")
-    if not isinstance(citations, list) or not citations:
+    if not isinstance(citations, list) or (
+        not citations and candidate.get("clickbait_label") != "undetermined"
+    ):
         errors.append("missing_citations")
     elif any(
         not isinstance(c, dict)
@@ -198,7 +200,7 @@ def validate_candidate(candidate):
     return result(candidate, errors)
 
 
-def normalize_candidate(raw_text, context):
+def decode_model_json(raw_text):
     transforms = []
     if isinstance(raw_text, str):
         fence = re.fullmatch(
@@ -207,8 +209,12 @@ def normalize_candidate(raw_text, context):
         if fence:
             raw_text = fence.group(1)
             transforms.append("unwrap_json_fence")
+    return json.loads(raw_text), transforms
+
+
+def normalize_candidate(raw_text, context):
     try:
-        value = json.loads(raw_text)
+        value, transforms = decode_model_json(raw_text)
     except (ValueError, TypeError):
         return result(None, ["parse_failure"])
     if not isinstance(value, dict):

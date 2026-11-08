@@ -1,6 +1,7 @@
 """Optional Hugging Face backend. Input is never silently truncated."""
 
 import gc
+import json
 import os
 import platform
 import re
@@ -19,7 +20,7 @@ SYSTEM += """
 IG는 핵심 정보의 불필요한 보류, SE는 본문 대비 표현 강도 과장, HCI는 대상/범위/조건/확실성 불일치다. 정상적인 제목 압축은 0이다.
 본문이 제목을 지지하면 0, 해석 경계면 1, 명확한 불일치면 2, 실제 비교 근거가 부족한 축만 null이다. 정상0 판단에도 실제 본문의 정확한 인용을 적어라.
 assessment_status는 세 축 모두 판정 가능할 때 assessable, null이 있으면 insufficient_information만 쓴다. undetermined는 clickbait_label에만 사용할 수 있다.
-citations는 빈 배열로 두지 말고 판단에 사용한 실제 본문 문장을 한 글자도 바꾸지 않고 quote에 넣고, 해당 문장의 segments id를 segment_id로 넣어라. 정보가 정말 부족해 인용할 수 없으면 부족 사유를 기록하라.
+판정 가능하면 판단에 사용한 실제 본문 문장을 한 글자도 바꾸지 않고 quote에 넣고, 문단 id를 segment_id로 넣어라. 판단 불가이고 인용할 본문 근거가 없으면 citations를 빈 배열로 두고 reason에 부족 사유를 기록하라.
 출력은 설명이나 Markdown 없이 JSON 객체 하나다. conditions에는 원문의 적용 조건, limitations에는 외부 사실성/투자 안전을 인증하지 않는 한계를 적어라.
 reason은 판단 근거를 설명하는 필수 문자열이다. reason_codes 배열과 별개로 reason 키를 반드시 넣어라. reason_codes에는 짧은 코드만 넣고 정상 판정이면 빈 배열도 가능하다.
 필수 최상위 키 9개를 빠짐없이 출력하라: scores, assessment_status, clickbait_label, title_claim, reason_codes, reason, citations, conditions, limitations. 인용은 판정에 필요한 핵심 문장으로 간결히 선택하라.
@@ -81,51 +82,15 @@ def ensure_token_budget(input_tokens, output_tokens):
         raise ValueError("input_plus_output_exceeds_16384; no truncation performed")
 
 
-def run_inference(article, config, output_dir):
-    import json
+def generate_response(article, messages, config, manifest, request_path, session=None):
+    import torch
+    import transformers
+    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    manifest = {
-        "run_id": str(uuid.uuid4()),
-        "started_at": time.time(),
-        "status": "running",
-        "stage": "input",
-        "platform": platform.platform(),
-        "python": platform.python_version(),
-        "model": MODEL,
-        "config": config,
-        "input_hash": digest(article),
-        "input_origin": article.get("data_origin", "unconfirmed")
-        if isinstance(article, dict)
-        else None,
-        "case_id": article.get("case_id") if isinstance(article, dict) else None,
-        "body_version": article.get("body_version")
-        if isinstance(article, dict)
-        else None,
-        "context_version": article.get("context_version")
-        if isinstance(article, dict)
-        else None,
-        "config_id": digest(config),
-        "input_tokens": None,
-        "output_tokens": None,
-        "peak_allocated_bytes": None,
-    }
-    if (output_dir / "run_manifest.json").exists():
-        raise ValueError("use a new run directory")
-    write(output_dir / "run_manifest.json", manifest)
+    shared = session is not None
+    if session is None:
+        session = {}
     try:
-        checked = validate_input(article)
-        if not checked["ok"]:
-            raise ValueError(",".join(checked["errors"]))
-        manifest["stage"] = "config"
-        validate_runtime_config(config)
-        signature({"preflight": True}, os.environ.get("CLUE_REVIEW_KEY", ""))
-        manifest["stage"] = "runtime"
-        import torch
-        import transformers
-        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -147,15 +112,10 @@ def run_inference(article, config, output_dir):
                 "total_bytes": total,
             }
         revision = config["revision"]
-        tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=revision)
-        messages = [
-            {"role": "system", "content": SYSTEM},
-            {
-                "role": "user",
-                "content": json.dumps(build_model_payload(article), ensure_ascii=False),
-            },
-        ]
-        manifest["input_representation"] = "full_body_segments_v1"
+        if "tokenizer" not in session:
+            session["tokenizer"] = AutoTokenizer.from_pretrained(MODEL, revision=revision)
+        tokenizer = session["tokenizer"]
+        manifest.setdefault("input_representation", "full_body_segments_v1")
         ids = tokenizer.apply_chat_template(
             messages, tokenize=True, add_generation_prompt=True, return_tensors="pt"
         )
@@ -163,7 +123,7 @@ def run_inference(article, config, output_dir):
         manifest["input_tokens"] = ids.shape[-1]
         manifest["prompt_hash"] = digest(messages)
         append(
-            output_dir / "requests.jsonl",
+            request_path,
             {
                 "run_id": manifest["run_id"],
                 "article": article,
@@ -199,8 +159,10 @@ def run_inference(article, config, output_dir):
             else False,
             "compute_dtype": "float16",
         }
-        model = AutoModelForCausalLM.from_pretrained(MODEL, **options)
-        model.eval()
+        manifest["model_reused"] = "model" in session
+        if "model" not in session:
+            session["model"] = AutoModelForCausalLM.from_pretrained(MODEL, **options).eval()
+        model = session["model"]
         manifest["lm_head_dtype"] = str(model.lm_head.weight.dtype)
         manifest["resolved_revision"] = getattr(model.config, "_commit_hash", None)
         if torch.cuda.is_available():
@@ -238,6 +200,73 @@ def run_inference(article, config, output_dir):
             manifest["generation_seconds"] >= config.get("max_generation_seconds", 120)
             and last_token not in eos
         )
+        return raw
+    finally:
+        # Accelerate hooks can form cycles; reclaim model and allocator state
+        # before auto placement of the next independent run.
+        if not shared:
+            session.clear()
+        model = None
+        output = None
+        generated = None
+        ids = None
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        elif torch.backends.mps.is_available():
+            torch.mps.empty_cache()
+
+
+def run_inference(article, config, output_dir):
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "run_id": str(uuid.uuid4()),
+        "started_at": time.time(),
+        "status": "running",
+        "stage": "input",
+        "platform": platform.platform(),
+        "python": platform.python_version(),
+        "model": MODEL,
+        "config": config,
+        "input_hash": digest(article),
+        "input_origin": article.get("data_origin", "unconfirmed")
+        if isinstance(article, dict)
+        else None,
+        "case_id": article.get("case_id") if isinstance(article, dict) else None,
+        "body_version": article.get("body_version")
+        if isinstance(article, dict)
+        else None,
+        "context_version": article.get("context_version")
+        if isinstance(article, dict)
+        else None,
+        "config_id": digest(config),
+        "input_tokens": None,
+        "output_tokens": None,
+        "peak_allocated_bytes": None,
+    }
+    if (output_dir / "run_manifest.json").exists():
+        raise ValueError("use a new run directory")
+    write(output_dir / "run_manifest.json", manifest)
+    try:
+        checked = validate_input(article)
+        if not checked["ok"]:
+            raise ValueError(",".join(checked["errors"]))
+        manifest["stage"] = "config"
+        validate_runtime_config(config)
+        secret = os.environ.get("CLUE_REVIEW_KEY", "")
+        signature({"preflight": True}, secret)
+        manifest["stage"] = "runtime"
+        messages = [
+            {"role": "system", "content": SYSTEM},
+            {
+                "role": "user",
+                "content": json.dumps(build_model_payload(article), ensure_ascii=False),
+            },
+        ]
+        raw = generate_response(
+            article, messages, config, manifest, output_dir / "requests.jsonl"
+        )
         append(
             output_dir / "raw_responses.jsonl",
             {
@@ -255,42 +284,29 @@ def run_inference(article, config, output_dir):
             "origin": "natural_ax_output",
         }
         normalized = normalize_candidate(raw, context)
-        if manifest["output_budget_reached"] or manifest["output_time_limit_reached"]:
+        if manifest.get("output_budget_reached") or manifest.get("output_time_limit_reached"):
             normalized = {
                 "ok": False,
                 "value": None,
                 "errors": [
                     "output_time_limit_reached"
-                    if manifest["output_time_limit_reached"]
+                    if manifest.get("output_time_limit_reached")
                     else "output_limit_reached"
                 ],
             }
         append(output_dir / "normalized_outputs.jsonl", normalized)
+        manifest.update(stage="normalization", errors=normalized["errors"])
         if normalized["ok"]:
-            normalized["value"] = seal_candidate(
-                article,
-                normalized["value"],
-                os.environ.get("CLUE_REVIEW_KEY", ""),
-                raw_hash=digest(raw),
-            )
-            write(output_dir / "candidate.json", normalized["value"])
-        manifest.update(
-            status="completed" if normalized["ok"] else "failed",
-            stage="normalization",
-            errors=normalized["errors"],
-        )
+            candidate = seal_candidate(article, normalized["value"], secret, raw_hash=digest(raw))
+            write(output_dir / "candidate.json", candidate)
+            if candidate["clickbait_label"] == "undetermined":
+                manifest.update(status="held", hold_reasons=["undetermined"])
+            else:
+                manifest["status"] = "completed"
+        else:
+            manifest["status"] = "failed"
     except Exception as exc:
         manifest.update(status="failed", error_type=type(exc).__name__, error=str(exc))
-    finally:
-        # Accelerate hooks can form cycles; reclaim model and allocator state
-        # before auto placement of the next independent run.
-        model = None
-        output = None
-        generated = None
-        ids = None
-        gc.collect()
-        if "torch" in locals() and torch.cuda.is_available():
-            torch.cuda.empty_cache()
     manifest["finished_at"] = time.time()
     write(output_dir / "run_manifest.json", manifest)
     return manifest

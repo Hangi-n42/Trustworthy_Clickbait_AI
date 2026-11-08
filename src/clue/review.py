@@ -5,6 +5,7 @@ import hmac
 import time
 
 from .checks import check_evidence
+from .context import context_check_errors
 from .contracts import valid_policy
 from .provenance import verify_provenance
 from .records import digest
@@ -21,13 +22,13 @@ def sign(record, secret):
 
 
 def make_review(
-    article, candidate, policy, *, account, secret, decision, reason, context, now=None
+    article, candidate, policy, *, account, secret, decision, reason, context,
+    context_check=None, now=None
 ):
     if not valid_policy(policy):
         raise ValueError("invalid policy")
-    if policy.get("execution_mode", "natural") == "natural" and not verify_provenance(
-        article, candidate, secret
-    ):
+    natural = policy.get("execution_mode", "natural") == "natural"
+    if natural and not verify_provenance(article, candidate, secret):
         raise ValueError("unverified inference or revision provenance")
     if (
         policy.get("execution_mode") == "synthetic_control"
@@ -51,6 +52,7 @@ def make_review(
         not check_evidence(article, candidate)["ok"]
         or not all(context.values())
         or candidate.get("clickbait_label") == "borderline"
+        or (natural and context_check_errors(article, candidate, context_check, secret))
     ):
         raise ValueError("unresolved evidence/context cannot be approved")
     record = {
@@ -64,4 +66,6 @@ def make_review(
         "context": dict(context),
         "timestamp": time.time() if now is None else now,
     }
+    if natural:
+        record["context_check_hash"] = digest(context_check)
     return {**record, "signature": sign(record, secret)}
