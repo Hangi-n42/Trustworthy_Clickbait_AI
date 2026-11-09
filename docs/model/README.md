@@ -28,6 +28,8 @@ Windows 11 / Python 3.11 / RTX 4060 Ti 8GB에서 PyTorch 2.7.1+cu128의 CUDA 텐
 
 ## 실제 모델과 합성 기사 점검
 
+실제 A.X 생성과 자동 검사에는 `lm-format-enforcer==0.11.3`이 필요하다. Windows 잠금 목록에 포함되어 있으며, 별도 MPS 환경에는 `python -m pip install lm-format-enforcer==0.11.3`으로 설치한다. 디코딩 시 JSON 구조를 제한하고, 생성 이후의 원문 근거와 제공 조건은 기존 검사를 적용한다.
+
 모델은 공식 skt/A.X-4.0-Light의 `ba21c20ea1b31ded1ec3e2fb432335077dc4be98` 리비전을 사용한다. 다운로드 캐시/원응답은 Git 제외 경로에 보존한다.
 
 ```powershell

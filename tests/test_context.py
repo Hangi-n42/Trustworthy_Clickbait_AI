@@ -18,7 +18,7 @@ def context_receipt(monkeypatch, tmp_path):
     def check(article, candidate, *, status="match", missing=False, bad_location=False,
               source_status=None, field_detail=None, condition_roles=None, field_status=None,
               earlier_condition_status=None, crosscheck_ids=(), out="context", evaluation=False):
-        def fake_generate(_article, messages, _config, _record, _request_path, _session):
+        def fake_generate(_article, messages, _config, _record, _request_path, _session, **_kwargs):
             payload = json.loads(messages[1]["content"])
             if messages[0]["content"] in (checker.FIELD_PROMPT, checker.BACKGROUND_PROMPT):
                 assert payload == {

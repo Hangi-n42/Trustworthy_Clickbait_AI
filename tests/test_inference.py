@@ -88,7 +88,7 @@ def test_infer_distinguishes_hold_from_missing_evidence_error(
         assessment_status="insufficient_information" if status == "held" else "assessable",
         citations=[],
     )
-    monkeypatch.setattr(inference, "generate_response", lambda *args: json.dumps(candidate))
+    monkeypatch.setattr(inference, "generate_response", lambda *args, **kwargs: json.dumps(candidate))
     monkeypatch.setenv("CLUE_REVIEW_KEY", "t" * 40)
     if evaluation:
         article["exposure"] = {"purpose": "evaluation", "reserved": True}

@@ -10,7 +10,7 @@ dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest>=8,<9"]
-inference = ["torch>=2.6,<3", "transformers>=4.57,<5", "accelerate>=1.6,<2", "bitsandbytes>=0.45,<1"]
+inference = ["torch>=2.6,<3", "transformers>=4.57,<5", "accelerate>=1.6,<2", "bitsandbytes>=0.45,<1", "lm-format-enforcer==0.11.3"]
 
 [project.scripts]
 clue = "clue.cli:main"

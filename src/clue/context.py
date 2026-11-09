@@ -15,6 +15,7 @@ from .contracts import decode_model_json
 from .inference import MODEL, build_model_payload, generate_response, validate_runtime_config
 from .provenance import signature
 from .records import append, digest, write
+from .response_schemas import HEADLINE_PROBE, audit_schema, background_schema, field_probe_schema
 
 CONTEXT_VERSION = "ax-context-v14"
 CHECKS = ("title_claim", "conditions", "reason_scores", "subject_scope", "negation", "certainty")
@@ -128,10 +129,11 @@ def unmatched_numbers(article, candidate):
     return {key: sorted(values) for key, values in (("title_claim", title), ("conditions", conditions)) if values}
 
 
-def record_response(article, messages, config, runtime, output_dir, prefix, session):
+def record_response(article, messages, config, runtime, output_dir, prefix, session, schema):
     runtime.setdefault("input_representation", "source_paragraphs_v1")
     raw = generate_response(
-        article, messages, config, runtime, output_dir / (prefix + "requests.jsonl"), session
+        article, messages, config, runtime, output_dir / (prefix + "requests.jsonl"), session,
+        response_schema=schema,
     )
     runtime["raw_hash"] = digest(raw)
     append(output_dir / (prefix + "raw_responses.jsonl"), {"run_id": runtime["run_id"], "raw": raw})
@@ -264,7 +266,8 @@ def run_context_check(article, candidate, config, output_dir, *, secret, evaluat
             record["headline_probe_run"] = probe_run
             record["stage"] = "headline_probe"
             probe = record_response(
-                article, messages_for(PROBE_PROMPT, sources), config, probe_run, output_dir, "probe_", session
+                article, messages_for(PROBE_PROMPT, sources), config, probe_run, output_dir, "probe_",
+                session, HEADLINE_PROBE,
             )
             probe = locate_probe(probe, sources["paragraphs"])
             malformed = []
@@ -296,7 +299,8 @@ def run_context_check(article, candidate, config, output_dir, *, secret, evaluat
             ]
             record["stage"] = "field_probe"
             fields = record_response(
-                article, field_messages, config, field_run, output_dir, "field_", session
+                article, field_messages, config, field_run, output_dir, "field_", session,
+                field_probe_schema(conditions),
             )
             fields = normalize_field_probe(fields, article, candidate, conditions)
             record["field_probe"] = fields
@@ -325,6 +329,7 @@ def run_context_check(article, candidate, config, output_dir, *, secret, evaluat
             items = record_response(
                 article, messages_for(AUDIT_PROMPT, sources, candidate),
                 config, record, output_dir, "", session,
+                audit_schema(CHECKS, tuple(source_text)),
             )
             judgments = {}
             if isinstance(items, dict):
@@ -360,6 +365,7 @@ def run_context_check(article, candidate, config, output_dir, *, secret, evaluat
                     article,
                     [{"role": "system", "content": BACKGROUND_PROMPT}, field_messages[1]],
                     config, crosscheck_run, output_dir, "background_", session,
+                    background_schema(conditions),
                 )
                 background_ids = (
                     crosscheck.get("background_condition_ids")
