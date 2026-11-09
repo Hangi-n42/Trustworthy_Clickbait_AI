@@ -20,10 +20,10 @@ def object_schema(**properties):
 
 def candidate_schema(segment_ids):
     score = {"anyOf": [{"type": "integer"}, {"type": "null"}]}
-    return object_schema(
+    fields = dict(
         scores=object_schema(IG=score, SE=score, HCI=score),
-        assessment_status=choices("assessable", "insufficient_information"),
-        clickbait_label=choices("clickbait", "borderline", "non_clickbait", "undetermined"),
+        assessment_status=None,
+        clickbait_label=None,
         title_claim=TEXT,
         reason_codes=array(TEXT),
         reason=TEXT,
@@ -31,6 +31,18 @@ def candidate_schema(segment_ids):
         conditions=array(TEXT),
         limitations={**array(TEXT), "minItems": 1},
     )
+    assessable = {
+        **fields,
+        "assessment_status": choices("assessable"),
+        "clickbait_label": choices("clickbait", "borderline", "non_clickbait"),
+        "citations": {**fields["citations"], "minItems": 1},
+    }
+    insufficient = {
+        **fields,
+        "assessment_status": choices("insufficient_information"),
+        "clickbait_label": choices("undetermined"),
+    }
+    return {"anyOf": [object_schema(**assessable), object_schema(**insufficient)]}
 
 
 def headline_probe_schema(paragraph_ids):

@@ -135,6 +135,12 @@ def test_generation_grammar_enforces_unique_keys_and_arrays():
     assert accepts(schema, candidate)
     assert not accepts(schema, candidate[:-1] + ',"reason_codes":[]}')
     assert not accepts(schema, candidate.replace('"HCI":0', '"CI":0'))
+    assessable = candidate.replace('"SE":null', '"SE":0').replace(
+        '"insufficient_information"', '"assessable"',
+    ).replace('"undetermined"', '"non_clickbait"')
+    assert not accepts(schema, assessable)
+    with_evidence = assessable.replace('"citations":[]', '"citations":[{"segment_id":"p1","quote":"본문"}]')
+    assert accepts(schema, with_evidence)
 
     field_schema = field_probe_schema(())
     field_response = '{"title_status":"supported","added_title_details":[],"condition_roles":{}}'
