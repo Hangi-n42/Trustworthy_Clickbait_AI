@@ -86,12 +86,9 @@ def generate_response(
 ):
     import torch
     import transformers
-    from lmformatenforcer import JsonSchemaParser
-    from lmformatenforcer.integrations.transformers import (
-        build_token_enforcer_tokenizer_data,
-        build_transformers_prefix_allowed_tokens_fn,
-    )
+    import xgrammar
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from xgrammar.contrib.hf import LogitsProcessor
 
     shared = session is not None
     if session is None:
@@ -107,7 +104,7 @@ def generate_response(
         manifest["libraries"] = {
             "torch": torch.__version__,
             "transformers": transformers.__version__,
-            "lm-format-enforcer": version("lm-format-enforcer"),
+            "xgrammar": version("xgrammar"),
         }
         manifest["cuda_available"] = torch.cuda.is_available()
         manifest["cuda_version"] = torch.version.cuda
@@ -122,11 +119,6 @@ def generate_response(
         if "tokenizer" not in session:
             session["tokenizer"] = AutoTokenizer.from_pretrained(MODEL, revision=revision)
         tokenizer = session["tokenizer"]
-        if "format_tokenizer" not in session:
-            session["format_tokenizer"] = build_token_enforcer_tokenizer_data(tokenizer)
-        allowed_tokens = build_transformers_prefix_allowed_tokens_fn(
-            session["format_tokenizer"], JsonSchemaParser(response_schema),
-        )
         manifest["response_schema_hash"] = digest(response_schema)
         manifest.setdefault("input_representation", "full_body_segments_v1")
         ids = tokenizer.apply_chat_template(
@@ -177,6 +169,13 @@ def generate_response(
         if "model" not in session:
             session["model"] = AutoModelForCausalLM.from_pretrained(MODEL, **options).eval()
         model = session["model"]
+        if "grammar_compiler" not in session:
+            tokenizer_info = xgrammar.TokenizerInfo.from_huggingface(
+                tokenizer, vocab_size=model.config.vocab_size,
+                stop_token_ids=model.generation_config.eos_token_id,
+            )
+            session["grammar_compiler"] = xgrammar.GrammarCompiler(tokenizer_info)
+        grammar = session["grammar_compiler"].compile_json_schema(json.dumps(response_schema))
         manifest["lm_head_dtype"] = str(model.lm_head.weight.dtype)
         manifest["resolved_revision"] = getattr(model.config, "_commit_hash", None)
         if torch.cuda.is_available():
@@ -189,7 +188,7 @@ def generate_response(
                 attention_mask=torch.ones_like(ids, device=model.device),
                 max_new_tokens=budget,
                 do_sample=False,
-                prefix_allowed_tokens_fn=allowed_tokens,
+                logits_processor=[LogitsProcessor(grammar)],
                 max_time=config.get("max_generation_seconds", 120),
                 pad_token_id=tokenizer.eos_token_id,
             )
