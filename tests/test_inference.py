@@ -111,3 +111,32 @@ def test_infer_distinguishes_hold_from_missing_evidence_error(
         assert read(out / "candidate.json")["citations"] == []
     else:
         assert not (out / "candidate.json").exists()
+
+
+def test_generation_grammar_enforces_unique_keys_and_arrays():
+    import json
+
+    from clue.response_schemas import candidate_schema, field_probe_schema
+
+    xgrammar = pytest.importorskip("xgrammar")
+    compiler = xgrammar.GrammarCompiler(xgrammar.TokenizerInfo([b"a"]))
+
+    def accepts(schema, response):
+        grammar = compiler.compile_json_schema(json.dumps(schema))
+        matcher = xgrammar.GrammarMatcher(grammar)
+        return matcher.accept_string(response) and matcher.is_completed()
+
+    candidate = (
+        '{"scores":{"IG":0,"SE":null,"HCI":0},"assessment_status":"insufficient_information",'
+        '"clickbait_label":"undetermined","title_claim":"확인 중","reason_codes":[],'
+        '"reason":"본문의 근거가 부족하다","citations":[],"conditions":[],"limitations":["외부 미검증"]}'
+    )
+    schema = candidate_schema(("p1",))
+    assert accepts(schema, candidate)
+    assert not accepts(schema, candidate[:-1] + ',"reason_codes":[]}')
+    assert not accepts(schema, candidate.replace('"HCI":0', '"CI":0'))
+
+    field_schema = field_probe_schema(())
+    field_response = '{"title_status":"supported","added_title_details":[],"condition_roles":{}}'
+    assert accepts(field_schema, field_response)
+    assert not accepts(field_schema, field_response.replace('"added_title_details":[]', '"added_title_details":"[]"'))

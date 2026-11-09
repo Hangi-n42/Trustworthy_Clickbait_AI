@@ -33,10 +33,11 @@ def candidate_schema(segment_ids):
     )
 
 
-HEADLINE_PROBE = object_schema(
-    quote={"type": "string"}, reason=TEXT,
-    status=choices("supported", "borderline", "conflict", "unknown"),
-)
+def headline_probe_schema(paragraph_ids):
+    return object_schema(
+        paragraph_id=choices("", *paragraph_ids), reason=TEXT,
+        status=choices("supported", "borderline", "conflict", "unknown"),
+    )
 
 
 def field_probe_schema(conditions):

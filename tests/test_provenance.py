@@ -78,7 +78,7 @@ def test_natural_receipt_and_revised_candidate_need_fresh_approval(
     match = {"status": "match", "locations": ["p1"], "reason": "원문 대조"}
     def fake_generate(_article, messages, *_args, **_kwargs):
         if messages[0]["content"] == checker.PROBE_PROMPT:
-            return json.dumps({"status": "conflict", "quote": article["body"], "reason": "원문 대조"})
+            return json.dumps({"status": "conflict", "paragraph_id": article["segments"][0]["id"], "reason": "원문 대조"})
         if messages[0]["content"] == checker.FIELD_PROMPT:
             return json.dumps({
                 "title_status": "supported",

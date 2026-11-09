@@ -46,7 +46,7 @@ def context_receipt(monkeypatch, tmp_path):
                 relation = source_status or {0: "supported", 1: "borderline", 2: "conflict"}[
                     candidate["scores"]["HCI"]
                 ]
-                return json.dumps({"status": relation, "quote": article["body"], "reason": "원문 대조"})
+                return json.dumps({"status": relation, "paragraph_id": article["segments"][0]["id"], "reason": "원문 대조"})
             assert payload["draft"]["판단 이유"] == candidate["reason"]
             assert "scores" not in payload["draft"]
             values = {
@@ -208,12 +208,12 @@ def test_unmatched_numbers_in_headline_and_conditions(article, candidate):
 
 
 
-def test_probe_must_quote_the_actual_article():
-    probe = {"status": "supported", "quote": "정확한 인용", "reason": "원문 확인"}
+def test_probe_copies_text_from_the_selected_source_paragraph():
+    probe = {"status": "supported", "paragraph_id": "p2", "reason": "원문 확인"}
     assert checker.locate_probe(probe, {"p1": "다른 문단"}) is None
-    assert checker.locate_probe(probe, {"p2": "정확한 인용이 있음"})["locations"] == [
-        "title", "p2",
-    ]
+    result = checker.locate_probe(probe, {"p2": "정확한 원문 문단"})
+    assert result["locations"] == ["title", "p2"]
+    assert result["quote"] == "정확한 원문 문단"
 
 
 def test_cli_reads_check_record_for_natural_review_and_publication(
