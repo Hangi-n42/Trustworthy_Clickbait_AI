@@ -131,7 +131,7 @@ def test_generation_grammar_enforces_unique_keys_and_arrays():
         '"clickbait_label":"undetermined","title_claim":"확인 중","reason_codes":[],'
         '"reason":"본문의 근거가 부족하다","citations":[],"conditions":[],"limitations":["외부 미검증"]}'
     )
-    schema = candidate_schema(("p1",))
+    schema = candidate_schema({"p1": "본문"})
     assert accepts(schema, candidate)
     assert not accepts(schema, candidate[:-1] + ',"reason_codes":[]}')
     assert not accepts(schema, candidate.replace('"HCI":0', '"CI":0'))
@@ -146,3 +146,35 @@ def test_generation_grammar_enforces_unique_keys_and_arrays():
     field_response = '{"title_status":"supported","added_title_details":[],"condition_roles":{}}'
     assert accepts(field_schema, field_response)
     assert not accepts(field_schema, field_response.replace('"added_title_details":[]', '"added_title_details":"[]"'))
+
+
+def test_candidate_grammar_binds_verbatim_quote_to_selected_paragraph():
+    import json
+
+    from clue.response_schemas import candidate_schema
+
+    xgrammar = pytest.importorskip("xgrammar")
+    paragraphs = {"p1": "가상기업은 안내문을 공개했다.", "p2": "연락 방법이 담겼다."}
+    grammar = xgrammar.GrammarCompiler(xgrammar.TokenizerInfo([b"a"])).compile_json_schema(
+        json.dumps(candidate_schema(paragraphs))
+    )
+    response = {
+        "scores": {"IG": 0, "SE": 0, "HCI": 0},
+        "assessment_status": "assessable", "clickbait_label": "non_clickbait",
+        "title_claim": "가상기업은 안내문을 공개했다.", "reason_codes": [],
+        "reason": "제목의 주장이 본문에 있다.",
+        "citations": [{"segment_id": "p1", "quote": paragraphs["p1"]}],
+        "conditions": [], "limitations": ["외부 사실성 미검증"],
+    }
+
+    def accepts():
+        matcher = xgrammar.GrammarMatcher(grammar)
+        return matcher.accept_string(json.dumps(response, ensure_ascii=False)) and matcher.is_completed()
+
+    assert accepts()
+    response["citations"][0]["quote"] = "가상 가상기업은 안내안내문을 공개했다."
+    assert not accepts()
+    response["citations"][0]["quote"] = paragraphs["p2"]
+    assert not accepts()
+    response["citations"][0]["segment_id"] = "p2"
+    assert accepts()

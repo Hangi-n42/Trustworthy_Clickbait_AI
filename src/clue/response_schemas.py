@@ -18,7 +18,13 @@ def object_schema(**properties):
     }
 
 
-def candidate_schema(segment_ids):
+def candidate_schema(paragraphs):
+    # Bind each ID to its own verbatim paragraph during decoding, rather than
+    # repairing a generated quote after the original response has been saved.
+    citation = {"anyOf": [
+        object_schema(segment_id=choices(key), quote=choices(text))
+        for key, text in paragraphs.items()
+    ]}
     score = {"anyOf": [{"type": "integer"}, {"type": "null"}]}
     fields = dict(
         scores=object_schema(IG=score, SE=score, HCI=score),
@@ -27,7 +33,7 @@ def candidate_schema(segment_ids):
         title_claim=TEXT,
         reason_codes=array(TEXT),
         reason=TEXT,
-        citations=array(object_schema(segment_id=choices(*segment_ids), quote=TEXT)),
+        citations=array(citation),
         conditions=array(TEXT),
         limitations={**array(TEXT), "minItems": 1},
     )

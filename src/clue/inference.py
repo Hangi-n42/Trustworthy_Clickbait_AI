@@ -11,6 +11,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from .contracts import normalize_candidate, validate_input
+from .decoding import CpuMaskLogitsProcessor
 from .provenance import seal_candidate, signature
 from .records import append, digest, write
 from .response_schemas import candidate_schema
@@ -181,6 +182,12 @@ def generate_response(
             )
             session["grammar_compiler"] = xgrammar.GrammarCompiler(tokenizer_info)
         grammar = session["grammar_compiler"].compile_json_schema(json.dumps(response_schema))
+        logits_processor = LogitsProcessor(grammar)
+        if platform.system() == "Windows":
+            logits_processor = CpuMaskLogitsProcessor(logits_processor)
+            manifest["grammar_mask_device"] = "cpu"
+        else:
+            manifest["grammar_mask_device"] = "xgrammar_default"
         manifest["lm_head_dtype"] = str(model.lm_head.weight.dtype)
         manifest["resolved_revision"] = getattr(model.config, "_commit_hash", None)
         if torch.cuda.is_available():
@@ -193,7 +200,7 @@ def generate_response(
                 attention_mask=torch.ones_like(ids, device=model.device),
                 max_new_tokens=budget,
                 do_sample=False,
-                logits_processor=[LogitsProcessor(grammar)],
+                logits_processor=[logits_processor],
                 max_time=config.get("max_generation_seconds", 120),
                 pad_token_id=tokenizer.eos_token_id,
             )
@@ -286,7 +293,10 @@ def run_inference(article, config, output_dir, *, evaluation=False):
         ]
         raw = generate_response(
             article, messages, config, manifest, output_dir / "requests.jsonl",
-            response_schema=candidate_schema([part["id"] for part in article["segments"]]),
+            response_schema=candidate_schema({
+                part["id"]: article["body"][part["start"]:part["end"]]
+                for part in article["segments"]
+            }),
         )
         append(
             output_dir / "raw_responses.jsonl",
