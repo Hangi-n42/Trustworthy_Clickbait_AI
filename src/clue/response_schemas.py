@@ -70,11 +70,17 @@ def field_probe_schema(conditions):
 
 def audit_schema(checks, source_locations):
     return object_schema(**{
-        check: object_schema(
-            status=choices("match", "mismatch", "unknown"),
-            locations=array(choices(*(("title",) if check == "title_claim" else source_locations))),
-            reason=TEXT,
-        )
+        check: {"anyOf": [
+            object_schema(
+                status=choices(*statuses),
+                locations={
+                    **array(choices(*(("title",) if check == "title_claim" else source_locations))),
+                    "minItems": minimum,
+                },
+                reason=TEXT,
+            )
+            for statuses, minimum in [(("match", "mismatch"), 1), (("unknown",), 0)]
+        ]}
         for check in checks
     })
 

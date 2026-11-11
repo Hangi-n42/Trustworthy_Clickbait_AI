@@ -19,7 +19,7 @@ from .response_schemas import (
     audit_schema, background_schema, field_probe_schema, headline_probe_schema,
 )
 
-CONTEXT_VERSION = "ax-context-v14"
+CONTEXT_VERSION = "ax-context-v15"
 CHECKS = ("title_claim", "conditions", "reason_scores", "subject_scope", "negation", "certainty")
 DRAFT_FIELDS = {
     "제목 주장": "title_claim",
