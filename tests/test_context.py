@@ -17,7 +17,8 @@ CONFIG = {"revision": "a" * 40, "code_revision": "b" * 40}
 def context_receipt(monkeypatch, tmp_path):
     def check(article, candidate, *, status="match", missing=False, bad_location=False,
               source_status=None, field_detail=None, condition_roles=None, field_status=None,
-              earlier_condition_status=None, crosscheck_ids=(), out="context", evaluation=False):
+              earlier_condition_status=None, crosscheck_ids=(), crosscheck_uncertain=False,
+              crosscheck_details=(), out="context", evaluation=False):
         def fake_generate(_article, messages, _config, _record, _request_path, _session, **_kwargs):
             payload = json.loads(messages[1]["content"])
             if messages[0]["content"] in (checker.FIELD_PROMPT, checker.BACKGROUND_PROMPT):
@@ -29,7 +30,9 @@ def context_receipt(monkeypatch, tmp_path):
                     },
                 }
                 if messages[0]["content"] == checker.BACKGROUND_PROMPT:
-                    return json.dumps({"background_condition_ids": list(crosscheck_ids)})
+                    return json.dumps({"background_condition_ids": list(crosscheck_ids),
+                                       "added_title_details": list(crosscheck_details),
+                                       "uncertain": crosscheck_uncertain})
                 roles = (
                     condition_roles if condition_roles is not None
                     else dict.fromkeys(payload["draft_conditions"], "constraint")
@@ -205,6 +208,43 @@ def test_unmatched_numbers_in_headline_and_conditions(article, candidate):
         "title_claim": ["62"],
         "conditions": ["2023"],
     }
+
+
+def test_added_relative_time_is_held_even_when_model_says_supported(article, candidate, context_receipt):
+    candidate['title_claim'] = '기업이 어제 파산했다'
+    receipt = context_receipt(article, candidate)
+    assert receipt['status'] == 'held'
+    assert 'context_unknown_title_time' in receipt['errors']
+    assert receipt['unmatched_title_times'] == ['어제']
+
+
+@pytest.mark.parametrize('title,claim', [
+    ('기업 오늘 발표', '기업은 금일 발표했다'),
+    ('기업 다음 달 발표', '기업은 내달 발표한다'),
+    ('내일신문 발표', '내일신문이 발표했다'),
+    ('어제오늘의 일이 아니다', '어제오늘의 일이 아니다'),
+])
+def test_relative_time_equivalence_and_names(title, claim):
+    assert checker.unmatched_title_times(title, claim) == []
+
+
+def test_relative_time_only_uses_title():
+    assert checker.unmatched_title_times('기업 발표', '기업은 내일 발표한다') == ['내일']
+
+
+def test_uncertain_crosscheck_cannot_pass(article, candidate, context_receipt):
+    candidate['conditions'] = ['신청을 검토 중이다']
+    receipt = context_receipt(article, candidate, crosscheck_uncertain=True)
+    assert receipt['status'] == 'held'
+    assert 'context_unknown_condition_crosscheck' in receipt['errors']
+
+
+def test_added_detail_in_crosscheck_cannot_pass(article, candidate, context_receipt):
+    candidate['conditions'] = ['신청을 검토 중이다']
+    candidate['title_claim'] = '기업이 긴급 파산했다'
+    receipt = context_receipt(article, candidate, crosscheck_details=['긴급'])
+    assert receipt['status'] == 'held'
+    assert 'context_added_title_details' in receipt['errors']
 
 
 

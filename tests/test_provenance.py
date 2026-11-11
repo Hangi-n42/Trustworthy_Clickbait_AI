@@ -86,7 +86,7 @@ def test_natural_receipt_and_revised_candidate_need_fresh_approval(
                 "condition_roles": {"c1": "constraint"},
             })
         if messages[0]["content"] == checker.BACKGROUND_PROMPT:
-            return json.dumps({"background_condition_ids": []})
+            return json.dumps({"background_condition_ids": [], "added_title_details": [], "uncertain": False})
         return json.dumps({
             **dict.fromkeys(checker.CHECKS, match),
             "title_claim": {**match, "locations": ["title"]},
