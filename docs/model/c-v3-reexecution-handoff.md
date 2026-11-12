@@ -23,14 +23,14 @@
 ```powershell
 python -m clue infer --input inputs.json --config config.json --out run
 python -m clue check --input inputs.json --candidate run/candidate.json --config config.json --out check
-python -m clue publish --input inputs.json --candidate run/candidate.json --context-check check/check.json --policy policy.json --out before-review
+python -m clue publish --input inputs.json --candidate run/candidate.json --context-check check/context/check.json --policy policy.json --out before-review
 ```
 
 다음 명령은 **실제 검토·승인 담당자가** 원문과 후보를 확인하며 실행한다. `review`의 화면 질문에 대한 응답을 자동으로 채우지 않는다.
 
 ```powershell
-python -m clue review --input inputs.json --candidate run/candidate.json --context-check check/check.json --policy policy.json --out review
-python -m clue publish --input inputs.json --candidate run/candidate.json --context-check check/check.json --policy policy.json --review review/review.json --out after-review
+python -m clue review --input inputs.json --candidate run/candidate.json --context-check check/context/check.json --policy policy.json --out review
+python -m clue publish --input inputs.json --candidate run/candidate.json --context-check check/context/check.json --policy policy.json --review review/review.json --out after-review
 ```
 
 현석의 기존 A 후보 및 v15 승인 요청은 이 C 재실행과 별도다. 실제 기사 권리나 독립 평가 자료를 새로 확보했다고 기록하지 않는다.
