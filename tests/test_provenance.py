@@ -87,6 +87,8 @@ def test_natural_receipt_and_revised_candidate_need_fresh_approval(
             })
         if messages[0]["content"] == checker.BACKGROUND_PROMPT:
             return json.dumps({"background_condition_ids": [], "added_title_details": [], "uncertain": False})
+        if messages[0]["content"] == checker.CITATION_PROMPT:
+            return json.dumps({"reason": "인용 대조", "status": "supported"})
         return json.dumps({
             **dict.fromkeys(checker.CHECKS, match),
             "title_claim": {**match, "locations": ["title"]},

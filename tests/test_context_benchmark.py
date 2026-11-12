@@ -54,6 +54,8 @@ def test_condition_crosscheck_is_not_skipped(bench, article, candidate, tmp_path
                                    condition_roles={'c1': 'constraint'}))
         if prompt == checker.BACKGROUND_PROMPT:
             return json.dumps(dict(added_title_details=[], background_condition_ids=[], uncertain=False))
+        if prompt == checker.CITATION_PROMPT:
+            return json.dumps(dict(reason='quoted evidence', status='supported'))
         return json.dumps({key: dict(status='match', locations=['title'] if key == 'title_claim' else ['p1'],
                                     reason='source') for key in checker.CHECKS})
 
@@ -64,11 +66,11 @@ def test_condition_crosscheck_is_not_skipped(bench, article, candidate, tmp_path
                           config={'revision': 'a'*40, 'code_revision': 'b'*40}, mode=mode), tmp_path / mode)
         records.append(read(tmp_path / mode / 'metrics.json'))
     assert [r['status'] for r in records] == ['passed', 'passed']
-    assert [r['request_count'] for r in records] == [4, 4]
+    assert [r['request_count'] for r in records] == [5, 5]
     assert records[0]['request_hash'] == records[1]['request_hash']
-    assert all(s is sessions[0] for s in sessions[:4])
+    assert all(s is sessions[0] for s in sessions[:5])
     assert sessions[0] is not None
-    assert sessions[4:] == [None] * 4
+    assert sessions[5:] == [None] * 5
 
 
 def test_failed_pairs_are_not_speedups(bench):

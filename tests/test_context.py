@@ -18,9 +18,16 @@ def context_receipt(monkeypatch, tmp_path):
     def check(article, candidate, *, status="match", missing=False, bad_location=False,
               source_status=None, field_detail=None, condition_roles=None, field_status=None,
               earlier_condition_status=None, crosscheck_ids=(), crosscheck_uncertain=False,
-              crosscheck_details=(), out="context", evaluation=False):
+              crosscheck_details=(), citation_status="supported", out="context", evaluation=False):
         def fake_generate(_article, messages, _config, _record, _request_path, _session, **_kwargs):
             payload = json.loads(messages[1]["content"])
+            if messages[0]["content"] == getattr(checker, "CITATION_PROMPT", None):
+                assert payload == {
+                    "headline_to_evaluate": article["title"],
+                    "explanation_to_verify": candidate["reason"],
+                    "quoted_evidence": candidate["citations"],
+                }
+                return json.dumps({"reason": "인용 내용 대조", "status": citation_status})
             if messages[0]["content"] in (checker.FIELD_PROMPT, checker.BACKGROUND_PROMPT):
                 assert payload == {
                     "headline": article["title"],
@@ -77,6 +84,17 @@ def context_receipt(monkeypatch, tmp_path):
         assert read(tmp_path / out / "check.json") == result
         return result
     return check
+
+
+@pytest.mark.parametrize("status,error", [
+    ("unsupported", "context_unsupported_citation"),
+    ("unknown", "context_unknown_citation"),
+    ("invalid", "invalid_citation_check"),
+])
+def test_citation_only_check_blocks_unjustified_pass(article, candidate, context_receipt, status, error):
+    result = context_receipt(article, candidate, citation_status=status)
+    assert result["status"] in ("held", "failed")
+    assert error in result["errors"]
 
 
 @pytest.mark.parametrize(
@@ -477,7 +495,7 @@ def test_possible_pass_with_conditions_keeps_separate_crosscheck(
 ):
     receipt = context_receipt(article, candidate, crosscheck_ids=ids)
     assert receipt["status"] == verdict
-    assert len(list((tmp_path / "context").glob("*raw_responses.jsonl"))) == 4
+    assert len(list((tmp_path / "context").glob("*raw_responses.jsonl"))) == 5
     if reason:
         assert reason in receipt["errors"]
     if ids == ("c1",):

@@ -91,3 +91,7 @@ def background_schema(conditions):
         background_condition_ids=array(choices(*conditions)),
         uncertain={"type": "boolean"},
     )
+
+
+def citation_support_schema():
+    return object_schema(reason=TEXT, status=choices("supported", "unsupported", "unknown"))
