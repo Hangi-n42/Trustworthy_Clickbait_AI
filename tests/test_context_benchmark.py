@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -36,12 +37,38 @@ def test_reload_does_not_reuse_session(bench):
     assert sessions == [None] * 4
 
 
-def test_condition_crosscheck_is_not_skipped(bench):
-    calls = []
-    adapter = bench.generation_adapter(lambda *a, **kw: calls.append(a[1]), 'reuse')
-    for stage in ['headline', 'field', 'audit', 'condition_crosscheck']:
-        adapter(None, stage, None, None, None, {})
-    assert calls == ['headline', 'field', 'audit', 'condition_crosscheck']
+def test_condition_crosscheck_is_not_skipped(bench, article, candidate, tmp_path, monkeypatch):
+    from clue.records import read
+    checker = bench.context
+    candidate['conditions'] = ['신청을 검토하고 있다']
+    monkeypatch.setenv('CLUE_REVIEW_KEY', 'test-only-benchmark-key-at-least-32-chars')
+    sessions = []
+
+    def generate(article, messages, config, runtime, request_path, session, **kwargs):
+        sessions.append(session)
+        prompt = messages[0]['content']
+        if prompt == checker.PROBE_PROMPT:
+            return json.dumps(dict(status='conflict', paragraph_id='p1', reason='source'))
+        if prompt == checker.FIELD_PROMPT:
+            return json.dumps(dict(title_status='supported', added_title_details=[],
+                                   condition_roles={'c1': 'constraint'}))
+        if prompt == checker.BACKGROUND_PROMPT:
+            return json.dumps(dict(added_title_details=[], background_condition_ids=[], uncertain=False))
+        return json.dumps({key: dict(status='match', locations=['title'] if key == 'title_claim' else ['p1'],
+                                    reason='source') for key in checker.CHECKS})
+
+    monkeypatch.setattr(checker, 'generate_response', generate)
+    records = []
+    for mode in ('reuse', 'reload'):
+        bench.worker(dict(article=article, candidate=candidate,
+                          config={'revision': 'a'*40, 'code_revision': 'b'*40}, mode=mode), tmp_path / mode)
+        records.append(read(tmp_path / mode / 'metrics.json'))
+    assert [r['status'] for r in records] == ['passed', 'passed']
+    assert [r['request_count'] for r in records] == [4, 4]
+    assert records[0]['request_hash'] == records[1]['request_hash']
+    assert all(s is sessions[0] for s in sessions[:4])
+    assert sessions[0] is not None
+    assert sessions[4:] == [None] * 4
 
 
 def test_failed_pairs_are_not_speedups(bench):

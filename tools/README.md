@@ -62,3 +62,8 @@ python3 tools/profile_competition_data.py \
 - [로컬 원본 준비](../docs/LOCAL_SOURCES.md) 후 실행. 대용량 전체 읽기를 포함하므로 문서 검사 때 자동 실행하지 않음.
 - 원문 라벨 감사이며 의미 재판정·모델 추론이 아님.
 - 기사 발췌·개인 경로를 포함한 결과는 로컬 보존. 공유 시 별도 집계 사용.
+
+
+## 고정 개발 대조와 비용 실측
+
+`run_development_checks.py`는 합성 개발 후보의 해시·노출·출처를 확인하고 제한된 별도 프로세스에서 검사한다. `benchmark_context.py`는 동일 검사 내용에서 session 재사용/요청별 로드를 비교한다. 실제 원문·후보·명세·키는 접근 제한 위치에 두며, 독립 평가 참조를 생성하지 않는다. [명세·실행·결과](../docs/model/development-validation-2026-11-12.md)를 참고한다.
