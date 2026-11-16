@@ -139,7 +139,7 @@ def build_notification(event_name, event, members, render=render_mentions):
     number = f" · **#{reference[1]}**" if reference else ""
     link_url = url.replace("(", "%28").replace(")", "%29")
     return {
-        "content": f"{tags}\n**@{actor}** 님이 멘션했습니다.\n[{label} 열기]({link_url}){number}",
+        "content": f"{tags}\n**{actor}** 님이 멘션했습니다.\n[{label} 열기]({link_url}){number}",
         "allowed_mentions": {"parse": [], "users": ids},
         "flags": SUPPRESS_EMBEDS,
     }
