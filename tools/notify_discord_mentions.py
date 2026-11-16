@@ -15,6 +15,7 @@ REPOSITORY = "Hangi-n42/Trustworthy_Clickbait_AI"
 REPOSITORY_URL = f"https://github.com/{REPOSITORY}"
 DISCORD_GUILD_ID = "1550368301337673820"
 DISCORD_CHANNEL_ID = "1570317114114576544"
+SUPPRESS_EMBEDS = 1 << 2
 LOGIN = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?", re.IGNORECASE | re.ASCII)
 WEBHOOK_URL = re.compile(r"https://discord\.com/api/(?:v[0-9]+/)?webhooks/[0-9]+/[\w.-]+", re.ASCII)
 
@@ -132,9 +133,15 @@ def build_notification(event_name, event, members, render=render_mentions):
 
     ids = sorted({members[login] for login in new_mentions})
     tags = " ".join(f"<@{member_id}>" for member_id in ids)
+    reference = re.match(
+        r"/(?:issues|pull|discussions)/([0-9]+)(?:[/?#]|$)", url[len(REPOSITORY_URL):]
+    )
+    number = f" · **#{reference[1]}**" if reference else ""
+    link_url = url.replace("(", "%28").replace(")", "%29")
     return {
-        "content": f"{tags}\nGitHub {label}에서 `{actor}` 님이 멘션했습니다.\n<{url}>",
+        "content": f"{tags}\n**@{actor}** 님이 멘션했습니다.\n[{label} 열기]({link_url}){number}",
         "allowed_mentions": {"parse": [], "users": ids},
+        "flags": SUPPRESS_EMBEDS,
     }
 
 
