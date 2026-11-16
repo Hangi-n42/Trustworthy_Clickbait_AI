@@ -46,7 +46,12 @@ def test_edit_pings_only_accounts_new_to_the_content(issue_event):
     payload = notifier.build_notification("issues", issue_event, MEMBERS, render=render)
 
     assert payload["allowed_mentions"] == {"parse": [], "users": [MEMBERS["third-member"]]}
-    assert payload["content"] == f"<@{MEMBERS['third-member']}>\nGitHub 이슈에서 `Team-Member` 님이 멘션했습니다.\n<{ISSUE_URL}>"
+    assert payload["content"].splitlines() == [
+        f"<@{MEMBERS['third-member']}>",
+        "**@Team-Member** 님이 멘션했습니다.",
+        f"[이슈 열기]({ISSUE_URL}) · **#123**",
+    ]
+    assert payload["flags"] == 4
 
 
 def test_duplicate_mentions_in_one_comment_ping_once(issue_event):
@@ -62,8 +67,23 @@ def test_duplicate_mentions_in_one_comment_ping_once(issue_event):
     )
 
     assert payload["allowed_mentions"]["users"] == [MEMBERS["third-member"]]
-    assert "PR 댓글" in payload["content"]
-    assert url in payload["content"]
+    assert payload["content"].splitlines()[-1] == f"[PR 댓글 열기]({url}) · **#123**"
+
+
+def test_release_link_handles_parentheses_and_has_no_number(issue_event):
+    release_url = notifier.REPOSITORY_URL + "/releases/tag/v1(beta)"
+    issue_event.update(
+        action="published",
+        release={"body": "@third-member", "html_url": release_url},
+    )
+
+    payload = notifier.build_notification(
+        "release", issue_event, MEMBERS, render=Mock(return_value={"third-member"})
+    )
+
+    assert payload["content"].splitlines()[-1] == (
+        f"[릴리스 열기]({notifier.REPOSITORY_URL}/releases/tag/v1%28beta%29)"
+    )
 
 
 def test_external_author_cannot_trigger_a_notification(issue_event):
