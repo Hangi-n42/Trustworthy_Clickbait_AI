@@ -48,7 +48,7 @@ def test_edit_pings_only_accounts_new_to_the_content(issue_event):
     assert payload["allowed_mentions"] == {"parse": [], "users": [MEMBERS["third-member"]]}
     assert payload["content"].splitlines() == [
         f"<@{MEMBERS['third-member']}>",
-        "**@Team-Member** 님이 멘션했습니다.",
+        "**Team-Member** 님이 멘션했습니다.",
         f"[이슈 열기]({ISSUE_URL}) · **#123**",
     ]
     assert payload["flags"] == 4
