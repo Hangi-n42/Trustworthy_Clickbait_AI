@@ -2,6 +2,18 @@
 
 ## 정답 없는 40건 실행 · #31
 
+실행 코드 커밋은 `21f77b516dd6a29ea2538655e66df4181c8349a9`다. 이 커밋의 SHA를 [실행 설정](issue31-freeze/config.json)에 기록하고, 설정·프롬프트·도구·Windows 환경을 [잠금 파일](issue31-freeze/execution-lock.json)에 고정했다. 두 파일이 들어 있는 커밋을 체크아웃하면 실행기가 작업 폴더의 소스 및 의존성 목록을 위 코드 커밋과 대조한다.
+
+| 고정 항목 | 값 |
+|---|---|
+| 모델 | `skt/A.X-4.0-Light` · `ba21c20ea1b31ded1ec3e2fb432335077dc4be98` |
+| 계산 환경 | Windows · RTX 4060 Ti 8GB · CUDA 12.8 · NF4 4비트 · 이중 양자화 · FP16 계산 · CPU lm_head |
+| 생성·검사 | greedy · 출력 최대 1,024토큰 · 생성당 120초 · 추론/검사 프로세스당 600초 · `ax-context-v18` |
+| 실행 설정 해시 | `c69db1d2941331c14acc8a6af263f327bace26a511b2aba8a594f350910eeeff` |
+| 잠금 파일 해시 | `fa28ca4bf32f6e067aac31d72979437d48aea12d5a5507d5baa7db64ef7c6650` |
+
+두 JSON 해시는 파싱한 값에 `clue.records.digest`를 적용한 값이다. 원문 JSONL은 전달받은 파일 그대로 바이트 SHA-256을 사용한다. 실행 설정의 `code_revision`은 위 커밋을 가리킨다. 이후 설정 파일과 문서를 추가한 커밋 번호는 실행 기록의 `checkout_revision`에 따로 남는다.
+
 팀의 2차 고정 후 인계받은 중립 JSONL을 실행한다. 입력 파일의 바이트 SHA-256은 인계자에게 받은 값으로 대조한다. 개발 노출 그룹 ID 배열과 2차 고정 기록을 준비한다. 입력과 모든 결과는 접근 제한 폴더에 둔다. 저장소 루트에서 기존 Windows 서명 환경과 모델 캐시를 사용한다.
 
 ```powershell

@@ -1,0 +1,25 @@
+{
+  "config_hash": "c69db1d2941331c14acc8a6af263f327bace26a511b2aba8a594f350910eeeff",
+  "code_revision": "21f77b516dd6a29ea2538655e66df4181c8349a9",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti, 8188 MiB, 610.88",
+    "packages": {
+      "torch": "2.7.1+cu128",
+      "transformers": "4.57.6",
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.50.2",
+      "xgrammar": "0.2.9",
+      "tokenizers": "0.22.2",
+      "huggingface-hub": "0.36.2"
+    }
+  },
+  "runner_sha256": "8a24cf35979d82520d35b476811b4b9ef89830d4f6e36c1a0b6e748445b84812",
+  "requirements_sha256": "f3da6c7f0a9ffcc23d36be77c512cd962a2d82f7573ba2b814bb738cfe85d13d",
+  "model": "skt/A.X-4.0-Light",
+  "system_prompt_hash": "1f3d2c554b4379a1c8fa7e639b2a5de016d20c4bdf9fea15aee71dfb089dda1c",
+  "checker": "ax-context-v18",
+  "checker_prompt_hash": "19110312b78cd84582945b0adecf32f211730755b31200ca6fb93b60d379abe4",
+  "stage_timeout_seconds": 600
+}
