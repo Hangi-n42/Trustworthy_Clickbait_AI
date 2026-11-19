@@ -1,5 +1,19 @@
 # 자동 문맥 검사 검증과 독립 평가
 
+## 정답 없는 40건 실행 · #31
+
+팀의 2차 고정 후 인계받은 중립 JSONL을 실행한다. 입력 파일의 바이트 SHA-256은 인계자에게 받은 값으로 대조한다. 개발 노출 그룹 ID 배열과 2차 고정 기록을 준비한다. 입력과 모든 결과는 접근 제한 폴더에 둔다. 저장소 루트에서 기존 Windows 서명 환경과 모델 캐시를 사용한다.
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path src).Path
+$env:HF_HUB_OFFLINE = '1'
+python -X utf8 tools/run_blind_evaluation.py --input $inputFile --input-sha256 $handoffSha256 --config docs/model/issue31-freeze/config.json --execution-lock docs/model/issue31-freeze/execution-lock.json --development-groups $developmentGroupsFile --freeze-ref $teamFreezeRef --out $newPrivateFolder
+```
+
+합성 연습에서는 같은 설정과 잠금 파일에 `--synthetic-smoke`를 붙이고 소수의 합성 입력을 사용한다. 위 명령의 개발 그룹과 팀 고정 기록 인자는 합성 연습에서 생략할 수 있다. 독립 실행은 실행 코드·설정·환경을 대조한 뒤 전체 입력을 검사한다. 각 기사마다 공식 `infer --evaluation`을 호출하고 후보가 있으면 `check --evaluation`을 호출한다.
+
+`ledger.json`에 모든 기사와 후보 생성 실패, 문맥 검사 미실행·누락, 세 축 점수 및 원기록 해시를 보존한다. `summary.json`은 후보가 없는 기사와 후보의 축별 `null`을 구분한다. `private_rules_and_context_passed`는 인용 권한만으로 막힌 경우에도 비공개 기술 검사의 결과를 센다. `checks_passed`는 권한을 포함한 전체 규칙과 문맥 검사를 통과한 건수다. 제공 시도는 0회다. 사람 참조와의 결합, 중대 오류·최종 적격 판정은 출력 고정 후 수행한다. 중단 시 기존 폴더의 실행 기록과 대기 행이 보존된다.
+
 - 대상 이슈 [#20 제목 의역](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/20) · [#21 원문 근거](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/21) · [#22 독립 비교](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/22) · [#23 비용](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/23).
 - 비교 단위는 기사와 후보 출력의 쌍. 개발 사례 재실행, 코드 회귀 시험, 독립 참조 비교를 별도 기록.
 - 제목 의역은 제목만 보는 검사와 전체 원문 검사의 결과를 함께 사용. 후보에 정확히 있는 의미 추가 구절이 확인되면 모델의 `supported` 표기와 관계없이 보류. 추가로 판정했으나 구절을 특정하지 못하면 판단 불가로 보류.
