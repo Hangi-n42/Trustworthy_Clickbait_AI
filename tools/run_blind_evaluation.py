@@ -3,9 +3,11 @@
 import argparse
 import hashlib
 import os
+import re
 import subprocess
 import sys
 from collections import Counter
+from datetime import datetime
 from importlib.metadata import version
 from pathlib import Path
 
@@ -45,7 +47,7 @@ def observed_execution(config, repo):
 
 
 def verify_execution_lock(observed, locked):
-    if not isinstance(locked, dict) or locked != observed:
+    if not isinstance(locked, dict) or digest(locked) != digest(observed):
         changed = (
             sorted(
                 k
@@ -55,7 +57,9 @@ def verify_execution_lock(observed, locked):
             if isinstance(locked, dict)
             else []
         )
-        raise ValueError("execution lock mismatch: " + ", ".join(changed))
+        raise ValueError(
+            "execution lock mismatch: " + (", ".join(changed) or "canonical JSON")
+        )
 
 
 def verify_checkout(repo, revision):
@@ -89,6 +93,40 @@ def load_packet(path, expected_hash):
         for line in raw.decode("utf-8-sig").split("\n")
         if line.strip()
     ]
+
+
+def verify_team_freeze(path, expected_hash, expected_bindings):
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_hash:
+        raise ValueError("team freeze record hash mismatch")
+    record = decode_json(raw.decode("utf-8-sig"))
+    required = {"freeze_ref", "frozen_at", "human_reference_sha256"}
+    if (
+        not isinstance(record, dict)
+        or record.keys() != required | expected_bindings.keys()
+    ):
+        raise ValueError("invalid team freeze record fields")
+    reference = record["freeze_ref"]
+    reference_hash = record["human_reference_sha256"]
+    if (
+        not isinstance(reference, str)
+        or not reference.strip()
+        or not isinstance(reference_hash, str)
+        or re.fullmatch(r"[0-9a-f]{64}", reference_hash) is None
+    ):
+        raise ValueError("invalid team freeze reference or human reference hash")
+    try:
+        frozen_at = datetime.fromisoformat(record["frozen_at"])
+    except (TypeError, ValueError) as error:
+        raise ValueError("invalid team freeze time") from error
+    if frozen_at.tzinfo is None:
+        raise ValueError("team freeze time requires a timezone")
+    changed = sorted(
+        key for key, value in expected_bindings.items() if record[key] != value
+    )
+    if changed:
+        raise ValueError("team freeze binding mismatch: " + ", ".join(changed))
+    return record
 
 
 def validate_cohort(articles, *, synthetic, exposed):
@@ -183,7 +221,9 @@ def execute_article(article, config, config_file, folder, row, secret):
     row.update(
         generation="failed",
         analysis_id=manifest.get("run_id"),
+        generation_stage=manifest.get("stage"),
         generation_errors=manifest.get("errors", []),
+        generation_error=manifest.get("error"),
         error_type=manifest.get("error_type"),
     )
     candidate_file = infer / "candidate.json"
@@ -193,6 +233,17 @@ def execute_article(article, config, config_file, folder, row, secret):
         or manifest.get("status") not in ("completed", "held")
         or not candidate_file.is_file()
     ):
+        if proc["timed_out"]:
+            row["generation_errors"] = [
+                *row["generation_errors"],
+                "infer_worker_timeout",
+            ]
+        elif not (row["generation_errors"] or row["generation_error"]):
+            row["generation_errors"] = [
+                "infer_worker_failed"
+                if proc["returncode"]
+                else "infer_record_incomplete"
+            ]
         return
     candidate = read(candidate_file)
     if (
@@ -223,7 +274,14 @@ def execute_article(article, config, config_file, folder, row, secret):
     row["check_process"] = proc
     receipt_file = check / "context" / "check.json"
     if not receipt_file.is_file():
-        row["context"] = "missing"
+        row.update(
+            context="missing",
+            context_errors=[
+                "check_worker_timeout"
+                if proc["timed_out"]
+                else "context_receipt_missing"
+            ],
+        )
         return
     receipt = read(receipt_file)
     status = receipt.get("status")
@@ -237,7 +295,12 @@ def execute_article(article, config, config_file, folder, row, secret):
     ):
         raise ValueError("unbound checker receipt")
     row.update(
-        context=status, context_hash=digest(receipt), context_errors=receipt["errors"]
+        context=status,
+        context_hash=digest(receipt),
+        context_stage=receipt.get("stage"),
+        context_errors=receipt["errors"],
+        context_error=receipt.get("error"),
+        context_error_type=receipt.get("error_type"),
     )
     row["checks_passed"] = (
         not proc["timed_out"]
@@ -271,7 +334,10 @@ def main():
         help="JSON list of previously exposed group IDs",
     )
     parser.add_argument(
-        "--freeze-ref", help="team second-freeze record for an independent run"
+        "--freeze-ref", help="path to the approved team second-freeze JSON record"
+    )
+    parser.add_argument(
+        "--freeze-ref-sha256", help="SHA-256 of the approved team freeze record bytes"
     )
     parser.add_argument("--synthetic-smoke", action="store_true")
     parser.add_argument("--out", required=True, type=Path, help="new private directory")
@@ -279,11 +345,13 @@ def main():
     if not args.synthetic_smoke and not (
         args.freeze_ref
         and args.freeze_ref.strip()
+        and args.freeze_ref_sha256
         and args.development_groups
         and args.execution_lock
     ):
         parser.error(
-            "independent execution requires the execution lock, second freeze and exposure register"
+            "independent execution requires the execution lock, "
+            "second-freeze record and hash, and exposure register"
         )
     if not args.execution_lock and not args.config_hash:
         parser.error("supply the execution lock or a smoke config hash")
@@ -303,8 +371,25 @@ def main():
         parser.error("set PYTHONPATH to the frozen checkout's src directory")
     os.environ["PYTHONPATH"] = str(source)
     observed = observed_execution(config, repo)
+    lock_hash = None
     if args.execution_lock:
-        verify_execution_lock(observed, read(args.execution_lock))
+        locked = read(args.execution_lock)
+        verify_execution_lock(observed, locked)
+        lock_hash = digest(locked)
+    groups_hash = digest(exposed)
+    team_freeze = {}
+    if not args.synthetic_smoke:
+        team_freeze = verify_team_freeze(
+            Path(args.freeze_ref),
+            args.freeze_ref_sha256,
+            {
+                "checkout_revision": head,
+                "code_revision": config["code_revision"],
+                "execution_lock_hash": lock_hash,
+                "input_sha256": args.input_sha256,
+                "development_groups_hash": groups_hash,
+            },
+        )
     secret = os.environ.get("CLUE_REVIEW_KEY", "")
     signature({"preflight": True}, secret)
     articles = load_packet(args.input, args.input_sha256)
@@ -318,12 +403,15 @@ def main():
         args.out / "setup.json",
         {
             "split": "synthetic_smoke" if args.synthetic_smoke else "independent",
-            "freeze_ref": args.freeze_ref,
+            "freeze_ref": team_freeze.get("freeze_ref", args.freeze_ref),
+            "freeze_ref_sha256": args.freeze_ref_sha256 if team_freeze else None,
+            "frozen_at": team_freeze.get("frozen_at"),
+            "human_reference_sha256": team_freeze.get("human_reference_sha256"),
             "input_sha256": args.input_sha256,
-            "development_groups_hash": digest(exposed),
+            "development_groups_hash": groups_hash,
             "checkout_revision": head,
             **observed,
-            "execution_lock_hash": digest(observed) if args.execution_lock else None,
+            "execution_lock_hash": lock_hash,
         },
     )
     rows = [
@@ -343,8 +431,22 @@ def main():
     write(ledger, rows)
     for index, (article, row) in enumerate(zip(articles, rows), 1):
         folder = args.out / f"case-{index:02}"
-        execute_article(article, config, config_file, folder, row, secret)
-        write(ledger, rows)
+        try:
+            execute_article(article, config, config_file, folder, row, secret)
+        except (
+            OSError,
+            ValueError,
+            TypeError,
+            KeyError,
+            subprocess.SubprocessError,
+        ) as error:
+            row["execution_error"] = {
+                "type": type(error).__name__,
+                "detail": str(error),
+            }
+            raise
+        finally:
+            write(ledger, rows)
         print(index, row["generation"], row["context"], flush=True)
     report = summarize(rows)
     report["ledger_hash"] = digest(rows)
