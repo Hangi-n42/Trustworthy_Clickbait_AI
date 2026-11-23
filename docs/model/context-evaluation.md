@@ -2,29 +2,42 @@
 
 ## 정답 없는 40건 실행 · #31
 
-실행 코드 커밋은 `21f77b516dd6a29ea2538655e66df4181c8349a9`다. 이 커밋의 SHA를 [실행 설정](issue31-freeze/config.json)에 기록하고, 설정·프롬프트·도구·Windows 환경을 [잠금 파일](issue31-freeze/execution-lock.json)에 고정했다. 두 파일이 들어 있는 커밋을 체크아웃하면 실행기가 작업 폴더의 소스 및 의존성 목록을 위 코드 커밋과 대조한다.
+실행 코드 커밋은 `88a3b70d73f86be891442e1bab4a9664a7856265`다. 이 커밋의 SHA를 [실행 설정](issue31-freeze/config.json)에 기록하고, 설정·프롬프트·도구·Windows 환경을 [잠금 파일](issue31-freeze/execution-lock.json)에 고정했다. 두 파일이 들어 있는 커밋을 체크아웃하면 실행기가 작업 폴더의 소스 및 의존성 목록을 위 코드 커밋과 대조한다.
 
 | 고정 항목 | 값 |
 |---|---|
 | 모델 | `skt/A.X-4.0-Light` · `ba21c20ea1b31ded1ec3e2fb432335077dc4be98` |
 | 계산 환경 | Windows · RTX 4060 Ti 8GB · CUDA 12.8 · NF4 4비트 · 이중 양자화 · FP16 계산 · CPU lm_head |
 | 생성·검사 | greedy · 출력 최대 1,024토큰 · 생성당 120초 · 추론/검사 프로세스당 600초 · `ax-context-v18` |
-| 실행 설정 해시 | `c69db1d2941331c14acc8a6af263f327bace26a511b2aba8a594f350910eeeff` |
-| 잠금 파일 해시 | `fa28ca4bf32f6e067aac31d72979437d48aea12d5a5507d5baa7db64ef7c6650` |
+| 실행 설정 해시 | `b66c259e42b055faf75c70b10d61336cd4157e059351e67fbe5cee12e04f9282` |
+| 잠금 파일 해시 | `4c8730588e583875505cb39c1e519191a4818d0d16d2f2b1bb5f57f3a94401cf` |
 
 두 JSON 해시는 파싱한 값에 `clue.records.digest`를 적용한 값이다. 원문 JSONL은 전달받은 파일 그대로 바이트 SHA-256을 사용한다. 실행 설정의 `code_revision`은 위 커밋을 가리킨다. 이후 설정 파일과 문서를 추가한 커밋 번호는 실행 기록의 `checkout_revision`에 따로 남는다.
 
-팀의 2차 고정 후 인계받은 중립 JSONL을 실행한다. 입력 파일의 바이트 SHA-256은 인계자에게 받은 값으로 대조한다. 개발 노출 그룹 ID 배열과 2차 고정 기록을 준비한다. 입력과 모든 결과는 접근 제한 폴더에 둔다. 저장소 루트에서 기존 Windows 서명 환경과 모델 캐시를 사용한다.
+팀의 2차 고정 기록과 중립 JSONL을 인계받아 실행한다. 2차 고정 기록은 아래 여덟 필드로 구성한다. 사람 판정 원본은 제한 공간에 보관하고 기록에는 확정 파일의 해시를 적는다. 입력과 결과는 접근 제한 폴더에 둔다.
+
+| 필드 | 값 |
+|---|---|
+| `freeze_ref` | #31의 2차 고정 승인 기록 링크 |
+| `frozen_at` | 실제 고정 시각. 시간대가 있는 ISO 8601 문자열 |
+| `human_reference_sha256` | 확정한 사람 참조 파일의 바이트 SHA-256 |
+| `checkout_revision` | 설정과 잠금 파일까지 포함해 팀이 승인한 실행 체크아웃 커밋 |
+| `code_revision` | `config.json`에 고정한 실행 코드 커밋 |
+| `execution_lock_hash` | `clue.records.digest`로 계산한 잠금 파일의 JSON 해시 |
+| `input_sha256` | 인계받은 정답 없는 40건 JSONL의 바이트 SHA-256 |
+| `development_groups_hash` | 개발 노출 그룹 ID JSON 배열을 파싱한 뒤 적용한 `clue.records.digest` |
+
+승인한 기록 파일의 바이트 SHA-256을 인계자에게 받아 `--freeze-ref-sha256`으로 전달한다. 실행기는 기록의 해시와 실행 커밋, 잠금 해시, 입력 해시, 그룹 해시를 대조한 뒤 입력을 읽는다. `setup.json`에는 승인 링크, 실제 고정 시각, 기록과 사람 참조 파일의 해시를 남긴다. 저장소 루트에서 기존 Windows 서명 환경과 모델 캐시를 사용한다.
 
 ```powershell
 $env:PYTHONPATH = (Resolve-Path src).Path
 $env:HF_HUB_OFFLINE = '1'
-python -X utf8 tools/run_blind_evaluation.py --input $inputFile --input-sha256 $handoffSha256 --config docs/model/issue31-freeze/config.json --execution-lock docs/model/issue31-freeze/execution-lock.json --development-groups $developmentGroupsFile --freeze-ref $teamFreezeRef --out $newPrivateFolder
+python -X utf8 tools/run_blind_evaluation.py --input $inputFile --input-sha256 $handoffSha256 --config docs/model/issue31-freeze/config.json --execution-lock docs/model/issue31-freeze/execution-lock.json --development-groups $developmentGroupsFile --freeze-ref $teamFreezeFile --freeze-ref-sha256 $teamFreezeSha256 --out $newPrivateFolder
 ```
 
-합성 연습에서는 같은 설정과 잠금 파일에 `--synthetic-smoke`를 붙이고 소수의 합성 입력을 사용한다. 위 명령의 개발 그룹과 팀 고정 기록 인자는 합성 연습에서 생략할 수 있다. 독립 실행은 실행 코드·설정·환경을 대조한 뒤 전체 입력을 검사한다. 각 기사마다 공식 `infer --evaluation`을 호출하고 후보가 있으면 `check --evaluation`을 호출한다.
+합성 연습에서는 같은 설정과 잠금 파일에 `--synthetic-smoke`를 붙이고 소수의 합성 입력을 사용한다. 합성 연습에서는 위 명령의 개발 그룹·팀 고정 기록·팀 고정 기록 해시 인자를 생략할 수 있다. 독립 실행은 실행 코드·설정·환경을 대조한 뒤 전체 입력을 검사한다. 각 기사마다 공식 `infer --evaluation`을 호출하고 후보가 있으면 `check --evaluation`을 호출한다.
 
-`ledger.json`에 모든 기사와 후보 생성 실패, 문맥 검사 미실행·누락, 세 축 점수 및 원기록 해시를 보존한다. `summary.json`은 후보가 없는 기사와 후보의 축별 `null`을 구분한다. `private_rules_and_context_passed`는 인용 권한만으로 막힌 경우에도 비공개 기술 검사의 결과를 센다. `checks_passed`는 권한을 포함한 전체 규칙과 문맥 검사를 통과한 건수다. 제공 시도는 0회다. 사람 참조와의 결합, 중대 오류·최종 적격 판정은 출력 고정 후 수행한다. 중단 시 기존 폴더의 실행 기록과 대기 행이 보존된다.
+`ledger.json`에 모든 기사와 후보 생성 실패, 문맥 검사 미실행·누락, 세 축 점수 및 원기록 해시를 보존한다. 생성과 검사 실패 시 단계, 오류 종류, 구체적 원인을 원장에 기록한다. 서명·결합 검증 오류로 실행을 중단하면 해당 행에 중단 사유를 남긴다. `summary.json`은 후보가 없는 기사와 후보의 축별 `null`을 구분한다. `private_rules_and_context_passed`는 인용 권한만으로 막힌 경우에도 비공개 기술 검사의 결과를 센다. `checks_passed`는 권한을 포함한 전체 규칙과 문맥 검사를 통과한 건수다. 제공 시도는 0회다. 사람 참조와의 결합, 중대 오류·최종 적격 판정은 출력 고정 후 수행한다. 중단 시 기존 폴더의 실행 기록과 대기 행이 보존된다.
 
 - 대상 이슈 [#20 제목 의역](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/20) · [#21 원문 근거](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/21) · [#22 독립 비교](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/22) · [#23 비용](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/23).
 - 비교 단위는 기사와 후보 출력의 쌍. 개발 사례 재실행, 코드 회귀 시험, 독립 참조 비교를 별도 기록.

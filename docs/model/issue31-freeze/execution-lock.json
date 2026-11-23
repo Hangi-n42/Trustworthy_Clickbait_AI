@@ -1,6 +1,6 @@
 {
-  "config_hash": "c69db1d2941331c14acc8a6af263f327bace26a511b2aba8a594f350910eeeff",
-  "code_revision": "21f77b516dd6a29ea2538655e66df4181c8349a9",
+  "config_hash": "b66c259e42b055faf75c70b10d61336cd4157e059351e67fbe5cee12e04f9282",
+  "code_revision": "88a3b70d73f86be891442e1bab4a9664a7856265",
   "environment": {
     "python": "3.11.9",
     "platform": "Windows-10-10.0.26300-SP0",
@@ -15,7 +15,7 @@
       "huggingface-hub": "0.36.2"
     }
   },
-  "runner_sha256": "8a24cf35979d82520d35b476811b4b9ef89830d4f6e36c1a0b6e748445b84812",
+  "runner_sha256": "f180425b3881f4f3be5c52af8c64b31c4c61d783178fccacfd66f56c28d3eb1e",
   "requirements_sha256": "f3da6c7f0a9ffcc23d36be77c512cd962a2d82f7573ba2b814bb738cfe85d13d",
   "model": "skt/A.X-4.0-Light",
   "system_prompt_hash": "1f3d2c554b4379a1c8fa7e639b2a5de016d20c4bdf9fea15aee71dfb089dda1c",

@@ -1,6 +1,6 @@
 {
   "revision": "ba21c20ea1b31ded1ec3e2fb432335077dc4be98",
-  "code_revision": "21f77b516dd6a29ea2538655e66df4181c8349a9",
+  "code_revision": "88a3b70d73f86be891442e1bab4a9664a7856265",
   "precision": "4bit",
   "placement": "cpu_head",
   "max_new_tokens": 1024,
