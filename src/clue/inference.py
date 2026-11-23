@@ -87,13 +87,37 @@ def ensure_token_budget(input_tokens, output_tokens):
         raise ValueError("input_plus_output_exceeds_16384; no truncation performed")
 
 
+def model_load_options(config):
+    import torch
+    from transformers import BitsAndBytesConfig
+
+    cpu_head = config.get("placement") == "cpu_head"
+    options = {
+        "revision": config["revision"],
+        "device_map": {"model": 0, "lm_head": "cpu"} if cpu_head else "auto",
+        "dtype": torch.float16,
+    }
+    mode = config.get("precision", "4bit")
+    if mode == "4bit":
+        options["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.float16,
+            bnb_4bit_use_double_quant=config.get("double_quant", True),
+            llm_int8_enable_fp32_cpu_offload=cpu_head,
+        )
+    elif mode != "float16":
+        raise ValueError("unsupported precision")
+    return options
+
+
 def generate_response(
     article, messages, config, manifest, request_path, session=None, *, response_schema,
 ):
     import torch
     import transformers
     import xgrammar
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from transformers import AutoModelForCausalLM, AutoTokenizer
     from xgrammar.contrib.hf import LogitsProcessor
 
     shared = session is not None
@@ -144,24 +168,8 @@ def generate_response(
             },
         )
         ensure_token_budget(ids.shape[-1], budget)
-        options = {
-            "revision": revision,
-            "device_map": "auto",
-            "dtype": torch.float16,
-        }
-        if config.get("placement") == "cpu_head":
-            options["device_map"] = {"model": 0, "lm_head": "cpu"}
+        options = model_load_options(config)
         mode = config.get("precision", "4bit")
-        if mode == "4bit":
-            options["quantization_config"] = BitsAndBytesConfig(
-                load_in_4bit=True,
-                bnb_4bit_quant_type="nf4",
-                bnb_4bit_compute_dtype=torch.float16,
-                bnb_4bit_use_double_quant=config.get("double_quant", True),
-                llm_int8_enable_fp32_cpu_offload=config.get("placement") == "cpu_head",
-            )
-        elif mode != "float16":
-            raise ValueError("precision must be 4bit or float16")
         manifest["stage"] = "load_model"
         manifest["quantization"] = {
             "precision": mode,

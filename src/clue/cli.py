@@ -15,10 +15,12 @@ from .context import run_context_check
 from .contracts import validate_input
 from .evaluation import evaluate_context
 from .inference import run_inference
+from .jax import run_dq1
 from .provenance import revise_candidate
 from .publication import decide_publication
 from .records import append, decode_json, digest, read, write
 from .review import CONTEXT_KEYS, make_review
+from .sentences import resolve_sentence
 
 
 def emit(value):
@@ -110,6 +112,14 @@ def main():
     parser = argparse.ArgumentParser(description="CLUE local development pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("environment")
+    dq1 = sub.add_parser("dq1", help="Score the DQ-1 choices on a development article")
+    dq1.add_argument("--input", required=True, type=Path)
+    dq1.add_argument("--case-id")
+    dq1.add_argument("--out", required=True, type=Path, help="New private run directory")
+    quote = sub.add_parser("sentence-quote", help="Resolve a one-based source sentence number")
+    quote.add_argument("--input", required=True, type=Path)
+    quote.add_argument("--case-id")
+    quote.add_argument("--sentence-id", required=True, type=int)
     evaluation = sub.add_parser("evaluate-context")
     evaluation.add_argument("--manifest", required=True, type=Path)
     evaluation.add_argument("--references", required=True, type=Path)
@@ -149,6 +159,18 @@ def main():
             emit({"status": "compared", "report": str(report_path)})
             return 0
         article = load_article(args.input, args.case_id)
+        if args.command == "dq1":
+            outcome = run_dq1(article, args.out)
+            emit({"status": outcome["status"], "run_id": outcome["run_id"], "result": str(args.out / "result.json")})
+            return 0 if outcome["status"] == "ok" else 2
+        if args.command == "sentence-quote":
+            try:
+                citation = resolve_sentence(article, args.sentence_id)
+            except ValueError as exc:
+                emit({"status": "held", "reasons": str(exc).split(", ")})
+                return 2
+            emit({"status": "resolved", **citation})
+            return 0
         if args.command == "validate":
             outcome = validate_input(article, evaluation=args.evaluation)
             emit(
