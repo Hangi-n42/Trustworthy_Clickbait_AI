@@ -13,6 +13,7 @@ from pathlib import Path
 from .checks import check_evidence
 from .context import run_context_check
 from .contracts import validate_input
+from .dq7 import run_dq7
 from .evaluation import evaluate_context
 from .inference import run_inference
 from .jax import run_dq1
@@ -120,6 +121,11 @@ def main():
     quote.add_argument("--input", required=True, type=Path)
     quote.add_argument("--case-id")
     quote.add_argument("--sentence-id", required=True, type=int)
+    dq7 = sub.add_parser("dq7", help="Score a numbered source sentence against the title locally")
+    dq7.add_argument("--input", required=True, type=Path)
+    dq7.add_argument("--case-id")
+    dq7.add_argument("--sentence-id", required=True, type=int)
+    dq7.add_argument("--out", required=True, type=Path, help="New private run directory")
     evaluation = sub.add_parser("evaluate-context")
     evaluation.add_argument("--manifest", required=True, type=Path)
     evaluation.add_argument("--references", required=True, type=Path)
@@ -159,6 +165,10 @@ def main():
             emit({"status": "compared", "report": str(report_path)})
             return 0
         article = load_article(args.input, args.case_id)
+        if args.command == "dq7":
+            outcome = run_dq7(article, args.sentence_id, args.out)
+            emit({"status": outcome["status"], "run_id": outcome["run_id"], "result": str(args.out / "result.json")})
+            return 0 if outcome["status"] == "scored" else 2
         if args.command == "dq1":
             outcome = run_dq1(article, args.out)
             emit({"status": outcome["status"], "run_id": outcome["run_id"], "result": str(args.out / "result.json")})
