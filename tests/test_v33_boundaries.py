@@ -153,3 +153,19 @@ def test_technical_log_read_is_exposure_for_same_person_in_lead_role(tmp_path):
     with pytest.raises(ValueError, match="prior_detail"):
         db.review(l, "c", h, "lock", "none", "after reading logs")
     db.close()
+
+
+def test_model_load_failure_is_held_and_recorded(tmp_path):
+    folder = tmp_path / "outage"
+    db = Runtime.create(folder)
+    k = (folder / "tech.key").read_text()
+    a, r = fixture("offline")
+
+    def offline():
+        raise OSError("model unavailable")
+
+    result = db.live(k, a, offline)
+    assert "model" in result["result"]["errors"] and db.get("stopped")
+    assert db.reader("offline")["state"] == "none"
+    assert any(e["kind"] == "TRG-16" for e in db.event_rows(k, "offline"))
+    db.close()

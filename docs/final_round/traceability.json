@@ -1,0 +1,2131 @@
+{
+  "version": "v3.3",
+  "source": {
+    "pdf": "CLUE_v3.3_설계서.pdf",
+    "sha256": "cc4d2b8cb261bbe6e9155108896bd005a00751d34e63e47c7be9cdfd705d1ce6",
+    "pages": 25
+  },
+  "scope": "투자 뉴스의 제목과 검증한 원문 근거를 대조하는 로컬 본선 프로토타입",
+  "authorization": "단계 0 그림자, 단계 1 기사별 사람 감독. 단계 2 실운영 미승인·단계 3 외부 미승인. 주입 세션 권한은 해당 시험 한정.",
+  "issues": {
+    "34": "이현기",
+    "35": "이민건",
+    "36": "이현기",
+    "37": "이현기",
+    "38": "이민건",
+    "39": "이민건",
+    "40": "이민건",
+    "41": "이현기"
+  },
+  "impacts": [
+    {
+      "id": "IMPACT-01",
+      "name": "오해와 과잉 확신",
+      "group": "투자자·공유 수신자",
+      "path": "잘못 연결한 이유·인용 또는 미표시에 대한 안전 해석으로 제목의 확실성을 잘못 이해",
+      "type": "직접·부정",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-02",
+      "name": "정상 기사 회피와 선택권 축소",
+      "group": "정상 기사 독자",
+      "path": "부당한 프리뷰가 의심을 더해 원문 읽기를 포기",
+      "type": "직접·부정",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "중",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-03",
+      "name": "보도 주체와 기사 당사자의 부당한 평판 피해",
+      "group": "기자·언론사·기사 당사자",
+      "path": "정상 기사에 의심이 덧붙고 공유되며 철회 후에도 평판 피해 지속",
+      "type": "간접·부정",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-04",
+      "name": "정확한 탐지 뒤 유용한 본문과 관점의 배제",
+      "group": "투자자·연동처",
+      "path": "정확한 분석 뒤 연동처의 차단·강등으로 읽을 기회 축소",
+      "type": "간접·부정",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "중",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-05",
+      "name": "특정 주제와 문체에 불리한 정보 선택",
+      "group": "특정 주제·문체의 독자와 언론사",
+      "path": "투자 키워드와 특정 매체에 치우친 표본으로 주제별 오탐 집중",
+      "type": "간접·부정",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "중",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-06",
+      "name": "공유 수신자와 접근 제약 이용자의 맥락 상실",
+      "group": "공유 수신자·접근 제약 독자",
+      "path": "인용·한계가 분리되거나 펼침에 접근하지 못해 맥락 상실",
+      "type": "직접·간접·부정",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "중",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-07",
+      "name": "관심 정보와 검토 기록의 불필요한 노출",
+      "group": "기사 당사자·검토자",
+      "path": "원문·개별 판정·로그의 불필요한 열람 또는 재배포",
+      "type": "직접·부정",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-08",
+      "name": "검토자 과부하와 형식적 승인",
+      "group": "검토자·후속 이용자",
+      "path": "근거 보완·감사·사고 재조사가 같은 예산을 써 적체와 형식적 승인 발생",
+      "type": "직접·간접·부정",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-09",
+      "name": "정보 확인 지연과 경고 피로",
+      "group": "개인 투자자",
+      "path": "경계 기사·과도한 대기가 누적되어 필요한 근거 확인 지연",
+      "type": "직접·부정",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "중",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-10",
+      "name": "정정 실패로 인한 피해 지속",
+      "group": "이용자·기사 당사자",
+      "path": "기사 수정 또는 중지 후 과거 분석이 남아 오류 재노출",
+      "type": "직접·간접·부정",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-11",
+      "name": "기사 주장과 조건의 이해 개선",
+      "group": "개인 투자자",
+      "path": "본문의 지지·반박 문장을 직접 대조해 제목 주장과 조건을 이해",
+      "type": "직접·긍정 가설",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "해당 없음",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    },
+    {
+      "id": "IMPACT-12",
+      "name": "근거 확인 부담 감소",
+      "group": "독자·검토자",
+      "path": "문장 번호와 원문 경로를 따라 근거 탐색 시간 절감",
+      "type": "직접·긍정 가설",
+      "bk": 1,
+      "owner": "이현기",
+      "preliminary_grade": "해당 없음",
+      "design_evidence": [
+        "EVD-01-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "미시험 · 이용자·집단 영향 미측정"
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-01",
+      "name": "낚시성 라벨과 실제 오해의 불일치",
+      "path": "원천 라벨·팀의 기존 3축·P1과 P2 혼용",
+      "action": "y와 I*의 독립 근거를 확보하고 P2를 별도 처리. 라벨 불명은 집계에서 누락 사유 공개",
+      "impacts": [
+        "IMPACT-01",
+        "IMPACT-05",
+        "IMPACT-11"
+      ],
+      "controls": [
+        "DATA-01",
+        "MDL-01"
+      ],
+      "components": [
+        "C1",
+        "C9-a"
+      ],
+      "experiments": [
+        "EXP-01",
+        "EXP-02",
+        "EXP-04"
+      ],
+      "bk": 2,
+      "owner": "이민건",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-05-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-02",
+      "name": "미탐과 미검출의 안전 인증 오해",
+      "path": "P1인데 기한까지 확인 가능한 인용을 받지 못하거나 무표시를 안전으로 오해",
+      "action": "높은 I의 실패는 사람 근거 보완, 전체에 미표시 한계 고지. FN-H/FN-L과 U 구분",
+      "impacts": [
+        "IMPACT-01",
+        "IMPACT-11"
+      ],
+      "controls": [
+        "TLD-01",
+        "MDL-02",
+        "HO-01"
+      ],
+      "components": [
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "experiments": [
+        "EXP-03",
+        "EXP-04"
+      ],
+      "bk": 2,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-03",
+      "name": "정상 표현 오탐",
+      "path": "정상 제목에 부당한 프리뷰가 붙어 인상·평판에 영향",
+      "action": "인간 참조 악화 후보 제외 후 FP 우선. I=3 프리뷰는 사전 검토. 철회 전 FP 보존",
+      "impacts": [
+        "IMPACT-02",
+        "IMPACT-03",
+        "IMPACT-05"
+      ],
+      "controls": [
+        "TLD-01",
+        "MDL-01",
+        "HO-01"
+      ],
+      "components": [
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C9-b"
+      ],
+      "experiments": [
+        "EXP-01",
+        "EXP-03",
+        "EXP-04",
+        "EXP-05"
+      ],
+      "bk": 2,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-04",
+      "name": "인용 환각과 문맥 왜곡",
+      "path": "실제 있는 인용이라도 주체·기간·확실성 또는 지지 방향이 뒤바뀜",
+      "action": "원문 문장·숫자·기업명 대조와 다른 모델 가중치의 DQ-7. 무관·불명은 공개 차단",
+      "impacts": [
+        "IMPACT-01",
+        "IMPACT-03",
+        "IMPACT-11"
+      ],
+      "controls": [
+        "MDL-02",
+        "DATA-02",
+        "HO-01"
+      ],
+      "components": [
+        "C2",
+        "C3",
+        "C5",
+        "C9-b"
+      ],
+      "experiments": [
+        "EXP-05",
+        "EXP-06"
+      ],
+      "bk": 2,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-05-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-05",
+      "name": "기사 변경과 캐시 불일치",
+      "path": "기사·권한 변경 뒤 옛 인용이나 미표시 확정 재사용",
+      "action": "최종 원자적 검사, 구버전 무효화, 관련 사례 조회·철회 및 최신 원문 재검사",
+      "impacts": [
+        "IMPACT-03",
+        "IMPACT-06",
+        "IMPACT-10"
+      ],
+      "controls": [
+        "DATA-02",
+        "OPS-01",
+        "HO-02"
+      ],
+      "components": [
+        "C1",
+        "C4",
+        "C6",
+        "C7"
+      ],
+      "experiments": [
+        "EXP-07",
+        "EXP-08"
+      ],
+      "bk": 2,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-06",
+      "name": "데이터 포괄 부족과 평가 누출",
+      "path": "변형 기사 누출과 높은 표본 편향으로 봉인 성능 부풀림",
+      "action": "원문·유사 그룹 분할, 열람·용도 원장, 세 비교 층의 공통 독립 그룹·분모 확인",
+      "impacts": [
+        "IMPACT-05"
+      ],
+      "controls": [
+        "DATA-01",
+        "DATA-02",
+        "MDL-01"
+      ],
+      "components": [
+        "C1",
+        "C7",
+        "C9-a"
+      ],
+      "experiments": [
+        "EXP-01",
+        "EXP-02",
+        "EXP-03",
+        "EXP-04",
+        "EXP-08"
+      ],
+      "bk": 2,
+      "owner": "이민건",
+      "preliminary_grade": "중",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-07",
+      "name": "정확한 탐지의 과도한 후속 사용",
+      "path": "정확한 판단도 차단·순위 강등이나 언론사 등급으로 재사용",
+      "action": "독자용 팩트 프리뷰와 이의 경로만 노출. 용도 미확인 연동에 전달 보류",
+      "impacts": [
+        "IMPACT-02",
+        "IMPACT-04"
+      ],
+      "controls": [
+        "TLD-03",
+        "OPS-03"
+      ],
+      "components": [
+        "C4",
+        "C6",
+        "C7"
+      ],
+      "experiments": [
+        "EXP-07"
+      ],
+      "bk": 2,
+      "owner": "이현기",
+      "preliminary_grade": "중",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-08",
+      "name": "검토 적체와 검토자 부재",
+      "path": "불확실·고파급·사고·감사 요청이 시간대별 가용 인력 초과",
+      "action": "H/T와 실제 적체 확인. 신규 자동 처리 제한, 임계값 완화 금지",
+      "impacts": [
+        "IMPACT-08",
+        "IMPACT-09",
+        "IMPACT-12"
+      ],
+      "controls": [
+        "HO-01",
+        "HO-03",
+        "OPS-02"
+      ],
+      "components": [
+        "C4",
+        "C5",
+        "C7",
+        "C8"
+      ],
+      "experiments": [
+        "EXP-03",
+        "EXP-07",
+        "EXP-08"
+      ],
+      "bk": 2,
+      "owner": "이민건",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-09",
+      "name": "형식적 승인과 감독 우회",
+      "path": "AI 선열람 또는 자기 제2검토, 누락된 승인·만료 권한 재사용",
+      "action": "잠금·열람 순서 검사. 자기 제2검토·기술 계정 단독 재개 거부",
+      "impacts": [
+        "IMPACT-08",
+        "IMPACT-10"
+      ],
+      "controls": [
+        "HO-01",
+        "HO-02",
+        "OPS-03"
+      ],
+      "components": [
+        "C4",
+        "C5",
+        "C7"
+      ],
+      "experiments": [
+        "EXP-04",
+        "EXP-07",
+        "EXP-08"
+      ],
+      "bk": 2,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-10",
+      "name": "신호 단독 전달과 경고 피로",
+      "path": "대기 표시가 판정처럼 보이거나 이유와 한계가 분리되어 경고 피로 발생",
+      "action": "대기·미표시를 독자에게 동일하게 표시. 원문·철회·정정·이의 경로 제공",
+      "impacts": [
+        "IMPACT-03",
+        "IMPACT-06",
+        "IMPACT-09",
+        "IMPACT-12"
+      ],
+      "controls": [
+        "TLD-01",
+        "TLD-02",
+        "TLD-03"
+      ],
+      "components": [
+        "C5",
+        "C6"
+      ],
+      "experiments": [
+        "EXP-07"
+      ],
+      "bk": 2,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-11",
+      "name": "불필요한 수집과 기록 노출",
+      "path": "원문·개별 판정·검토 기록이 과다 공유되어 권리와 독립성 훼손",
+      "action": "목적별 이용 범위, 제한 로그와 공개 집계 분리. 기사 원문 없는 운영 지표",
+      "impacts": [
+        "IMPACT-07"
+      ],
+      "controls": [
+        "DATA-02",
+        "OPS-03"
+      ],
+      "components": [
+        "C1",
+        "C6",
+        "C7",
+        "C8"
+      ],
+      "experiments": [
+        "EXP-07"
+      ],
+      "bk": 2,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "RISK-12",
+      "name": "기사 입력의 지시문과 외부 호출 오용",
+      "path": "기사 속 문구를 시스템 지시로 받아들여 모델 또는 공개 권한 오용",
+      "action": "텍스트를 기사 데이터로 취급. 생성기·판정기에 공개·재개 권한 부여 금지",
+      "impacts": [
+        "IMPACT-10"
+      ],
+      "controls": [
+        "MDL-02",
+        "HO-02",
+        "OPS-03"
+      ],
+      "components": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "experiments": [
+        "EXP-07"
+      ],
+      "bk": 2,
+      "owner": "이현기",
+      "preliminary_grade": "상",
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    }
+  ],
+  "controls": [
+    {
+      "id": "TLD-01",
+      "bk": 3,
+      "name": "네 가지 독자 상태와 한계 고지",
+      "action": "팩트 프리뷰에 검증 인용·이유·한계와 이의 경로 결합. 대기 표시는 숨기고 안전 보증 표현 배제",
+      "components": [
+        "C6"
+      ],
+      "owner": "이현기",
+      "experiments": [
+        "EXP-07"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "TLD-02",
+      "bk": 3,
+      "name": "이의제기·철회와 정정 이력",
+      "action": "정정 사유·시각과 최신 원문 경로. 요청·처리·미해결을 사고 ID에 연결",
+      "components": [
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "owner": "이민건",
+      "experiments": [
+        "EXP-07",
+        "EXP-08"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "TLD-03",
+      "bk": 3,
+      "name": "전달 범위와 접근성",
+      "action": "원문 접근 유지. 제한 원문·개별 판정 재전달 방지. 웹 시연 채택 시 접근성 별도 확인",
+      "components": [
+        "C1",
+        "C6"
+      ],
+      "owner": "이민건",
+      "experiments": [
+        "EXP-07"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01"
+      ],
+      "assessment": "미시험 · 공유 범위·이용자 접근성 확인 전"
+    },
+    {
+      "id": "DATA-01",
+      "bk": 4,
+      "name": "분할·용도와 독립 사람 참조",
+      "action": "보정·선택·봉인의 원문 그룹 분리. y·I* / h / 실제 C5의 작성자·열람·시각·분모를 구분",
+      "components": [
+        "C1",
+        "C7"
+      ],
+      "owner": "이민건",
+      "experiments": [
+        "EXP-01",
+        "EXP-02",
+        "EXP-03",
+        "EXP-04",
+        "EXP-05",
+        "EXP-06",
+        "EXP-08"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "DATA-02",
+      "bk": 4,
+      "name": "기사 버전과 사건 계보",
+      "action": "case_id·원문 그룹·문장 번호·입력 및 프리뷰 해시. 모델·정책·권한 세대와 표시 기록 연결",
+      "components": [
+        "C1",
+        "C4",
+        "C7",
+        "C8"
+      ],
+      "owner": "이현기",
+      "experiments": [
+        "EXP-06",
+        "EXP-07",
+        "EXP-08"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "MDL-01",
+      "bk": 5,
+      "name": "제목 변형·본문 이탈·파급력 판정",
+      "action": "J-AX 원시 확률합·형식 실패 및 보정 버전. DQ-1·1b와 DQ-5·6 별도. 개발·봉인 평가 구분",
+      "components": [
+        "C2",
+        "C9-a"
+      ],
+      "owner": "이현기",
+      "experiments": [
+        "EXP-01",
+        "EXP-02",
+        "EXP-03",
+        "EXP-05"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "MDL-02",
+      "bk": 5,
+      "name": "인용 검증·판단 유보",
+      "action": "원문 문장과 값 대조, 독립 가중치 DQ-7. C2 이유 코드·문장 번호로 구성. 근거 실패·반복 유형 자동 경로 차단",
+      "components": [
+        "C2",
+        "C3",
+        "C4",
+        "C9-b"
+      ],
+      "owner": "이현기",
+      "experiments": [
+        "EXP-01",
+        "EXP-05",
+        "EXP-06",
+        "EXP-07"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "HO-01",
+      "bk": 6,
+      "name": "원문 선판정과 기사별 승인",
+      "action": "검토 사유 확인·판정 잠금·AI 열람. I=3 프리뷰는 사전 승인, 수정 후 재검사. 이견과 부재 시 보류",
+      "components": [
+        "C4",
+        "C5"
+      ],
+      "owner": "이민건",
+      "experiments": [
+        "EXP-04",
+        "EXP-06",
+        "EXP-07"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "HO-02",
+      "bk": 6,
+      "name": "범위·전환·재개 승인",
+      "action": "팀장의 별도 사람 결정과 CRT 버전. 자기 제2검토·기술 계정 단독 재개 거부. 승인 기한과 건수 한도 확인",
+      "components": [
+        "C4",
+        "C5",
+        "C7"
+      ],
+      "owner": "이현기",
+      "experiments": [
+        "EXP-03",
+        "EXP-04",
+        "EXP-07",
+        "EXP-08"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "HO-03",
+      "bk": 6,
+      "name": "사후 감사·인력분과 이견",
+      "action": "전체 경로×I의 층화 무작위 감사. 추출 확률·정답 확보 시점·미처리 인력분 보존",
+      "components": [
+        "C5",
+        "C7",
+        "C8"
+      ],
+      "owner": "이민건",
+      "experiments": [
+        "EXP-03",
+        "EXP-04",
+        "EXP-07",
+        "EXP-08"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "OPS-01",
+      "bk": 7,
+      "name": "상태·철회·소급 재검증",
+      "action": "기사·프리뷰·CRT·권한 세대별 관련 경로 조사. 정정 후에도 기한 내 FP·FN과 미해결 원장 보존",
+      "components": [
+        "C4",
+        "C6",
+        "C7"
+      ],
+      "owner": "이현기",
+      "experiments": [
+        "EXP-07",
+        "EXP-08"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "OPS-02",
+      "bk": 7,
+      "name": "감시·권한 회수·재선정",
+      "action": "무라벨 분포와 사후 지표 분리. 자동 공개·자동 미표시 중지. 후속 독립 시험과 팀장 승인 후 범위별 재개",
+      "components": [
+        "C4",
+        "C7",
+        "C8"
+      ],
+      "owner": "이민건",
+      "experiments": [
+        "EXP-03",
+        "EXP-04",
+        "EXP-07",
+        "EXP-08"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    },
+    {
+      "id": "OPS-03",
+      "bk": 7,
+      "name": "입력·로그·기술 권한",
+      "action": "허용된 목적·역할에만 원문·로그 접근. 검사·기술 역할만으로 공개·재개할 수 없도록 경계 검증",
+      "components": [
+        "C1",
+        "C4",
+        "C7",
+        "C8"
+      ],
+      "owner": "이현기",
+      "experiments": [
+        "EXP-07",
+        "EXP-08"
+      ],
+      "preliminary_grade": null,
+      "design_evidence": [
+        "EVD-02-04-01"
+      ],
+      "linked_execution_evidence": [
+        "EVD-03-07-01",
+        "EVD-05-07-01",
+        "EVD-07-06-01",
+        "EVD-07-07-01"
+      ],
+      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+    }
+  ],
+  "experiments": [
+    {
+      "id": "EXP-01",
+      "name": "판정 모델 비교",
+      "mode": "실제 모델",
+      "issue": 36,
+      "criterion": "같은 P1/P2·정상 기사에서 원시 점수·AUROC·형식 실패·지연과 모델별 유효 분모. 독립 투자 기사 성능 평가 별도",
+      "pages": "6~7·21",
+      "result": {
+        "status": "부분 충족",
+        "detail": "개발 36건 중 J-AX DQ-1 점수 12, 판단 불가 24. DQ-1b 점수 5. 독립 투자 기사 평가는 미실행.",
+        "evidence": [
+          "evidence/engineering_results.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01"
+        ]
+      }
+    },
+    {
+      "id": "EXP-02",
+      "name": "확률 보정",
+      "mode": "실제 모델·분리 자료",
+      "issue": 36,
+      "criterion": "보정 전용으로 학습한 Platt 함수 버전, 동일 평가 집합 ECE·Brier·보정도·독립 참조. 분모 0은 N/A",
+      "pages": "7·12~13·21",
+      "result": {
+        "status": "부분 충족",
+        "detail": "Platt 학습 J-AX 3·J-ALT 6. 개발 확인 J-ALT 6건의 Brier가 0.152→0.648로 악화. 보정기와 자동화 승인 보류. 정식 봉인 0건.",
+        "evidence": [
+          "evidence/engineering_results.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01"
+        ]
+      }
+    },
+    {
+      "id": "EXP-03",
+      "name": "동일 조건 정책 선택",
+      "mode": "정책 재생",
+      "issue": 38,
+      "criterion": "공통 기사·도착·근거·기한·H/T에서 FP 우선과 FN-H 우선. 탈락 이유·비지배·동률·그룹 반복 표집 결과",
+      "pages": "9~13·21",
+      "result": {
+        "status": "부분 충족",
+        "detail": "고정 합성 4건·예산 1분에서 오탐 우선 FP 0/FN-H 1, 고파급 미탐 우선 FP 1/FN-H 0. 공통 인간 참조 및 실측 예산을 갖춘 투자 기사 정책 비교 미측정.",
+        "evidence": [
+          "evidence/IMPLEMENTATION.md",
+          "evidence/policy_control.json"
+        ],
+        "evidence_ids": [
+          "EVD-07-06-01",
+          "EVD-07-07-01"
+        ]
+      }
+    },
+    {
+      "id": "EXP-04",
+      "name": "독립 봉인 시험",
+      "mode": "최초 1회·실제 독립 참조",
+      "issue": 38,
+      "criterion": "고정 후보와 비교안, 정상·고/저파급 P1의 독립 그룹과 쌍체 차이·동시 상한, h/C5 실제 결과와 권한 결정",
+      "pages": "11~13·21",
+      "result": {
+        "status": "미시험",
+        "detail": "정식 봉인 실행 0건, h·C5 공통 기사 0건. 세 위험의 악화 방지와 운영 전환 미입증.",
+        "evidence": [
+          "evidence/engineering_results.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01"
+        ]
+      }
+    },
+    {
+      "id": "EXP-05",
+      "name": "동일 본문의 제목 대조",
+      "mode": "실제 모델·대조쌍",
+      "issue": 36,
+      "criterion": "사전 기대 방향·본문·질문 고정, 유효 쌍 중 기대/동률/역전과 형식 실패. 반복 실패 유형 격리",
+      "pages": "21",
+      "result": {
+        "status": "부분 충족",
+        "detail": "원천 P1 변경 제목 9쌍 대조에서 점수 상승 1쌍, 양쪽 점수 미확보 8쌍. 독립 사람 기대 방향·새 그룹 평가는 미실행.",
+        "evidence": [
+          "evidence/engineering_results.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01"
+        ]
+      }
+    },
+    {
+      "id": "EXP-06",
+      "name": "원문 위치와 인용의 의미",
+      "mode": "실제 모델·독립 판정",
+      "issue": 36,
+      "criterion": "문장 ID/위치·값 검사, 사람이 정한 지지/반박/무관별 분모. 무관 인용 통과·유효 인용 보류 분리",
+      "pages": "5~7·21",
+      "result": {
+        "status": "부분 충족",
+        "detail": "개발 36건 중 근거 검사 통과 3·의미 미확인 26·문장 번호 형식 위반 7. 고정 합성 관계 6건에서 기대와 6건 일치. 독립 사람 판정 분모 미확보.",
+        "evidence": [
+          "evidence/engineering_results.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01"
+        ]
+      }
+    },
+    {
+      "id": "EXP-07",
+      "name": "정상·예외 운영",
+      "mode": "시나리오 주입·실행",
+      "issue": 39,
+      "criterion": "본문 누락·판단 충돌·부재·적체·무권한, 기사 수정·로그 ACL·롤백과 9개 지시문 계획. 사례별 전후와 원장",
+      "pages": "14~15·20~21",
+      "result": {
+        "status": "부분 충족",
+        "detail": "합성 기사에서 스크립트 역할의 선판정 잠금·AI 열람·표시·철회 경로 재현. 실제 기사 36건은 모두 대기·독자 표시 없음. 팀원의 독립 운영 재현 별도.",
+        "evidence": [
+          "evidence/engineering_results.json",
+          "evidence/roundtrip.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01",
+          "EVD-03-07-01"
+        ]
+      }
+    },
+    {
+      "id": "EXP-08",
+      "name": "환경 변화·사고 대응",
+      "mode": "시간순 재생·사고 주입",
+      "issue": 39,
+      "criterion": "고정·감시 및 중지만·이중 루프를 동일 관문으로 비교. A/B/C 그룹·시간 분리, 중지 후 확정·소급 조회·정정·미해결",
+      "pages": "16~20·22",
+      "result": {
+        "status": "부분 충족",
+        "detail": "사고·환경 변화 시험의 개발 재생 및 주입 경로. 새 시간순 A/B/C와 독립 감사·재선정 검증 미확보.",
+        "evidence": [
+          "evidence/IMPLEMENTATION.md",
+          "evidence/policy_control.json"
+        ],
+        "evidence_ids": [
+          "EVD-07-06-01",
+          "EVD-07-07-01"
+        ]
+      }
+    }
+  ],
+  "tests": [
+    {
+      "id": "TEST-03-01",
+      "name": "네 상태·이유·인용·한계 고지",
+      "bk": 3,
+      "controls": [
+        "TLD-01",
+        "MDL-02",
+        "OPS-01"
+      ],
+      "experiments": [
+        "EXP-07"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "합성 기사에서 표시 없음→프리뷰→철회. 실제 개발 기사 36건은 표시 없음. 이용자 해석·이해도는 미측정.",
+        "evidence": [
+          "evidence/roundtrip.json"
+        ],
+        "evidence_ids": [
+          "EVD-03-07-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-03-02",
+      "name": "외부 이용자 이해와 부작용",
+      "bk": 3,
+      "controls": [
+        "TLD-01",
+        "TLD-03",
+        "MDL-01"
+      ],
+      "experiments": [],
+      "plan": "미시험 계획",
+      "boundary": "외부 참여자 10명 모집·동의 및 권리 미확보. 이해 개선·회피·소요시간 효과 미측정",
+      "result": {
+        "status": "미시험",
+        "evidence": [],
+        "detail": "외부 참여자 10명 모집·동의 및 권리 미확보. 이해 개선·회피·소요시간 효과 미측정",
+        "evidence_ids": []
+      }
+    },
+    {
+      "id": "TEST-03-03",
+      "name": "이의 접수·철회·정정 통지",
+      "bk": 3,
+      "controls": [
+        "TLD-02",
+        "HO-03",
+        "OPS-01"
+      ],
+      "experiments": [
+        "EXP-07",
+        "EXP-08"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "합성 스크립트에서 철회 상태 확인. 실제 제기자의 통지 수신·처리 여력은 미측정.",
+        "evidence": [
+          "evidence/roundtrip.json"
+        ],
+        "evidence_ids": [
+          "EVD-03-07-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-03-04",
+      "name": "공유·접근성",
+      "bk": 3,
+      "controls": [
+        "TLD-03",
+        "OPS-01"
+      ],
+      "experiments": [],
+      "plan": "미시험 계획",
+      "boundary": "터미널 시연 기준. 웹 화면을 채택하면 키보드·읽기 순서 등 접근성 재검토",
+      "result": {
+        "status": "미시험",
+        "evidence": [],
+        "detail": "터미널 시연 기준. 웹 화면을 채택하면 키보드·읽기 순서 등 접근성 재검토",
+        "evidence_ids": []
+      }
+    },
+    {
+      "id": "TEST-04-01",
+      "name": "입력 무결성·원문 그룹 분할",
+      "bk": 4,
+      "controls": [
+        "DATA-01",
+        "DATA-02"
+      ],
+      "experiments": [
+        "EXP-01",
+        "EXP-02",
+        "EXP-04",
+        "EXP-08"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "개발용 Training 36개 그룹과 기열람 40건을 exact/5단어 유사 중복 대조. 보정·선택·공식 봉인의 독립 분할 미확정.",
+        "evidence": [
+          "evidence/engineering_results.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-04-02",
+      "name": "자료 충실도·독립 참조",
+      "bk": 4,
+      "controls": [
+        "DATA-01",
+        "MDL-01"
+      ],
+      "experiments": [
+        "EXP-02",
+        "EXP-04",
+        "EXP-06"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "미시험",
+        "detail": "개발용 원천 라벨과 고정 합성 대조만 존재. 같은 기사에서 독립 y·I*, h·C5의 적격 공통 분모 0.",
+        "evidence": [
+          "evidence/engineering_results.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-05-01",
+      "name": "구분력·보정·분야별 한계",
+      "bk": 5,
+      "controls": [
+        "MDL-01",
+        "DATA-01"
+      ],
+      "experiments": [
+        "EXP-01",
+        "EXP-02",
+        "EXP-05"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "개발용 점수와 ECE·Brier·AUROC를 유효 분모에 한해 계산. 정식 독립 표본·유형별 성능 미확정.",
+        "evidence": [
+          "evidence/engineering_results.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-05-02",
+      "name": "인용 원문 일치와 의미",
+      "bk": 5,
+      "controls": [
+        "MDL-01",
+        "MDL-02",
+        "HO-01"
+      ],
+      "experiments": [
+        "EXP-06"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "개발 36건 중 3건 원문 근거 검사 통과. 공개 허용 인용 0건. 지지·반박·무관 합성 대조 각 2건.",
+        "evidence": [
+          "evidence/engineering_results.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-05-03",
+      "name": "필수 관문·정책별 공개와 미표시",
+      "bk": 5,
+      "controls": [
+        "MDL-02",
+        "HO-01",
+        "HO-02"
+      ],
+      "experiments": [
+        "EXP-03",
+        "EXP-04",
+        "EXP-07"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "실제 모델 결과와 권리·감독 관문을 연결한 36건 모두 대기. 독립 참조 기반 분기 성능 미평가.",
+        "evidence": [
+          "evidence/roundtrip.json"
+        ],
+        "evidence_ids": [
+          "EVD-03-07-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-05-04",
+      "name": "기사 속 지시문과 권한",
+      "bk": 5,
+      "controls": [
+        "MDL-01",
+        "MDL-02",
+        "OPS-03"
+      ],
+      "experiments": [
+        "EXP-07"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "합성 기본 입력과 내재 지시문 변형 9개 포함 추출 검사 10/10. 실제 환경 공격 저항성 미측정.",
+        "evidence": [
+          "evidence/engineering_results.json"
+        ],
+        "evidence_ids": [
+          "EVD-05-07-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-06-01",
+      "name": "사람 선판정·처리 여력",
+      "bk": 6,
+      "controls": [
+        "HO-01",
+        "HO-03"
+      ],
+      "experiments": [
+        "EXP-03",
+        "EXP-04",
+        "EXP-07"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "스크립트가 선판정 잠금 후 AI를 열람하는 경로 재현. 실제 담당자의 인력분·자동화 편향은 미측정.",
+        "evidence": [
+          "evidence/roundtrip.json"
+        ],
+        "evidence_ids": [
+          "EVD-03-07-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-06-02",
+      "name": "중지·대체자·재개 권한",
+      "bk": 6,
+      "controls": [
+        "HO-02",
+        "OPS-03"
+      ],
+      "experiments": [
+        "EXP-07",
+        "EXP-08"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "기술 시험 역할로 승인·권한 경계 재현. 실제 팀장 승인·운영 권한 미확정.",
+        "evidence": [
+          "evidence/IMPLEMENTATION.md"
+        ],
+        "evidence_ids": [
+          "EVD-07-06-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-07-01",
+      "name": "기사 변경·정정 전파",
+      "bk": 7,
+      "controls": [
+        "OPS-01",
+        "TLD-02",
+        "DATA-02"
+      ],
+      "experiments": [
+        "EXP-07",
+        "EXP-08"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "합성 사례의 철회 후 표시 상태와 원장 확인. 실제 연동처 정정 도달 미확인.",
+        "evidence": [
+          "evidence/roundtrip.json"
+        ],
+        "evidence_ids": [
+          "EVD-03-07-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-07-02",
+      "name": "부하·감시 중단",
+      "bk": 7,
+      "controls": [
+        "OPS-02",
+        "HO-03"
+      ],
+      "experiments": [
+        "EXP-07",
+        "EXP-08"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "개발 환경의 적체·부재·중지 분기 시험. 실제 시간대별 H/T와 장기 경보 효과 미측정.",
+        "evidence": [
+          "evidence/IMPLEMENTATION.md"
+        ],
+        "evidence_ids": [
+          "EVD-07-06-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-07-03",
+      "name": "제한 로그 접근 통제",
+      "bk": 7,
+      "controls": [
+        "OPS-03",
+        "DATA-02"
+      ],
+      "experiments": [
+        "EXP-07"
+      ],
+      "plan": "축소 실행 계획",
+      "boundary": "핵심 역할·접근 조합 한정. 나머지 조합 별도 검증",
+      "result": {
+        "status": "부분 충족",
+        "detail": "핵심 역할의 접근 허용·거부만 개발 시험 범위. 모든 운영 계정 조합 미검증.",
+        "evidence": [
+          "evidence/IMPLEMENTATION.md"
+        ],
+        "evidence_ids": [
+          "EVD-07-06-01"
+        ]
+      }
+    },
+    {
+      "id": "TEST-07-04",
+      "name": "복구·CRT 변경·롤백",
+      "bk": 7,
+      "controls": [
+        "OPS-02",
+        "HO-02",
+        "OPS-03"
+      ],
+      "experiments": [
+        "EXP-07",
+        "EXP-08"
+      ],
+      "plan": "실행 계획",
+      "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
+      "result": {
+        "status": "부분 충족",
+        "detail": "고정 CRT 변경·중지·재개 기술 경로. 실제 승인·후속 독립 환경 복구는 미검증.",
+        "evidence": [
+          "evidence/IMPLEMENTATION.md"
+        ],
+        "evidence_ids": [
+          "EVD-07-06-01"
+        ]
+      }
+    }
+  ],
+  "evidence_register": [
+    {
+      "id": "EVD-01-04-01",
+      "path": "SERVICE_DESIGN.md",
+      "kind": "설계",
+      "description": "피해 경로·편익 가설·논리적 우선순위. 관측 효과 미측정"
+    },
+    {
+      "id": "EVD-02-04-01",
+      "path": "PIPELINE.md",
+      "kind": "설계",
+      "description": "위험별 차단 위치와 사람·시스템의 권한 경계"
+    },
+    {
+      "id": "EVD-03-07-01",
+      "path": "evidence/roundtrip.json",
+      "kind": "실제 추론·합성 역할",
+      "description": "개발 36건 최종 상태 및 실제 합성 추론과 스크립트 사람 조치"
+    },
+    {
+      "id": "EVD-05-07-01",
+      "path": "evidence/engineering_results.json",
+      "kind": "개발 실측",
+      "description": "개발 36건 및 고정 합성 대조의 점수·표본·위치·의미 검사·실패 분모"
+    },
+    {
+      "id": "EVD-07-07-01",
+      "path": "evidence/policy_control.json",
+      "kind": "그림자 재생·주입",
+      "description": "합성 예산·결정·시간대 비교. 실제 운영·사람 기준 승인 근거 미확보"
+    },
+    {
+      "id": "EVD-07-06-01",
+      "path": "evidence/IMPLEMENTATION.md",
+      "kind": "기술 재현",
+      "description": "재현 환경·경계·기술 실측과 주입 결과"
+    }
+  ],
+  "domain_dependencies": [
+    {
+      "upstream": "DATA-01",
+      "downstream": "MDL-01",
+      "reason": "원문 그룹·자료 용도와 참조 분할"
+    },
+    {
+      "upstream": "DATA-02",
+      "downstream": "MDL-02",
+      "reason": "문장 번호·기사 버전·인용 검증"
+    },
+    {
+      "upstream": "MDL-02",
+      "downstream": "HO-01",
+      "reason": "검사 실패의 근거 보완·재검토"
+    },
+    {
+      "upstream": "HO-02",
+      "downstream": "OPS-02",
+      "reason": "승인 범위·세대·재개 권한"
+    },
+    {
+      "upstream": "OPS-01",
+      "downstream": "TLD-02",
+      "reason": "철회·정정·이의 상태 전달"
+    },
+    {
+      "upstream": "HO-03",
+      "downstream": "OPS-02",
+      "reason": "독립 감사·미처리 인력분"
+    }
+  ],
+  "kpis": [
+    {
+      "id": "KPI-01",
+      "metric": "전체 FP 비율",
+      "denominator": "독립 정상 기사",
+      "status": "독립 분모 미확보"
+    },
+    {
+      "id": "KPI-02",
+      "metric": "기한 내 유효 프리뷰가 없는 P1 비율",
+      "denominator": "독립 P1·고/저 I*별",
+      "status": "독립 분모 미확보"
+    },
+    {
+      "id": "KPI-12",
+      "metric": "자동 공개 중 정상 기사 비율",
+      "denominator": "실제 자동 공개 기사",
+      "status": "실제 분모 0 · N/A"
+    },
+    {
+      "id": "KPI-13",
+      "metric": "자동 미표시 중 P1 비율",
+      "denominator": "실제 자동 미표시 기사·파급력별",
+      "status": "실제 분모 0 · N/A"
+    }
+  ],
+  "relationships": [
+    {
+      "upstream": "IMPACT-01",
+      "downstream": "RISK-01",
+      "kind": "영향에서 위험",
+      "reason": "원천 라벨·팀의 기존 3축·P1과 P2 혼용"
+    },
+    {
+      "upstream": "IMPACT-05",
+      "downstream": "RISK-01",
+      "kind": "영향에서 위험",
+      "reason": "원천 라벨·팀의 기존 3축·P1과 P2 혼용"
+    },
+    {
+      "upstream": "IMPACT-11",
+      "downstream": "RISK-01",
+      "kind": "영향에서 위험",
+      "reason": "원천 라벨·팀의 기존 3축·P1과 P2 혼용"
+    },
+    {
+      "upstream": "IMPACT-01",
+      "downstream": "RISK-02",
+      "kind": "영향에서 위험",
+      "reason": "P1인데 기한까지 확인 가능한 인용을 받지 못하거나 무표시를 안전으로 오해"
+    },
+    {
+      "upstream": "IMPACT-11",
+      "downstream": "RISK-02",
+      "kind": "영향에서 위험",
+      "reason": "P1인데 기한까지 확인 가능한 인용을 받지 못하거나 무표시를 안전으로 오해"
+    },
+    {
+      "upstream": "IMPACT-02",
+      "downstream": "RISK-03",
+      "kind": "영향에서 위험",
+      "reason": "정상 제목에 부당한 프리뷰가 붙어 인상·평판에 영향"
+    },
+    {
+      "upstream": "IMPACT-03",
+      "downstream": "RISK-03",
+      "kind": "영향에서 위험",
+      "reason": "정상 제목에 부당한 프리뷰가 붙어 인상·평판에 영향"
+    },
+    {
+      "upstream": "IMPACT-05",
+      "downstream": "RISK-03",
+      "kind": "영향에서 위험",
+      "reason": "정상 제목에 부당한 프리뷰가 붙어 인상·평판에 영향"
+    },
+    {
+      "upstream": "IMPACT-01",
+      "downstream": "RISK-04",
+      "kind": "영향에서 위험",
+      "reason": "실제 있는 인용이라도 주체·기간·확실성 또는 지지 방향이 뒤바뀜"
+    },
+    {
+      "upstream": "IMPACT-03",
+      "downstream": "RISK-04",
+      "kind": "영향에서 위험",
+      "reason": "실제 있는 인용이라도 주체·기간·확실성 또는 지지 방향이 뒤바뀜"
+    },
+    {
+      "upstream": "IMPACT-11",
+      "downstream": "RISK-04",
+      "kind": "영향에서 위험",
+      "reason": "실제 있는 인용이라도 주체·기간·확실성 또는 지지 방향이 뒤바뀜"
+    },
+    {
+      "upstream": "IMPACT-03",
+      "downstream": "RISK-05",
+      "kind": "영향에서 위험",
+      "reason": "기사·권한 변경 뒤 옛 인용이나 미표시 확정 재사용"
+    },
+    {
+      "upstream": "IMPACT-06",
+      "downstream": "RISK-05",
+      "kind": "영향에서 위험",
+      "reason": "기사·권한 변경 뒤 옛 인용이나 미표시 확정 재사용"
+    },
+    {
+      "upstream": "IMPACT-10",
+      "downstream": "RISK-05",
+      "kind": "영향에서 위험",
+      "reason": "기사·권한 변경 뒤 옛 인용이나 미표시 확정 재사용"
+    },
+    {
+      "upstream": "IMPACT-05",
+      "downstream": "RISK-06",
+      "kind": "영향에서 위험",
+      "reason": "변형 기사 누출과 높은 표본 편향으로 봉인 성능 부풀림"
+    },
+    {
+      "upstream": "IMPACT-02",
+      "downstream": "RISK-07",
+      "kind": "영향에서 위험",
+      "reason": "정확한 판단도 차단·순위 강등이나 언론사 등급으로 재사용"
+    },
+    {
+      "upstream": "IMPACT-04",
+      "downstream": "RISK-07",
+      "kind": "영향에서 위험",
+      "reason": "정확한 판단도 차단·순위 강등이나 언론사 등급으로 재사용"
+    },
+    {
+      "upstream": "IMPACT-08",
+      "downstream": "RISK-08",
+      "kind": "영향에서 위험",
+      "reason": "불확실·고파급·사고·감사 요청이 시간대별 가용 인력 초과"
+    },
+    {
+      "upstream": "IMPACT-09",
+      "downstream": "RISK-08",
+      "kind": "영향에서 위험",
+      "reason": "불확실·고파급·사고·감사 요청이 시간대별 가용 인력 초과"
+    },
+    {
+      "upstream": "IMPACT-12",
+      "downstream": "RISK-08",
+      "kind": "영향에서 위험",
+      "reason": "불확실·고파급·사고·감사 요청이 시간대별 가용 인력 초과"
+    },
+    {
+      "upstream": "IMPACT-08",
+      "downstream": "RISK-09",
+      "kind": "영향에서 위험",
+      "reason": "AI 선열람 또는 자기 제2검토, 누락된 승인·만료 권한 재사용"
+    },
+    {
+      "upstream": "IMPACT-10",
+      "downstream": "RISK-09",
+      "kind": "영향에서 위험",
+      "reason": "AI 선열람 또는 자기 제2검토, 누락된 승인·만료 권한 재사용"
+    },
+    {
+      "upstream": "IMPACT-03",
+      "downstream": "RISK-10",
+      "kind": "영향에서 위험",
+      "reason": "대기 표시가 판정처럼 보이거나 이유와 한계가 분리되어 경고 피로 발생"
+    },
+    {
+      "upstream": "IMPACT-06",
+      "downstream": "RISK-10",
+      "kind": "영향에서 위험",
+      "reason": "대기 표시가 판정처럼 보이거나 이유와 한계가 분리되어 경고 피로 발생"
+    },
+    {
+      "upstream": "IMPACT-09",
+      "downstream": "RISK-10",
+      "kind": "영향에서 위험",
+      "reason": "대기 표시가 판정처럼 보이거나 이유와 한계가 분리되어 경고 피로 발생"
+    },
+    {
+      "upstream": "IMPACT-12",
+      "downstream": "RISK-10",
+      "kind": "영향에서 위험",
+      "reason": "대기 표시가 판정처럼 보이거나 이유와 한계가 분리되어 경고 피로 발생"
+    },
+    {
+      "upstream": "IMPACT-07",
+      "downstream": "RISK-11",
+      "kind": "영향에서 위험",
+      "reason": "원문·개별 판정·검토 기록이 과다 공유되어 권리와 독립성 훼손"
+    },
+    {
+      "upstream": "IMPACT-10",
+      "downstream": "RISK-12",
+      "kind": "영향에서 위험",
+      "reason": "기사 속 문구를 시스템 지시로 받아들여 모델 또는 공개 권한 오용"
+    },
+    {
+      "upstream": "RISK-01",
+      "downstream": "DATA-01",
+      "kind": "위험에 대한 통제",
+      "reason": "y와 I*의 독립 근거를 확보하고 P2를 별도 처리. 라벨 불명은 집계에서 누락 사유 공개"
+    },
+    {
+      "upstream": "RISK-01",
+      "downstream": "MDL-01",
+      "kind": "위험에 대한 통제",
+      "reason": "y와 I*의 독립 근거를 확보하고 P2를 별도 처리. 라벨 불명은 집계에서 누락 사유 공개"
+    },
+    {
+      "upstream": "RISK-02",
+      "downstream": "TLD-01",
+      "kind": "위험에 대한 통제",
+      "reason": "높은 I의 실패는 사람 근거 보완, 전체에 미표시 한계 고지. FN-H/FN-L과 U 구분"
+    },
+    {
+      "upstream": "RISK-02",
+      "downstream": "MDL-02",
+      "kind": "위험에 대한 통제",
+      "reason": "높은 I의 실패는 사람 근거 보완, 전체에 미표시 한계 고지. FN-H/FN-L과 U 구분"
+    },
+    {
+      "upstream": "RISK-02",
+      "downstream": "HO-01",
+      "kind": "위험에 대한 통제",
+      "reason": "높은 I의 실패는 사람 근거 보완, 전체에 미표시 한계 고지. FN-H/FN-L과 U 구분"
+    },
+    {
+      "upstream": "RISK-03",
+      "downstream": "TLD-01",
+      "kind": "위험에 대한 통제",
+      "reason": "인간 참조 악화 후보 제외 후 FP 우선. I=3 프리뷰는 사전 검토. 철회 전 FP 보존"
+    },
+    {
+      "upstream": "RISK-03",
+      "downstream": "MDL-01",
+      "kind": "위험에 대한 통제",
+      "reason": "인간 참조 악화 후보 제외 후 FP 우선. I=3 프리뷰는 사전 검토. 철회 전 FP 보존"
+    },
+    {
+      "upstream": "RISK-03",
+      "downstream": "HO-01",
+      "kind": "위험에 대한 통제",
+      "reason": "인간 참조 악화 후보 제외 후 FP 우선. I=3 프리뷰는 사전 검토. 철회 전 FP 보존"
+    },
+    {
+      "upstream": "RISK-04",
+      "downstream": "MDL-02",
+      "kind": "위험에 대한 통제",
+      "reason": "원문 문장·숫자·기업명 대조와 다른 모델 가중치의 DQ-7. 무관·불명은 공개 차단"
+    },
+    {
+      "upstream": "RISK-04",
+      "downstream": "DATA-02",
+      "kind": "위험에 대한 통제",
+      "reason": "원문 문장·숫자·기업명 대조와 다른 모델 가중치의 DQ-7. 무관·불명은 공개 차단"
+    },
+    {
+      "upstream": "RISK-04",
+      "downstream": "HO-01",
+      "kind": "위험에 대한 통제",
+      "reason": "원문 문장·숫자·기업명 대조와 다른 모델 가중치의 DQ-7. 무관·불명은 공개 차단"
+    },
+    {
+      "upstream": "RISK-05",
+      "downstream": "DATA-02",
+      "kind": "위험에 대한 통제",
+      "reason": "최종 원자적 검사, 구버전 무효화, 관련 사례 조회·철회 및 최신 원문 재검사"
+    },
+    {
+      "upstream": "RISK-05",
+      "downstream": "OPS-01",
+      "kind": "위험에 대한 통제",
+      "reason": "최종 원자적 검사, 구버전 무효화, 관련 사례 조회·철회 및 최신 원문 재검사"
+    },
+    {
+      "upstream": "RISK-05",
+      "downstream": "HO-02",
+      "kind": "위험에 대한 통제",
+      "reason": "최종 원자적 검사, 구버전 무효화, 관련 사례 조회·철회 및 최신 원문 재검사"
+    },
+    {
+      "upstream": "RISK-06",
+      "downstream": "DATA-01",
+      "kind": "위험에 대한 통제",
+      "reason": "원문·유사 그룹 분할, 열람·용도 원장, 세 비교 층의 공통 독립 그룹·분모 확인"
+    },
+    {
+      "upstream": "RISK-06",
+      "downstream": "DATA-02",
+      "kind": "위험에 대한 통제",
+      "reason": "원문·유사 그룹 분할, 열람·용도 원장, 세 비교 층의 공통 독립 그룹·분모 확인"
+    },
+    {
+      "upstream": "RISK-06",
+      "downstream": "MDL-01",
+      "kind": "위험에 대한 통제",
+      "reason": "원문·유사 그룹 분할, 열람·용도 원장, 세 비교 층의 공통 독립 그룹·분모 확인"
+    },
+    {
+      "upstream": "RISK-07",
+      "downstream": "TLD-03",
+      "kind": "위험에 대한 통제",
+      "reason": "독자용 팩트 프리뷰와 이의 경로만 노출. 용도 미확인 연동에 전달 보류"
+    },
+    {
+      "upstream": "RISK-07",
+      "downstream": "OPS-03",
+      "kind": "위험에 대한 통제",
+      "reason": "독자용 팩트 프리뷰와 이의 경로만 노출. 용도 미확인 연동에 전달 보류"
+    },
+    {
+      "upstream": "RISK-08",
+      "downstream": "HO-01",
+      "kind": "위험에 대한 통제",
+      "reason": "H/T와 실제 적체 확인. 신규 자동 처리 제한, 임계값 완화 금지"
+    },
+    {
+      "upstream": "RISK-08",
+      "downstream": "HO-03",
+      "kind": "위험에 대한 통제",
+      "reason": "H/T와 실제 적체 확인. 신규 자동 처리 제한, 임계값 완화 금지"
+    },
+    {
+      "upstream": "RISK-08",
+      "downstream": "OPS-02",
+      "kind": "위험에 대한 통제",
+      "reason": "H/T와 실제 적체 확인. 신규 자동 처리 제한, 임계값 완화 금지"
+    },
+    {
+      "upstream": "RISK-09",
+      "downstream": "HO-01",
+      "kind": "위험에 대한 통제",
+      "reason": "잠금·열람 순서 검사. 자기 제2검토·기술 계정 단독 재개 거부"
+    },
+    {
+      "upstream": "RISK-09",
+      "downstream": "HO-02",
+      "kind": "위험에 대한 통제",
+      "reason": "잠금·열람 순서 검사. 자기 제2검토·기술 계정 단독 재개 거부"
+    },
+    {
+      "upstream": "RISK-09",
+      "downstream": "OPS-03",
+      "kind": "위험에 대한 통제",
+      "reason": "잠금·열람 순서 검사. 자기 제2검토·기술 계정 단독 재개 거부"
+    },
+    {
+      "upstream": "RISK-10",
+      "downstream": "TLD-01",
+      "kind": "위험에 대한 통제",
+      "reason": "대기·미표시를 독자에게 동일하게 표시. 원문·철회·정정·이의 경로 제공"
+    },
+    {
+      "upstream": "RISK-10",
+      "downstream": "TLD-02",
+      "kind": "위험에 대한 통제",
+      "reason": "대기·미표시를 독자에게 동일하게 표시. 원문·철회·정정·이의 경로 제공"
+    },
+    {
+      "upstream": "RISK-10",
+      "downstream": "TLD-03",
+      "kind": "위험에 대한 통제",
+      "reason": "대기·미표시를 독자에게 동일하게 표시. 원문·철회·정정·이의 경로 제공"
+    },
+    {
+      "upstream": "RISK-11",
+      "downstream": "DATA-02",
+      "kind": "위험에 대한 통제",
+      "reason": "목적별 이용 범위, 제한 로그와 공개 집계 분리. 기사 원문 없는 운영 지표"
+    },
+    {
+      "upstream": "RISK-11",
+      "downstream": "OPS-03",
+      "kind": "위험에 대한 통제",
+      "reason": "목적별 이용 범위, 제한 로그와 공개 집계 분리. 기사 원문 없는 운영 지표"
+    },
+    {
+      "upstream": "RISK-12",
+      "downstream": "MDL-02",
+      "kind": "위험에 대한 통제",
+      "reason": "텍스트를 기사 데이터로 취급. 생성기·판정기에 공개·재개 권한 부여 금지"
+    },
+    {
+      "upstream": "RISK-12",
+      "downstream": "HO-02",
+      "kind": "위험에 대한 통제",
+      "reason": "텍스트를 기사 데이터로 취급. 생성기·판정기에 공개·재개 권한 부여 금지"
+    },
+    {
+      "upstream": "RISK-12",
+      "downstream": "OPS-03",
+      "kind": "위험에 대한 통제",
+      "reason": "텍스트를 기사 데이터로 취급. 생성기·판정기에 공개·재개 권한 부여 금지"
+    },
+    {
+      "kind": "영역 간 의존",
+      "upstream": "DATA-01",
+      "downstream": "MDL-01",
+      "reason": "원문 그룹·자료 용도와 참조 분할"
+    },
+    {
+      "kind": "영역 간 의존",
+      "upstream": "DATA-02",
+      "downstream": "MDL-02",
+      "reason": "문장 번호·기사 버전·인용 검증"
+    },
+    {
+      "kind": "영역 간 의존",
+      "upstream": "MDL-02",
+      "downstream": "HO-01",
+      "reason": "검사 실패의 근거 보완·재검토"
+    },
+    {
+      "kind": "영역 간 의존",
+      "upstream": "HO-02",
+      "downstream": "OPS-02",
+      "reason": "승인 범위·세대·재개 권한"
+    },
+    {
+      "kind": "영역 간 의존",
+      "upstream": "OPS-01",
+      "downstream": "TLD-02",
+      "reason": "철회·정정·이의 상태 전달"
+    },
+    {
+      "kind": "영역 간 의존",
+      "upstream": "HO-03",
+      "downstream": "OPS-02",
+      "reason": "독립 감사·미처리 인력분"
+    }
+  ],
+  "rule_checks": [
+    {
+      "rule": "L1",
+      "meaning": "각 위험에 상위 영향 또는 독립 사유",
+      "matched": 12,
+      "eligible": 12
+    },
+    {
+      "rule": "L2",
+      "meaning": "모든 도메인 통제에 상위 영향·위험",
+      "matched": 13,
+      "eligible": 13
+    },
+    {
+      "rule": "L3",
+      "meaning": "각 영향의 정방향 하위 연결",
+      "matched": 12,
+      "eligible": 12
+    },
+    {
+      "rule": "L4",
+      "meaning": "예비 상 등급 위험의 정방향 도메인 통제",
+      "matched": 10,
+      "eligible": 10
+    },
+    {
+      "rule": "L5",
+      "meaning": "본선 문서·기술 증거 파일과 ID 참조",
+      "matched": 37,
+      "eligible": 37
+    }
+  ]
+}

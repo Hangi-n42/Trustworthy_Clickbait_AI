@@ -216,10 +216,30 @@ class Runtime(Ledger):
         marker = self.receive(key, a, previous)
         if marker is None:
             raise ValueError("TRG-01 source_version_quarantined")
-        if callable(models):
-            models = models()
-        result = models.process(a, self.should_skip)
+        failure = None
+        try:
+            if not a["body"].strip() or not a["local_inference"]:
+                raise ValueError("input_ineligible")
+            if callable(models):
+                models = models()
+            result = models.process(a, self.should_skip)
+        except (ImportError, OSError, ValueError, RuntimeError) as exc:
+            failure = f"{type(exc).__name__}: {str(exc)[:220]}"
+            result = {
+                "case_id": a["case_id"],
+                "article_hash": digest(a),
+                "fingerprint": None,
+                "scores": {},
+                "errors": {"model": failure},
+                "candidate": None,
+                "relations": [],
+            }
         state = self.submit(key, a, result, marker)
+        if failure and a["body"].strip() and a["local_inference"]:
+            with self.action(key, {"technical"}, "model_outage", a["case_id"]) as who:
+                self.log(who["name"], a["case_id"], "TRG-16", reason=failure)
+                if not self.get("stopped"):
+                    self.stop_inside(who["name"], "TRG-16 model unavailable")
         return {
             "state": state,
             "case_id": a["case_id"],

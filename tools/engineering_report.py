@@ -137,6 +137,22 @@ def main():
         p.add_argument("--" + k, type=Path, required=True)
     a = p.parse_args()
     write_json(a.out, build(a.samples, a.run, a.controls))
+    from clue.core import text_hash
+
+    refs = {r["case_id"]: r for r in rows(a.samples / "references.jsonl")}
+    excluded = sorted(
+        {
+            (refs[x["case_id"]]["group"], text_hash(x["body"]))
+            for x in rows(a.samples / "articles.jsonl")
+        }
+    )
+    write_json(
+        a.out.with_name("development_groups.json"),
+        {
+            "usage": "exclude these original/effective bodies from all independent tests; also check near duplicates locally",
+            "groups": [{"original": g, "effective": e} for g, e in excluded],
+        },
+    )
 
 
 if __name__ == "__main__":

@@ -252,12 +252,26 @@ def fit_crt(public, reference):
         counts[model] = len(points)
         if {y for _, y in points} == {0, 1}:
             crt["calibration"][model] = platt(points)
+    failures = {}
+    for record in public:
+        ref = index[record["case_id"]]
+        if ref["split"] != "calibration":
+            continue
+        failed = record.get("errors", {}).get("evidence")
+        if failed:
+            failures.setdefault(failed, set()).add(ref["group"])
+    repeated = sorted(k for k, v in failures.items() if len(v) >= 2)
+    if repeated:
+        # Neither automatic branch may escape an unlocalised repeated failure.
+        crt["exclude"] = ["all"]
+        crt["provenance"] = (
+            "engineering restriction pending fresh-group retest: " + ", ".join(repeated)
+        )
     crt["id"] = (
         "dev-"
         + digest(
             [
-                crt["calibration"],
-                crt["fingerprint"],
+                crt,
                 sorted(g for g, v in groups.items() if v == "calibration"),
             ]
         )[:16]
