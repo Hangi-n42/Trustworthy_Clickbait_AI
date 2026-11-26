@@ -1,38 +1,29 @@
-# 문서와 데이터 도구
+# CLUE 실행과 검증 도구
 
-**현재 문서의 경로·본문·연결·기존 검토 해시를 검사. 서비스 성능과 운영 안전성을 검증하는 도구는 아님.**
+## v3.3 모델과 파이프라인 준비
 
-## 설치와 검사
+~~~sh
+python -m pip install -e ".[inference,test]"
+python tools/prepare_models.py --out .clue-private/models
+export AX_DIR="$PWD/.clue-private/models/ax"
+export NLI_DIR="$PWD/.clue-private/models/nli"
+python -m clue --help
+python -m pytest -q
+python -m clue demo --out .clue-private/first-demo
+~~~
 
-- Python 3.10 이상. 문서 관련 의존성은 `requirements-docs.txt` 사용.
-- 현재 문서 위치: `docs/preliminary_v0.1/`. Basekit Word 위치: `basekit/`.
+- 저장소에 고정된 파일 체크섬과 배포 리비전으로 로컬 모델 검증. 위 다운로드에는 기사 입력이 필요하지 않음. 추론은 로컬 전용.
+- 실제 개발 기사 재구성·추론·보정·검토 기록은 [개발 실행 안내](../docs/final_round/evidence/IMPLEMENTATION.md) 참조.
+- 실제 사람 판정·검토 예산이 확보된 뒤 실행하는 연구 절차는 [정책 비교 자료 계약](../docs/final_round/evidence/POLICY_INPUTS.md) 참조.
 
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r tools/requirements-docs.txt
-.venv/bin/python tools/check_documents.py
-.venv/bin/python tools/check_documents.py --require-local-sources
-.venv/bin/python tools/test_document_tools.py
-```
+## 예선 원본 검사
 
-- 기본 검사: ID·참조·담당·현행 출처 해시, 관리 문서 목록, 기획서 MD와 Word 본문, 현재 Markdown 링크 확인.
-- Word는 기존 검토 기록과 현재 파일 해시 대조. 새 페이지 시각 검사나 제출 승인 자동 대행 없음.
-- Git에 없는 로컬 원본은 `local_sources: incomplete`로 보고. `--require-local-sources`는 누락도 실패 처리.
-- 현재 등록부에 명시적으로 갱신된 경로는 현재 해시 적용. 과거 원본 목록의 같은 경로·이전 해시는 이력으로 보존.
-- 의도적인 잘못된 ID·기획 변경·Word 변조·깨진 링크를 넣어 검사가 실패하는지 별도 확인.
+예선 보관본의 Word·연결표·제출 당시 해시를 확인할 때만 사용.
 
-## 기획서 Word 생성
-
-원본은 [기획서 MD](../docs/preliminary_v0.1/INVESTMENT_NEWS_SERVICE_PLAN.md). 새 작업 폴더에 출력한 뒤 비교·검토.
-
-```sh
-.venv/bin/python tools/build_service_plan.py \
-  --output docs/preliminary_v0.1/_work/rebuild/INVESTMENT_NEWS_SERVICE_PLAN.docx
-```
-
-- Pretendard SemiBold 설치 필요. 새 출력은 시각 검토 후 현행 Word와 교체.
-- 기본 출력 위치는 현행 기획서 Word. 검토 전에는 위 별도 출력 경로 사용.
-- **BK01~07 공식 Word는 직접 편집.** 과거 v0.2 Basekit 생성기는 제거했으며 Git 이력에서만 복구 가능. 현재 문서를 재생성하는 도구로 사용 금지.
+~~~sh
+python -m pip install -r tools/requirements-docs.txt
+python tools/check_documents.py
+~~~
 
 ## PDF와 페이지 렌더
 

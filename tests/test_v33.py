@@ -1,0 +1,522 @@
+import concurrent.futures
+import copy
+import threading
+
+import pytest
+
+from clue.core import checked_preview, digest, read_json, strict_json, validate_article
+from clue.demo import demo, fixture
+from clue.evaluation import (
+    cp,
+    freeze,
+    metrics,
+    prior,
+    sealed,
+    seal_inputs,
+    seal_reference,
+)
+from clue.experiments import compare_suite, environment_replay
+from clue.operations import Runtime
+from clue.policy import (
+    calibrated,
+    fit_crt,
+    grid,
+    initial_crt,
+    platt,
+    validate_thresholds,
+)
+
+
+@pytest.fixture
+def ops(tmp_path):
+    now = [100.0]
+    d = tmp_path / "ops"
+    r = Runtime.create(d, True, lambda: now[0])
+    keys = [(d / (s + ".key")).read_text() for s in ("tech", "primary", "lead")]
+    c = initial_crt()
+    c.update(
+        id="control",
+        fingerprint="synthetic-fixture",
+        calibration={"ax": [1.0, 0.0], "alt": [1.0, 0.0]},
+    )
+    r.configure(keys[2], c, 1)
+    yield r, *keys, c, now
+    r.close()
+
+
+def auth(r, l, c, now, cap=8):
+    r.configure(l, c, 2)
+    r.authorize(
+        l,
+        [1, 2, 3],
+        now[0] + 100,
+        cap,
+        now[0] + 90,
+        {"mode": "injected", "crt": digest(c), "scopes": [1, 2, 3]},
+    )
+
+
+def approve(r, k, case, choice="preview"):
+    h = r.blind(k, case)["hash"]
+    r.review(k, case, h, "lock", choice, "source")
+    r.review(k, case, h, "reveal")
+    return r.review(k, case, h, "decide", choice, "verified")
+
+
+def test_states_and_incident(tmp_path):
+    result = demo(tmp_path / "one")
+    doc = read_json(result["report"])
+    assert len(doc["steps"]) == 10
+    assert set(s["reader"] for s in doc["steps"]) == {
+        "preview",
+        "none",
+        "unavailable",
+        "withdrawn",
+    }
+    assert doc["incident"]["new_grant"] is None
+
+
+@pytest.mark.parametrize(
+    "malformed", ['{"score":0,"score":1}', '{"x":NaN}', '{"x":Infinity}']
+)
+def test_malformed_json(malformed):
+    with pytest.raises(ValueError):
+        strict_json(malformed)
+
+
+def test_raw_label_is_rejected():
+    a, _ = fixture("a")
+    a["gold"] = 1
+    with pytest.raises(ValueError):
+        validate_article(a)
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "quote_missing",
+        "range",
+        "duplicate",
+        "altered_claim",
+        "unrelated",
+        "nonfinite",
+        "number",
+        "entity",
+    ],
+)
+def test_evidence(damage):
+    a, r = fixture("x")
+    c = r["candidate"]
+    rels = r["relations"]
+    if damage == "quote_missing":
+        c["support"] = []
+    if damage == "range":
+        c["support"] = [30]
+    if damage == "duplicate":
+        c["counter"] = [1]
+    if damage == "altered_claim":
+        c["claim"] = "other"
+    if damage == "unrelated":
+        rels[0] = {"entailment": 0.3, "neutral": 0.6, "contradiction": 0.1}
+    if damage == "nonfinite":
+        rels[0]["entailment"] = float("nan")
+    if damage == "number":
+        a["title"] = c["claim"] = "이익 99억원"
+    if damage == "entity":
+        a["title"] = c["claim"] = "삼성전자가 공지를 발표했다."
+    with pytest.raises(ValueError):
+        checked_preview(a, c, rels)
+
+
+@pytest.mark.parametrize(
+    "reason",
+    ["p2", "no_score", "impact_unknown", "conflict", "other_revision", "excluded"],
+)
+def test_no_auto_none_on_mandatory_flags(ops, reason):
+    db, k, _, l, c, now = ops
+    if reason == "excluded":
+        c = dict(c, id="excluded", exclude=["all"])
+    auth(db, l, c, now)
+    a, r = fixture("k", 0.01)
+    if reason == "p2":
+        r["scores"]["dq1b"]["score"] = 0.99
+    if reason == "no_score":
+        r["scores"]["dq1"]["reason"] = "format_mass"
+    if reason == "impact_unknown":
+        r["scores"]["dq5"]["score"] = None
+    if reason == "conflict":
+        r["alt"]["raw"] = 0.99
+    if reason == "other_revision":
+        r["fingerprint"] = "older"
+    assert not db.should_skip(r)
+    assert db.submit(k, a, r) == "pending" and db.reader("k")["state"] == "none"
+    assert not [x for x in db.event_rows(k, "k") if x["kind"] == "commit"]
+
+
+def test_none_may_skip_only_when_eligible(ops):
+    db, k, _, l, c, now = ops
+    a, r = fixture("n", 0.02)
+    assert not db.should_skip(r)
+    auth(db, l, c, now, 1)
+    assert db.should_skip(r)
+    r.update(candidate=None, relations=[])
+    assert db.submit(k, a, r) == "none"
+    assert not db.should_skip(r)
+    assert db.get("grant")["remaining"] == 0
+
+
+@pytest.mark.parametrize(
+    "why", ["exhaust", "expire", "audit_due", "absent", "stopped", "phase0"]
+)
+def test_final_gate_for_both_automatic_branches(ops, why):
+    db, k, _, l, c, now = ops
+    auth(db, l, c, now, 1)
+    if why == "exhaust":
+        db.submit(k, *fixture("old", 0.95))
+    if why == "expire":
+        now[0] += 100
+    if why == "audit_due":
+        now[0] += 90
+    if why == "absent":
+        db.availability(l, False)
+    if why == "stopped":
+        db.stop(k, "stop")
+    if why == "phase0":
+        db.configure(l, c, 0)
+    for j, p in enumerate([0.01, 0.97]):
+        key = "new" + str(j)
+        a, r = fixture(key, p)
+        assert db.submit(k, a, r) not in ("preview", "none")
+        assert db.reader(key)["state"] == "none"
+        assert not any(x["kind"] == "commit" for x in db.event_rows(k, key))
+
+
+def test_held_and_approval_lifecycle(ops):
+    db, k, pr, l, c, now = ops
+    a, r = fixture("one", 0.97, 3)
+    auth(db, l, c, now)
+    db.submit(k, a, r)
+    h = db.case("one")["hash"]
+    assert db.reader("one")["state"] == "none"
+    with pytest.raises(ValueError):
+        db.review(pr, "one", h, "reveal")
+    assert approve(db, pr, "one") == "preview"
+    assert db.reader("one")["preview"]["quotes"][0]["text"] == a["title"]
+    new = dict(a, version="2", body=a["body"] + "\n수정됐다.")
+    r2 = dict(r, article_hash=digest(new))
+    with pytest.raises(ValueError):
+        db.submit(k, new, r2)
+    assert db.submit(k, new, r2, h) == "pending"
+    with pytest.raises(ValueError):
+        db.review(pr, "one", h, "decide", "preview", "old")
+    with pytest.raises(ValueError):
+        db.submit(k, a, r, db.case("one")["hash"])
+    assert db.reader("one")["state"] == "none"
+    assert [e["kind"] for e in db.event_rows(k, "one")].count("withdrawn") == 1
+
+
+def test_technical_role_and_conflicts(ops):
+    db, k, pr, l, c, now = ops
+    a, r = fixture("d", 0.05, 3)
+    db.submit(k, a, r)
+    h = db.case("d")["hash"]
+    with pytest.raises(PermissionError):
+        db.review(k, "d", h, "lock", "preview", "x")
+    assert approve(db, l, "d", "preview") == "second"
+    with pytest.raises(PermissionError):
+        db.review(l, "d", h, "lock", "preview", "self")
+    assert db.reader("d")["state"] == "none"
+    a, r = fixture("e", 0.04, 3)
+    db.submit(k, a, r)
+    assert approve(db, pr, "e", "preview") == "second"
+    assert approve(db, l, "e", "none") == "held" and db.reader("e")["state"] == "none"
+
+
+def test_log_access_contaminates_blind_review(ops):
+    db, k, pr, l, c, now = ops
+    db.submit(k, *fixture("one"))
+    db.event_rows(pr, "one")
+    h = db.case("one")["hash"]
+    with pytest.raises(ValueError, match="prior_detail_access"):
+        db.review(pr, "one", h, "lock", "preview", "already seen")
+
+
+def test_rights_and_missing_body(ops):
+    db, k, pr, l, c, now = ops
+    for v in ("body", "local_inference", "quotation"):
+        a, r = fixture(v)
+        a[v] = "" if v == "body" else False
+        r["article_hash"] = digest(a)
+        db.submit(k, a, r)
+        if v == "quotation":
+            with pytest.raises(ValueError):
+                approve(db, pr, v, "preview")
+        else:
+            assert db.reader(v)["state"] == "unavailable"
+        assert "preview" not in db.reader(v)
+
+
+@pytest.mark.parametrize(
+    "count,seconds,blocked", [(4, 1800, False), (5, 0, True), (1, 1801, True)]
+)
+def test_capacity_edges(ops, count, seconds, blocked):
+    db, k, pr, l, c, now = ops
+    for i in range(count):
+        db.submit(k, *fixture(str(i)))
+    now[0] += seconds
+    assert bool(db.blocked()) == blocked
+    if blocked and count == 5:
+        assert approve(db, pr, "0") == "ready" and db.reader("0")["state"] == "none"
+        # Explicit recheck after queue dropped, never a time-based release.
+        assert db.release_ready(pr, "0", db.case("0")["hash"]) == "preview"
+
+
+@pytest.mark.parametrize(
+    "signal",
+    [
+        {"severe_confirmed": True},
+        {"global_model_down": True},
+        {"seed_approval_error": True, "reviewer": "mingeon"},
+        {"audit_n": 30, "conflict_rate": 0.11},
+        {"audit_n": 50, "ece": 0.101},
+        {"paired_deterioration": True},
+        {"repeat_error": True},
+        {"audit_overdue": True},
+    ],
+)
+def test_fast_stop_and_recovery(ops, signal):
+    db, k, pr, l, c, now = ops
+    auth(db, l, c, now)
+    db.submit(k, *fixture("early", 0.02))
+    db.submit(k, *fixture("shown", 0.98))
+    inc = db.monitor(k, signal)
+    assert inc and db.reader("shown")["state"] == "withdrawn"
+    assert {"early", "shown"} <= set(db.dashboard(pr)["incidents"][0]["affected"])
+    with pytest.raises(PermissionError):
+        db.resume(k, inc, {})
+    with pytest.raises(ValueError):
+        db.resume(l, inc, {})
+    db.resume(
+        l,
+        inc,
+        dict(cause="test", retest="test", reader_check="yes", remaining="manual"),
+    )
+    assert db.get("phase") == 1 and db.get("grant") is None
+
+
+def test_race_stop_and_commits(ops):
+    db, k, _, l, c, now = ops
+    auth(db, l, c, now)
+    barrier = threading.Barrier(3)
+
+    def task(choice):
+        local = Runtime(db.path, lambda: now[0])
+        try:
+            barrier.wait()
+            if choice == "stop":
+                return local.stop(k, "concurrent")
+            return local.submit(k, *fixture(choice, 0.02 if choice == "n" else 0.97))
+        finally:
+            local.close()
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+        list(executor.map(task, ["stop", "n", "p"]))
+    log = db.event_rows(k)
+    seq = next(e["n"] for e in log if e["kind"] == "stop")
+    assert not [e for e in log if e["kind"] == "commit" and e["n"] > seq]
+    assert db.reader("p")["state"] != "preview"
+
+
+def test_audit_does_not_guess_labels(ops):
+    db, k, pr, l, c, now = ops
+    auth(db, l, c, now)
+    db.submit(k, *fixture("n", 0.02))
+    db.submit(k, *fixture("s", 0.96))
+    db.submit(k, *fixture("h", 0.5))
+    packet = db.sample_audit(pr, "fixed", 0.1, 200)
+    assert len(packet) == 3 and all(set(x) == {"article", "audit_id"} for x in packet)
+    assert db.dashboard(pr)["delayed"]["kpi12"] is None
+    db.audit_label(pr, "s", 0, 3, False, False, False, "source")
+    db.audit_label(pr, "n", 1, 3, False, False, False, "source")
+    db.audit_label(pr, "h", 0, 1, False, True, False, "injected")
+    delayed = db.dashboard(pr)["delayed"]
+    assert (
+        delayed["eligible"] == 2
+        and delayed["excluded"] == 1
+        and delayed["kpi12"] == 1
+        and delayed["kpi13"] == 1
+        and delayed["i3_approval_missing"] == 1
+    )
+    with pytest.raises(ValueError):
+        db.audit_label(pr, "n", 0, 1, False, False, False, "amend")
+
+
+def test_real_db_does_not_accept_injected_activation(tmp_path):
+    p = tmp_path / "real"
+    db = Runtime.create(p)
+    lead = (p / "lead.key").read_text()
+    c = initial_crt()
+    db.configure(lead, c, 2)
+    with pytest.raises(ValueError):
+        db.authorize(
+            lead,
+            [1],
+            1e13,
+            2,
+            1e12,
+            {"mode": "injected", "crt": digest(c), "scopes": [1]},
+        )
+    with pytest.raises(ValueError):
+        db.configure(lead, dict(c, queue_limit=999), 1)
+    assert not db.get("grant")
+    db.close()
+
+
+def test_score_statistics():
+    assert metrics([])["auroc"] is None and metrics([(0.2, 0), (0.8, 1)])["auroc"] == 1
+    assert calibrated(0.8, platt([(0.2, 0), (0.8, 1)])) > 0.5
+    assert prior(0.5, 0.2) == pytest.approx(0.2)
+    assert cp(0, 20, 0.05, True) == pytest.approx(1 - 0.05 ** (1 / 20))
+    assert cp(3, 20, 0.025, False) == pytest.approx(0.03207, abs=0.0001)
+    with pytest.raises(ValueError):
+        validate_thresholds({"low": [0.9, 0.8, 0.1], "high": [0.4, 0.9]})
+
+
+def test_group_and_class_separation():
+    a, r = fixture("a")
+    b, s = fixture("b")
+    ref = [
+        dict(case_id="a", group="g", split="calibration", part=1, changed=False),
+        dict(case_id="b", group="g", split="check", part=2, changed=True),
+    ]
+    with pytest.raises(ValueError):
+        fit_crt([r, s], ref)
+    ref[1]["group"] = "new"
+    crt, n = fit_crt([r, s], ref)
+    assert n == {"ax": 1, "alt": 1} and not crt["calibration"]
+
+
+def eval_data():
+    sample = []
+    for i, (p, y, grade) in enumerate([(0.03, 0, 1), (0.98, 1, 2), (0.99, 1, 1)]):
+        action = "preview" if y else "none"
+        z = dict(action=action, minutes=1.0, valid=bool(y), finished=4, history=[])
+        sample.append(
+            dict(
+                case_id=str(i),
+                group="g" + str(i),
+                window="one",
+                version="1",
+                run_fingerprint="model",
+                y=y,
+                istar=grade,
+                signals={"p": p, "alt": p, "flags": [], "impact": grade},
+                evidence_ok=True,
+                rights=True,
+                p2_only=False,
+                arrival=i,
+                deadline=10,
+                audit_minutes=0,
+                human=z,
+                c5=z,
+                label_available=3,
+                provenance=dict(
+                    y_source="synthetic external reference",
+                    h_actor="h",
+                    c5_actor="c",
+                    h_blind=True,
+                    c5_locked_before_ai=True,
+                    source_independent=True,
+                ),
+            )
+        )
+    return sample
+
+
+def test_selection_sealing_and_leak_protection(tmp_path):
+    data = eval_data()
+    budget = {"one": 5}
+    t = {"low": [0.2, 0.1, 0.05], "high": [0.8, 0.9]}
+    policies = [{"id": "P", "thresholds": t}]
+    from clue.evaluation import choose
+
+    result = choose(data, policies, budget)
+    assert (
+        result["fp_first"] == result["high_first"] == "P"
+        and result["results"][0]["m"]["valid_p1"] == 2
+    )
+    x = copy.deepcopy(data)
+    x[0]["provenance"]["h_actor"] = "c"
+    with pytest.raises(ValueError):
+        choose(x, policies, budget)
+    one = {
+        "budget": budget,
+        "exposed_groups": [],
+        "protocol": "frozen-protocol",
+        "reference_digest": seal_reference(data),
+    }
+    first = {"record": one, "sha256": digest(one)}
+    two = {
+        "first": first["sha256"],
+        "inputs": seal_inputs(data),
+        "run_fingerprint": "model",
+        "policies": digest(policies),
+        "candidate": "P",
+        "comparator": "P",
+        "crt": "bound",
+        "scopes": [1],
+    }
+    second = {"record": two, "sha256": digest(two)}
+    assert (
+        sealed(tmp_path, first, second, data, policies, budget)["bounds"]["fp"]["upper"]
+        > 0
+    )
+    with pytest.raises(ValueError, match="consumed"):
+        sealed(tmp_path, first, second, data, policies, budget)
+    with pytest.raises(ValueError):
+        sealed(tmp_path, first, second, [*data, data[0]], policies, budget)
+    path = tmp_path / "first"
+    freeze(path, one)
+    with pytest.raises(FileExistsError):
+        freeze(path, one)
+
+
+def test_comparator_and_time_chronology():
+    data = eval_data()
+    c = dict(
+        grid=[0.25, 0.75],
+        budget={"one": 5},
+        seed=4,
+        replicates=2,
+        cost_weights={"fp": 1, "fnh": 1, "fnl": 1, "h": 0.1},
+    )
+    v = compare_suite(data, c)
+    assert (
+        v["frontier"]
+        and v["bootstrap"]["replicates"] == 2
+        and len(v["sensitivity"]) == 3
+    )
+    p = {"id": "P", "thresholds": next(grid([0.1]))}
+    alt = dict(p, id="Q")
+    with pytest.raises(ValueError):
+        environment_replay(dict.fromkeys("ABC", data), p, alt, {"one": 5})
+    blocks = {
+        b: [
+            dict(
+                r,
+                group=b + r["group"],
+                case_id=b + r["case_id"],
+                arrival=r["arrival"] + 20 * j,
+                deadline=20 * j + 10,
+                label_available=20 * j,
+                injected_stop=b == "B" and idx == 0,
+            )
+            for idx, r in enumerate(data)
+        ]
+        for j, b in enumerate("ABC")
+    }
+    for block in blocks.values():
+        for r in block:
+            r["label_available"] = r["arrival"]
+    study = environment_replay(blocks, p, alt, {"one": 5})
+    assert all(x[1] == "held" for x in study["C"]["arms"]["fixed"]["actions"])

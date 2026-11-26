@@ -1,0 +1,533 @@
+"""Review, audit and recovery operations built on the same publication ledger."""
+
+from collections import Counter, defaultdict
+import math
+from .core import canonical, digest, strict_json, validate_article
+from .policy import route, signals
+from .store import Ledger
+
+
+class Runtime(Ledger):
+    def attest(
+        self, key, first, second, data, policies, budget, vault, oversight, approval
+    ):
+        """Recompute evidence from frozen inputs inside an authorized local session."""
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from .evaluation import sealed, verify_release
+        from .core import read_json
+
+        with self.action(key, {"lead"}, "attest_sealed") as who:
+            crt = self.get("crt")
+            if (
+                self.get("phase") != 2
+                or self.get("stopped")
+                or not approval.strip()
+                or self.get("simulated")
+            ):
+                raise ValueError("invalid_attestation_context")
+            proposed = next(
+                (p for p in policies if p["id"] == second["record"]["candidate"]), None
+            )
+            if (
+                not proposed
+                or proposed["thresholds"] != crt["thresholds"]
+                or second["record"]["crt"] != digest(crt)
+            ):
+                raise ValueError("different_candidate_crt")
+            keyname = digest(sorted(r["group"] for r in data))
+            if not (Path(vault) / (keyname + ".consumed")).is_file():
+                raise ValueError("sealed_run_missing")
+            registered = read_json(Path(vault) / (keyname + ".result.json"))
+            with TemporaryDirectory() as tmp:
+                replay = sealed(tmp, first, second, data, policies, budget)
+            if digest(replay) != registered["sha256"] or replay != registered["record"]:
+                raise ValueError("sealed_replay_mismatch")
+            w = {"sealed": replay, "oversight": oversight, "signed_record": approval}
+            if not verify_release(w, crt, False, replay["scopes"]):
+                raise ValueError("independent_release_conditions_unmet")
+            self.log(
+                who["name"],
+                "",
+                "verified_release",
+                evidence=digest(w),
+                epoch=self.get("epoch"),
+                record=approval,
+            )
+            return w
+
+    def reader_screen(self, case=None):
+        from .core import NOTICE
+
+        ids = (
+            [case]
+            if case is not None
+            else [
+                r[0] for r in self.db.execute("SELECT id FROM cases ORDER BY queued,id")
+            ]
+        )
+        lines = []
+        for k in ids:
+            view = self.reader(k)
+            lines.append(f"[{k}] {view['title']}")
+            if view["state"] == "preview":
+                if case is None:
+                    lines.append("  본문 근거 펼치기")
+                else:
+                    lines.append("  " + view["preview"]["reason"])
+                    for q in view["preview"]["quotes"]:
+                        relation = (
+                            "뒷받침하는 본문"
+                            if q["kind"] == "support"
+                            else "다르게 서술한 본문"
+                        )
+                        lines.append(f"  {relation} · {q['id']}번째 문장  {q['text']}")
+            elif view["state"] == "unavailable":
+                lines.append("  분석 제공 불가 · " + view["reason"])
+            elif view["state"] == "withdrawn":
+                lines.append(f"  분석 철회 · {view['reason']} · {view['time']}")
+            if case is not None:
+                lines.append(f"  원문 조회: clue original --db <DB> --case {k}")
+        lines.extend(
+            [
+                "",
+                NOTICE,
+                "이의제기: clue appeal --db <DB> --case <기사 ID> --reason <사유>",
+            ]
+        )
+        return "\n".join(lines)
+
+    def should_skip(self, r):
+        self.db.execute("BEGIN")
+        try:
+            c = self.get("crt")
+            s = signals(r, c)
+            return (
+                self.get("phase") == 2
+                and self.grant_ok(s["impact"], "none")
+                and not self.blocked()
+                and route(s, c["thresholds"]) == "none"
+            )
+        finally:
+            self.db.commit()
+
+    def receive(self, key, a, previous=None):
+        """Make a new source version authoritative before slow or failed inference."""
+        validate_article(a)
+        k = a["case_id"]
+        article_hash = digest(a)
+        with self.action(key, {"technical"}, "receive", k) as who:
+            old = self.db.execute("SELECT * FROM cases WHERE id=?", (k,)).fetchone()
+            if old and previous is not None and old["hash"] != previous:
+                raise ValueError("stale_source_update")
+            known = self.db.execute(
+                "SELECT hash FROM versions WHERE id=? AND version=?", (k, a["version"])
+            ).fetchone()
+            if (
+                old
+                and old["version"] == a["version"]
+                and digest(strict_json(old["article"])) == article_hash
+                and old["epoch"] == self.get("epoch")
+            ):
+                return old["hash"]
+            if old and old["hash"] != previous:
+                raise ValueError("stale_source_update")
+            if known and known[0] != article_hash:
+                if old and old["version"] == a["version"]:
+                    self.db.execute(
+                        "UPDATE cases SET state='withdrawn' WHERE id=?", (k,)
+                    )
+                    self.log(
+                        who["name"],
+                        k,
+                        "withdrawn",
+                        reason="TRG-01 same version carries different content",
+                        hash=old["hash"],
+                    )
+                    return None
+                raise ValueError("version_collision")
+            if known and old and old["version"] != a["version"]:
+                raise ValueError("obsolete_article_version")
+            if old and old["state"] == "preview":
+                self.log(
+                    who["name"],
+                    k,
+                    "withdrawn",
+                    reason="source_version_update",
+                    hash=old["hash"],
+                )
+            e = self.get("epoch")
+            h = digest(["intake", article_hash, e])
+            sig = {
+                "impact": None,
+                "flags": ["waiting_for_model"],
+                "p": None,
+                "raw": None,
+            }
+            self.db.execute(
+                "INSERT OR IGNORE INTO versions VALUES(?,?,?)",
+                (k, a["version"], article_hash),
+            )
+            state = (
+                "intake"
+                if a["body"].strip() and a["local_inference"]
+                else "unavailable"
+            )
+            self.db.execute(
+                "INSERT OR REPLACE INTO cases VALUES(?,?,?,?,?,?,?,?,?,?,?,NULL)",
+                (
+                    k,
+                    a["version"],
+                    h,
+                    canonical(a),
+                    canonical(
+                        {
+                            "scope_snapshot": {
+                                str(i): self.scope_revision(i) for i in (1, 2, 3, None)
+                            }
+                        }
+                    ),
+                    canonical(sig),
+                    "review",
+                    state,
+                    None,
+                    e,
+                    self.clock(),
+                ),
+            )
+            self.log(
+                who["name"],
+                k,
+                "input_received",
+                hash=h,
+                version=a["version"],
+                article=article_hash,
+                epoch=e,
+            )
+            return h
+
+    def ingest_cached(self, key, article, result, previous=None):
+        marker = self.receive(key, article, previous)
+        if marker is None:
+            raise ValueError("TRG-01 source_version_quarantined")
+        return self.submit(key, article, result, marker)
+
+    def live(self, key, a, models, previous=None):
+        marker = self.receive(key, a, previous)
+        if marker is None:
+            raise ValueError("TRG-01 source_version_quarantined")
+        failure = None
+        try:
+            if not a["body"].strip() or not a["local_inference"]:
+                raise ValueError("input_ineligible")
+            if callable(models):
+                models = models()
+            result = models.process(a, self.should_skip)
+        except (ImportError, OSError, ValueError, RuntimeError) as exc:
+            failure = f"{type(exc).__name__}: {str(exc)[:220]}"
+            result = {
+                "case_id": a["case_id"],
+                "article_hash": digest(a),
+                "fingerprint": None,
+                "scores": {},
+                "errors": {"model": failure},
+                "candidate": None,
+                "relations": [],
+            }
+        state = self.submit(key, a, result, marker)
+        if failure and a["body"].strip() and a["local_inference"]:
+            with self.action(key, {"technical"}, "model_outage", a["case_id"]) as who:
+                self.log(who["name"], a["case_id"], "TRG-16", reason=failure)
+                if not self.get("stopped"):
+                    self.stop_inside(who["name"], "TRG-16 model unavailable")
+        return {
+            "state": state,
+            "case_id": a["case_id"],
+            "hash": self.case(a["case_id"])["hash"],
+            "result": result,
+        }
+
+    def designate(self, key, k, expected, candidate, models):
+        with self.action(key, {"primary", "lead"}, "start_designation", k):
+            d = self.case(k)
+            if (
+                d["hash"] != expected
+                or models.fingerprint != d["result"]["fingerprint"]
+            ):
+                raise ValueError("stale_designation_or_different_model")
+        rel = models.check(d["article"], candidate)
+        from .core import title_parts
+
+        part_rel = (
+            models.clauses(d["article"], candidate)
+            if len(title_parts(d["article"]["title"])) > 1
+            else []
+        )
+        result = dict(
+            d["result"], candidate=candidate, relations=rel, part_relations=part_rel
+        )
+        return self.submit(key, d["article"], result, expected, designated=True)
+
+    def release_ready(self, key, k, expected):
+        with self.action(key, {"primary", "lead"}, "release_ready", k) as who:
+            d = self.case(k)
+            if d["state"] != "ready" or d["hash"] != expected:
+                raise ValueError("fresh_approval_required")
+            ev = self.db.execute(
+                "SELECT data FROM events WHERE case_id=? AND kind='approved_held' ORDER BY n DESC LIMIT 1",
+                (k,),
+            ).fetchone()
+            if ev is None:
+                raise ValueError("approval_missing")
+            approved = strict_json(ev[0])
+            if approved["hash"] != expected:
+                raise ValueError("approval_mismatch")
+            self.publish(d, who["name"], approved["action"])
+            return self.case(k)["state"]
+
+    def withdraw(self, key, k, reason):
+        with self.action(key, {"lead", "primary", "technical"}, "withdraw", k) as who:
+            d = self.case(k)
+            if not reason.strip():
+                raise ValueError("reason_required")
+            self.db.execute("UPDATE cases SET state='withdrawn' WHERE id=?", (k,))
+            self.log(who["name"], k, "withdrawn", reason=reason, hash=d["hash"])
+
+    def dashboard(self, key):
+        with self.action(key, {"lead", "primary", "technical"}, "dashboard"):
+            cases = list(self.db.execute("SELECT state,sig,target FROM cases"))
+            return {
+                "realtime": {
+                    "phase": self.get("phase"),
+                    "stopped": self.get("stopped"),
+                    "stopped_scopes": self.scopes(),
+                    "epoch": self.get("epoch"),
+                    "crt": self.get("crt")["id"],
+                    "grant": self.get("grant"),
+                    "available": self.get("available"),
+                    "states": dict(Counter(r["state"] for r in cases)),
+                    "risk_flags": dict(
+                        Counter(
+                            f for r in cases for f in strict_json(r["sig"])["flags"]
+                        )
+                    ),
+                },
+                "delayed": self.audit_metrics(),
+                "incidents": [
+                    dict(r, affected=strict_json(r["affected"]))
+                    for r in self.db.execute("SELECT * FROM incidents")
+                ],
+            }
+
+    def sample_audit(self, key, seed, rate, due):
+        with self.action(key, {"lead", "primary"}, "audit_sample") as who:
+            if not 0 < rate <= 1 or due <= self.clock() or not str(seed).strip():
+                raise ValueError("invalid_audit_plan")
+            groups = defaultdict(list)
+            for row in self.db.execute("SELECT id,hash,state,sig FROM cases"):
+                groups[(row["state"], strict_json(row["sig"])["impact"])].append(
+                    dict(row)
+                )
+            packet = []
+            for stratum, items in groups.items():
+                size = math.ceil(rate * len(items))
+                # Seed is a precommitted randomization input; rank sampling without replacement.
+                chosen = sorted(items, key=lambda r: digest([seed, r["hash"]]))[:size]
+                pi = size / len(items)
+                for r in chosen:
+                    dup = self.db.execute(
+                        "SELECT 1 FROM events WHERE case_id=? AND kind='audit_draw' AND json_extract(data,'$.hash')=?",
+                        (r["id"], r["hash"]),
+                    ).fetchone()
+                    if dup:
+                        raise ValueError("audit_draw_already_fixed")
+                    self.log(
+                        who["name"],
+                        r["id"],
+                        "audit_draw",
+                        hash=r["hash"],
+                        stratum=stratum,
+                        pi=pi,
+                        due=due,
+                        seed=digest(seed),
+                    )
+                    d = self.case(r["id"])
+                    packet.append(
+                        {
+                            "article": d["article"],
+                            "audit_id": digest(["audit", r["hash"]]),
+                        }
+                    )
+            return packet
+
+    def audit_label(self, key, k, y, istar, exposed, injected, valid, reason):
+        with self.action(key, {"lead", "primary"}, "audit_label", k) as who:
+            if (
+                type(y) != int
+                or y not in (0, 1)
+                or type(istar) != int
+                or istar not in (1, 2, 3)
+                or not all(type(v) == bool for v in (exposed, injected, valid))
+                or not reason.strip()
+            ):
+                raise ValueError("audit_schema")
+            d = self.case(k)
+            raw = self.db.execute(
+                "SELECT data FROM events WHERE case_id=? AND kind='audit_draw' AND json_extract(data,'$.hash')=?",
+                (k, d["hash"]),
+            ).fetchone()
+            if not raw:
+                raise ValueError("frozen_draw_required")
+            if self.db.execute(
+                "SELECT 1 FROM events WHERE case_id=? AND kind='audit_label' AND json_extract(data,'$.hash')=?",
+                (k, d["hash"]),
+            ).fetchone():
+                raise ValueError("immutable_audit_reference")
+            participated = bool(
+                self.db.execute(
+                    "SELECT 1 FROM reviews WHERE id=? AND hash=? AND person=?",
+                    (k, d["hash"], who["person"]),
+                ).fetchone()
+            )
+            read_before = bool(
+                self.db.execute(
+                    "SELECT 1 FROM events WHERE case_id=? AND kind='prior_log_access' AND json_extract(data,'$.hash')=? AND json_extract(data,'$.person')=?",
+                    (k, d["hash"], who["person"]),
+                ).fetchone()
+            )
+            self.log(
+                who["name"],
+                k,
+                "audit_label",
+                hash=d["hash"],
+                y=y,
+                istar=istar,
+                valid=valid,
+                eligible=not (exposed or injected or participated or read_before),
+                reason=reason,
+            )
+
+    def audit_metrics(self):
+        result = {"draws": 0, "eligible": 0, "missing": 0, "late": 0, "excluded": 0}
+        estimates = Counter()
+        for r in self.db.execute(
+            "SELECT case_id,data FROM events WHERE kind='audit_draw'"
+        ):
+            k = r["case_id"]
+            draw = strict_json(r["data"])
+            label = self.db.execute(
+                "SELECT ts,data FROM events WHERE kind='audit_label' AND case_id=? AND json_extract(data,'$.hash')=?",
+                (k, draw["hash"]),
+            ).fetchone()
+            result["draws"] += 1
+            if not label:
+                result["missing"] += 1
+                continue
+            z = strict_json(label["data"])
+            if not z["eligible"]:
+                result["excluded"] += 1
+                continue
+            result["late"] += int(label["ts"] > draw["due"])
+            result["eligible"] += 1
+            commits = [
+                (v["ts"], strict_json(v["data"]))
+                for v in self.db.execute(
+                    "SELECT ts,data FROM events WHERE kind='commit' AND case_id=? AND json_extract(data,'$.hash')=? AND ts<=? ORDER BY n",
+                    (k, draw["hash"], draw["due"]),
+                )
+            ]
+            ever = any(v["action"] == "preview" for _, v in commits)
+            auto_none = any(
+                v["action"] == "none" and v["automatic"] for _, v in commits
+            )
+            auto_prev = any(
+                v["action"] == "preview" and v["automatic"] for _, v in commits
+            )
+            w = 1 / draw["pi"]
+            high = z["y"] == 1 and z["istar"] >= 2
+            for name, val in {
+                "auto_preview": auto_prev,
+                "auto_preview_normal": auto_prev and z["y"] == 0,
+                "auto_none": auto_none,
+                "auto_none_p1": auto_none and z["y"] == 1,
+                "high_p1": high,
+                "missed_auto_high": high and auto_none and not z["valid"],
+                "fp_ever": ever and not z["y"],
+            }.items():
+                if val:
+                    estimates[name] += w
+            original = self.db.execute(
+                "SELECT data FROM events WHERE case_id=? AND kind='route' AND json_extract(data,'$.hash')=? ORDER BY n LIMIT 1",
+                (k, draw["hash"]),
+            ).fetchone()
+            target = strict_json(original[0]).get("target") if original else None
+            if z["istar"] == 3 and (ever or target == "preview"):
+                estimates["i3_candidates"] += w
+                if auto_prev:
+                    estimates["i3_missing_preapproval"] += w
+        result["weighted_counts"] = dict(estimates)
+        for metric, n, d in [
+            ("kpi12", "auto_preview_normal", "auto_preview"),
+            ("kpi13", "auto_none_p1", "auto_none"),
+            ("high_auto_miss", "missed_auto_high", "high_p1"),
+            ("i3_approval_missing", "i3_missing_preapproval", "i3_candidates"),
+        ]:
+            result[metric] = estimates[n] / estimates[d] if estimates[d] else None
+        return result
+
+    def monitor(self, key, observations):
+        with self.action(key, {"lead", "primary", "technical"}, "monitor") as who:
+            reason = None
+            if observations.get("severe_confirmed"):
+                reason = "TRG-07"
+            elif observations.get("global_model_down"):
+                reason = "TRG-16"
+            elif observations.get("seed_approval_error"):
+                person = observations.get("reviewer")
+                if person not in ("mingeon", "hyeongi"):
+                    raise ValueError("reviewer_required")
+                self.set("suspended", sorted(set([*self.get("suspended"), person])))
+                reason = "TRG-13"
+            elif (
+                observations.get("audit_n", 0) >= 30
+                and observations.get("conflict_rate", 0) > 0.1
+            ):
+                reason = "TRG-14"
+            elif (
+                observations.get("audit_n", 0) >= 50
+                and observations.get("ece", 0) > 0.1
+                or observations.get("paired_deterioration")
+            ):
+                reason = "TRG-15"
+            elif observations.get("repeat_error"):
+                reason = "TRG-09"
+            elif observations.get("audit_overdue"):
+                reason = "TRG-08"
+            grant = self.get("grant")
+            if (
+                not reason
+                and grant
+                and (
+                    self.clock() >= min(grant["until"], grant["audit_due"])
+                    or grant["remaining"] <= 0
+                )
+            ):
+                reason = "TRG-17"
+            self.log(
+                who["name"], "", "monitor", observations=observations, trigger=reason
+            )
+            if reason:
+                return self.stop_inside(
+                    who["name"],
+                    reason,
+                    observations.get("affected_impacts")
+                    if reason in ("TRG-07", "TRG-09", "TRG-14", "TRG-15")
+                    else None,
+                )
+
+    def restore_reviewer(self, key, person, record):
+        with self.action(key, {"lead"}, "restore_reviewer") as who:
+            if not record.strip() or person not in self.get("suspended"):
+                raise ValueError("retest_required")
+            self.set("suspended", [x for x in self.get("suspended") if x != person])
+            self.log(who["name"], "", "reviewer_restored", person=person, record=record)
