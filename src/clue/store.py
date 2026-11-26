@@ -1,0 +1,741 @@
+"""Local single-tenant CLI: atomic publication decisions and append-only events."""
+
+import contextlib
+import hashlib
+import os
+from pathlib import Path
+import secrets
+import sqlite3
+import time
+from .core import (
+    EVIDENCE_VERSION,
+    NOTICE,
+    canonical,
+    checked_preview,
+    digest,
+    strict_json,
+    validate_article,
+)
+from .policy import initial_crt, route, signals, validate_crt
+
+
+def token_hash(t):
+    return hashlib.sha256(t.encode()).hexdigest()
+
+
+class Ledger:
+    def __init__(self, path, clock=time.time):
+        self.path = Path(path)
+        self.clock = clock
+        if not self.path.is_file():
+            raise FileNotFoundError(path)
+        self.db = sqlite3.connect(self.path, isolation_level=None, timeout=15)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA foreign_keys=ON")
+
+    @classmethod
+    def create(cls, dir, simulated=False, clock=time.time):
+        path = Path(dir)
+        path.mkdir(mode=0o700, parents=True, exist_ok=False)
+        db = sqlite3.connect(path / "ledger.sqlite")
+        db.executescript("""
+          PRAGMA journal_mode=WAL;
+          CREATE TABLE settings(k TEXT PRIMARY KEY,v TEXT NOT NULL);
+          CREATE TABLE actors(name TEXT PRIMARY KEY,person TEXT,role TEXT,token TEXT UNIQUE);
+          CREATE TABLE cases(id TEXT PRIMARY KEY,version TEXT,hash TEXT,article TEXT,result TEXT,
+              sig TEXT,target TEXT,state TEXT,preview TEXT,epoch INTEGER,queued REAL,first_at REAL);
+          CREATE TABLE versions(id TEXT,version TEXT,hash TEXT,PRIMARY KEY(id,version));
+          CREATE TABLE reviews(id TEXT,hash TEXT,epoch INTEGER,person TEXT,role TEXT,judgment TEXT,
+              locked REAL,revealed REAL,decision TEXT,reason TEXT,PRIMARY KEY(id,hash,epoch,person,role));
+          CREATE TABLE events(n INTEGER PRIMARY KEY,ts REAL,actor TEXT,case_id TEXT,kind TEXT,data TEXT);
+          CREATE TABLE incidents(id TEXT PRIMARY KEY,scope TEXT,epoch INTEGER,started REAL,affected TEXT,closed REAL);
+          CREATE TABLE crt_ids(id TEXT PRIMARY KEY,hash TEXT);
+        """)
+        crt = initial_crt()
+        settings = {
+            "crt": crt,
+            "phase": 0,
+            "epoch": 0,
+            "stopped": False,
+            "available": True,
+            "grant": None,
+            "simulated": simulated,
+            "challengers": [],
+            "suspended": [],
+        }
+        db.executemany(
+            "INSERT INTO settings VALUES(?,?)",
+            [(k, canonical(v)) for k, v in settings.items()],
+        )
+        db.execute("INSERT INTO crt_ids VALUES(?,?)", (crt["id"], digest(crt)))
+        for alias, person, role in [
+            ("tech", "hyeongi", "technical"),
+            ("lead", "hyeongi", "lead"),
+            ("primary", "mingeon", "primary"),
+        ]:
+            token = secrets.token_urlsafe(32)
+            db.execute(
+                "INSERT INTO actors VALUES(?,?,?,?)",
+                (alias, person, role, token_hash(token)),
+            )
+            with os.fdopen(
+                os.open(
+                    path / (alias + ".key"), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+                ),
+                "w",
+            ) as f:
+                f.write(token)
+        db.commit()
+        db.close()
+        return cls(path / "ledger.sqlite", clock)
+
+    def close(self):
+        self.db.close()
+
+    def get(self, k):
+        return strict_json(
+            self.db.execute("SELECT v FROM settings WHERE k=?", (k,)).fetchone()[0]
+        )
+
+    def set(self, k, v):
+        self.db.execute("UPDATE settings SET v=? WHERE k=?", (canonical(v), k))
+
+    def log(self, who, case, event, **data):
+        self.db.execute(
+            "INSERT INTO events(ts,actor,case_id,kind,data) VALUES(?,?,?,?,?)",
+            (self.clock(), who, case, event, canonical(data)),
+        )
+
+    @contextlib.contextmanager
+    def action(self, key, roles, kind, case=""):
+        self.db.execute("BEGIN IMMEDIATE")
+        who = self.db.execute(
+            "SELECT * FROM actors WHERE token=?", (token_hash(key),)
+        ).fetchone()
+        try:
+            if not who or who["role"] not in roles:
+                raise PermissionError("TRG-04 unauthorized")
+            yield who
+        except (PermissionError, ValueError, KeyError) as exc:
+            self.db.rollback()
+            self.db.execute("BEGIN IMMEDIATE")
+            self.log(
+                who["name"] if who else "unknown",
+                case,
+                "denied",
+                operation=kind,
+                reason=str(exc),
+            )
+            self.db.commit()
+            raise
+        except BaseException:
+            self.db.rollback()
+            raise
+        else:
+            self.db.commit()
+
+    def case(self, k):
+        row = self.db.execute("SELECT * FROM cases WHERE id=?", (k,)).fetchone()
+        if not row:
+            raise ValueError("unknown_case")
+        d = dict(row)
+        for field in ("article", "sig", "preview", "result"):
+            d[field] = strict_json(d[field]) if d[field] is not None else None
+        return d
+
+    def event_rows(self, key, k=None):
+        with self.action(key, {"primary", "lead", "technical"}, "logs", k or "") as who:
+            # A detailed audit-log view is provenance, not a blind review screen.
+            for row in self.db.execute(
+                "SELECT id,hash FROM cases" + (" WHERE id=?" if k else ""),
+                (k,) if k else (),
+            ).fetchall():
+                self.log(
+                    who["name"],
+                    row["id"],
+                    "prior_log_access",
+                    person=who["person"],
+                    hash=row["hash"],
+                )
+            query = (
+                "SELECT * FROM events"
+                + (" WHERE case_id=?" if k else "")
+                + " ORDER BY n"
+            )
+            return [
+                dict(r, data=strict_json(r["data"]))
+                for r in self.db.execute(query, (k,) if k else ())
+            ]
+
+    def bump(self):
+        self.set("epoch", self.get("epoch") + 1)
+        # Committed releases must also fail a subsequent read when their epoch is stale.
+
+    def configure(self, key, crt, phase, challengers=()):
+        with self.action(key, {"lead"}, "configure") as who:
+            validate_crt(crt)
+            if phase not in (0, 1, 2):
+                raise ValueError("external_operation_unapproved")
+            for c in challengers:
+                validate_crt(c)
+            for c in [crt, *challengers]:
+                old = self.db.execute(
+                    "SELECT hash FROM crt_ids WHERE id=?", (c["id"],)
+                ).fetchone()
+                if old and old[0] != digest(c):
+                    raise ValueError("immutable_crt_id")
+                self.db.execute(
+                    "INSERT OR IGNORE INTO crt_ids VALUES(?,?)", (c["id"], digest(c))
+                )
+            self.set("crt", crt)
+            self.set("challengers", list(challengers))
+            self.set("phase", phase)
+            self.bump()
+            self.set("grant", None)
+            self.log(
+                who["name"],
+                "",
+                "configure",
+                crt=digest(crt),
+                phase=phase,
+                epoch=self.get("epoch"),
+            )
+
+    def authorize(self, key, scope, until, cap, audit_due, evidence):
+        from .evaluation import verify_release
+
+        with self.action(key, {"lead"}, "authorize") as who:
+            now = self.clock()
+            crt = self.get("crt")
+            if (
+                self.get("stopped")
+                or self.get("phase") != 2
+                or not scope
+                or any(type(i) != int or i not in (1, 2, 3) for i in scope)
+            ):
+                raise ValueError("invalid_scope_or_phase")
+            if type(cap) != int or cap <= 0 or not (now < audit_due <= until):
+                raise ValueError("invalid_time_or_cap")
+            if not verify_release(evidence, crt, self.get("simulated"), scope):
+                raise ValueError("TRG-05 independent_release_evidence_missing")
+            if not self.get("simulated"):
+                stored = self.db.execute(
+                    "SELECT 1 FROM events WHERE kind='verified_release' AND json_extract(data,'$.evidence')=? AND json_extract(data,'$.epoch')=?",
+                    (digest(evidence), self.get("epoch")),
+                ).fetchone()
+                if not stored:
+                    raise ValueError("signed_sealed_run_not_registered")
+            self.bump()
+            self.set(
+                "grant",
+                dict(
+                    scope=sorted(set(scope)),
+                    until=until,
+                    remaining=cap,
+                    audit_due=audit_due,
+                    evidence=digest(evidence),
+                    used=0,
+                ),
+            )
+            self.log(
+                who["name"],
+                "",
+                "scope_approval",
+                epoch=self.get("epoch"),
+                evidence=digest(evidence),
+                scope=scope,
+            )
+
+    def stop_inside(self, actor, reason):
+        affected = [r[0] for r in self.db.execute("SELECT id FROM cases ORDER BY id")]
+        incident = "INC-" + secrets.token_hex(6)
+        self.set("stopped", True)
+        self.bump()
+        self.set("grant", None)
+        self.db.execute(
+            "INSERT INTO incidents VALUES(?,?,?,?,?,NULL)",
+            (incident, "global", self.get("epoch"), self.clock(), canonical(affected)),
+        )
+        for (k,) in self.db.execute(
+            "SELECT id FROM cases WHERE state='preview'"
+        ).fetchall():
+            self.db.execute("UPDATE cases SET state='withdrawn' WHERE id=?", (k,))
+            self.log(actor, k, "withdrawn", reason=reason, incident=incident)
+        self.log(
+            actor,
+            "",
+            "stop",
+            reason=reason,
+            incident=incident,
+            affected=affected,
+            epoch=self.get("epoch"),
+        )
+        return incident
+
+    def stop(self, key, reason):
+        with self.action(key, {"technical", "primary", "lead"}, "stop") as who:
+            if not reason.strip():
+                raise ValueError("reason_required")
+            return self.stop_inside(who["name"], reason)
+
+    def resume(self, key, incident, checks):
+        with self.action(key, {"lead"}, "resume") as who:
+            pending = self.db.execute(
+                "SELECT id,affected FROM incidents WHERE closed IS NULL ORDER BY started"
+            ).fetchall()
+            if (
+                not pending
+                or not self.get("stopped")
+                or incident not in {r["id"] for r in pending}
+            ):
+                raise ValueError("unknown_open_incident")
+            if not isinstance(checks, dict) or not all(
+                isinstance(checks.get(k), str) and checks[k].strip()
+                for k in ("cause", "retest", "reader_check", "remaining")
+            ):
+                raise ValueError("TRG-06 missing_recovery_record")
+            for r in pending:
+                if r["id"] == incident:
+                    self.db.execute(
+                        "UPDATE incidents SET closed=? WHERE id=?",
+                        (self.clock(), incident),
+                    )
+            if len(pending) == 1:
+                self.set("stopped", False)
+                self.set("phase", 1)
+                self.set("grant", None)
+                self.bump()
+            self.log(
+                who["name"],
+                "",
+                "recovery",
+                incident=incident,
+                evidence=checks,
+                phase=self.get("phase"),
+            )
+
+    def availability(self, key, value):
+        with self.action(key, {"lead", "primary"}, "availability") as who:
+            if type(value) != bool:
+                raise ValueError("boolean_required")
+            self.set("available", value)
+            self.log(who["name"], "", "availability", available=value)
+
+    def blocked(self, exclude_automatic=None):
+        crt = self.get("crt")
+        n, old = self.db.execute(
+            "SELECT count(*),min(queued) FROM cases WHERE state IN ('pending','second') AND (? IS NULL OR id!=?)",
+            (exclude_automatic, exclude_automatic),
+        ).fetchone()
+        if self.get("stopped"):
+            return "scope_stopped"
+        if (
+            not self.get("available")
+            or n >= crt["queue_limit"]
+            or (old is not None and self.clock() - old > crt["wait_seconds"])
+        ):
+            return "TRG-03"
+
+    def grant_ok(self, i):
+        g = self.get("grant")
+        return (
+            g
+            and i in g["scope"]
+            and self.clock() < min(g["until"], g["audit_due"])
+            and g["remaining"] > 0
+        )
+
+    def publish(self, item, actor, decision, automatic=False):
+        k = item["id"]
+        i = item["sig"]["impact"]
+        why = self.blocked(k if automatic else None)
+        if (
+            item["epoch"] != self.get("epoch")
+            or self.get("phase") == 0
+            or self.get("stopped")
+        ):
+            raise ValueError(why or "stale_or_shadow")
+        if why:
+            if automatic:
+                raise ValueError(why)
+            self.db.execute("UPDATE cases SET state='ready' WHERE id=?", (k,))
+            self.log(
+                actor,
+                k,
+                "approved_held",
+                action=decision,
+                hash=item["hash"],
+                reason=why,
+            )
+            return
+        if (
+            not item["article"]["body"].strip()
+            or not item["article"]["local_inference"]
+        ):
+            raise ValueError("input_ineligible")
+        if automatic and (
+            self.get("phase") != 2
+            or not self.grant_ok(i)
+            or item["sig"]["flags"]
+            or route(item["sig"], self.get("crt")["thresholds"]) != decision
+            or (decision == "preview" and i == 3)
+        ):
+            raise ValueError("TRG-17 automatic_decision_blocked")
+        if decision == "preview":
+            if not item["article"]["quotation"]:
+                raise ValueError("quotation_not_authorized")
+            if (
+                item["preview"] is None
+                or checked_preview(
+                    item["article"],
+                    item["result"]["candidate"],
+                    item["result"]["relations"],
+                    item["result"].get("part_relations"),
+                )
+                != item["preview"]
+            ):
+                raise ValueError("evidence_check_failed")
+        if automatic:
+            g = self.get("grant")
+            g["remaining"] -= 1
+            g["used"] += 1
+            self.set("grant", g)
+        self.db.execute(
+            "UPDATE cases SET state=?,first_at=coalesce(first_at,?) WHERE id=?",
+            (decision, self.clock(), k),
+        )
+        self.log(
+            actor,
+            k,
+            "commit",
+            action=decision,
+            automatic=automatic,
+            epoch=item["epoch"],
+            hash=item["hash"],
+            version=item["version"],
+            crt=self.get("crt")["id"],
+        )
+
+    def submit(self, key, a, r, expected=None, designated=False):
+        validate_article(a)
+        k = a["case_id"]
+        with self.action(
+            key, {"primary", "lead"} if designated else {"technical"}, "submit", k
+        ) as who:
+            if r.get("case_id") != k or r.get("article_hash") != digest(a):
+                raise ValueError("article_hash_mismatch")
+            prior = self.db.execute(
+                "SELECT hash FROM versions WHERE id=? AND version=?", (k, a["version"])
+            ).fetchone()
+            if prior and prior[0] != digest(a):
+                raise ValueError("TRG-01 version_reused")
+            self.db.execute(
+                "INSERT OR IGNORE INTO versions VALUES(?,?,?)",
+                (k, a["version"], digest(a)),
+            )
+            old = self.db.execute("SELECT * FROM cases WHERE id=?", (k,)).fetchone()
+            crt = self.get("crt")
+            e = self.get("epoch")
+            s = signals(r, crt)
+            target = route(s, crt["thresholds"])
+            pr = None
+            try:
+                pr = checked_preview(
+                    a,
+                    r.get("candidate"),
+                    r.get("relations") or [],
+                    r.get("part_relations"),
+                )
+            except (ValueError, TypeError):
+                pass
+            bundle = digest(
+                [
+                    EVIDENCE_VERSION,
+                    digest(a),
+                    r.get("fingerprint"),
+                    s,
+                    r.get("candidate"),
+                    r.get("relations"),
+                    r.get("part_relations"),
+                    crt,
+                    e,
+                ]
+            )
+            if old and old["hash"] == bundle:
+                return old["state"]
+            if old and (expected != old["hash"]):
+                raise ValueError("stale_replacement_requires_current_hash")
+            if designated:
+                if (
+                    not old
+                    or old["state"] not in ("pending", "second", "held")
+                    or a["version"] != old["version"]
+                    or e != old["epoch"]
+                ):
+                    raise ValueError("not_designatable")
+                rec = self.db.execute(
+                    "SELECT 1 FROM reviews WHERE id=? AND hash=? AND epoch=? AND person=? AND revealed IS NOT NULL",
+                    (k, expected, e, who["person"]),
+                ).fetchone()
+                if not rec:
+                    raise ValueError("lock_and_reveal_before_designation")
+                self.log(
+                    who["name"],
+                    k,
+                    "designation_rechecked",
+                    old_hash=expected,
+                    new_hash=bundle,
+                    valid=bool(pr),
+                )
+            if old and old["version"] != a["version"] and prior:
+                raise ValueError("obsolete_article_version")
+            if old and old["state"] == "preview":
+                self.log(
+                    who["name"], k, "withdrawn", reason="replacement", hash=old["hash"]
+                )
+            state = "pending"
+            if not a["local_inference"] or not a["body"].strip():
+                state = "unavailable"
+            elif self.get("phase") == 0:
+                state = "shadow"
+            elif target != "none" and not pr and s["impact"] == 1 and not s["flags"]:
+                state = "unavailable"
+            self.db.execute(
+                """INSERT OR REPLACE INTO cases VALUES(?,?,?,?,?,?,?,?,?,?,?,NULL)""",
+                (
+                    k,
+                    a["version"],
+                    bundle,
+                    canonical(a),
+                    canonical(r),
+                    canonical(s),
+                    target,
+                    state,
+                    canonical(pr) if pr else None,
+                    e,
+                    self.clock(),
+                ),
+            )
+            self.log(
+                who["name"],
+                k,
+                "route",
+                article=digest(a),
+                hash=bundle,
+                version=a["version"],
+                fingerprint=r.get("fingerprint"),
+                evidence_version=EVIDENCE_VERSION,
+                target=target,
+                flags=s["flags"],
+                impact=s["impact"],
+                p=s["p"],
+                crt=crt["id"],
+                epoch=e,
+                state=state,
+                shadows={
+                    c["id"]: route(signals(r, c), c["thresholds"])
+                    for c in self.get("challengers")
+                },
+            )
+            if (
+                not designated
+                and self.get("phase") == 2
+                and state == "pending"
+                and target in ("none", "preview")
+                and self.grant_ok(s["impact"])
+                and not self.blocked(k)
+                and (target == "none" or (pr and a["quotation"]))
+            ):
+                self.publish(self.case(k), who["name"], target, True)
+                return target
+            return state
+
+    def blind(self, key, k):
+        with self.action(key, {"primary", "lead"}, "blind", k):
+            d = self.case(k)
+            return {
+                "article": d["article"],
+                "request": d["sig"]["flags"] or ["policy_review"],
+                "hash": d["hash"],
+            }
+
+    def review(self, key, k, expected, op, value="", reason=""):
+        with self.action(key, {"primary", "lead"}, "review_" + op, k) as who:
+            d = self.case(k)
+            role = who["role"]
+            person = who["person"]
+            e = d["epoch"]
+            if (
+                e != self.get("epoch")
+                or d["hash"] != expected
+                or self.get("phase") == 0
+                or self.get("stopped")
+            ):
+                raise ValueError("stale_or_shadow")
+            if d["state"] not in ("pending", "second"):
+                raise ValueError("not_in_review")
+            if person in self.get("suspended"):
+                raise PermissionError("TRG-13 review_permission_suspended")
+            second = d["state"] == "second"
+            slot = "second" if second else "primary"
+            if second and (
+                role != "lead"
+                or self.db.execute(
+                    "SELECT 1 FROM reviews WHERE id=? AND hash=? AND epoch=? AND role='primary' AND person=?",
+                    (k, expected, e, person),
+                ).fetchone()
+            ):
+                raise PermissionError("self_or_unavailable_second")
+            ids = (k, expected, e, person, slot)
+            wh = "id=? AND hash=? AND epoch=? AND person=? AND role=?"
+            rec = self.db.execute("SELECT * FROM reviews WHERE " + wh, ids).fetchone()
+            if op == "lock":
+                exposed = self.db.execute(
+                    "SELECT 1 FROM events WHERE case_id=? AND kind='prior_log_access' AND json_extract(data,'$.hash')=? AND json_extract(data,'$.person')=?",
+                    (k, expected, person),
+                ).fetchone()
+                if exposed:
+                    raise ValueError("prior_detail_access_prevents_blind_lock")
+                if (
+                    value not in ("none", "preview", "hold")
+                    or rec
+                    or not reason.strip()
+                ):
+                    raise ValueError("immutable_initial_judgment_or_missing_reason")
+                self.db.execute(
+                    "INSERT INTO reviews VALUES(?,?,?,?,?,?,?,NULL,NULL,NULL)",
+                    (*ids, value, self.clock()),
+                )
+                self.log(
+                    who["name"], k, "locked", hash=expected, slot=slot, reason=reason
+                )
+            elif op == "reveal":
+                if not rec or rec["revealed"] is not None:
+                    raise ValueError("lock_required_before_reveal")
+                self.db.execute(
+                    "UPDATE reviews SET revealed=? WHERE " + wh, (self.clock(), *ids)
+                )
+                self.log(who["name"], k, "revealed", hash=expected, slot=slot)
+                return {
+                    "signals": d["sig"],
+                    "preview": d["preview"],
+                    "candidate": d["result"].get("candidate"),
+                }
+            elif op == "decide":
+                if (
+                    not rec
+                    or rec["revealed"] is None
+                    or rec["decision"]
+                    or value not in ("none", "preview", "hold")
+                    or not reason.strip()
+                ):
+                    raise ValueError("decision_requires_fresh_lock_and_reveal")
+                if not second:
+                    competing = self.db.execute(
+                        "SELECT 1 FROM reviews WHERE id=? AND hash=? AND epoch=? AND role='primary' AND decision IS NOT NULL",
+                        (k, expected, e),
+                    ).fetchone()
+                    if competing:
+                        raise ValueError("primary_already_decided")
+                if value == "preview" and (
+                    not d["preview"] or not d["article"]["quotation"]
+                ):
+                    raise ValueError("evidence_or_rights_missing")
+                self.db.execute(
+                    "UPDATE reviews SET decision=?,reason=? WHERE " + wh,
+                    (value, reason, *ids),
+                )
+                self.log(
+                    who["name"],
+                    k,
+                    "human_decision",
+                    value=value,
+                    slot=slot,
+                    hash=expected,
+                    reason=reason,
+                )
+                prob = d["sig"]["p"] if d["sig"]["p"] is not None else d["sig"]["raw"]
+                ai = None if prob is None else ("preview" if prob >= 0.5 else "none")
+                conflict = ai is not None and (rec["judgment"] != ai or value != ai)
+                if second:
+                    first = self.db.execute(
+                        "SELECT decision FROM reviews WHERE id=? AND hash=? AND epoch=? AND role='primary' AND decision IS NOT NULL",
+                        (k, expected, e),
+                    ).fetchone()
+                    if not first or first[0] != value:
+                        value = "hold"
+                if value == "hold":
+                    self.db.execute("UPDATE cases SET state='held' WHERE id=?", (k,))
+                elif not second and conflict:
+                    self.db.execute("UPDATE cases SET state='second' WHERE id=?", (k,))
+                    self.log(who["name"], k, "TRG-12", hash=expected)
+                else:
+                    self.publish(d, who["name"], value)
+            else:
+                raise ValueError("unknown_review_operation")
+            return self.case(k)["state"]
+
+    def reader(self, k):
+        self.db.execute("BEGIN")
+        try:
+            d = self.case(k)
+            state = d["state"]
+            result = {
+                "case_id": k,
+                "version": d["version"],
+                "title": d["article"]["title"],
+                "original_available": True,
+                "notice": NOTICE,
+                "appeal": "clue appeal",
+            }
+            if state == "withdrawn" or (
+                state == "preview"
+                and (d["epoch"] != self.get("epoch") or self.get("stopped"))
+            ):
+                last = self.db.execute(
+                    "SELECT ts,data FROM events WHERE case_id=? AND kind='withdrawn' ORDER BY n DESC LIMIT 1",
+                    (k,),
+                ).fetchone()
+                result.update(
+                    state="withdrawn",
+                    reason=strict_json(last["data"])["reason"]
+                    if last
+                    else "기준 또는 권한 변경",
+                    time=last["ts"] if last else None,
+                )
+            elif state == "preview":
+                result.update(state="preview", preview=d["preview"])
+            elif state == "unavailable":
+                result.update(state="unavailable", reason="분석 제공 조건 미충족")
+            else:
+                result.update(state="none")
+            return result
+        finally:
+            self.db.commit()
+
+    def appeal(self, k, reason):
+        if not isinstance(reason, str) or not reason.strip() or len(reason) > 500:
+            raise ValueError("appeal_reason_required")
+        self.case(k)
+        self.log("reader", k, "appeal", reason=reason)
+
+    def queue(self, key):
+        with self.action(key, {"primary", "lead", "technical"}, "queue"):
+            items = [
+                self.case(r[0])
+                for r in self.db.execute(
+                    "SELECT id FROM cases WHERE state IN ('pending','second')"
+                )
+            ]
+            items.sort(
+                key=lambda d: (
+                    not bool(d["sig"]["flags"]),
+                    abs((d["sig"]["p"] if d["sig"]["p"] is not None else 0.5) - 0.5),
+                    d["queued"],
+                    d["id"],
+                )
+            )
+            return [
+                {"case_id": d["id"], "state": d["state"], "since": d["queued"]}
+                for d in items
+            ]

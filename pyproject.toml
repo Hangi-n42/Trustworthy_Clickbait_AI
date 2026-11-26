@@ -4,19 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clue-model-pipeline"
-version = "0.1.0"
+version = "3.3.0"
 requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest>=8,<9"]
-inference = ["torch>=2.6,<3", "transformers>=4.57,<5", "accelerate>=1.6,<2", "bitsandbytes>=0.45,<1"]
+inference = ["torch>=2.6,<3", "transformers>=4.57,<5", "accelerate>=1.6,<2"]
 
 [project.scripts]
 clue = "clue.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+clue = ["model_files.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

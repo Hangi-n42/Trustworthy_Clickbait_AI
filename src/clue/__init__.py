@@ -1,1 +1,1 @@
-"""CLUE local development pipeline. No network access at import time."""
+"""CLUe v3.3 investment news prototype."""

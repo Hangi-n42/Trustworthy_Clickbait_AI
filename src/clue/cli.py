@@ -1,287 +1,239 @@
-"""Local CLI: internal review output is distinct from public output."""
+"""Offline CLUE v3.3 entry points. The reader surface never accepts reviewer credentials."""
 
 import argparse
-import getpass
-import importlib.metadata
-import json
-import os
-import platform
-import subprocess
-import time
 from pathlib import Path
-
-from .checks import check_evidence
-from .context import run_context_check
-from .contracts import validate_input
-from .evaluation import evaluate_context
-from .inference import run_inference
-from .provenance import revise_candidate
-from .publication import decide_publication
-from .records import append, decode_json, digest, read, write
-from .review import CONTEXT_KEYS, make_review
+from . import evaluation as ev
+from . import models
+from .core import canonical, read_json, rows, write_json
+from .demo import demo
+from .operations import Runtime
+from .policy import fit_crt
 
 
-def emit(value):
-    print(json.dumps(value, ensure_ascii=False, allow_nan=False))
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="clue")
+    sub = p.add_subparsers(dest="cmd", required=True)
 
+    def cmd(name, *fields):
+        x = sub.add_parser(name)
+        for f in fields:
+            x.add_argument("--" + f, required=True)
+        return x
 
-def load_article(path, case_id=None):
-    path = Path(path)
-    if path.suffix.lower() == ".jsonl":
-        if not case_id:
-            raise ValueError("JSONL input requires --case-id")
-        matches = []
-        with path.open(encoding="utf-8-sig") as stream:
-            for line in stream:
-                if line.strip():
-                    row = decode_json(line)
-                    if not isinstance(row, dict):
-                        raise ValueError("input row must be an object")
-                    if row.get("case_id") == case_id:
-                        matches.append(row)
-        if len(matches) != 1:
-            raise ValueError("case_id must match exactly one row")
-        return matches[0]
-    value = read(path)
-    if not isinstance(value, dict):
-        raise ValueError("input must be an object")
-    if case_id and value.get("case_id") != case_id:
-        raise ValueError("case_id mismatch")
-    return value
+    models.add_args(sub.add_parser("infer"))
+    cmd("demo", "out")
+    cmd("init", "out")
+    cmd("calibrate", "scores", "reference", "out")
+    cmd("policy-study", "rows", "config", "out")
+    cmd("environment-study", "blocks", "initial", "alternative", "budget", "out")
+    cmd("compare", "rows", "policies", "budget", "out")
+    cmd("freeze", "record", "out")
+    cmd("seal", "vault", "first", "second", "rows", "policies", "budget")
 
+    def op(name, *fields, private=True):
+        return cmd(name, "db", *(["key"] if private else []), *fields)
 
-def environment():
-    versions = {}
-    for name in ("torch", "transformers", "accelerate", "bitsandbytes"):
-        try:
-            versions[name] = importlib.metadata.version(name)
-        except importlib.metadata.PackageNotFoundError:
-            versions[name] = None
-    try:
-        gpu = subprocess.run(
-            [
-                "nvidia-smi",
-                "--query-gpu=name,memory.total,driver_version",
-                "--format=csv,noheader",
-            ],
-            capture_output=True,
-            text=True,
-            timeout=15,
-        )
-        hardware = gpu.stdout.strip() if gpu.returncode == 0 else None
-    except (OSError, subprocess.TimeoutExpired):
-        hardware = None
-    return {
-        "python": platform.python_version(),
-        "platform": platform.platform(),
-        "gpu": hardware,
-        "packages": versions,
-        "model_tested": False,
-    }
-
-
-def publish_record(article, candidate, review, policy, out, secret, *, context_check=None):
-    out = Path(out)
-    outcome = decide_publication(
-        article, candidate, review, policy, secret=secret, context_check=context_check
+    op("configure", "crt", "phase").add_argument("--challengers")
+    op(
+        "attest",
+        "first",
+        "second",
+        "rows",
+        "policies",
+        "budget",
+        "vault",
+        "oversight",
+        "approval",
+        "out",
     )
-    try:
-        out.mkdir(parents=True, exist_ok=True)
-        append(
-            out / "publication_log.jsonl",
-            {
-                "timestamp": time.time(),
-                "case_id": article.get("case_id"),
-                "analysis_id": candidate.get("analysis_id"),
-                "article_hash": digest(article),
-                "candidate_hash": digest(candidate),
-                "policy_hash": digest(policy),
-                "review_hash": digest(review),
-                "context_check_hash": digest(context_check),
-                "outcome": outcome,
-            },
-        )
-    except OSError:
-        return {"status": "held", "reasons": ["publication_log_unavailable"]}
-    return outcome
-
-
-def main():
-    parser = argparse.ArgumentParser(description="CLUE local development pipeline")
-    sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("environment")
-    evaluation = sub.add_parser("evaluate-context")
-    evaluation.add_argument("--manifest", required=True, type=Path)
-    evaluation.add_argument("--references", required=True, type=Path)
-    evaluation.add_argument("--out", required=True, type=Path)
-    for name in ("validate", "infer", "check", "review", "publish", "revise"):
-        p = sub.add_parser(name)
-        p.add_argument("--input", required=True, type=Path)
-        p.add_argument("--case-id")
-        if name in ("validate", "infer", "check"):
-            p.add_argument("--evaluation", action="store_true")
-        if name in ("check", "review", "publish", "revise"):
-            p.add_argument("--candidate", required=True, type=Path)
-        if name in ("infer", "check", "review", "publish", "revise"):
-            p.add_argument("--out", required=True, type=Path)
-        if name in ("review", "publish"):
-            p.add_argument("--policy", required=True, type=Path)
-            p.add_argument("--context-check", type=Path)
-        if name in ("infer", "check"):
-            p.add_argument("--config", required=name == "infer", type=Path)
-        if name == "publish":
-            p.add_argument("--review", type=Path)
-        if name == "revise":
-            p.add_argument("--edits", required=True, type=Path)
-    args = parser.parse_args()
-    try:
-        if args.command == "environment":
-            emit(environment())
-            return 0
-        if args.command == "evaluate-context":
-            report_path = args.out / "evaluation.json"
-            if report_path.exists():
-                raise ValueError("use a new evaluation output directory")
-            report = evaluate_context(
-                args.manifest, args.references, secret=os.environ.get("CLUE_REVIEW_KEY", "")
-            )
-            write(report_path, report)
-            emit({"status": "compared", "report": str(report_path)})
-            return 0
-        article = load_article(args.input, args.case_id)
-        if args.command == "validate":
-            outcome = validate_input(article, evaluation=args.evaluation)
-            emit(
-                {
-                    "ok": outcome["ok"],
-                    "errors": outcome["errors"],
-                    "case_id": article.get("case_id"),
-                }
-            )
-            return 0 if outcome["ok"] else 2
-        if args.command == "infer":
-            outcome = run_inference(article, read(args.config), args.out, evaluation=args.evaluation)
-            emit(
-                {
-                    "status": outcome["status"],
-                    "stage": outcome["stage"],
-                    "run_id": outcome["run_id"],
-                    "manifest": str(args.out / "run_manifest.json"),
-                    "hold_reasons": outcome.get("hold_reasons", []),
-                }
-            )
-            return 0 if outcome["status"] in ("completed", "held") else 2
-        if args.command == "review":
-            # The reviewer must see the original first, before candidate output is read.
-            print("내부 검토 전용 — 원문 선확인", file=__import__("sys").stderr)
-            print(
-                json.dumps(article, ensure_ascii=False, indent=2),
-                file=__import__("sys").stderr,
-            )
-            if input("원문을 먼저 확인했다면 READ 입력: ").strip() != "READ":
-                raise ValueError("original not confirmed")
-        candidate = read(args.candidate)
-        if not isinstance(candidate, dict):
-            raise ValueError("candidate must be an object")
-        if args.command == "revise":
-            value = revise_candidate(
-                article,
-                candidate,
-                read(args.edits),
-                os.environ.get("CLUE_REVIEW_KEY", ""),
-            )
-            if args.out.exists():
-                raise ValueError("new revision directory required")
-            args.out.mkdir(parents=True)
-            write(args.out / "parent_candidate.json", candidate)
-            write(args.out / "candidate.json", value)
-            emit({"status": "revised", "analysis_version": value["analysis_version"]})
-            return 0
-        secret = os.environ.get("CLUE_REVIEW_KEY", "")
-        if args.command == "check":
-            outcome = check_evidence(article, candidate, evaluation=args.evaluation)
-            if args.config:
-                context_dir = args.out / "context"
-                receipt = run_context_check(
-                    article, candidate, read(args.config), context_dir,
-                    secret=secret, evaluation=args.evaluation,
+    op("authorize", "scope", "until", "cap", "audit-due", "evidence")
+    op("ingest", "input", "scores").add_argument("--previous")
+    m = op("live", "article", "ax-dir", "nli-dir", "device")
+    m.add_argument("--previous")
+    m.add_argument("--raw-out", required=True)
+    op("designate", "case", "hash", "candidate", "ax-dir", "nli-dir", "device")
+    op("reader", "case", private=False)
+    op("original", "case", private=False)
+    op("appeal", "case", "reason", private=False)
+    op("blind", "case")
+    z = op("review", "case", "hash", "operation")
+    z.add_argument("--value", default="")
+    z.add_argument("--reason", default="")
+    op("release-ready", "case", "hash")
+    op("withdraw", "case", "reason")
+    op("queue")
+    op("dashboard")
+    op("logs").add_argument("--case")
+    op("availability", "state")
+    op("stop", "reason")
+    op("resume", "incident", "checks")
+    op("monitor", "observations")
+    op("audit-draw", "seed", "rate", "due", "out")
+    op("audit-label", "case", "record")
+    op("restore-reviewer", "person", "record")
+    a = p.parse_args(argv)
+    name = a.cmd
+    if name == "infer":
+        return print(models.run(a))
+    if name == "demo":
+        return print(canonical(demo(a.out)))
+    if name == "init":
+        db = Runtime.create(a.out)
+        db.close()
+        return print(str(Path(a.out) / "ledger.sqlite"))
+    if name == "freeze":
+        return ev.freeze(a.out, read_json(a.record))
+    if name == "seal":
+        return print(
+            canonical(
+                ev.sealed(
+                    a.vault,
+                    read_json(a.first),
+                    read_json(a.second),
+                    list(rows(a.rows)),
+                    read_json(a.policies),
+                    read_json(a.budget),
                 )
-                outcome["rule_errors"] = outcome["errors"]
-                outcome["errors"] = outcome["rule_errors"] + [
-                    e for e in receipt["errors"] if e not in outcome["rule_errors"]
-                ]
-                outcome["ok"] = outcome["ok"] and receipt["status"] == "passed"
-                outcome["context_check_status"] = receipt["status"]
-                outcome["context_check"] = str(context_dir / "check.json")
-            else:
-                outcome["context_check_status"] = "not_run"
-            args.out.mkdir(parents=True, exist_ok=True)
-            append(
-                args.out / "checks.jsonl",
+            )
+        )
+    if name == "policy-study":
+        from .experiments import compare_suite
+
+        return write_json(a.out, compare_suite(list(rows(a.rows)), read_json(a.config)))
+    if name == "environment-study":
+        from .experiments import environment_replay
+
+        return write_json(
+            a.out,
+            environment_replay(
+                read_json(a.blocks),
+                read_json(a.initial),
+                read_json(a.alternative),
+                read_json(a.budget),
+            ),
+        )
+    if name == "compare":
+        result = ev.choose(
+            list(rows(a.rows)), read_json(a.policies), read_json(a.budget)
+        )
+        return write_json(a.out, result)
+    if name == "calibrate":
+        c, n = fit_crt(list(rows(a.scores)), list(rows(a.reference)))
+        write_json(a.out, c)
+        return print(canonical(n))
+    ledger = Runtime(a.db)
+    key = Path(a.key).read_text().strip() if hasattr(a, "key") else None
+    try:
+        if name == "configure":
+            res = ledger.configure(
+                key,
+                read_json(a.crt),
+                int(a.phase),
+                read_json(a.challengers) if a.challengers else [],
+            )
+        elif name == "attest":
+            evidence = ledger.attest(
+                key,
+                read_json(a.first),
+                read_json(a.second),
+                list(rows(a.rows)),
+                read_json(a.policies),
+                read_json(a.budget),
+                a.vault,
+                read_json(a.oversight),
+                a.approval,
+            )
+            write_json(a.out, evidence)
+            res = {"registered": True}
+        elif name == "authorize":
+            res = ledger.authorize(
+                key,
+                [int(x) for x in a.scope.split(",")],
+                float(a.until),
+                int(a.cap),
+                float(a.audit_due),
+                read_json(a.evidence),
+            )
+        elif name == "ingest":
+            articles = list(rows(a.input))
+            scores = list(rows(a.scores))
+            index = {r["case_id"]: r for r in scores}
+            ids = {x["case_id"] for x in articles}
+            if (
+                set(index) != ids
+                or len(index) != len(scores)
+                or len(ids) != len(articles)
+            ):
+                raise ValueError("unaligned_batch")
+            res = [
                 {
-                    "timestamp": time.time(),
-                    "case_id": article.get("case_id"),
-                    "analysis_id": candidate.get("analysis_id"),
-                    **outcome,
-                },
+                    "id": x["case_id"],
+                    "state": ledger.submit(key, x, index[x["case_id"]], a.previous),
+                }
+                for x in articles
+            ]
+        elif name == "live":
+            result = ledger.live(
+                key,
+                read_json(a.article),
+                models.LocalModels(a.ax_dir, a.nli_dir, a.device),
+                a.previous,
             )
-            emit(outcome)
-            return 0 if outcome["ok"] else 2
-        policy = read(args.policy)
-        if not isinstance(policy, dict):
-            raise ValueError("policy must be an object")
-        check_path = args.context_check or args.out / "context" / "check.json"
-        context_check = read(check_path) if check_path.is_file() else None
-        if args.command == "review":
-            if context_check is not None:
-                print(
-                    json.dumps(context_check, ensure_ascii=False, indent=2),
-                    file=__import__("sys").stderr,
-                )
-            print(
-                json.dumps(candidate, ensure_ascii=False, indent=2),
-                file=__import__("sys").stderr,
+            write_json(a.raw_out, result.pop("result"))
+            res = result
+        elif name == "designate":
+            res = ledger.designate(
+                key,
+                a.case,
+                a.hash,
+                read_json(a.candidate),
+                models.LocalModels(a.ax_dir, a.nli_dir, a.device),
             )
-            context = {
-                k: input(f"문맥 {k} 일치 확인(y/n): ").strip().lower() == "y"
-                for k in sorted(CONTEXT_KEYS)
+        elif name == "reader":
+            res = ledger.reader(a.case)
+        elif name == "original":
+            item = ledger.case(a.case)["article"]
+            res = {
+                "case_id": a.case,
+                "source_version": item["version"],
+                "open_in_originating_news_service": True,
             }
-            decision = input("결정(approve/hold): ").strip()
-            reason = input("판단 근거: ").strip()
-            record = make_review(
-                article,
-                candidate,
-                policy,
-                account=getpass.getuser(),
-                secret=secret,
-                decision=decision,
-                reason=reason,
-                context=context,
-                context_check=context_check,
-            )
-            args.out.mkdir(parents=True, exist_ok=True)
-            append(args.out / "review_decisions.jsonl", record)
-            write(args.out / "review.json", record)
-            emit({"decision": decision, "review": str(args.out / "review.json")})
-            return 0
-        outcome = publish_record(
-            article,
-            candidate,
-            read(args.review) if args.review else None,
-            policy,
-            args.out,
-            secret,
-            context_check=context_check,
-        )
-        emit(outcome)
-        return 0 if outcome["status"] == "provided" else 2
-    except (ValueError, TypeError, KeyError, OSError, EOFError) as exc:
-        # Never echo untrusted input or model text in public error output.
-        emit(
-            {
-                "status": "held",
-                "reasons": ["command_failed"],
-                "error_type": type(exc).__name__,
-            }
-        )
-        return 2
+            if item["quotation"]:
+                res["original"] = item["body"]
+        elif name == "blind":
+            res = ledger.blind(key, a.case)
+        elif name == "appeal":
+            res = ledger.appeal(a.case, a.reason)
+        elif name == "review":
+            res = ledger.review(key, a.case, a.hash, a.operation, a.value, a.reason)
+        elif name == "release-ready":
+            res = ledger.release_ready(key, a.case, a.hash)
+        elif name == "withdraw":
+            res = ledger.withdraw(key, a.case, a.reason)
+        elif name == "queue":
+            res = ledger.queue(key)
+        elif name == "dashboard":
+            res = ledger.dashboard(key)
+        elif name == "logs":
+            res = ledger.event_rows(key, a.case)
+        elif name == "stop":
+            res = ledger.stop(key, a.reason)
+        elif name == "resume":
+            res = ledger.resume(key, a.incident, read_json(a.checks))
+        elif name == "monitor":
+            res = ledger.monitor(key, read_json(a.observations))
+        elif name == "availability":
+            if a.state not in ("available", "unavailable"):
+                raise ValueError("invalid_availability")
+            res = ledger.availability(key, a.state == "available")
+        elif name == "audit-draw":
+            res = ledger.sample_audit(key, a.seed, float(a.rate), float(a.due))
+            write_json(a.out, res)
+            res = {"drawn": len(res)}
+        elif name == "audit-label":
+            res = ledger.audit_label(key, a.case, **read_json(a.record))
+        elif name == "restore-reviewer":
+            res = ledger.restore_reviewer(key, a.person, a.record)
+        print(canonical(res))
+    finally:
+        ledger.close()
