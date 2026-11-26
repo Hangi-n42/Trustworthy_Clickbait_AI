@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 import math
-from .core import digest, strict_json, validate_article
+from .core import canonical, digest, strict_json, validate_article
 from .policy import route, signals
 from .store import Ledger
 
@@ -56,6 +56,47 @@ class Runtime(Ledger):
             )
             return w
 
+    def reader_screen(self, case=None):
+        from .core import NOTICE
+
+        ids = (
+            [case]
+            if case is not None
+            else [
+                r[0] for r in self.db.execute("SELECT id FROM cases ORDER BY queued,id")
+            ]
+        )
+        lines = []
+        for k in ids:
+            view = self.reader(k)
+            lines.append(f"[{k}] {view['title']}")
+            if view["state"] == "preview":
+                if case is None:
+                    lines.append("  본문 근거 펼치기")
+                else:
+                    lines.append("  " + view["preview"]["reason"])
+                    for q in view["preview"]["quotes"]:
+                        relation = (
+                            "뒷받침하는 본문"
+                            if q["kind"] == "support"
+                            else "다르게 서술한 본문"
+                        )
+                        lines.append(f"  {relation} · {q['id']}번째 문장  {q['text']}")
+            elif view["state"] == "unavailable":
+                lines.append("  분석 제공 불가 · " + view["reason"])
+            elif view["state"] == "withdrawn":
+                lines.append(f"  분석 철회 · {view['reason']} · {view['time']}")
+            if case is not None:
+                lines.append(f"  원문 조회: clue original --db <DB> --case {k}")
+        lines.extend(
+            [
+                "",
+                NOTICE,
+                "이의제기: clue appeal --db <DB> --case <기사 ID> --reason <사유>",
+            ]
+        )
+        return "\n".join(lines)
+
     def should_skip(self, r):
         self.db.execute("BEGIN")
         try:
@@ -63,19 +104,122 @@ class Runtime(Ledger):
             s = signals(r, c)
             return (
                 self.get("phase") == 2
-                and self.grant_ok(s["impact"])
+                and self.grant_ok(s["impact"], "none")
                 and not self.blocked()
                 and route(s, c["thresholds"]) == "none"
             )
         finally:
             self.db.commit()
 
-    def live(self, key, a, models, previous=None):
+    def receive(self, key, a, previous=None):
+        """Make a new source version authoritative before slow or failed inference."""
         validate_article(a)
-        with self.action(key, {"technical"}, "run", a["case_id"]):
-            pass
+        k = a["case_id"]
+        article_hash = digest(a)
+        with self.action(key, {"technical"}, "receive", k) as who:
+            old = self.db.execute("SELECT * FROM cases WHERE id=?", (k,)).fetchone()
+            if old and previous is not None and old["hash"] != previous:
+                raise ValueError("stale_source_update")
+            known = self.db.execute(
+                "SELECT hash FROM versions WHERE id=? AND version=?", (k, a["version"])
+            ).fetchone()
+            if (
+                old
+                and old["version"] == a["version"]
+                and digest(strict_json(old["article"])) == article_hash
+                and old["epoch"] == self.get("epoch")
+            ):
+                return old["hash"]
+            if old and old["hash"] != previous:
+                raise ValueError("stale_source_update")
+            if known and known[0] != article_hash:
+                if old and old["version"] == a["version"]:
+                    self.db.execute(
+                        "UPDATE cases SET state='withdrawn' WHERE id=?", (k,)
+                    )
+                    self.log(
+                        who["name"],
+                        k,
+                        "withdrawn",
+                        reason="TRG-01 same version carries different content",
+                        hash=old["hash"],
+                    )
+                    return None
+                raise ValueError("version_collision")
+            if known and old and old["version"] != a["version"]:
+                raise ValueError("obsolete_article_version")
+            if old and old["state"] == "preview":
+                self.log(
+                    who["name"],
+                    k,
+                    "withdrawn",
+                    reason="source_version_update",
+                    hash=old["hash"],
+                )
+            e = self.get("epoch")
+            h = digest(["intake", article_hash, e])
+            sig = {
+                "impact": None,
+                "flags": ["waiting_for_model"],
+                "p": None,
+                "raw": None,
+            }
+            self.db.execute(
+                "INSERT OR IGNORE INTO versions VALUES(?,?,?)",
+                (k, a["version"], article_hash),
+            )
+            state = (
+                "intake"
+                if a["body"].strip() and a["local_inference"]
+                else "unavailable"
+            )
+            self.db.execute(
+                "INSERT OR REPLACE INTO cases VALUES(?,?,?,?,?,?,?,?,?,?,?,NULL)",
+                (
+                    k,
+                    a["version"],
+                    h,
+                    canonical(a),
+                    canonical(
+                        {
+                            "scope_snapshot": {
+                                str(i): self.scope_revision(i) for i in (1, 2, 3, None)
+                            }
+                        }
+                    ),
+                    canonical(sig),
+                    "review",
+                    state,
+                    None,
+                    e,
+                    self.clock(),
+                ),
+            )
+            self.log(
+                who["name"],
+                k,
+                "input_received",
+                hash=h,
+                version=a["version"],
+                article=article_hash,
+                epoch=e,
+            )
+            return h
+
+    def ingest_cached(self, key, article, result, previous=None):
+        marker = self.receive(key, article, previous)
+        if marker is None:
+            raise ValueError("TRG-01 source_version_quarantined")
+        return self.submit(key, article, result, marker)
+
+    def live(self, key, a, models, previous=None):
+        marker = self.receive(key, a, previous)
+        if marker is None:
+            raise ValueError("TRG-01 source_version_quarantined")
+        if callable(models):
+            models = models()
         result = models.process(a, self.should_skip)
-        state = self.submit(key, a, result, previous)
+        state = self.submit(key, a, result, marker)
         return {
             "state": state,
             "case_id": a["case_id"],
@@ -136,6 +280,7 @@ class Runtime(Ledger):
                 "realtime": {
                     "phase": self.get("phase"),
                     "stopped": self.get("stopped"),
+                    "stopped_scopes": self.scopes(),
                     "epoch": self.get("epoch"),
                     "crt": self.get("crt")["id"],
                     "grant": self.get("grant"),
@@ -291,7 +436,12 @@ class Runtime(Ledger):
             }.items():
                 if val:
                     estimates[name] += w
-            if z["istar"] == 3 and (ever or self.case(k)["target"] == "preview"):
+            original = self.db.execute(
+                "SELECT data FROM events WHERE case_id=? AND kind='route' AND json_extract(data,'$.hash')=? ORDER BY n LIMIT 1",
+                (k, draw["hash"]),
+            ).fetchone()
+            target = strict_json(original[0]).get("target") if original else None
+            if z["istar"] == 3 and (ever or target == "preview"):
                 estimates["i3_candidates"] += w
                 if auto_prev:
                     estimates["i3_missing_preapproval"] += w
@@ -347,7 +497,13 @@ class Runtime(Ledger):
                 who["name"], "", "monitor", observations=observations, trigger=reason
             )
             if reason:
-                return self.stop_inside(who["name"], reason)
+                return self.stop_inside(
+                    who["name"],
+                    reason,
+                    observations.get("affected_impacts")
+                    if reason in ("TRG-07", "TRG-09", "TRG-14", "TRG-15")
+                    else None,
+                )
 
     def restore_reviewer(self, key, person, record):
         with self.action(key, {"lead"}, "restore_reviewer") as who:

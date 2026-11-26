@@ -45,15 +45,17 @@ python -m clue calibrate --scores .clue-private/model/scores.jsonl --reference .
 python -m clue init --out .clue-private/local
 python -m clue configure --db .clue-private/local/ledger.sqlite --key .clue-private/local/lead.key --crt .clue-private/development-crt.json --phase 1
 python -m clue ingest --db .clue-private/local/ledger.sqlite --key .clue-private/local/tech.key --input .clue-private/sample/articles.jsonl --scores .clue-private/model/scores.jsonl
-python -m clue reader --db .clue-private/local/ledger.sqlite --case DEV33-001
+python -m clue list --db .clue-private/local/ledger.sqlite
+python -m clue show --db .clue-private/local/ledger.sqlite --case DEV33-001
 ~~~
 
 ## 구현 경계와 다음 독립 검증
 
+- 기사 수정 수신 즉시 이전 프리뷰 무효화. 추론 도중 중지되면 뒤늦은 결과의 공개 거부.
 - C2에서 제목 전체를 원문 그대로 유지. 명시적 구분자로 나뉜 복합 제목은 구절별 의미도 검사. 검증되지 않은 회사 별칭이나 숫자 표기는 자동 보류될 수 있음. NLI는 원문과 제목의 관계를 추정하며 외부 사실을 검증하지 않음.
 - 기사마다 모델 요청·원시 토큰 확률·생성 원문·실패 사유·구간별 소요시간을 로컬 JSONL에 보존. Git에는 원문을 복원할 수 없는 집계·기술 결과만 게시.
 - `clue reader`와 `clue original`이 뉴스 연동면. CLI 데모가 구현 대상. 실제 사업자 URL·계정 인증·외부 뉴스 배포와 운영 효과는 미검증. 역할 키·SQLite 원본 접근은 로컬 운영자 신뢰 경계에 있음.
 - 자동 권한은 기본 미발급. 현재 자료로는 비공개 실제 자동화 범위도 승인 불가. 독립 y·I*, 사람 단독 h, 실제 C5를 동일 원문 그룹과 기한으로 확보한 후 정책 선정 및 봉인 1회 수행. 팀장의 후보 동결과 범위 승인을 별개 사건으로 기록.
-- 빠른 루프는 원인 범위를 한정할 근거가 부족할 때 전체 범위를 중지. `clue dashboard`에서 사고 ID와 처리 이력 조회. 특정 언론사·상품별 부분 복구와 장기 배포 효과는 추가 검증 대상.
+- 빠른 루프는 확인된 파급력 범위에 한해 중지 가능. 관련된 과거 자동 미표시를 포함해 조사하며 원인 범위를 한정할 근거가 부족할 때는 전체 범위를 중지. `clue dashboard`에서 사고 ID와 처리 이력 조회. 실제 장기 배포 효과는 미측정.
 
 [설계 흐름도](../PIPELINE.md) · [이슈별 담당과 완료 기준](../TEAM_EXECUTION_PLAN.md)

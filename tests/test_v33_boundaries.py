@@ -1,4 +1,102 @@
 import pytest
+
+
+def test_scoped_incident_keeps_other_approved_scope_and_revokes_prior_review(tmp_path):
+    import time
+
+    folder = tmp_path / "scoped"
+    db = Runtime.create(folder, True)
+    t, l = [(folder / (x + ".key")).read_text() for x in ("tech", "lead")]
+    c = initial_crt()
+    c.update(
+        id="scope-1",
+        fingerprint="synthetic-fixture",
+        calibration={"ax": [1, 0], "alt": [1, 0]},
+    )
+    db.configure(l, c, 2)
+    now = time.time()
+    db.authorize(
+        l,
+        [1, 2],
+        now + 90,
+        10,
+        now + 80,
+        {"mode": "injected", "crt": digest(c), "scopes": [1, 2]},
+    )
+    for key, grade in (("first", 1), ("second", 2)):
+        assert db.ingest_cached(t, *fixture(key, 0.97, grade)) == "preview"
+    assert db.ingest_cached(t, *fixture("previous-none", 0.03, 2)) == "none"
+    incident = db.stop(t, "identified scope", [2])
+    assert (
+        db.reader("first")["state"] == "preview"
+        and db.reader("second")["state"] == "withdrawn"
+    )
+    affected = db.dashboard(l)["incidents"][0]["affected"]
+    assert "previous-none" in affected and "first" not in affected
+    assert db.ingest_cached(t, *fixture("same-scope", 0.97, 2)) == "pending"
+    assert db.ingest_cached(t, *fixture("other-scope", 0.97, 1)) == "preview"
+    db.resume(
+        l, incident, dict(cause="x", retest="x", reader_check="x", remaining="manual")
+    )
+    assert db.get("grant")["scope"] == [1]
+    assert db.ingest_cached(t, *fixture("after-resume", 0.05, 2)) == "pending"
+    db.close()
+
+
+def test_new_article_invalidates_before_model_and_stale_completion(tmp_path):
+    folder = tmp_path / "intake"
+    db = Runtime.create(folder, True)
+    tech, lead = [(folder / (x + ".key")).read_text() for x in ("tech", "lead")]
+    c = initial_crt()
+    c.update(
+        id="model",
+        fingerprint="synthetic-fixture",
+        calibration={"ax": [1, 0], "alt": [1, 0]},
+    )
+    db.configure(lead, c, 2)
+    import time
+
+    now = time.time()
+    db.authorize(
+        lead,
+        [1],
+        now + 100,
+        3,
+        now + 80,
+        {"mode": "injected", "crt": digest(c), "scopes": [1]},
+    )
+    a, r = fixture("one", 0.97)
+    assert db.ingest_cached(tech, a, r) == "preview"
+    new = dict(a, version="2", body=a["body"] + " 원문 정정.")
+    marker = db.receive(tech, new, db.case("one")["hash"])
+    assert db.reader("one")["state"] != "preview"
+    assert not db.reader("one").get("preview")
+    db.stop(tech, "during inference")
+    with pytest.raises(ValueError, match="stale_epoch"):
+        db.submit(tech, new, dict(r, article_hash=digest(new)), marker)
+    assert db.reader("one")["state"] != "preview"
+    db.close()
+
+
+def test_invalid_replacement_and_mismatch_never_restore_old_preview(tmp_path):
+    folder = tmp_path / "invalid"
+    db = Runtime.create(folder)
+    tech, lead = [(folder / (x + ".key")).read_text() for x in ("tech", "lead")]
+    db.configure(lead, initial_crt(), 1)
+    a, r = fixture("one")
+    db.ingest_cached(tech, a, r)
+    with pytest.raises(ValueError, match="mismatch"):
+        db.ingest_cached(tech, dict(a, version="2"), r, db.case("one")["hash"])
+    current = db.case("one")
+    assert current["state"] == "intake"
+    assert (
+        db.receive(tech, dict(a, version="2", body="conflicting body"), current["hash"])
+        is None
+    )
+    assert db.reader("one")["state"] == "withdrawn"
+    db.close()
+
+
 from clue.core import checked_preview, digest, title_parts
 from clue.demo import fixture
 from clue.operations import Runtime

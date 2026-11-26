@@ -47,11 +47,14 @@ def main(argv=None):
         "out",
     )
     op("authorize", "scope", "until", "cap", "audit-due", "evidence")
+    op("receive", "article").add_argument("--previous")
     op("ingest", "input", "scores").add_argument("--previous")
     m = op("live", "article", "ax-dir", "nli-dir", "device")
     m.add_argument("--previous")
     m.add_argument("--raw-out", required=True)
     op("designate", "case", "hash", "candidate", "ax-dir", "nli-dir", "device")
+    op("list", private=False)
+    op("show", "case", private=False)
     op("reader", "case", private=False)
     op("original", "case", private=False)
     op("appeal", "case", "reason", private=False)
@@ -65,7 +68,10 @@ def main(argv=None):
     op("dashboard")
     op("logs").add_argument("--case")
     op("availability", "state")
-    op("stop", "reason")
+    op("stop", "reason").add_argument(
+        "--scope",
+        help="Verified affected impact levels separated by commas. Omit for global stop.",
+    )
     op("resume", "incident", "checks")
     op("monitor", "observations")
     op("audit-draw", "seed", "rate", "due", "out")
@@ -154,6 +160,8 @@ def main(argv=None):
                 float(a.audit_due),
                 read_json(a.evidence),
             )
+        elif name == "receive":
+            res = ledger.receive(key, read_json(a.article), a.previous)
         elif name == "ingest":
             articles = list(rows(a.input))
             scores = list(rows(a.scores))
@@ -168,7 +176,9 @@ def main(argv=None):
             res = [
                 {
                     "id": x["case_id"],
-                    "state": ledger.submit(key, x, index[x["case_id"]], a.previous),
+                    "state": ledger.ingest_cached(
+                        key, x, index[x["case_id"]], a.previous
+                    ),
                 }
                 for x in articles
             ]
@@ -176,7 +186,7 @@ def main(argv=None):
             result = ledger.live(
                 key,
                 read_json(a.article),
-                models.LocalModels(a.ax_dir, a.nli_dir, a.device),
+                lambda: models.LocalModels(a.ax_dir, a.nli_dir, a.device),
                 a.previous,
             )
             write_json(a.raw_out, result.pop("result"))
@@ -189,6 +199,8 @@ def main(argv=None):
                 read_json(a.candidate),
                 models.LocalModels(a.ax_dir, a.nli_dir, a.device),
             )
+        elif name in ("list", "show"):
+            return print(ledger.reader_screen(getattr(a, "case", None)))
         elif name == "reader":
             res = ledger.reader(a.case)
         elif name == "original":
@@ -217,7 +229,9 @@ def main(argv=None):
         elif name == "logs":
             res = ledger.event_rows(key, a.case)
         elif name == "stop":
-            res = ledger.stop(key, a.reason)
+            res = ledger.stop(
+                key, a.reason, [int(i) for i in a.scope.split(",")] if a.scope else None
+            )
         elif name == "resume":
             res = ledger.resume(key, a.incident, read_json(a.checks))
         elif name == "monitor":

@@ -24,7 +24,7 @@ def main():
     states = Counter()
     readers = Counter()
     for x in sources:
-        states[db.submit(key("tech"), x, idx[x["case_id"]])] += 1
+        states[db.ingest_cached(key("tech"), x, idx[x["case_id"]])] += 1
         z = db.reader(x["case_id"])
         readers[z["state"]] += 1
         if "preview" in z:
@@ -36,7 +36,7 @@ def main():
     x = next(rows(a.controls / "articles.jsonl"))
     result = read_json(a.controls / "live_raw.json")
     assert digest(x) == result["article_hash"]
-    controlled.submit(k("tech"), x, result)
+    controlled.ingest_cached(k("tech"), x, result)
     case = x["case_id"]
     before = controlled.reader(case)["state"]
     h = controlled.blind(k("primary"), case)["hash"]

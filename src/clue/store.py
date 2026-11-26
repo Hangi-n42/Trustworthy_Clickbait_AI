@@ -16,7 +16,7 @@ from .core import (
     strict_json,
     validate_article,
 )
-from .policy import initial_crt, route, signals, validate_crt
+from .policy import number, initial_crt, route, signals, validate_crt
 
 
 def token_hash(t):
@@ -178,6 +178,9 @@ class Ledger:
                 raise ValueError("external_operation_unapproved")
             for c in challengers:
                 validate_crt(c)
+                invariant = set(crt) - {"id", "thresholds", "priority", "provenance"}
+                if any(c[k] != crt[k] for k in invariant):
+                    raise ValueError("shadow_must_share_models_and_mandatory_controls")
             for c in [crt, *challengers]:
                 old = self.db.execute(
                     "SELECT hash FROM crt_ids WHERE id=?", (c["id"],)
@@ -209,6 +212,7 @@ class Ledger:
             crt = self.get("crt")
             if (
                 self.get("stopped")
+                or any(self.scope_stopped(i) for i in scope)
                 or self.get("phase") != 2
                 or not scope
                 or any(type(i) != int or i not in (1, 2, 3) for i in scope)
@@ -219,12 +223,35 @@ class Ledger:
             if not verify_release(evidence, crt, self.get("simulated"), scope):
                 raise ValueError("TRG-05 independent_release_evidence_missing")
             if not self.get("simulated"):
+                recovery = evidence["oversight"]
+                minutes = recovery.get("net_recovery_minutes")
+                per_article = recovery.get("conservative_minutes_per_article")
+                if (
+                    not number(minutes)
+                    or not number(per_article)
+                    or min(minutes, per_article) <= 0
+                    or cap > int(minutes / per_article)
+                ):
+                    raise ValueError("TRG-17 cap_exceeds_documented_recovery_capacity")
                 stored = self.db.execute(
                     "SELECT 1 FROM events WHERE kind='verified_release' AND json_extract(data,'$.evidence')=? AND json_extract(data,'$.epoch')=?",
                     (digest(evidence), self.get("epoch")),
                 ).fetchone()
                 if not stored:
                     raise ValueError("signed_sealed_run_not_registered")
+            routes = (
+                {str(i): ["none"] if i == 3 else ["none", "preview"] for i in scope}
+                if self.get("simulated")
+                else evidence["oversight"].get("allowed_routes", {})
+            )
+            if set(routes) != {str(i) for i in scope} or any(
+                not actions
+                or not isinstance(actions, list)
+                or any(a not in ("none", "preview") for a in actions)
+                or (i == "3" and "preview" in actions)
+                for i, actions in routes.items()
+            ):
+                raise ValueError("unverified_publication_route")
             self.bump()
             self.set(
                 "grant",
@@ -232,6 +259,7 @@ class Ledger:
                     scope=sorted(set(scope)),
                     until=until,
                     remaining=cap,
+                    routes=routes,
                     audit_due=audit_due,
                     evidence=digest(evidence),
                     used=0,
@@ -246,21 +274,77 @@ class Ledger:
                 scope=scope,
             )
 
-    def stop_inside(self, actor, reason):
-        affected = [r[0] for r in self.db.execute("SELECT id FROM cases ORDER BY id")]
+    def scopes(self):
+        return [
+            row[0]
+            for row in self.db.execute(
+                "SELECT scope FROM incidents WHERE closed IS NULL"
+            )
+        ]
+
+    def scope_stopped(self, impact):
+        return any(
+            v == "global" or impact is None or impact in strict_json(v)
+            for v in self.scopes()
+        )
+
+    def scope_revision(self, impact):
+        return [
+            r["id"]
+            for r in self.db.execute(
+                "SELECT id,scope FROM incidents WHERE scope!='global' ORDER BY started,id"
+            )
+            if impact is None or impact in strict_json(r["scope"])
+        ]
+
+    def stop_inside(self, actor, reason, scope=None):
+        scope = sorted(set(scope)) if scope is not None else None
+        if scope is not None and (
+            not scope or any(type(i) != int or i not in (1, 2, 3) for i in scope)
+        ):
+            raise ValueError("invalid_incident_scope")
+        records = self.db.execute(
+            "SELECT id,state,sig FROM cases ORDER BY id"
+        ).fetchall()
+        current = {r["id"]: r for r in records}
+
+        def matches(impact):
+            return scope is None or impact is None or impact in scope
+
+        # Include older versions of the same case that once traversed the scope.
+        affected = {
+            r["id"] for r in records if matches(strict_json(r["sig"])["impact"])
+        }
+        for e in self.db.execute("SELECT case_id,data FROM events WHERE kind='route'"):
+            if matches(strict_json(e["data"]).get("impact")):
+                affected.add(e["case_id"])
+        affected = sorted(affected)
         incident = "INC-" + secrets.token_hex(6)
-        self.set("stopped", True)
-        self.bump()
-        self.set("grant", None)
+        if scope is None:
+            self.set("stopped", True)
+            self.bump()
+            self.set("grant", None)
+        else:
+            grant = self.get("grant")
+            if grant:
+                grant["scope"] = [i for i in grant["scope"] if i not in scope]
+                self.set("grant", grant if grant["scope"] else None)
         self.db.execute(
             "INSERT INTO incidents VALUES(?,?,?,?,?,NULL)",
-            (incident, "global", self.get("epoch"), self.clock(), canonical(affected)),
+            (
+                incident,
+                "global" if scope is None else canonical(scope),
+                self.get("epoch"),
+                self.clock(),
+                canonical(affected),
+            ),
         )
-        for (k,) in self.db.execute(
-            "SELECT id FROM cases WHERE state='preview'"
-        ).fetchall():
-            self.db.execute("UPDATE cases SET state='withdrawn' WHERE id=?", (k,))
-            self.log(actor, k, "withdrawn", reason=reason, incident=incident)
+        for k in affected:
+            if current[k]["state"] == "preview" and matches(
+                strict_json(current[k]["sig"])["impact"]
+            ):
+                self.db.execute("UPDATE cases SET state='withdrawn' WHERE id=?", (k,))
+                self.log(actor, k, "withdrawn", reason=reason, incident=incident)
         self.log(
             actor,
             "",
@@ -268,39 +352,33 @@ class Ledger:
             reason=reason,
             incident=incident,
             affected=affected,
+            scope=scope,
             epoch=self.get("epoch"),
         )
         return incident
 
-    def stop(self, key, reason):
+    def stop(self, key, reason, scope=None):
         with self.action(key, {"technical", "primary", "lead"}, "stop") as who:
             if not reason.strip():
                 raise ValueError("reason_required")
-            return self.stop_inside(who["name"], reason)
+            return self.stop_inside(who["name"], reason, scope)
 
     def resume(self, key, incident, checks):
         with self.action(key, {"lead"}, "resume") as who:
-            pending = self.db.execute(
-                "SELECT id,affected FROM incidents WHERE closed IS NULL ORDER BY started"
-            ).fetchall()
-            if (
-                not pending
-                or not self.get("stopped")
-                or incident not in {r["id"] for r in pending}
-            ):
+            opened = self.db.execute(
+                "SELECT scope FROM incidents WHERE id=? AND closed IS NULL", (incident,)
+            ).fetchone()
+            if not opened:
                 raise ValueError("unknown_open_incident")
             if not isinstance(checks, dict) or not all(
                 isinstance(checks.get(k), str) and checks[k].strip()
                 for k in ("cause", "retest", "reader_check", "remaining")
             ):
                 raise ValueError("TRG-06 missing_recovery_record")
-            for r in pending:
-                if r["id"] == incident:
-                    self.db.execute(
-                        "UPDATE incidents SET closed=? WHERE id=?",
-                        (self.clock(), incident),
-                    )
-            if len(pending) == 1:
+            self.db.execute(
+                "UPDATE incidents SET closed=? WHERE id=?", (self.clock(), incident)
+            )
+            if opened["scope"] == "global" and "global" not in self.scopes():
                 self.set("stopped", False)
                 self.set("phase", 1)
                 self.set("grant", None)
@@ -336,11 +414,13 @@ class Ledger:
         ):
             return "TRG-03"
 
-    def grant_ok(self, i):
+    def grant_ok(self, i, decision):
         g = self.get("grant")
         return (
             g
             and i in g["scope"]
+            and decision in g["routes"].get(str(i), [])
+            and not self.scope_stopped(i)
             and self.clock() < min(g["until"], g["audit_due"])
             and g["remaining"] > 0
         )
@@ -352,7 +432,8 @@ class Ledger:
         if (
             item["epoch"] != self.get("epoch")
             or self.get("phase") == 0
-            or self.get("stopped")
+            or self.scope_stopped(i)
+            or item["result"].get("_scope_revision", []) != self.scope_revision(i)
         ):
             raise ValueError(why or "stale_or_shadow")
         if why:
@@ -375,7 +456,7 @@ class Ledger:
             raise ValueError("input_ineligible")
         if automatic and (
             self.get("phase") != 2
-            or not self.grant_ok(i)
+            or not self.grant_ok(i, decision)
             or item["sig"]["flags"]
             or route(item["sig"], self.get("crt")["thresholds"]) != decision
             or (decision == "preview" and i == 3)
@@ -448,9 +529,12 @@ class Ledger:
                 )
             except (ValueError, TypeError):
                 pass
+            revision = self.scope_revision(s["impact"])
+            r = dict(r, _scope_revision=revision)
             bundle = digest(
                 [
                     EVIDENCE_VERSION,
+                    revision,
                     digest(a),
                     r.get("fingerprint"),
                     s,
@@ -461,6 +545,18 @@ class Ledger:
                     e,
                 ]
             )
+            if (
+                old
+                and old["state"] == "intake"
+                and (
+                    old["epoch"] != e
+                    or strict_json(old["result"])
+                    .get("scope_snapshot", {})
+                    .get(str(s["impact"]), [])
+                    != revision
+                )
+            ):
+                raise ValueError("stale_epoch_during_inference")
             if old and old["hash"] == bundle:
                 return old["state"]
             if old and (expected != old["hash"]):
@@ -542,7 +638,7 @@ class Ledger:
                 and self.get("phase") == 2
                 and state == "pending"
                 and target in ("none", "preview")
-                and self.grant_ok(s["impact"])
+                and self.grant_ok(s["impact"], target)
                 and not self.blocked(k)
                 and (target == "none" or (pr and a["quotation"]))
             ):
@@ -569,7 +665,9 @@ class Ledger:
                 e != self.get("epoch")
                 or d["hash"] != expected
                 or self.get("phase") == 0
-                or self.get("stopped")
+                or self.scope_stopped(d["sig"]["impact"])
+                or d["result"].get("_scope_revision", [])
+                != self.scope_revision(d["sig"]["impact"])
             ):
                 raise ValueError("stale_or_shadow")
             if d["state"] not in ("pending", "second"):
