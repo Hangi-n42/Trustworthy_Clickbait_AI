@@ -169,3 +169,92 @@ def test_model_load_failure_is_held_and_recorded(tmp_path):
     assert db.reader("offline")["state"] == "none"
     assert any(e["kind"] == "TRG-16" for e in db.event_rows(k, "offline"))
     db.close()
+
+
+def test_binary_ab_choice_removes_c_and_enforces_format_mass():
+    import contextlib
+    import math
+    from types import SimpleNamespace
+    from clue.models import DECIDE, LocalModels
+
+    assert "A(그렇다)" in DECIDE and "B(아니다)" in DECIDE
+    assert "C(" not in DECIDE and "판단 불가" not in DECIDE
+
+    class FakeLogits:
+        def __init__(self, vals):
+            self.vals = vals
+
+        def float(self):
+            return self
+
+        def cpu(self):
+            return self
+
+        def double(self):
+            return self
+
+        def softmax(self, _dim):
+            m = max(self.vals)
+            exps = [math.exp(v - m) for v in self.vals]
+            s = sum(exps)
+            return [e / s for e in exps]
+
+        def logsumexp(self, _dim):
+            m = max(self.vals)
+            return m + math.log(sum(math.exp(v - m) for v in self.vals))
+
+        def __getitem__(self, idx):
+            if isinstance(idx, tuple):
+                return self
+            return self.vals[idx]
+
+    class FakeTokenizer:
+        def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=True):
+            return "|".join(m["content"] for m in messages) + "->"
+
+        def encode(self, text, add_special_tokens=False):
+            if text.endswith("->A"):
+                return [1, 2, 10]
+            if text.endswith("->B"):
+                return [1, 2, 11]
+            return [1, 2]
+
+    def make_stub(raw_logits):
+        stub = LocalModels.__new__(LocalModels)
+        stub.device = "cpu"
+        stub.tokenizer = FakeTokenizer()
+        stub.torch = SimpleNamespace(
+            inference_mode=lambda: contextlib.nullcontext(),
+            tensor=lambda data, device=None: data,
+            ones_like=lambda x: x,
+        )
+        class FakeAX:
+            config = SimpleNamespace(max_position_embeddings=8192)
+
+            def __call__(self, **kwargs):
+                return SimpleNamespace(logits=FakeLogits(raw_logits))
+
+        stub.ax = FakeAX()
+        return stub
+
+    a, _ = fixture("binary")
+    # Vocab size 13: index 10 = A, index 11 = B, others low -> high mass (>=0.5)
+    high_mass = [-10.0] * 13
+    high_mass[10] = 1.0  # A
+    high_mass[11] = 0.0  # B
+    res = make_stub(high_mass).choice(a, "dq1")
+    assert res["reason"] is None
+    assert len(res["ab"]) == 2
+    assert "abc" not in res
+    assert res["mass"] > 0.99
+    assert math.isclose(res["score"], 1.0 / (1.0 + math.exp(-1.0)), rel_tol=1e-6)
+
+    # Low mass (<0.5): index 12 dominates -> format_mass error, score is None
+    low_mass = [-10.0] * 13
+    low_mass[10] = 0.0
+    low_mass[11] = 0.0
+    low_mass[12] = 5.0
+    res_low = make_stub(low_mass).choice(a, "dq1")
+    assert res_low["reason"] == "format_mass"
+    assert res_low["score"] is None
+    assert res_low["mass"] < 0.5
