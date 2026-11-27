@@ -242,12 +242,21 @@ def test_binary_ab_choice_removes_c_and_enforces_format_mass():
     high_mass = [-10.0] * 13
     high_mass[10] = 1.0  # A
     high_mass[11] = 0.0  # B
-    res = make_stub(high_mass).choice(a, "dq1")
-    assert res["reason"] is None
-    assert len(res["ab"]) == 2
-    assert "abc" not in res
-    assert res["mass"] > 0.99
-    assert math.isclose(res["score"], 1.0 / (1.0 + math.exp(-1.0)), rel_tol=1e-6)
+    # dq1 & dq1b use positive-aligned framing: A=normal, B=risk -> score = P(B)/(P(A)+P(B))
+    res_dq1 = make_stub(high_mass).choice(a, "dq1")
+    assert res_dq1["reason"] is None
+    assert res_dq1["positive_choice"] == "B"
+    assert len(res_dq1["ab"]) == 2
+    assert "abc" not in res_dq1
+    assert "[제목]" in res_dq1["prompt"] and "[본문]" in res_dq1["prompt"]
+    assert res_dq1["mass"] > 0.99
+    assert math.isclose(res_dq1["score"], 1.0 / (1.0 + math.exp(1.0)), rel_tol=1e-6)
+
+    # dq5 & dq6 use direct framing: A=risk -> score = P(A)/(P(A)+P(B))
+    res_dq5 = make_stub(high_mass).choice(a, "dq5")
+    assert res_dq5["reason"] is None
+    assert res_dq5["positive_choice"] == "A"
+    assert math.isclose(res_dq5["score"], 1.0 / (1.0 + math.exp(-1.0)), rel_tol=1e-6)
 
     # Low mass (<0.5): index 12 dominates -> format_mass error, score is None
     low_mass = [-10.0] * 13
