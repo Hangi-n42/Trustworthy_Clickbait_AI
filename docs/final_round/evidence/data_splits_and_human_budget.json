@@ -1,0 +1,251 @@
+{
+  "evidence_id": "EVD-04-07-01",
+  "issue": "#35",
+  "schema": "clue-v33-public-data-human-summary-v1",
+  "privacy_statement": "Aggregate counts, digests, agreement statistics, and timing metrics only. Raw AI-Hub article texts and individual human judgments are excluded.",
+  "source_corpus": "AI-Hub 71338 Validation (EC, IS, GB; Tier 1/2 investment filter; 240..3200 chars)",
+  "seed": "clue-v33-issue35-split-20261127",
+  "dedup_rule": "NFC whitespace-normalized SHA-256 on original & effective body + 5-word containment >= 0.80",
+  "prior_exposure_exclusion": {
+    "total_unique_prior_exposed_hashes": 262,
+    "sources": {
+      "issue31_eval40": {
+        "hashes": 40
+      },
+      "other_local_reviews_and_work": {
+        "files": 27,
+        "hashes": 117
+      },
+      "v33_dev36_groups": {
+        "groups": 36,
+        "hashes": 45
+      },
+      "v3_jax_pilot100": {
+        "hashes": 100,
+        "records": 100
+      }
+    },
+    "candidates_skipped_during_draw": {
+      "exact_hash_collision": 25
+    }
+  },
+  "splits": {
+    "calibration": {
+      "articles_digest": "4babb429897eb3cd492eaab35e55959a979e3d81a83cfd9a21561c5c11729656",
+      "case_id_range": [
+        "CAL35-001",
+        "CAL35-300"
+      ],
+      "n": 300
+    },
+    "exp05_pairs": {
+      "articles_digest": "0ef00c4a05e7ecf8646ee09ff634680716f1e561def531a6ce8c2caf646d6e4c"
+    },
+    "p2_check": {
+      "articles_digest": "2da049adf1082230c0997509a7dcbbf1aad8b4f6a3c13aba7cf56fe61954310f",
+      "case_id_range": [
+        "P235-001",
+        "P235-120"
+      ],
+      "n": 120
+    },
+    "sealed_isolated": {
+      "articles_digest": "717fa51836649af2ab4e89f52c3b584fab6a03c078e2549549a25da71dfc01be",
+      "case_id_range": [
+        "SEAL35-001",
+        "SEAL35-300"
+      ],
+      "n": 300
+    },
+    "selection": {
+      "articles_digest": "f67badeec9fd3de33a7bc6201186d2bb112023d39a434ad94e0e4678ad1d36e3",
+      "case_id_range": [
+        "SEL35-001",
+        "SEL35-300"
+      ],
+      "n": 300
+    }
+  },
+  "total_disjoint_original_groups": 1040,
+  "cross_split_overlap_verification": {
+    "calibration_vs_exp05_pairs": 0,
+    "calibration_vs_p2_check": 0,
+    "calibration_vs_sealed": 0,
+    "calibration_vs_selection": 0,
+    "p2_check_vs_exp05_pairs": 0,
+    "sealed_vs_exp05_pairs": 0,
+    "sealed_vs_p2_check": 0,
+    "selection_vs_exp05_pairs": 0,
+    "selection_vs_p2_check": 0,
+    "selection_vs_sealed": 0
+  },
+  "sealed_file_sha256": {
+    "sealed_300.articles.jsonl": "4dfabaf3f6dd83d33c9e2830d4dd510878da5afdc125055d8afe87a6c2b9f081",
+    "sealed_300.source_ref.jsonl": "3a54d5d34a6d4fec098ad3db49b7d4c4f3a1f0e59f6fa65cda57b94f7788133f"
+  },
+  "chronological_metadata_status": "AI-Hub 71338 sourceDataInfo contains no article publication date (newsDate absent); genuine chronological A/B/C for EXP-08 is unavailable from AI-Hub metadata and must be reported as unmeasured for real-time drift.",
+  "human_reviews_summary": {
+    "total_completed_reviews": 120,
+    "design": "2-person cross-assigned (alsrjs951, Hangi-n42); h_actor != c5_actor verified 60/60 common cases; C5 pre-lock before AI reveal verified 60/60",
+    "selection_30": {
+      "n_cases": 30,
+      "n_reviews": 60,
+      "cross_assigned_verified": "30/30 (h_actor != c5_actor)",
+      "risk_strata_official_h": {
+        "high_p1": 10,
+        "normal": 16,
+        "low_p1": 4
+      },
+      "inter_rater_agreement_h_vs_c5": {
+        "y_p1_exact": "30/30",
+        "y_p1_kappa": 1.0,
+        "y_dq5_exact": "30/30",
+        "y_dq5_kappa": 1.0,
+        "y_dq6_exact": "27/30",
+        "y_dq6_kappa": 0.7907,
+        "istar_exact": "28/30",
+        "istar_high_binary": "30/30",
+        "action_exact": "30/30",
+        "h_vs_source_y": "29/30",
+        "c5_vs_source_y": "29/30"
+      },
+      "measured_timing": {
+        "h_30_total_min": 72.54,
+        "h_30_mean_min": 2.42,
+        "h_30_median_min": 2.3,
+        "c5_30_total_min": 75.73,
+        "c5_30_mean_min": 2.52,
+        "c5_30_median_min": 2.54,
+        "all_60_total_min": 148.27,
+        "all_60_mean_min": 2.47,
+        "all_60_median_min": 2.44,
+        "throughput_per_person_per_hr": 24.3,
+        "throughput_team2_per_hr": 48.6
+      }
+    },
+    "sealed_30": {
+      "n_cases": 30,
+      "n_reviews": 60,
+      "cross_assigned_verified": "30/30 (h_actor != c5_actor)",
+      "risk_strata_official_h": {
+        "normal": 15,
+        "high_p1": 12,
+        "low_p1": 3
+      },
+      "inter_rater_agreement_h_vs_c5": {
+        "y_p1_exact": "29/30",
+        "y_p1_kappa": 0.9333,
+        "y_dq5_exact": "28/30",
+        "y_dq5_kappa": 0.76,
+        "y_dq6_exact": "26/30",
+        "y_dq6_kappa": 0.6842,
+        "istar_exact": "26/30",
+        "istar_high_binary": "28/30",
+        "action_exact": "29/30",
+        "h_vs_source_y": "28/30",
+        "c5_vs_source_y": "29/30"
+      },
+      "measured_timing": {
+        "h_30_total_min": 72.46,
+        "h_30_mean_min": 2.42,
+        "c5_30_active_total_min": 96.74,
+        "c5_30_active_mean_min": 3.22,
+        "all_60_active_total_min": 169.2,
+        "all_60_active_mean_min": 2.82
+      },
+      "c5_timing_note": "Active C5 time excludes inter-batch handoff waiting gap between Stage 1 pre-lock and Stage 2 AI reveal."
+    }
+  },
+  "sealed_ci_reference_table": [
+    {
+      "N_per_risk_stratum_approx": 10,
+      "N_total": 30,
+      "bonf_alpha_005_div6_upper_if_0_errors_per_risk": 0.3804,
+      "ci95_at_10pct": [
+        0.0211,
+        0.2653
+      ],
+      "ci95_at_15pct": [
+        0.0376,
+        0.3072
+      ],
+      "ci95_halfwidth_at_10pct": 0.1221,
+      "onesided_95_upper_if_0_errors": 0.095
+    },
+    {
+      "N_per_risk_stratum_approx": 20,
+      "N_total": 60,
+      "bonf_alpha_005_div6_upper_if_0_errors_per_risk": 0.2129,
+      "ci95_at_10pct": [
+        0.0376,
+        0.2051
+      ],
+      "ci95_at_15pct": [
+        0.071,
+        0.2657
+      ],
+      "ci95_halfwidth_at_10pct": 0.0837,
+      "onesided_95_upper_if_0_errors": 0.0487
+    },
+    {
+      "N_per_risk_stratum_approx": 33,
+      "N_total": 100,
+      "bonf_alpha_005_div6_upper_if_0_errors_per_risk": 0.135,
+      "ci95_at_10pct": [
+        0.049,
+        0.1762
+      ],
+      "ci95_at_15pct": [
+        0.0865,
+        0.2353
+      ],
+      "ci95_halfwidth_at_10pct": 0.0636,
+      "onesided_95_upper_if_0_errors": 0.0295
+    },
+    {
+      "N_per_risk_stratum_approx": 50,
+      "N_total": 150,
+      "bonf_alpha_005_div6_upper_if_0_errors_per_risk": 0.0913,
+      "ci95_at_10pct": [
+        0.0571,
+        0.1596
+      ],
+      "ci95_at_15pct": [
+        0.0943,
+        0.2136
+      ],
+      "ci95_halfwidth_at_10pct": 0.0513,
+      "onesided_95_upper_if_0_errors": 0.0198
+    },
+    {
+      "N_per_risk_stratum_approx": 66,
+      "N_total": 200,
+      "bonf_alpha_005_div6_upper_if_0_errors_per_risk": 0.07,
+      "ci95_at_10pct": [
+        0.0622,
+        0.1502
+      ],
+      "ci95_at_15pct": [
+        0.1035,
+        0.2072
+      ],
+      "ci95_halfwidth_at_10pct": 0.044,
+      "onesided_95_upper_if_0_errors": 0.0149
+    },
+    {
+      "N_per_risk_stratum_approx": 100,
+      "N_total": 300,
+      "bonf_alpha_005_div6_upper_if_0_errors_per_risk": 0.0467,
+      "ci95_at_10pct": [
+        0.0685,
+        0.1397
+      ],
+      "ci95_at_15pct": [
+        0.1116,
+        0.1955
+      ],
+      "ci95_halfwidth_at_10pct": 0.0356,
+      "onesided_95_upper_if_0_errors": 0.0099
+    }
+  ]
+}

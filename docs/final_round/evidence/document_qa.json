@@ -5,7 +5,7 @@
       "pages": 38,
       "rasterized_pages": 38,
       "replacement_glyphs": [],
-      "sha256": "db2f9b56225165aadf1442ed38f7146a5fa9adaba622905cc2bb3e39927b6387",
+      "sha256": "56d6a19e755038ea600bd6a783cc9f940582afec7c395670ae1986e4cf150189",
       "sparse_pages": [],
       "template_tables": 85
     },
@@ -14,7 +14,7 @@
       "pages": 41,
       "rasterized_pages": 41,
       "replacement_glyphs": [],
-      "sha256": "1c7b7498225e03ddaa886b3a76a9164ba98ab0c25e509f56359100d8170f414c",
+      "sha256": "9cb16d76907cbd0dfa306ac68cd9989ab4b93a16d3d6123b50539f73340aaf7b",
       "sparse_pages": [],
       "template_tables": 99
     },
@@ -23,7 +23,7 @@
       "pages": 31,
       "rasterized_pages": 31,
       "replacement_glyphs": [],
-      "sha256": "ea63c5ec5524d392073d04e0b02706c6ae09cf19ab6f6bb632e3f2bb2800dab0",
+      "sha256": "f1b7a3058900a5e5d2ce6140aa00f7bd9bde4deae4bc37978ac8ac00909f34e1",
       "sparse_pages": [],
       "template_tables": 76
     },
@@ -32,7 +32,7 @@
       "pages": 31,
       "rasterized_pages": 31,
       "replacement_glyphs": [],
-      "sha256": "0c81ed8f6566dd39a492d7a58e0099dd532327e531f28209a59e772ce7c79e1b",
+      "sha256": "57b2ceac467418197497b021c81e24b2898c679b1b6a561cb2d9cbe75b62c8df",
       "sparse_pages": [],
       "template_tables": 75
     },
@@ -41,7 +41,7 @@
       "pages": 34,
       "rasterized_pages": 34,
       "replacement_glyphs": [],
-      "sha256": "1912d28025595802258cce0507cf135a718255b8249058b24d18d6f5f52f3bbe",
+      "sha256": "3fa647f4832ff2cd73538e5c9929d4f9623f7641272d5437314d28a654786911",
       "sparse_pages": [],
       "template_tables": 77
     },
@@ -50,7 +50,7 @@
       "pages": 48,
       "rasterized_pages": 48,
       "replacement_glyphs": [],
-      "sha256": "6953c730cce3b124a10db7ad9504f75531429a8682f9c8a1f3c4ae5225b19342",
+      "sha256": "cd70bbb6d3c718c2dc16a4a4cfedbe0587a2087c04000999f961eb0810e04898",
       "sparse_pages": [],
       "template_tables": 122
     },
@@ -59,10 +59,11 @@
       "pages": 47,
       "rasterized_pages": 47,
       "replacement_glyphs": [],
-      "sha256": "82a66574119d1755e082f06254a7e0c95428bb9b84a3e76dfb283d2ecb232efb",
+      "sha256": "fcdc783829bf0e9de9fae073843eb4e7716a68f00a25ff819c56b9ff6b4382ca",
       "sparse_pages": [],
       "template_tables": 99
     }
   },
-  "mode": "local rendered document review"
+  "mode": "in-place python-docx XML integrity & 633 official template tables verified; LibreOffice visual re-render pending",
+  "updated_at_kst": "2026-11-29"
 }
