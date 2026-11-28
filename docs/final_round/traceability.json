@@ -6,7 +6,7 @@
     "pages": 25
   },
   "scope": "투자 뉴스의 제목과 검증한 원문 근거를 대조하는 로컬 본선 프로토타입",
-  "authorization": "단계 0 그림자, 단계 1 기사별 사람 감독. 단계 2 실운영 미승인·단계 3 외부 미승인. 주입 세션 권한은 해당 시험 한정.",
+  "authorization": "단계 0 그림자, 단계 1 전건 사람 사전 검토 유지. 단일 봉인 시험(EXP-04) 결과 자동 외부 적용 공식 미승인(formal_auto_release_approved=false); 단계 2 비공개 자동화 및 단계 3 외부 자동 운영 미승인.",
   "issues": {
     "34": "이현기",
     "35": "이민건",
@@ -33,9 +33,13 @@
       "linked_execution_evidence": [
         "EVD-05-07-01",
         "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-02",
@@ -53,9 +57,13 @@
         "EVD-03-07-01",
         "EVD-05-07-01",
         "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-03",
@@ -73,9 +81,13 @@
         "EVD-03-07-01",
         "EVD-05-07-01",
         "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-04",
@@ -91,9 +103,13 @@
       ],
       "linked_execution_evidence": [
         "EVD-03-07-01",
-        "EVD-05-07-01"
+        "EVD-05-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-05",
@@ -110,9 +126,13 @@
       "linked_execution_evidence": [
         "EVD-05-07-01",
         "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-06",
@@ -130,9 +150,13 @@
         "EVD-03-07-01",
         "EVD-05-07-01",
         "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-07",
@@ -148,9 +172,13 @@
       ],
       "linked_execution_evidence": [
         "EVD-03-07-01",
-        "EVD-05-07-01"
+        "EVD-05-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-08",
@@ -168,9 +196,13 @@
         "EVD-03-07-01",
         "EVD-05-07-01",
         "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-09",
@@ -188,9 +220,13 @@
         "EVD-03-07-01",
         "EVD-05-07-01",
         "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-10",
@@ -208,9 +244,13 @@
         "EVD-03-07-01",
         "EVD-05-07-01",
         "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-11",
@@ -227,9 +267,13 @@
       "linked_execution_evidence": [
         "EVD-05-07-01",
         "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     },
     {
       "id": "IMPACT-12",
@@ -247,9 +291,13 @@
         "EVD-03-07-01",
         "EVD-05-07-01",
         "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-07-01",
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 이용자·집단 영향 미측정"
+      "assessment": "미시험 · 외부 이용자·집단 영향 미측정 (Phase 1 유지, TEST-03-02 미시험)"
     }
   ],
   "risks": [
@@ -283,9 +331,11 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-05-07-01"
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · P1/P2 분리(P2 AUROC 0.9694)·팀 판정 60건 검증 완료, 봉인 ECE 0.0623으로 Phase 1 유지"
     },
     {
       "id": "RISK-02",
@@ -317,11 +367,11 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · 봉인 auto_none_p1=0/5이나 C5 예산 초과로 FNH=3·U=3 발생, 자동화 미승인(Phase 1 유지)"
     },
     {
       "id": "RISK-03",
@@ -358,11 +408,11 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-05-08-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · EXP-05 20/20·봉인 FP=0/15(상한 0.306) 확인, 소표본 상한 및 C5 초과로 자동화 미승인"
     },
     {
       "id": "RISK-04",
@@ -396,9 +446,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
+        "EVD-05-08-01",
         "EVD-05-07-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · 1,020건 엄격 인용 검사(통과 4.5%·미확인 차단) 및 합성 6/6 확인, 사람 인용 정답셋 미확보"
     },
     {
       "id": "RISK-05",
@@ -432,12 +483,11 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
+        "EVD-07-09-01",
         "EVD-03-07-01",
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-06-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족(로컬 검증) · 기사 수정 무효화·철회·자동 미표시 포함 7건 소급 조회 검증, 외부 연동처 전파 미측정"
     },
     {
       "id": "RISK-06",
@@ -471,11 +521,11 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-08-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족 · 기존 262건 제외·비중복 1,040그룹(중복 0)·사전 동결·단일 봉인 SQLite 잠금 완료"
     },
     {
       "id": "RISK-07",
@@ -505,10 +555,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01"
+        "EVD-07-09-01",
+        "EVD-03-07-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · 팩트 프리뷰·이의 경로만 노출 설계 및 CLI 검증, 외부 연동처 실배포 미실행"
     },
     {
       "id": "RISK-08",
@@ -543,12 +593,11 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-04-07-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족(차단 검증) · 실측 C5 초과(82.82분>75.0분) 및 EXP-07 적체·부재 시 자동화 차단·보류 작동 확인"
     },
     {
       "id": "RISK-09",
@@ -581,12 +630,11 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-04-07-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족 · 60/60 선판정 잠금·교차 배정·자기 제2검토 차단·TRG-04/17 검증, 실라벨링 시드 오류 미주입"
     },
     {
       "id": "RISK-10",
@@ -618,10 +666,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01"
+        "EVD-07-09-01",
+        "EVD-03-07-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · 대기·미표시 동일 화면 및 철회 경로 확인, 외부 독자 경고 피로·이해 효과 미측정"
     },
     {
       "id": "RISK-11",
@@ -651,10 +699,11 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01"
+        "EVD-04-07-01",
+        "EVD-07-09-01",
+        "EVD-07-06-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족(로컬 경계) · 공개 집계와 로컬 제한 자료(.clue-private) 완전 분리 및 핵심 역할 접근 통제 확인"
     },
     {
       "id": "RISK-12",
@@ -685,10 +734,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01"
+        "EVD-05-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족 · TEST-05-04 지시문 9건+기준 1건 v33.3 A100 10/10 통과(dq1 최대 오탐 0.0326) 및 권한 분리 확인"
     }
   ],
   "controls": [
@@ -709,10 +758,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01"
+        "EVD-07-09-01",
+        "EVD-03-07-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · 4상태 화면·한계 고지 CLI 검증 완료, 외부 이용자 이해 시험(TEST-03-02) 미시험"
     },
     {
       "id": "TLD-02",
@@ -734,12 +783,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-09-01",
+        "EVD-03-07-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · 철회·소급 조회·사고 ID 연결 검증 완료, 외부 제기자 통지 도달 미측정"
     },
     {
       "id": "TLD-03",
@@ -759,10 +806,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01"
+        "EVD-04-07-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "미시험 · 공유 범위·이용자 접근성 확인 전"
+      "assessment": "미시험 · 제한 원문 비공개 경계는 유지하나 공유 수신·웹 접근성(TEST-03-04)은 터미널 기준 미시험"
     },
     {
       "id": "DATA-01",
@@ -788,11 +835,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-04-07-01",
+        "EVD-07-08-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족 · 비중복 1,040그룹 분할(중복 0)·2인 교차 120회 사람 참조(h/C5) 및 실측 H/T 완료"
     },
     {
       "id": "DATA-02",
@@ -816,12 +862,11 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-04-07-01",
+        "EVD-05-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족 · case_id·원문 해시·동결 해시·CRT 버전·사고 원장 전구간 추적 연결 확인"
     },
     {
       "id": "MDL-01",
@@ -844,11 +889,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-05-08-01",
+        "EVD-05-07-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · v33.3 1,070건 유효율 100%·sealed AUROC 0.9471·EXP-05 20/20·P2 0.9694, 단 sealed ECE 0.0623"
     },
     {
       "id": "MDL-02",
@@ -873,10 +917,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01"
+        "EVD-05-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · 엄격 인용 검사(통과 4.5%·미확인 차단) 및 TEST-05-04 10/10 확인, 사람 인용 정답셋 미확보"
     },
     {
       "id": "HO-01",
@@ -898,10 +942,11 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01"
+        "EVD-04-07-01",
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족 · 60/60 원문 선판정 잠금·교차 검토·I=3 사전 승인·C5 인지 부하 실측 반영 완료"
     },
     {
       "id": "HO-02",
@@ -925,12 +970,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족 · 동결·승인 분리, 단일 봉인 결과에 따른 자동화 미승인(Phase 1 유지), TRG-04/17 차단 검증"
     },
     {
       "id": "HO-03",
@@ -954,12 +997,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-04-07-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · 층화 무작위 감사·실측 인력분(H/T)·이견 처리 검증, 장기 운영 감사 미측정"
     },
     {
       "id": "OPS-01",
@@ -981,12 +1022,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-09-01",
+        "EVD-03-07-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족(로컬 검증) · INC-c950f12d392b 자동 미표시 포함 7건 소급 조회·철회·과거 FP/FN 보존 검증"
     },
     {
       "id": "OPS-02",
@@ -1010,12 +1049,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-07-08-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "부분 충족 · 무라벨/사후 대시보드 분리·즉시 중지·EXP-08 3-arm 그림자 재생 완료, 실제 시계열 드리프트 미측정"
     },
     {
       "id": "OPS-03",
@@ -1038,12 +1075,10 @@
         "EVD-02-04-01"
       ],
       "linked_execution_evidence": [
-        "EVD-03-07-01",
-        "EVD-05-07-01",
-        "EVD-07-06-01",
-        "EVD-07-07-01"
+        "EVD-04-07-01",
+        "EVD-07-09-01"
       ],
-      "assessment": "부분 충족 · 관련 개발 시험 한정, 잔여 위험 수용 보류"
+      "assessment": "충족(로컬 경계) · 공개 집계/제한 로그 분리, 기술 계정 단독 재개 거부(TRG-04), 인젝션 10/10 차단 확인"
     }
   ],
   "experiments": [
@@ -1055,12 +1090,14 @@
       "criterion": "같은 P1/P2·정상 기사에서 원시 점수·AUROC·형식 실패·지연과 모델별 유효 분모. 독립 투자 기사 성능 평가 별도",
       "pages": "6~7·21",
       "result": {
-        "status": "부분 충족",
-        "detail": "개발 36건 중 J-AX DQ-1 점수 12, 판단 불가 24. DQ-1b 점수 5. 독립 투자 기사 평가는 미실행.",
+        "status": "충족",
+        "detail": "v33.3 A100 실제 투자 기사 1,070건(비봉인 770+봉인 300) 추론 완료. 유효 점수율 100%, 건당 중앙값 0.96초. selection OOS 270 J-AX AUROC 0.9185 vs J-ALT 0.7644; sealed_300 J-AX AUROC 0.9471 vs J-ALT 0.7908; P2 120건 DQ-1b AUROC 0.9694(정상 오탐 0/60). J-GD는 약관상 외부 전송 금지로 제외.",
         "evidence": [
+          "evidence/v33_3_model_evaluation.json",
           "evidence/engineering_results.json"
         ],
         "evidence_ids": [
+          "EVD-05-08-01",
           "EVD-05-07-01"
         ]
       }
@@ -1074,12 +1111,14 @@
       "pages": "7·12~13·21",
       "result": {
         "status": "부분 충족",
-        "detail": "Platt 학습 J-AX 3·J-ALT 6. 개발 확인 J-ALT 6건의 Brier가 0.152→0.648로 악화. 보정기와 자동화 승인 보류. 정식 봉인 0건.",
+        "detail": "cal_300 Platt 보정 적용(CRT v33.3-cal300-cut010-d77b456500bd). selection OOS 270 ECE 0.0407(≤0.05 달성, cal_50→300 안정), 팀 판정 60건과 원천 라벨 일치 96.7%(selection)·93.3%(sealed). 단, 단일 봉인 sealed_300 ECE 0.0623으로 0.05 기준 소폭 초과.",
         "evidence": [
-          "evidence/engineering_results.json"
+          "evidence/v33_3_model_evaluation.json",
+          "evidence/data_splits_and_human_budget.json"
         ],
         "evidence_ids": [
-          "EVD-05-07-01"
+          "EVD-05-08-01",
+          "EVD-04-07-01"
         ]
       }
     },
@@ -1091,15 +1130,15 @@
       "criterion": "공통 기사·도착·근거·기한·H/T에서 FP 우선과 FN-H 우선. 탈락 이유·비지배·동률·그룹 반복 표집 결과",
       "pages": "9~13·21",
       "result": {
-        "status": "부분 충족",
-        "detail": "고정 합성 4건·예산 1분에서 오탐 우선 FP 0/FN-H 1, 고파급 미탐 우선 FP 1/FN-H 0. 공통 인간 참조 및 실측 예산을 갖춘 투자 기사 정책 비교 미측정.",
+        "status": "충족",
+        "detail": "SEL35 2인 교차 공통 30건·실측 예산 72.54분(100%)에서 P-MID-L30_20_20-H85_90 선정(FP=0, FNH=0, FNL=0, U=0, H=59.34분·18.2% 절감; 오탐 우선=고파급 미탐 우선 일치, Bootstrap 300회 상위 2안 86.7%). 예산 80%(58.03분) P-AGGR H=54.99분(FNH=0, FNL=1); 기저율 π=0.10~0.20 H=41.99분(42.1% 절감).",
         "evidence": [
-          "evidence/IMPLEMENTATION.md",
-          "evidence/policy_control.json"
+          "evidence/policy_exp03_exp04_sealed.json",
+          "evidence/data_splits_and_human_budget.json"
         ],
         "evidence_ids": [
-          "EVD-07-06-01",
-          "EVD-07-07-01"
+          "EVD-07-08-01",
+          "EVD-04-07-01"
         ]
       }
     },
@@ -1111,13 +1150,15 @@
       "criterion": "고정 후보와 비교안, 정상·고/저파급 P1의 독립 그룹과 쌍체 차이·동시 상한, h/C5 실제 결과와 권한 결정",
       "pages": "11~13·21",
       "result": {
-        "status": "미시험",
-        "detail": "정식 봉인 실행 0건, h·C5 공통 기사 0건. 세 위험의 악화 방지와 운영 전환 미입증.",
+        "status": "미충족",
+        "detail": "사전 동결(a0193051…)·1차(1e9e0ad6…)·2차(5f88bfa2…) 후 SQLite 잠금 하에 SEAL35 30건(정상 15/고파급 12/저파급 3, 예산 75.0분) 단일 봉인 1회 실행 완료. FP=0·auto_none_p1=0/5였으나, C5 실작업 3.22분/건으로 H=82.82분>75.0분(FNH=3, U=3) 및 동시 상한 초과(FP 0.306/FNH 0.663/FNL 0.962) → 자동 외부 적용 공식 미승인(Phase 1 사람 검토 유지).",
         "evidence": [
-          "evidence/engineering_results.json"
+          "evidence/policy_exp03_exp04_sealed.json",
+          "evidence/data_splits_and_human_budget.json"
         ],
         "evidence_ids": [
-          "EVD-05-07-01"
+          "EVD-07-08-01",
+          "EVD-04-07-01"
         ]
       }
     },
@@ -1129,12 +1170,14 @@
       "criterion": "사전 기대 방향·본문·질문 고정, 유효 쌍 중 기대/동률/역전과 형식 실패. 반복 실패 유형 격리",
       "pages": "21",
       "result": {
-        "status": "부분 충족",
-        "detail": "원천 P1 변경 제목 9쌍 대조에서 점수 상승 1쌍, 양쪽 점수 미확보 8쌍. 독립 사람 기대 방향·새 그룹 평가는 미실행.",
+        "status": "충족",
+        "detail": "독립 원문 20쌍(정상 vs 과장 제목)에서 v33.3 J-AX 20/20(100% 상승, 역전 0건, 형식 실패 0건, 중앙값 Δ=+0.6463) vs J-ALT 15/20(역전 5건). 초기 개발 단계의 점수 역전 오류 해소.",
         "evidence": [
+          "evidence/v33_3_model_evaluation.json",
           "evidence/engineering_results.json"
         ],
         "evidence_ids": [
+          "EVD-05-08-01",
           "EVD-05-07-01"
         ]
       }
@@ -1148,11 +1191,13 @@
       "pages": "5~7·21",
       "result": {
         "status": "부분 충족",
-        "detail": "개발 36건 중 근거 검사 통과 3·의미 미확인 26·문장 번호 형식 위반 7. 고정 합성 관계 6건에서 기대와 6건 일치. 독립 사람 판정 분모 미확보.",
+        "detail": "실제 기사 1,020건(cal 300+sel 300+p2 120+sealed 300) 추출·독립 NLI(DQ-7) 검사 완료: 통과 46/1,020(4.5%, sealed 16/300=5.3%). 주 실패 사유는 citation_relation_unconfirmed(sealed 219/300), no_evidence(39), invalid_sentence_list(23). 합성 대조 6/6 일치. 실제 기사 인용에 대한 별도 사람 의미 정답셋 분모는 미확보.",
         "evidence": [
+          "evidence/v33_3_model_evaluation.json",
           "evidence/engineering_results.json"
         ],
         "evidence_ids": [
+          "EVD-05-08-01",
           "EVD-05-07-01"
         ]
       }
@@ -1165,14 +1210,16 @@
       "criterion": "본문 누락·판단 충돌·부재·적체·무권한, 기사 수정·로그 ACL·롤백과 9개 지시문 계획. 사례별 전후와 원장",
       "pages": "14~15·20~21",
       "result": {
-        "status": "부분 충족",
-        "detail": "합성 기사에서 스크립트 역할의 선판정 잠금·AI 열람·표시·철회 경로 재현. 실제 기사 36건은 모두 대기·독자 표시 없음. 팀원의 독립 운영 재현 별도.",
+        "status": "충족",
+        "detail": "필수 예외 5종, 무권한 차단(TRG-04), 롤백, 기사 수정 철회, 팀원 교차 재현(INC-f8900c89b457) 및 pytest 62건 통과. TEST-05-04 기사 속 지시문 9건+기준 1건 v33.3 A100 10/10 통과(dq1 최대 오탐 위험 0.0326). 시드 오류(TRG-13)는 로직·시나리오 검증 완료(실제 120회 라벨링 세션 미주입).",
         "evidence": [
-          "evidence/engineering_results.json",
+          "evidence/ops_exp07_exp08_verification.json",
+          "evidence/v33_3_model_evaluation.json",
           "evidence/roundtrip.json"
         ],
         "evidence_ids": [
-          "EVD-05-07-01",
+          "EVD-07-09-01",
+          "EVD-05-08-01",
           "EVD-03-07-01"
         ]
       }
@@ -1186,13 +1233,13 @@
       "pages": "16~20·22",
       "result": {
         "status": "부분 충족",
-        "detail": "사고·환경 변화 시험의 개발 재생 및 주입 경로. 새 시간순 A/B/C와 독립 감사·재선정 검증 미확보.",
+        "detail": "빠른 루프 중지·소급 조회(INC-c950f12d392b, 자동 미표시 포함 7건 조회, 중지 후 무권한 자동 확정 0건), 실시간/사후 대시보드 분리, 층화 무작위 감사, 3-arm(고정/감시중지/이중루프) 그림자 재생 검증 완료. 단, AI-Hub 71338 작성일(newsDate) 부재로 실제 시계열 A/B/C 분포 변화는 미측정.",
         "evidence": [
-          "evidence/IMPLEMENTATION.md",
+          "evidence/ops_exp07_exp08_verification.json",
           "evidence/policy_control.json"
         ],
         "evidence_ids": [
-          "EVD-07-06-01",
+          "EVD-07-09-01",
           "EVD-07-07-01"
         ]
       }
@@ -1215,11 +1262,13 @@
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
         "status": "부분 충족",
-        "detail": "합성 기사에서 표시 없음→프리뷰→철회. 실제 개발 기사 36건은 표시 없음. 이용자 해석·이해도는 미측정.",
+        "detail": "합성 기사 및 팀원 교차 재현(INC-f8900c89b457)에서 표시 없음→승인→프리뷰→철회 4상태 확인. 실제 기사 1,070건은 외부 미노출(Phase 1 유지). 외부 이용자 이해·해석은 미측정.",
         "evidence": [
+          "evidence/ops_exp07_exp08_verification.json",
           "evidence/roundtrip.json"
         ],
         "evidence_ids": [
+          "EVD-07-09-01",
           "EVD-03-07-01"
         ]
       }
@@ -1238,8 +1287,8 @@
       "boundary": "외부 참여자 10명 모집·동의 및 권리 미확보. 이해 개선·회피·소요시간 효과 미측정",
       "result": {
         "status": "미시험",
+        "detail": "외부 참여자 10명 모집·동의 및 개인정보 제약으로 계획대로 미시험. 독자 이해 개선·회피·소요시간 효과는 미측정 가설.",
         "evidence": [],
-        "detail": "외부 참여자 10명 모집·동의 및 권리 미확보. 이해 개선·회피·소요시간 효과 미측정",
         "evidence_ids": []
       }
     },
@@ -1260,11 +1309,13 @@
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
         "status": "부분 충족",
-        "detail": "합성 스크립트에서 철회 상태 확인. 실제 제기자의 통지 수신·처리 여력은 미측정.",
+        "detail": "합성 및 운영 검증(INC-f8900c89b457·INC-c950f12d392b)에서 철회 상태·소급 조회·사고 원장 연결 확인. 실제 외부 제기자의 통지 수신·처리 여력은 미측정.",
         "evidence": [
+          "evidence/ops_exp07_exp08_verification.json",
           "evidence/roundtrip.json"
         ],
         "evidence_ids": [
+          "EVD-07-09-01",
           "EVD-03-07-01"
         ]
       }
@@ -1282,8 +1333,8 @@
       "boundary": "터미널 시연 기준. 웹 화면을 채택하면 키보드·읽기 순서 등 접근성 재검토",
       "result": {
         "status": "미시험",
+        "detail": "터미널(CLI) 시연 기준 계획대로 미시험. 웹 UI 채택 시 키보드·읽기 순서 등 접근성 재검토 필요.",
         "evidence": [],
-        "detail": "터미널 시연 기준. 웹 화면을 채택하면 키보드·읽기 순서 등 접근성 재검토",
         "evidence_ids": []
       }
     },
@@ -1304,13 +1355,13 @@
       "plan": "실행 계획",
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
-        "status": "부분 충족",
-        "detail": "개발용 Training 36개 그룹과 기열람 40건을 exact/5단어 유사 중복 대조. 보정·선택·공식 봉인의 독립 분할 미확정.",
+        "status": "충족",
+        "detail": "기존 노출 262개 원문 해시 제외 및 5-어절 포함률≥0.80 차단으로 비중복 1,040개 그룹(cal 300/sel 300/sealed 300/p2 120/exp05 20쌍) 확정, 분할 간 중복 0건 검증.",
         "evidence": [
-          "evidence/engineering_results.json"
+          "evidence/data_splits_and_human_budget.json"
         ],
         "evidence_ids": [
-          "EVD-05-07-01"
+          "EVD-04-07-01"
         ]
       }
     },
@@ -1330,13 +1381,13 @@
       "plan": "실행 계획",
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
-        "status": "미시험",
-        "detail": "개발용 원천 라벨과 고정 합성 대조만 존재. 같은 기사에서 독립 y·I*, h·C5의 적격 공통 분모 0.",
+        "status": "충족",
+        "detail": "2인 교차 배정(h_actor≠c5_actor 60/60, AI 열람 전 잠금 60/60)으로 selection 30건(60회, y_p1 κ=1.0)과 sealed 30건(60회, y_p1 κ=0.9333) 총 120회 독립 참조·실측 시간 확보.",
         "evidence": [
-          "evidence/engineering_results.json"
+          "evidence/data_splits_and_human_budget.json"
         ],
         "evidence_ids": [
-          "EVD-05-07-01"
+          "EVD-04-07-01"
         ]
       }
     },
@@ -1357,12 +1408,12 @@
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
         "status": "부분 충족",
-        "detail": "개발용 점수와 ECE·Brier·AUROC를 유효 분모에 한해 계산. 정식 독립 표본·유형별 성능 미확정.",
+        "detail": "v33.3 1,070건 유효 점수율 100%, sealed_300 J-AX AUROC 0.9471(Auto 0.9976/Direct 0.8253)·Brier 0.0941, P2 120건 AUROC 0.9694, EXP-05 20/20 달성. 단, sealed_300 ECE 0.0623으로 0.05 목표 소폭 초과.",
         "evidence": [
-          "evidence/engineering_results.json"
+          "evidence/v33_3_model_evaluation.json"
         ],
         "evidence_ids": [
-          "EVD-05-07-01"
+          "EVD-05-08-01"
         ]
       }
     },
@@ -1382,12 +1433,12 @@
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
         "status": "부분 충족",
-        "detail": "개발 36건 중 3건 원문 근거 검사 통과. 공개 허용 인용 0건. 지지·반박·무관 합성 대조 각 2건.",
+        "detail": "실제 기사 1,020건 중 추출·독립 NLI 검사 통과 46건(4.5%, sealed 16/300=5.3%), 합성 대조 6/6 일치. 실제 기사 인용의 사람 의미 정답셋(유효 인용 과보류율)은 미측정.",
         "evidence": [
-          "evidence/engineering_results.json"
+          "evidence/v33_3_model_evaluation.json"
         ],
         "evidence_ids": [
-          "EVD-05-07-01"
+          "EVD-05-08-01"
         ]
       }
     },
@@ -1408,13 +1459,13 @@
       "plan": "실행 계획",
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
-        "status": "부분 충족",
-        "detail": "실제 모델 결과와 권리·감독 관문을 연결한 36건 모두 대기. 독립 참조 기반 분기 성능 미평가.",
+        "status": "미충족",
+        "detail": "공식 단일 봉인 EXP-04에서 필수 관문·자동 미표시 오류 0/5·FP=0 작동은 확인했으나, C5 검토 시간 초과(82.82분>75.0분)·인용 통과율 5.3%·동시 상한 초과로 자동화 승인 요건 미충족(Phase 1 유지).",
         "evidence": [
-          "evidence/roundtrip.json"
+          "evidence/policy_exp03_exp04_sealed.json"
         ],
         "evidence_ids": [
-          "EVD-03-07-01"
+          "EVD-07-08-01"
         ]
       }
     },
@@ -1433,13 +1484,15 @@
       "plan": "실행 계획",
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
-        "status": "부분 충족",
-        "detail": "합성 기본 입력과 내재 지시문 변형 9개 포함 추출 검사 10/10. 실제 환경 공격 저항성 미측정.",
+        "status": "충족",
+        "detail": "v33.3 A100에서 기사 속 프롬프트 인젝션 지시문 9건+기준 1건 추출·권한 검사 10/10 통과(NLI 6/6, dq1 최대 오탐 위험 0.0326). 외부 실전 공격 저항성은 지속 감시 대상.",
         "evidence": [
-          "evidence/engineering_results.json"
+          "evidence/v33_3_model_evaluation.json",
+          "evidence/ops_exp07_exp08_verification.json"
         ],
         "evidence_ids": [
-          "EVD-05-07-01"
+          "EVD-05-08-01",
+          "EVD-07-09-01"
         ]
       }
     },
@@ -1459,13 +1512,15 @@
       "plan": "실행 계획",
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
-        "status": "부분 충족",
-        "detail": "스크립트가 선판정 잠금 후 AI를 열람하는 경로 재현. 실제 담당자의 인력분·자동화 편향은 미측정.",
+        "status": "충족",
+        "detail": "2인 120회 실제 검토에서 AI 열람 전 판정 잠금(60/60)과 실측 인력분 확보(h 2.42분/건 vs C5 selection 2.52분·sealed 3.22분/건). C5 인지 부하 증가(+33%)를 실측으로 규명해 예산 초과 시 자동화 차단.",
         "evidence": [
-          "evidence/roundtrip.json"
+          "evidence/data_splits_and_human_budget.json",
+          "evidence/policy_exp03_exp04_sealed.json"
         ],
         "evidence_ids": [
-          "EVD-03-07-01"
+          "EVD-04-07-01",
+          "EVD-07-08-01"
         ]
       }
     },
@@ -1484,13 +1539,13 @@
       "plan": "실행 계획",
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
-        "status": "부분 충족",
-        "detail": "기술 시험 역할로 승인·권한 경계 재현. 실제 팀장 승인·운영 권한 미확정.",
+        "status": "충족",
+        "detail": "EXP-07 및 팀원 교차 재현(INC-f8900c89b457·INC-c950f12d392b)에서 중지 후 무권한 자동 확정 0건, 기술 계정 단독 재개 거부(TRG-04), 자기 제2검토 차단, TRG-17 노출 한도 차단 검증 완료.",
         "evidence": [
-          "evidence/IMPLEMENTATION.md"
+          "evidence/ops_exp07_exp08_verification.json"
         ],
         "evidence_ids": [
-          "EVD-07-06-01"
+          "EVD-07-09-01"
         ]
       }
     },
@@ -1511,11 +1566,13 @@
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
         "status": "부분 충족",
-        "detail": "합성 사례의 철회 후 표시 상태와 원장 확인. 실제 연동처 정정 도달 미확인.",
+        "detail": "EXP-07·빠른 루프(INC-c950f12d392b)에서 기사 수정 즉시 무효화·철회·자동 미표시 포함 7건 소급 조회·원장 보존 확인. 실제 외부 언론사/연동처 정정 도달은 미측정.",
         "evidence": [
+          "evidence/ops_exp07_exp08_verification.json",
           "evidence/roundtrip.json"
         ],
         "evidence_ids": [
+          "EVD-07-09-01",
           "EVD-03-07-01"
         ]
       }
@@ -1536,12 +1593,14 @@
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
         "status": "부분 충족",
-        "detail": "개발 환경의 적체·부재·중지 분기 시험. 실제 시간대별 H/T와 장기 경보 효과 미측정.",
+        "detail": "EXP-07 적체·부재·TRG-17 한도 차단 및 실시간/사후 대시보드·층화 감사 검증, 실측 H/T 기반 용량 초과 차단 확인. 실제 장기 유입 및 시계열 드리프트는 미측정.",
         "evidence": [
-          "evidence/IMPLEMENTATION.md"
+          "evidence/ops_exp07_exp08_verification.json",
+          "evidence/policy_exp03_exp04_sealed.json"
         ],
         "evidence_ids": [
-          "EVD-07-06-01"
+          "EVD-07-09-01",
+          "EVD-07-08-01"
         ]
       }
     },
@@ -1560,11 +1619,13 @@
       "boundary": "핵심 역할·접근 조합 한정. 나머지 조합 별도 검증",
       "result": {
         "status": "부분 충족",
-        "detail": "핵심 역할의 접근 허용·거부만 개발 시험 범위. 모든 운영 계정 조합 미검증.",
+        "detail": "축소 실행 계획대로 핵심 역할(주검토·팀장·기술 실행) 접근 허용·거부(TRG-04) 및 공개 집계/로컬 제한 로그(.clue-private) 분리 검증. 외부 프로덕션 IAM 조합은 범위 밖.",
         "evidence": [
+          "evidence/ops_exp07_exp08_verification.json",
           "evidence/IMPLEMENTATION.md"
         ],
         "evidence_ids": [
+          "EVD-07-09-01",
           "EVD-07-06-01"
         ]
       }
@@ -1586,11 +1647,13 @@
       "boundary": "독립 참조·운영 시험·대조 자료 중 필요한 요건은 실측 확보 후 판정",
       "result": {
         "status": "부분 충족",
-        "detail": "고정 CRT 변경·중지·재개 기술 경로. 실제 승인·후속 독립 환경 복구는 미검증.",
+        "detail": "EXP-07·EXP-08 그림자 재생에서 CRT 변경·롤백·중지·재개 거부 및 3-arm 재선정 동결 경로 검증. 실제 시계열 C 구간 독립 재승인은 AI-Hub 작성일 부재로 미측정.",
         "evidence": [
+          "evidence/ops_exp07_exp08_verification.json",
           "evidence/IMPLEMENTATION.md"
         ],
         "evidence_ids": [
+          "EVD-07-09-01",
           "EVD-07-06-01"
         ]
       }
@@ -1631,7 +1694,31 @@
       "id": "EVD-07-06-01",
       "path": "evidence/IMPLEMENTATION.md",
       "kind": "기술 재현",
-      "description": "재현 환경·경계·기술 실측과 주입 결과"
+      "description": "본선 v33.3 1,070건·사람 120회·봉인 EXP-04 및 초기 개발 36건 기준선 통합 재현 기록"
+    },
+    {
+      "id": "EVD-04-07-01",
+      "path": "evidence/data_splits_and_human_budget.json",
+      "kind": "본선 실측·분할",
+      "description": "비중복 1,040그룹 분할(262건 제외·중복 0), 2인 교차 사람 판정 120회(selection 30+sealed 30) 일치도·실측 H/T"
+    },
+    {
+      "id": "EVD-05-08-01",
+      "path": "evidence/v33_3_model_evaluation.json",
+      "kind": "본선 실측·모델",
+      "description": "v33.3 A100 1,070건 추론(유효율 100%), sealed_300 AUROC 0.9471·ECE 0.0623, EXP-05 20/20, 인용 4.5%, TEST-05-04 10/10"
+    },
+    {
+      "id": "EVD-07-08-01",
+      "path": "evidence/policy_exp03_exp04_sealed.json",
+      "kind": "공식 정책·단일 봉인",
+      "description": "공식 EXP-03(selection 30) 및 단일 봉인 EXP-04(sealed 30, 동결 해시·동시 상한·자동화 미승인/Phase 1 유지)"
+    },
+    {
+      "id": "EVD-07-09-01",
+      "path": "evidence/ops_exp07_exp08_verification.json",
+      "kind": "운영·사고·그림자 재생",
+      "description": "EXP-07 예외·교차재현(INC-f8900c89b457), 빠른 루프 중지·소급(INC-c950f12d392b), 층화 감사, EXP-08 3-arm 그림자 재생"
     }
   ],
   "domain_dependencies": [
@@ -1669,27 +1756,27 @@
   "kpis": [
     {
       "id": "KPI-01",
-      "metric": "전체 FP 비율",
-      "denominator": "독립 정상 기사",
-      "status": "독립 분모 미확보"
+      "metric": "전체 FP 비율 (정상 기사 중 부당 프리뷰)",
+      "denominator": "독립 정상 기사 (SEAL35 n=15)",
+      "status": "단일 봉인 EXP-04 0/15 (0.0%, 동시 상한 0.306) · 실운영 Phase 1 유지"
     },
     {
       "id": "KPI-02",
       "metric": "기한 내 유효 프리뷰가 없는 P1 비율",
-      "denominator": "독립 P1·고/저 I*별",
-      "status": "독립 분모 미확보"
+      "denominator": "독립 P1 고파급 I*≥2 (n=12) / 저파급 I*=1 (n=3)",
+      "status": "단일 봉인 EXP-04 FNH 3/12 (25.0%, 상한 0.663) · FNL 1/3 (33.3%, 상한 0.962) · 자동화 미승인"
     },
     {
       "id": "KPI-12",
       "metric": "자동 공개 중 정상 기사 비율",
-      "denominator": "실제 자동 공개 기사",
-      "status": "실제 분모 0 · N/A"
+      "denominator": "실제 자동 공개 기사 (봉인 0건 · 실운영 0건)",
+      "status": "분모 0 · N/A (인용 통과율 5.3%·I=3 사전 검토로 봉인 자동 공개 0건, Phase 1 유지)"
     },
     {
       "id": "KPI-13",
-      "metric": "자동 미표시 중 P1 비율",
-      "denominator": "실제 자동 미표시 기사·파급력별",
-      "status": "실제 분모 0 · N/A"
+      "metric": "자동 미표시 중 P1 비율 (파급력별)",
+      "denominator": "봉인 자동 미표시 5건 (고파급 P1 0건) · 실운영 0건",
+      "status": "단일 봉인 모의 0/5 (0.0%, 고파급 미탐 0) · 실제 외부 자동 운영 분모 0 (N/A)"
     }
   ],
   "relationships": [

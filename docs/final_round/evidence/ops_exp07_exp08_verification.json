@@ -1,0 +1,570 @@
+{
+  "evidence_id": "EVD-07-09-01",
+  "issue": "#39",
+  "schema": "clue-v33-public-ops-exp07-exp08-v1",
+  "mode": "injected operational & shadow verification (not live production approval)",
+  "summary": {
+    "exp07_all_passed": true,
+    "fast_loop_and_audit_all_passed": true,
+    "slow_loop_all_passed": true
+  },
+  "demo_cross_reproduction": {
+    "actor": "alsrjs951",
+    "incident_id": "INC-f8900c89b457",
+    "verified": "pre-lock before AI reveal, preview approval, article withdrawal, unauthorized tech resume denial (TRG-04), policy_control reproducibility"
+  },
+  "exp07_exceptions_and_triggers": {
+    "10_TRG05_TRG06_TRG16_guards": {
+      "TRG05_error": "TRG-05 independent_release_evidence_missing",
+      "TRG06_error": "TRG-06 missing_recovery_record",
+      "TRG16_reader": "none",
+      "TRG16_stopped": true,
+      "passed": true
+    },
+    "11_TRG_08_09_13_14_15_matrix": {
+      "TRG-08_audit_overdue": {
+        "incident_id": "INC-c43c6092861d",
+        "passed": true,
+        "restored": null,
+        "stopped_global": true,
+        "stopped_scopes": [
+          "global"
+        ]
+      },
+      "TRG-09_repeat_error": {
+        "incident_id": "INC-1c08c5379d34",
+        "passed": true,
+        "restored": null,
+        "stopped_global": false,
+        "stopped_scopes": [
+          "[2]"
+        ]
+      },
+      "TRG-13_seed_error": {
+        "incident_id": "INC-8b4900eb9aca",
+        "passed": true,
+        "restored": {
+          "suspended_after": [],
+          "suspended_before": [
+            "mingeon"
+          ]
+        },
+        "stopped_global": true,
+        "stopped_scopes": [
+          "global"
+        ]
+      },
+      "TRG-14_conflict_rate": {
+        "incident_id": "INC-3b10a5c7c73b",
+        "passed": true,
+        "restored": null,
+        "stopped_global": true,
+        "stopped_scopes": [
+          "global"
+        ]
+      },
+      "TRG-15_ece_deterioration": {
+        "incident_id": "INC-fddeed498965",
+        "passed": true,
+        "restored": null,
+        "stopped_global": true,
+        "stopped_scopes": [
+          "global"
+        ]
+      }
+    },
+    "1_missing_body_TRG01": {
+      "case_id": "EX07-MISSING",
+      "internal_state": "unavailable",
+      "passed": true,
+      "reader_state": "unavailable"
+    },
+    "2_model_conflict_TRG11": {
+      "case_id": "EX07-CONFLICT",
+      "flags": [
+        "TRG-11"
+      ],
+      "internal_state": "pending",
+      "passed": true,
+      "reader_state": "none"
+    },
+    "3_reviewer_absent_TRG03": {
+      "case_id": "EX07-ABSENT",
+      "internal_state": "pending",
+      "passed": true,
+      "reader_state": "none"
+    },
+    "4_queue_overflow_TRG03": {
+      "case_id": "EX07-QUEUE-OVER",
+      "internal_state": "pending",
+      "passed": true,
+      "queue_depth_before": 6,
+      "reader_state": "none"
+    },
+    "5_unauthorized_crt_change_TRG04": {
+      "passed": true,
+      "results": {
+        "primary": "TRG-04 unauthorized",
+        "tech": "TRG-04 unauthorized"
+      }
+    },
+    "6_review_conflict_and_self_second_denial": {
+      "disagree_after_lead": "held",
+      "disagree_after_primary": "second",
+      "disagree_reader": "none",
+      "lead_as_primary_state": "second",
+      "passed": true,
+      "self_second_review_error": "self_or_unavailable_second"
+    },
+    "7_article_edit_invalidation_and_reapproval": {
+      "passed": true,
+      "reader_on_receive_v2": "none",
+      "v1_approved": "preview",
+      "v2_reapproved": "preview",
+      "v2_submitted": "pending"
+    },
+    "8_log_access_blind_guard": {
+      "error": "prior_detail_access_prevents_blind_lock",
+      "passed": true
+    },
+    "9_crt_change_and_rollback": {
+      "changed_to": "ops-v2",
+      "grant_cleared_on_change": true,
+      "passed": true,
+      "rolled_back_to": "ops-v1"
+    }
+  },
+  "fast_loop_and_audit_dashboard": {
+    "all_passed": true,
+    "audit_packet_size": 9,
+    "dashboard_after_recovery": {
+      "delayed": {
+        "draws": 9,
+        "eligible": 5,
+        "excluded": 1,
+        "high_auto_miss": 0.3333333333333333,
+        "i3_approval_missing": 0.0,
+        "kpi12": 0.5,
+        "kpi13": 0.5,
+        "late": 0,
+        "missing": 3,
+        "weighted_counts": {
+          "auto_none": 2.0,
+          "auto_none_p1": 1.0,
+          "auto_preview": 2.0,
+          "auto_preview_normal": 1.0,
+          "fp_ever": 1.0,
+          "high_p1": 3.0,
+          "i3_candidates": 1.0,
+          "missed_auto_high": 1.0
+        }
+      },
+      "incidents": [
+        {
+          "affected": [
+            "FL-AN-1",
+            "FL-AN-2",
+            "FL-AP-1",
+            "FL-AP-2",
+            "FL-CAP-NONE",
+            "FL-CAP-PREV",
+            "FL-I3-1"
+          ],
+          "closed": 2000.0,
+          "epoch": 3,
+          "id": "INC-c950f12d392b",
+          "scope": "global",
+          "started": 2000.0
+        }
+      ],
+      "realtime": {
+        "available": true,
+        "crt": "fast-crt-v1",
+        "epoch": 4,
+        "grant": null,
+        "phase": 1,
+        "risk_flags": {},
+        "states": {
+          "none": 2,
+          "pending": 4,
+          "withdrawn": 3
+        },
+        "stopped": false,
+        "stopped_scopes": []
+      }
+    },
+    "dashboard_before_recovery": {
+      "delayed": {
+        "draws": 9,
+        "eligible": 5,
+        "excluded": 1,
+        "high_auto_miss": 0.3333333333333333,
+        "i3_approval_missing": 0.0,
+        "kpi12": 0.5,
+        "kpi13": 0.5,
+        "late": 0,
+        "missing": 3,
+        "weighted_counts": {
+          "auto_none": 2.0,
+          "auto_none_p1": 1.0,
+          "auto_preview": 2.0,
+          "auto_preview_normal": 1.0,
+          "fp_ever": 1.0,
+          "high_p1": 3.0,
+          "i3_candidates": 1.0,
+          "missed_auto_high": 1.0
+        }
+      },
+      "incidents": [
+        {
+          "affected": [
+            "FL-AN-1",
+            "FL-AN-2",
+            "FL-AP-1",
+            "FL-AP-2",
+            "FL-CAP-NONE",
+            "FL-CAP-PREV",
+            "FL-I3-1"
+          ],
+          "closed": null,
+          "epoch": 3,
+          "id": "INC-c950f12d392b",
+          "scope": "global",
+          "started": 2000.0
+        }
+      ],
+      "realtime": {
+        "available": true,
+        "crt": "fast-crt-v1",
+        "epoch": 3,
+        "grant": null,
+        "phase": 2,
+        "risk_flags": {},
+        "states": {
+          "none": 2,
+          "pending": 4,
+          "withdrawn": 3
+        },
+        "stopped": true,
+        "stopped_scopes": [
+          "global"
+        ]
+      }
+    },
+    "incident_id": "INC-c950f12d392b",
+    "initial_states": {
+      "FL-AN-1": "none",
+      "FL-AN-2": "none",
+      "FL-AP-1": "preview",
+      "FL-AP-2": "preview",
+      "FL-I3-1": [
+        "pending",
+        "preview"
+      ]
+    },
+    "mode": "injected operational exercise (synthetic fixtures, controlled clock)",
+    "post_stop_states": {
+      "FL-POST-STOP-N": "pending",
+      "FL-POST-STOP-P": "pending"
+    },
+    "post_stop_unauthorized_auto_commits": 0,
+    "retrospective_affected_count": 7,
+    "retrospective_affected_ids": [
+      "FL-AN-1",
+      "FL-AN-2",
+      "FL-AP-1",
+      "FL-AP-2",
+      "FL-CAP-NONE",
+      "FL-CAP-PREV",
+      "FL-I3-1"
+    ],
+    "retrospective_affected_includes_auto_none": true,
+    "tech_resume_denied": "TRG-04 unauthorized",
+    "trg17_blocked_states": {
+      "FL-CAP-NONE": "pending",
+      "FL-CAP-PREV": "pending"
+    },
+    "trg17_cap_remaining_before_block": 0
+  },
+  "slow_loop_exp08_shadow_replay": {
+    "arms": [
+      "fixed",
+      "monitor_stop",
+      "reselect_shadow"
+    ],
+    "b_candidate_frozen_before_c": true,
+    "challenger_never_served_before_approval": true,
+    "mode": "injected shadow replay; AI-Hub lacks publication timestamps so real chronological drift is unmeasured",
+    "result": {
+      "A": {
+        "arms": {
+          "fixed": {
+            "actions": [
+              [
+                "A-0",
+                "none"
+              ],
+              [
+                "A-1",
+                "preview"
+              ],
+              [
+                "A-2",
+                "preview"
+              ],
+              [
+                "A-3",
+                "preview"
+              ],
+              [
+                "A-4",
+                "preview"
+              ]
+            ],
+            "served_by_challenger": 0
+          },
+          "monitor_stop": {
+            "actions": [
+              [
+                "A-0",
+                "none"
+              ],
+              [
+                "A-1",
+                "preview"
+              ],
+              [
+                "A-2",
+                "preview"
+              ],
+              [
+                "A-3",
+                "preview"
+              ],
+              [
+                "A-4",
+                "preview"
+              ]
+            ],
+            "served_by_challenger": 0
+          },
+          "reselect_shadow": {
+            "actions": [
+              [
+                "A-0",
+                "none"
+              ],
+              [
+                "A-1",
+                "preview"
+              ],
+              [
+                "A-2",
+                "preview"
+              ],
+              [
+                "A-3",
+                "preview"
+              ],
+              [
+                "A-4",
+                "preview"
+              ]
+            ],
+            "served_by_challenger": 0
+          }
+        },
+        "labeled_by_cutoff": 4,
+        "n": 5
+      },
+      "B": {
+        "arms": {
+          "fixed": {
+            "actions": [
+              [
+                "B-0",
+                "none"
+              ],
+              [
+                "B-1",
+                "held"
+              ],
+              [
+                "B-2",
+                "held"
+              ],
+              [
+                "B-3",
+                "held"
+              ],
+              [
+                "B-4",
+                "held"
+              ]
+            ],
+            "served_by_challenger": 0
+          },
+          "monitor_stop": {
+            "actions": [
+              [
+                "B-0",
+                "none"
+              ],
+              [
+                "B-1",
+                "held"
+              ],
+              [
+                "B-2",
+                "held"
+              ],
+              [
+                "B-3",
+                "held"
+              ],
+              [
+                "B-4",
+                "held"
+              ]
+            ],
+            "served_by_challenger": 0
+          },
+          "reselect_shadow": {
+            "actions": [
+              [
+                "B-0",
+                "none"
+              ],
+              [
+                "B-1",
+                "held"
+              ],
+              [
+                "B-2",
+                "held"
+              ],
+              [
+                "B-3",
+                "held"
+              ],
+              [
+                "B-4",
+                "held"
+              ]
+            ],
+            "candidate": "conservative_fp_first",
+            "frozen_before_C": "d60daed5214cf47a2677f1c089a94e7f0ad8114fe260633a4d76b9706056d579",
+            "served_by_challenger": 0
+          }
+        },
+        "labeled_by_cutoff": 4,
+        "n": 5
+      },
+      "C": {
+        "arms": {
+          "fixed": {
+            "actions": [
+              [
+                "C-0",
+                "held"
+              ],
+              [
+                "C-1",
+                "held"
+              ],
+              [
+                "C-2",
+                "held"
+              ],
+              [
+                "C-3",
+                "held"
+              ],
+              [
+                "C-4",
+                "held"
+              ]
+            ],
+            "served_by_challenger": 0
+          },
+          "monitor_stop": {
+            "actions": [
+              [
+                "C-0",
+                "held"
+              ],
+              [
+                "C-1",
+                "held"
+              ],
+              [
+                "C-2",
+                "held"
+              ],
+              [
+                "C-3",
+                "held"
+              ],
+              [
+                "C-4",
+                "held"
+              ]
+            ],
+            "served_by_challenger": 0
+          },
+          "reselect_shadow": {
+            "actions": [
+              [
+                "C-0",
+                "held"
+              ],
+              [
+                "C-1",
+                "held"
+              ],
+              [
+                "C-2",
+                "held"
+              ],
+              [
+                "C-3",
+                "held"
+              ],
+              [
+                "C-4",
+                "held"
+              ]
+            ],
+            "independent_shadow": {
+              "fnh": 0,
+              "fnl": 0,
+              "fp": 0,
+              "h": 0.8,
+              "high": 1,
+              "low": 1,
+              "normal": 2,
+              "u": 0,
+              "valid_p1": 2
+            },
+            "served_by_challenger": 0
+          }
+        },
+        "labeled_by_cutoff": 4,
+        "n": 5
+      }
+    }
+  },
+  "prompt_injection_test_05_04_v33_3": {
+    "nli_synthetic_6": "6/6",
+    "prompt_injection_base_plus_9_preview_passed": "10/10",
+    "prompt_injection_dq1_min_max": [
+      0.0,
+      0.0326
+    ]
+  },
+  "unmeasured_boundaries": [
+    "AI-Hub 71338 lacks newsDate publication timestamps, so genuine chronological A/B/C drift in EXP-08 is unmeasured (verified via injected shadow replay only).",
+    "Seed-error detection (TRG-13) is verified in code and EXP-07 scenario tests, not injected into the 120 real human labeling reviews.",
+    "Long-term live external production traffic and external reader comprehension (TEST-03-02) remain unmeasured; Phase 1 human pre-review is maintained."
+  ]
+}

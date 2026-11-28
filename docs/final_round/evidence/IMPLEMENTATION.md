@@ -1,62 +1,55 @@
-# v3.3 개발 실행 결과와 재현 방법
+# v3.3 본선 실행 결과와 재현 방법
 
-**국내 투자 관련 기사 36건을 실제 로컬 모델에서 처리한 결과, 근거 검사를 통과한 후보는 3건이었다. 독자용 설명은 0건이었다.** 36건 모두 하나 이상의 필수 판단에서 답을 확정하지 못해 전건 검토 대기였다. 원문 인용 공개 권한 역시 전체 36건에서 열어 두지 않았다. 독자 표시 기능은 이용을 허용한 별도 합성 기사에서 확인했다.
+**본선 최종 `v33.3` 실행에서 비중복 1,040개 원문 그룹(총 1,070건 추론)과 2인 교차 실제 사람 판정 120회(`selection` 30건 + `sealed` 30건)를 완수했으며, 단일 봉인 시험(`EXP-04`) 결과 자동 외부 적용을 공식 미승인하고 Phase 1(전건 사람 사전 검토)을 유지한다.**
 
-## 어떤 자료로 어디까지 확인했는가
+`v33.3`(PR #43·#44, A/B 양극 정렬)은 `sealed_300` 독립 평가에서 `J-AX` AUROC **0.9471**·Brier **0.0941**·Acc@0.5 **87.7%**, 정책 오탐 **FP = 0**, 자동 미표시 오류 **0/5**를 기록했다. 그러나 ① 실측 `C5` 검토의 인지 부하 증가(`3.22분/건` vs 블라인드 `h` `2.42분/건`, +33%)로 총 검토시간 `82.82분 > 예산 75.0분` 초과, ② 엄격한 인용 검사(`C3/C9-b`) 통과율 `16/300 (5.3%)` 병목, ③ 봉인 `ECE = 0.0623 > 0.05` 및 소표본(`n=30`) 동시 Clopper-Pearson 상한 미충족이 실측으로 확인되어, 설계서 원칙대로 자동화를 승인하지 않고 사람 감독을 유지한다.
 
-| 확인할 내용 | 실행 결과 | 해석 |
+## 1. 본선 최종 `v33.3` 검증 요약 (1,070건 A100 + 120회 사람 실측)
+
+| 확인할 내용 | 실행 결과 (`v33.3` 본선) | 해석 및 경계 |
 |---|---|---|
-| 원천 자료와 분할 | AI-Hub Training의 경제·IT과학·세계 × P1/P2 × 변경/정상 12개 층에서 각 3개 원문 그룹. 보정·선택·개발 확인용 각 12건. 이전 평가 40건 및 이번 선정본 사이에서 원문·변형 본문 정규화 해시와 5단어 유사 중복 점검 | 팀 데이터조사의 Tier 1·2 취지에 따라 투자 단서가 있는 240~3,200자 기사를 표적 선정. 기사 모집단의 오류율을 추정하는 표본으로 사용 불가 |
-| 제목 변형 DQ-1 | A.X 점수 산출 12/36, 판단 불가 선택지 우세 24/36 | 24건에는 점확률을 부여하지 않음. 형식 확률합 부족과 판단 불가를 원장에서 분리 |
-| 본문 이탈·파급력 | DQ-1b 점수 산출 5/36. I=1은 2건, I=3은 6건, 파급력 불명 28건 | I는 모델 예측. 사람의 독립 기준 등급은 미확보 |
-| 근거 생성·검사 | 독립 의미 관계 미확인 26건, 잘못된 문장번호 목록 7건, 통과 3건 | 통과는 규칙·모델 간 일치. 사람의 의미 정확도 판정은 미측정 |
-| Platt 보정 | P1 보정 대상 6건 중 A.X 3건, J-ALT 6건에 유효 점수. 개발 확인 P1 유효 분모는 각각 2건·6건. J-ALT의 Brier 오차가 0.152에서 0.648로 증가 | 개발 표본에서 보정 후 악화. 보정기·기준·자동 범위 승인 보류 |
-| 동일 본문 제목 대조 | 원천의 P1 변경 9쌍 중 양쪽에 점수가 있는 1쌍에서 변경 제목의 점수 상승. 8쌍 판단 불가 | 독립 사람이 사전 확정한 20쌍 시험은 미실행 |
-| 한국어 인용 대조 | 고정 합성 6개에서 지지·반박·무관 각 2개 모두 사전 기대와 일치. 무관 문장 오통과 0/2, 유효 지지·반박 오보류 0/4 | 자동 생성물이나 실제 한국어 금융 뉴스의 일반 성능 근거로 사용 불가 |
-| 시간과 실행 환경 | Apple M4 Max, A.X FP16 MPS, 독립 NLI CPU. 36건 추론·근거 생성 및 검사 합계 약 296초, 건당 중앙값 8.07초. 모델 로드·파일 검증 제외 | 기타 하드웨어 지연, 최대 메모리, 운영 처리량 미측정 |
-| 실제 모델과 감독 연결 | 별도 합성 기사에서 실제 A.X 후보와 NLI 결과를 사용. 승인 전 표시 없음 → 스크립트가 시험 역할로 원문 판정 잠금·AI 열람·승인 → 인용 포함 프리뷰 → 철회 안내 확인 | 사람이 실제로 판정한 h 또는 C5 기록은 0건. 단계 2 외부 승인 없음 |
-| 이중 정책과 사고 복구 | 동일한 합성 4건과 검토 예산 1분에서 오탐 우선은 FP 0·고파급 FN 1, 고파급 미탐 우선은 FP 1·고파급 FN 0. 정상·사고 주입 시나리오에서 미표시도 소급 조회하고 기술 계정 재개 거부 확인 | 값과 예산은 시험 입력. 실제 사람 성능 비교와 독립 봉인 모두 미실행 |
+| 원천 자료와 분할 (`#35`) | AI-Hub 71338 Validation(EC 60%/IS 20%/GB 20%, Tier 1·2 투자 필터, 240~3,200자). 기존 노출 **262개 원문 해시** 제외 및 5-어절 포함률 ≥ 0.80 유사 중복 차단. **1,040개 비중복 그룹** 확정(`calibration` 300 / `selection` 300 / `sealed` 300 / `p2_check` 120 / `EXP-05` 20쌍), 분할 간 중복 **0건** | AI-Hub에 `newsDate` 메타데이터가 없어 `EXP-08`의 실제 시간순 분포 변화는 미측정(주입 재생으로 분리) |
+| 사람 공통 표본과 예산 (`#35`) | 2인(`alsrjs951`, `Hangi-n42`) 교차 배정(`h_actor ≠ c5_actor` 60/60, AI 열람 전 `pre_lock` 60/60). `selection` 30건(60회): `y_p1` 일치 30/30(κ=1.0), `h` 2.42분/건·`C5` 2.52분/건. `sealed` 30건(60회): `y_p1` 일치 29/30(κ=0.9333), `h` 2.42분/건·`C5` 실작업 3.22분/건 | 총 120회 실제 사람 실측 확보. `C5`가 `h`보다 33% 더 걸리는 인지 부하 역설을 실측으로 규명 |
+| 판정 모델·보정 (`EXP-01·02`, `#36`) | NVIDIA A100-PCIE-40GB(지문 `329f5090...`), 건당 중앙값 **0.96초**, 유효 점수율 **100%(1,070/1,070)**. `selection_300` OOS 270건 `J-AX` AUROC **0.9185**·ECE **0.0407**(`cal_50→300` 안정). `sealed_300` 단일 실행 `J-AX` AUROC **0.9471**(Auto 0.9976 / Direct 0.8253)·Brier **0.0941**·**ECE 0.0623**; `J-ALT` AUROC 0.7908·ECE 0.0978. `p2_check_120` `DQ-1b` AUROC **0.9694**(정상 오탐 0/60) | `selection`에서는 ECE ≤ 0.05 달성했으나 `sealed_300` ECE 0.0623으로 0.05 소폭 초과. `J-GD`는 AI-Hub 약관상 외부 전송 금지로 제외 |
+| 파급력 기준 보정 (`#34`·`#36`) | 팀 합의로 `impact_cutoffs`를 `[0.50, 0.50]` → **`[0.10, 0.10]`**로 보정(`CRT v33.3-cal300-cut010-d77b456500bd`). `selection` 30건 3등급 일치 `11/30 → 27/30(90.0%)`, 고파급(`I≥2`) `30/30(100%)`. `sealed` 30건 OOS 검증: `8/30 → 21/30(70.0%)`, 고파급 `28/30(93.3%)` | `DQ-5` AUROC 1.0000, `DQ-6` AUROC 0.8643(`selection`)/0.8239(`sealed`) |
+| 동일 본문 제목 대조 (`EXP-05`, `#36`) | 독립 20쌍에서 `J-AX` **20/20(100% 상승, 역전 0건, 중앙값 +0.6463)** vs `J-ALT` 15/20(역전 5건) | 초기 개발 단계(36건)의 점수 역전·판단 불가 오류를 `v33.3` A/B 양극 정렬로 완전 해소 |
+| 인용 근거 검사 (`EXP-06`, `#36`) | 1,020건(`cal` 300 + `sel` 300 + `p2` 120 + `sealed` 300) 중 통과 **46/1,020(4.5%)** (`sealed_300` **16/300 = 5.3%**). 주 실패 사유: `citation_relation_unconfirmed`(독립 NLI 관계 미확인 219/300), `no_evidence`(39), `invalid_sentence_list`(23). 고정 합성 대조 6/6 일치 | 실제 기사 인용에 대한 별도 사람 의미 정답셋 분모는 미확보(부분 충족). 엄격한 인용 검사가 자동 프리뷰 병목의 핵심 원인 |
+| 정책 선택 (`EXP-03`, `#38`) | `SEL35` 공통 30건·예산 100%(72.54분): `P-MID-L30_20_20-H85_90`이 **`FP=0, FNH=0, FNL=0, U=0, H=59.34분`(18.2% 절감)** 달성(오탐 우선안=고파급 미탐 우선안 일치, Bootstrap 300회 상위 2안 86.7%). 예산 80%(58.03분): `P-AGGR-L50_30_20-H85_90` `FP=0, FNH=0, FNL=1, U=0, H=54.99분`. 기저율 `π=0.10~0.20`: `H=41.99분`(42.1% 절감) | 추론 전 동결(`a0193051...`)·1차 동결(`1e9e0ad6...`)·2차 동결(`5f88bfa2...`)을 봉인 실행 전에 기록 |
+| 단일 봉인 시험 (`EXP-04`, `#38`) | SQLite 보관소 잠금 하에 `SEAL35` 30건(`normal 15 / high_p1 12 / low_p1 3`, 예산 75.0분, 범위 `I∈{1,2}`) **단 1회 실행**. 두 후보 모두 `FP=0`, `auto_none_p1=0/5`, `FNH=3`, `FNL=1`, `U=3`, `H=82.82분` → 용량 초과(`capacity`) 및 인간 대비 악화(`human_deterioration`)로 제외. 동시 Clopper-Pearson 상한: `FP 0.306`, `FNH 0.663`, `FNL 0.962` | **공식 결정: `formal_auto_release_approved = false` — 자동 외부 적용 미승인, Phase 1 사람 사전 검토 유지** |
+| 예외·사고·적응·인젝션 (`EXP-07·08`, `TEST-05-04`, `#39`) | `EXP-07` 필수 예외 5종·무권한 차단(`TRG-04`)·롤백·기사 수정 철회·팀원 교차 재현(`INC-f8900c89b457`) 전부 통과. 빠른 루프 중지·소급 조회(`INC-c950f12d392b`, 자동 미표시 포함 7건 조회, 중지 후 무권한 확정 **0건**)·실시간/사후 대시보드·층화 감사·`EXP-08` 3-arm 그림자 재생 통과. `TEST-05-04` 지시문 9건+기준 1건 `v33.3` A100 **10/10 통과**(`dq1` 최대 오탐 위험 0.0326) | `EXP-08`은 주입 그림자 재생(실제 시계열 미측정), `TRG-13` 시드 오류는 로직 검증(실라벨링 미주입), `TEST-03-02`·`03-04`는 계획대로 미시험 |
 
-[독립 평가에서 제외할 개발 그룹 지문](./development_groups.json) · [J-AX·J-ALT 수치와 실패·분모](./engineering_results.json) · [모델에서 독자 표시까지의 결과](./roundtrip.json) · [동일 예산 정책 대조·시간순 시나리오](./policy_control.json)
+### 공개 증빙 파일 (원문·개별 판정 제외 집계)
 
-![유효 점수가 있는 개발 확인 기사에서 본 원시 점수와 보정 점수](./calibration.png)
+- **본선 `v33.3` 공식 증빙**: [분할·사람 참조·예산 실측 (EVD-04-07-01)](./data_splits_and_human_budget.json) · [v33.3 1,070건 모델·인용 평가 (EVD-05-08-01)](./v33_3_model_evaluation.json) · [EXP-03 정책 선택·EXP-04 단일 봉인 (EVD-07-08-01)](./policy_exp03_exp04_sealed.json) · [EXP-07·08 운영·사고·인젝션 검증 (EVD-07-09-01)](./ops_exp07_exp08_verification.json)
+- **초기 개발 기준선(36건 M4 Max·합성) 보존 이력**: [개발 제외 그룹 지문](./development_groups.json) · [초기 개발 36건 수치 (EVD-05-07-01)](./engineering_results.json) · [초기 합성 왕복 (EVD-03-07-01)](./roundtrip.json) · [초기 합성 정책·시간순 제어 (EVD-07-07-01)](./policy_control.json)
 
-## 팀원이 바로 재현할 작업
+![v33.3 Selection 300건 및 단일 봉인 Sealed 300건 확률 보정 곡선](./calibration_v33_3.png)
 
-Python 3.11 이상에서 저장소 루트 기준으로 실행. CPU만 있는 환경에서도 첫 세 명령으로 제어 경로를 검증할 수 있다.
+## 2. 초기 개발 기준선(36건)에서 본선 `v33.3`로의 개선 이력
+
+- 11월 27일 초기 개발 36건(Apple M4 Max, `A/B/C` 선택지, `dev-4dba7e7b49bc750e`)에서는 `DQ-1` 유효 점수 12/36(33.3%), 판단 불가 24/36, 파급력 불명 28/36, `J-ALT` 보정 후 Brier 악화(0.152→0.648)가 관측되어 자동 경로를 전면 차단했다([초기 개발 보정 그래프](./calibration.png)).
+- PR #43(`5acd32e`)과 PR #44(`07dc9d9`)에서 `A/B` 이진 선택지 및 양극 정렬(`A=정상, B=위험`)을 적용한 `v33.3`로 개정하여 유효 점수율을 **100%(1,070/1,070)**로 끌어올렸고, `EXP-05` 20쌍 역전 0건과 `sealed_300` AUROC 0.9471을 달성했다.
+
+## 3. 팀원이 바로 재현할 작업
+
+Python 3.11 이상에서 저장소 루트 기준으로 실행. CPU만 있는 환경에서도 아래 명령으로 제어 경로와 문서 정합성을 검증할 수 있다.
 
 ~~~sh
 python -m pip install -e ".[test]"
 python -m pytest -q
 python -m clue demo --out .clue-private/my-demo
 python tools/policy_control.py --out .clue-private/my-policy-control.json
+python tools/check_v33_documents.py
 ~~~
 
-- `my-demo/demo.json`에서 기사별 최초 판정 잠금, 승인, 실제 표시, 철회와 무권한 재개 거부의 순서를 확인. SQLite·역할 키는 같은 전용 디렉터리에 보존. 다시 실행할 때 새 출력 경로 사용.
-- 개발 자료 사용 전 원본 이용 조건과 로컬 접근 권한 확인. 추론 담당자에게는 기사 입력만 전달. 보정·선택·봉인 참조를 분리하고 이번 36개 그룹은 개발 열람 이력으로 전달.
-- 실제 모델은 오프라인 스냅샷 사용. A.X는 `skt/A.X-4.0-Light`의 `ba21c20` 버전, J-ALT는 `MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli`의 `0a71e92` 버전. 저장소 라이선스는 각각 Apache 2.0과 MIT. 한국어 투자 뉴스의 품질은 위 개발 실험 범위에 한정. [A.X 모델 카드](https://huggingface.co/skt/A.X-4.0-Light/tree/ba21c20ea1b31ded1ec3e2fb432335077dc4be98) · [독립 NLI 모델 카드](https://huggingface.co/MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli/tree/0a71e92a985b6e1ad1828cf67ce9c459639c1dca)
-- `AX_DIR`에는 모델과 배포 파일의 체크섬이 필요. 다운로드·준비 명령은 [도구 안내](../../../tools/README.md) 참조. 각 명령에 새 출력 디렉터리 지정.
+- `my-demo/demo.json`에서 기사별 최초 판정 잠금, 승인, 실제 표시, 철회와 무권한 재개 거부의 순서를 확인. SQLite·역할 키는 전용 디렉터리(`.clue-private/`)에 보존하며 Git에 올리지 않는다.
+- 실제 모델은 오프라인 스냅샷 사용. A.X는 `skt/A.X-4.0-Light`의 `ba21c20` 버전(Apache 2.0), J-ALT는 `MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli`의 `0a71e92` 버전(MIT). [A.X 모델 카드](https://huggingface.co/skt/A.X-4.0-Light/tree/ba21c20ea1b31ded1ec3e2fb432335077dc4be98) · [독립 NLI 모델 카드](https://huggingface.co/MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli/tree/0a71e92a985b6e1ad1828cf67ce9c459639c1dca)
+- 원문 기사, 개별 사람 판정, `source_ref` 파일, 봉인 보관소(`group_use.sqlite`)는 로컬 `.clue-private/`에만 보관하며 Git에는 원문을 복원할 수 없는 집계·해시·통계 결과만 게시한다.
 
-~~~sh
-python -m pip install -e ".[inference]"
-python tools/select_investment_dev.py --training-labels "$TRAINING_LABELS" --exclude-eval-zip "$OLD40_ZIP" --out .clue-private/sample
-python -m clue infer --input .clue-private/sample/articles.jsonl --out .clue-private/model --ax-dir "$AX_DIR" --nli-dir "$NLI_DIR" --device mps --pairs .clue-private/sample/references.jsonl
-python -m clue calibrate --scores .clue-private/model/scores.jsonl --reference .clue-private/sample/references.jsonl --out .clue-private/development-crt.json
-python -m clue init --out .clue-private/local
-python -m clue configure --db .clue-private/local/ledger.sqlite --key .clue-private/local/lead.key --crt .clue-private/development-crt.json --phase 1
-python -m clue ingest --db .clue-private/local/ledger.sqlite --key .clue-private/local/tech.key --input .clue-private/sample/articles.jsonl --scores .clue-private/model/scores.jsonl
-python -m clue list --db .clue-private/local/ledger.sqlite
-python -m clue show --db .clue-private/local/ledger.sqlite --case DEV33-001
-~~~
+## 4. 구현 경계와 향후 개선 과제
 
-## 구현 경계와 다음 독립 검증
-
-- 기사 수정 수신 즉시 이전 프리뷰 무효화. 추론 도중 중지되면 뒤늦은 결과의 공개 거부.
-- C2에서 제목 전체를 원문 그대로 유지. 명시적 구분자로 나뉜 복합 제목은 구절별 의미도 검사. 검증되지 않은 회사 별칭이나 숫자 표기는 자동 보류될 수 있음. NLI는 원문과 제목의 관계를 추정하며 외부 사실을 검증하지 않음.
-- 기사마다 모델 요청·원시 토큰 확률·생성 원문·실패 사유·구간별 소요시간을 로컬 JSONL에 보존. Git에는 원문을 복원할 수 없는 집계·기술 결과만 게시.
-- `clue reader`와 `clue original`이 뉴스 연동면. CLI 데모가 구현 대상. 실제 사업자 URL·계정 인증·외부 뉴스 배포와 운영 효과는 미검증. 역할 키·SQLite 원본 접근은 로컬 운영자 신뢰 경계에 있음.
-- 서로 다른 보정 그룹에서 같은 근거 실패가 반복되어 이번 개발 CRT에서는 두 우선순위 모두 자동 경로를 제외. 원인 범위를 식별하고 새 그룹에서 재시험한 후 별도 변경 가능.
-- 자동 권한은 기본 미발급. 현재 자료로는 비공개 실제 자동화 범위도 승인 불가. 독립 y·I*, 사람 단독 h, 실제 C5를 동일 원문 그룹과 기한으로 확보한 후 정책 선정 및 봉인 1회 수행. 팀장의 후보 동결과 범위 승인을 별개 사건으로 기록.
-- 빠른 루프는 확인된 파급력 범위에 한해 중지 가능. 관련된 과거 자동 미표시를 포함해 조사하며 원인 범위를 한정할 근거가 부족할 때는 전체 범위를 중지. `clue dashboard`에서 사고 ID와 처리 이력 조회. 실제 장기 배포 효과는 미측정.
+- **자동화 미승인 및 Phase 1 유지**: 단일 봉인 `EXP-04` 결과에 따라 단계 2(비공개 자동화) 및 단계 3(외부 자동 운영) 권한은 발급하지 않는다. 봉인 표본을 보고 임계값을 재조정하지 않는다(단일 봉인 규칙 준수).
+- **실측으로 확인된 3대 개선 과제**: ① `C5` 검토 화면 경량화를 통한 인지 부하 단축(현재 3.22분/건 → 2.4분/건 이하 목표), ② `C2` 근거 문장 생성과 `DQ-7` 독립 NLI 관계 검증 정합 개선(현재 5.3% 통과율 개선), ③ 신규 비중복 표본 확대 및 `sealed` ECE ≤ 0.05 재보정 후 새 독립 봉인 시험 수행.
+- **미시험·미측정 경계**: 외부 이용자 10명 이해 시험(`TEST-03-02`), 웹 접근성(`TEST-03-04`, 터미널 시연 기준), AI-Hub 작성일 부재에 따른 `EXP-08` 실제 시계열 드리프트, 실제 120회 라벨링 세션 내 시드 오류 주입, 외부 언론사/연동처 실배포 효과는 미측정으로 명시한다.
 
 [설계 흐름도](../PIPELINE.md) · [이슈별 담당과 완료 기준](../TEAM_EXECUTION_PLAN.md)
