@@ -22,3 +22,5 @@ python -m clue demo --out ./local-demo
 실제 모델 실행에는 사용이 허용된 입력과 두 로컬 가중치 경로가 필요하다. 출력 폴더에는 원문과 검사 결과가 포함될 수 있으므로 로컬에서 관리한다. 합성 시연, 실제 모델 추론, 독립 평가와 운영 승인의 결과를 구분한다.
 
 [예선 원본](docs/preliminary_v0.1/) · [v3.3 이전 코드 아카이브](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/tree/feature/archive-pre-v33)
+
+④ 근거 선택과 ⑤ 인용 검사의 비교 결과 및 선택 실행 방법은 [인용 근거 검증 기록](docs/final_round/evidence/CITATION_COVERAGE.md)에 정리했습니다.
