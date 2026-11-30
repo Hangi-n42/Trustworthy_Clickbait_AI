@@ -1,0 +1,226 @@
+import copy
+
+import pytest
+
+from clue.citation import VERSION, fixed_record, inspect_record, preview, result_preview
+from clue.core import digest
+from clue.demo import fixture
+from clue.operations import Runtime
+from clue.policy import initial_crt
+from clue.selection import choose_evidence
+
+S = dict(entailment=0.98, neutral=0.01, contradiction=0.01)
+N = dict(entailment=0.01, neutral=0.98, contradiction=0.01)
+C = dict(entailment=0.01, neutral=0.01, contradiction=0.98)
+
+S, N, C = ({"ko": s, "cross": s, "baseline": s} for s in (S, N, C))
+
+
+def civic():
+    a, _ = fixture("civic")
+    a.update(
+        title="도서관은 열람실을 열었다 그리고 미술관은 야간 관람을 중단했다",
+        body="도서관은 열람실을 열었다.\n미술관은 야간 관람을 중단했다.\n사진은 자료 화면이다.",
+    )
+    return a, dict(claim=a["title"], support=[1, 2], counter=[], reason="context")
+
+
+def score(text, claim):
+    if claim in text or (
+        "그리고" in claim and all(x in text for x in claim.split(" 그리고 "))
+    ):
+        return S
+    return N
+
+
+def test_part_links_are_verbatim_and_uncovered_part_is_named():
+    a, c = civic()
+    output = preview(a, c, fixed_record(a, c, score))
+    assert [p["support"] for p in output["coverage"]] == [[1], [2]]
+    assert all(
+        a["title"][p["start"] : p["end"]] == p["claim"] for p in output["coverage"]
+    )
+    c["support"] = [1]
+    rejected = inspect_record(a, c, fixed_record(a, c, score))
+    assert rejected["uncovered"] == ["미술관은 야간 관람을 중단했다"]
+
+
+def test_joint_and_each_citation_are_required():
+    a, c = civic()
+    record = fixed_record(a, c, score)
+    record["joint"] = N
+    assert inspect_record(a, c, record)["reason"] == "joint_scope_unconfirmed"
+    c["claim"] = a["title"] = "도서관은 열람실을 열었다"
+    assert (
+        inspect_record(a, c, fixed_record(a, c, score))["reason"] == "unjustified_quote"
+    )
+
+
+@pytest.mark.parametrize(
+    "title,source",
+    [
+        ("노조가 파업했다", "노조가 파업했다는 소문은 사실무근이었다."),
+        ("공사가 확정됐다", "공사 제안을 검토한다고 밝혔다."),
+        ("이익이 40% 늘었다", "이익이 40% 가까이 늘었다."),
+        ("전국 도서관이 휴관했다", "도서관이 휴관했다."),
+        ("증시가 하락 마감했다", "증시가 하락했다."),
+    ],
+)
+def test_model_confidence_cannot_override_missing_qualifications(title, source):
+    a, c = civic()
+    a.update(title=title, body=source)
+    c.update(claim=title, support=[1])
+    result = inspect_record(a, c, fixed_record(a, c, lambda *_: S))
+    assert result["uncovered"] and result["rejected"][0]["gaps"]
+
+
+def test_counter_requires_contradiction_and_preserves_role():
+    a, c = civic()
+    a["title"] = c["claim"] = "도서관은 열람실을 폐쇄했다"
+    c.update(support=[], counter=[1])
+    assert preview(a, c, fixed_record(a, c, lambda *_: C))["coverage"][0][
+        "counter"
+    ] == [1]
+    assert choose_evidence(a, c, lambda *_: N)[2]["status"] == "held"
+
+
+def test_empty_overlong_and_irrelevant_inputs_can_recover_using_verified_source():
+    a, c = civic()
+    for original in ([], [3], [3, 2, 1]):
+        candidate = dict(c, support=original)
+        chosen, rec, log = choose_evidence(a, candidate, score)
+        assert log["status"] == "recovered" and log["original"]["support"] == original
+        assert chosen["support"] == [1, 2] and preview(a, chosen, rec)["coverage"][1][
+            "support"
+        ] == [2]
+
+
+@pytest.mark.parametrize("invalid", [[True], [0], [9], [1, 1], "1", None])
+def test_invalid_references_and_bad_shapes_never_recover(invalid):
+    a, c = civic()
+    assert choose_evidence(a, dict(c, support=invalid), score)[2]["status"] == "held"
+
+
+def test_conflicting_source_and_missing_rights_hold():
+    a, c = civic()
+    a["body"] += "\n미술관은 야간 관람을 중단하지 않았다."
+
+    def conflict(text, claim):
+        return C if "중단하지" in text and "미술관" in claim else score(text, claim)
+
+    assert choose_evidence(a, dict(c, support=[]), conflict)[2]["conflicting_id"] == 4
+    a["local_inference"] = False
+
+    def forbidden(*_):
+        pytest.fail("scored input without rights")
+
+    assert choose_evidence(a, c, forbidden)[2]["status"] == "held"
+
+
+def test_record_binding_and_invalid_probabilities():
+    a, c = civic()
+    record = fixed_record(a, c, score)
+    for bad in (None, dict(record, binding="other"), dict(record, matrix=[[S]])):
+        with pytest.raises(ValueError):
+            preview(a, c, bad)
+    a["version"] = "changed"
+    with pytest.raises(ValueError):
+        preview(a, c, record)
+
+
+def test_delivery_rechecks_new_record_and_requires_human_review(tmp_path):
+    d = tmp_path / "ops"
+    runtime = Runtime.create(d, True, lambda: 1000.0)
+    t, p, l = [
+        (d / (name + ".key")).read_text() for name in ("tech", "primary", "lead")
+    ]
+    a, r = fixture("civic")
+    a, c = civic()
+    r.update(
+        fingerprint=VERSION + ":fixture",
+        article_hash=digest(a),
+        candidate=c,
+        citation_record=fixed_record(a, c, score),
+    )
+    crt = initial_crt()
+    crt.update(
+        id="citation-test",
+        fingerprint=r["fingerprint"],
+        calibration={"ax": [1, 0], "alt": [1, 0]},
+    )
+    runtime.configure(l, crt, 1)
+    runtime.submit(t, a, r)
+    assert runtime.reader("civic")["state"] != "preview"
+    h = runtime.blind(p, "civic")["hash"]
+    runtime.review(p, "civic", h, "lock", "preview", "source")
+    runtime.review(p, "civic", h, "reveal")
+    runtime.review(p, "civic", h, "decide", "preview", "verified")
+    assert runtime.reader("civic")["state"] == "preview"
+    assert "지지 근거 문장 2" in runtime.reader_screen("civic")
+    broken = copy.deepcopy(r)
+    broken.pop("citation_record")
+    with pytest.raises(ValueError):
+        result_preview(a, broken)
+    runtime.close()
+
+
+def test_general_coordinated_events_keep_original_offsets():
+    from clue.citation import parts_of
+
+    title = "도서관은 열람실을 열었다, 미술관은 야간 관람을 중단했다"
+    assert [part["claim"] for part in parts_of(title)] == title.split(", ")
+    assert len(parts_of("한빛은행, 소상공인 대출 지원 검토")) == 1
+
+
+def test_both_model_outputs_must_be_valid_and_recovery_is_stricter():
+    from clue.citation import supported, valid_scores
+
+    split = {
+        "baseline": S["ko"],
+        "ko": S["ko"],
+        "cross": dict(entailment=0.60, neutral=0.39, contradiction=0.01),
+    }
+    assert supported(split, "entailment")
+    assert not supported(split, "entailment", recovery=True)
+    assert not supported(
+        {"ko": S["ko"], "cross": C["cross"], "baseline": N["baseline"]}, "entailment"
+    )
+    assert not valid_scores({"ko": S["ko"]})
+    assert not valid_scores(
+        {
+            "baseline": S["ko"],
+            "ko": S["ko"],
+            "cross": dict(entailment=float("nan"), neutral=0.1, contradiction=0.2),
+        }
+    )
+
+
+def test_unknown_new_version_cannot_fall_back_to_legacy_gate():
+    a, r = fixture("future")
+    r["fingerprint"] = "citation-alignment-unknown:fixture"
+    with pytest.raises(ValueError, match="unexpected_citation_version"):
+        result_preview(a, r)
+
+
+@pytest.mark.parametrize(
+    "claim,quote,expected",
+    [
+        (
+            "대표가 손실을 초래했다",
+            "대표 부임 이후 손실이 발생했다.",
+            "causal_attribution_unconfirmed",
+        ),
+        ("대표가 손실을 초래했다", "대표의 결정 때문에 손실이 발생했다.", None),
+        (
+            "복구에 몇 시간이 걸린다",
+            "복구에 걸리는 기간은 약 21개월입니다.",
+            "duration_unit_unconfirmed",
+        ),
+        ("복구에 몇 시간이 걸린다", "복구에는 여러 시간이 걸린다.", None),
+    ],
+)
+def test_causation_and_duration_require_a_witness(claim, quote, expected):
+    from clue.citation import support_gaps
+
+    gaps = support_gaps(claim, quote)
+    assert (expected in gaps) if expected else (not gaps)

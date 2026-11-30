@@ -98,7 +98,7 @@ def local_fingerprints(ax, nli):
 
 
 class LocalModels:
-    def __init__(self, ax_dir, nli_dir, device):
+    def __init__(self, ax_dir, nli_dir, device, citation_nli_dir=None):
         import torch
         from transformers import (
             AutoModelForCausalLM,
@@ -125,6 +125,17 @@ class LocalModels:
         ).eval()
         self.fingerprint = digest([SPEC, self.files, device, str(self.ax.dtype)])
 
+        self.citation_model = None
+        if citation_nli_dir:
+            from .citation import VERSION, REV, CROSS_REV, load_citation_models
+
+            self.citation_model = load_citation_models(
+                citation_nli_dir, device, self.relation
+            )
+            self.fingerprint = (
+                VERSION + ":" + digest([self.fingerprint, REV, CROSS_REV, VERSION])
+            )
+
     def prompt(self, system, user):
         content = user if isinstance(user, str) else canonical(user)
         text = self.tokenizer.apply_chat_template(
@@ -141,7 +152,9 @@ class LocalModels:
         return text, ids, self.torch.tensor([ids], device=self.device)
 
     def choice(self, a, q):
-        user_text = f"[제목]\n{a['title']}\n\n[본문]\n{a['body']}\n\n[질문]\n{QUESTIONS[q]}"
+        user_text = (
+            f"[제목]\n{a['title']}\n\n[본문]\n{a['body']}\n\n[질문]\n{QUESTIONS[q]}"
+        )
         prompt, ids, x = self.prompt(CHOICE_SYSTEMS[q], user_text)
         ends = [
             self.tokenizer.encode(prompt + c, add_special_tokens=False) for c in "AB"
@@ -285,7 +298,27 @@ class LocalModels:
         raw = {}
         result["candidate"] = stage("generate", lambda: self.extract(a, raw))
         result["generation"] = raw
-        if result["candidate"] is not None:
+        if getattr(self, "citation_model", None) is not None:
+            from .citation import result_preview
+            from .selection import choose_evidence
+
+            if result["candidate"] is not None:
+                selection = stage(
+                    "selection",
+                    lambda: choose_evidence(
+                        a, result["candidate"], self.citation_model
+                    ),
+                )
+                if selection is not None:
+                    (
+                        result["candidate"],
+                        result["citation_record"],
+                        result["selection"],
+                    ) = selection
+                    result["preview"] = stage(
+                        "evidence", lambda: result_preview(a, result)
+                    )
+        elif result["candidate"] is not None:
             result["relations"] = (
                 stage("dq7", lambda: self.check(a, result["candidate"])) or []
             )
@@ -309,6 +342,10 @@ class LocalModels:
 
 
 def add_args(p):
+    p.add_argument(
+        "--citation-nli-dir",
+        help="Optional pinned Korean verifier for the citation study.",
+    )
     for field in ("input", "out", "ax-dir", "nli-dir"):
         p.add_argument("--" + field, required=True)
     p.add_argument("--device", choices=["mps", "cuda", "cpu"], default="cpu")
@@ -328,7 +365,7 @@ def run(args):
         raise ValueError("duplicate_case_id")
     for a in articles:
         validate_article(a)
-    m = LocalModels(args.ax_dir, args.nli_dir, args.device)
+    m = LocalModels(args.ax_dir, args.nli_dir, args.device, args.citation_nli_dir)
     write_json(
         dest / "run.json",
         {

@@ -19,7 +19,7 @@ clue = "clue.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-clue = ["model_files.json"]
+clue = ["model_files.json", "citation_weights.json", "citation_cross_weights.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
