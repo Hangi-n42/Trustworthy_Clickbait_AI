@@ -20,7 +20,7 @@ from .core import (
 )
 from .financial_citation import HEAD, check_financial_citation
 
-VERSION = "citation-alignment-v5.1"
+VERSION = "citation-alignment-v5.2"
 REV = "3778d23ecb30a63babb17f5efb37b1493b08d975"
 ROLES = {"support": "entailment", "counter": "contradiction"}
 LABELS = {"entailment", "contradiction", "neutral"}
@@ -227,8 +227,50 @@ DURATION_UNITS = {
 }
 
 
+# Preserve the owner of each quantity when a sentence lists parallel observations.
+QUANTITY = re.compile(
+    r"(?P<label>[가-힣]{2,20})\s+(?P<value>[0-9]+(?:[,.][0-9]+)*)\s*"
+    r"(?P<unit>가구|억원|만원|조원|명|건|곳|대|원|%)"
+)
+QUANTIFIED_GROUP = re.compile(r"(?:모든|전체)\s+([가-힣]+)")
+AGE_AT_EVENT = re.compile(r"\d+\s*(?:대|세|살)(?:\s*(?:초반|중반|후반))?")
+BECAME = re.compile(r"(?:이|가|로)\s*(?:되었|됐|되기|되면서|된다)")
+
+
+def nominal(text):
+    return re.sub(
+        r"(?:들)?(?:에서는|에는|에서|에게|으로|은|는|이|가|을|를|의|들)$", "", text
+    )
+
+
+def binding_gaps(claim, quote):
+    def pairs(text):
+        return {
+            (nominal(m["label"]), m["unit"], m["value"].replace(",", ""))
+            for m in QUANTITY.finditer(text)
+        }
+
+    required = pairs(claim)
+    source = pairs(quote)
+    gaps = []
+    for label, unit, value in required:
+        # Only police an explicit parallel series in this grammar.
+        if (
+            sum(u == unit for _, u, _ in required) >= 2
+            and (label, unit, value) not in source
+        ):
+            gaps.append("quantity_binding:" + label)
+    groups = {nominal(m) for m in QUANTIFIED_GROUP.findall(claim)}
+    quoted_groups = {nominal(m) for m in QUANTIFIED_GROUP.findall(quote)}
+    if groups and quoted_groups and groups.isdisjoint(quoted_groups):
+        gaps.append("quantified_group_unconfirmed")
+    if AGE_AT_EVENT.search(claim) and BECAME.search(claim) and not BECAME.search(quote):
+        gaps.append("transition_at_age_unconfirmed")
+    return gaps
+
+
 def support_gaps(claim, quote):
-    gaps = missing_anchors(claim, quote)
+    gaps = missing_anchors(claim, quote) + binding_gaps(claim, quote)
     if CAUSATIVE.search(claim) and not CAUSE_SOURCE.search(quote):
         gaps.append("causal_attribution_unconfirmed")
     claimed_units = {DURATION_UNITS[m] for m in DURATION.findall(claim)}

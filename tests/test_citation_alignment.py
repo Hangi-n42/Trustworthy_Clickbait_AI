@@ -224,3 +224,28 @@ def test_causation_and_duration_require_a_witness(claim, quote, expected):
 
     gaps = support_gaps(claim, quote)
     assert (expected in gaps) if expected else (not gaps)
+
+
+@pytest.mark.parametrize(
+    "claim,quote,blocked",
+    [
+        (
+            "동부에는 20가구, 서부에는 30가구가 입주한다",
+            "동부 30가구, 서부 20가구가 입주한다.",
+            True,
+        ),
+        (
+            "동부에는 20가구, 서부에는 30가구가 입주한다",
+            "서부 30가구, 동부 20가구가 입주한다.",
+            False,
+        ),
+        ("모든 주민에게 적용한다", "모든 학생에게 적용한다.", True),
+        ("모든 주민에게 적용한다", "모든 주민에게 적용한다.", False),
+        ("40대 초반에 대표가 되었다", "40대 초반의 대표로 상을 받았다.", True),
+        ("40대 초반에 대표가 되었다", "40대 초반에 대표가 되었다.", False),
+    ],
+)
+def test_parallel_quantities_group_and_event_binding(claim, quote, blocked):
+    from clue.citation import binding_gaps
+
+    assert bool(binding_gaps(claim, quote)) == blocked
