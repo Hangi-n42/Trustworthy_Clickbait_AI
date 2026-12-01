@@ -79,6 +79,7 @@ class Runtime(Ledger):
                         for role, label in (("support", "지지"), ("counter", "반박")):
                             if part[role]:
                                 positions = ", ".join(map(str, part[role]))
+                                label = "공동 지지" if part.get("jointly_required") else label
                                 lines.append(
                                     f"  {part['claim']} · {label} 근거 문장 {positions}"
                                 )

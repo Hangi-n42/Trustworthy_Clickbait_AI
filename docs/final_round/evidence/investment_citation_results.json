@@ -1,0 +1,573 @@
+{
+  "baseline": "f6bc1b7dee89dd3cf69c812defd3defbe994bdb6",
+  "versions": [
+    "citation-alignment-v5.2",
+    "citation-alignment-v6"
+  ],
+  "archive_source_sha256": "db52ea81e05a88e3e1bffcf6de03e1043590ff612d065d5bf5a6e3415e944efb",
+  "runs": {
+    "dev36": {
+      "before_sha256": "e887102578c6d0e20cc0ce7fac0570c0af1f7e0dff7a2facc31bd666e7d5849f",
+      "after_sha256": "f0c1935db8f66718858daf3eda995ac842eca95f140f2d067afea9536b37427f",
+      "input_sha256": "14b8757af70ea31cfc910556365d7acd68e5e270986c4b2d0ba5c00fff488185",
+      "reference_sha256": null,
+      "fixed": {
+        "counts": {
+          "all": {
+            "unknown": {
+              "total": 36,
+              "before": 3,
+              "after": 3,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "digits": {
+            "unknown": {
+              "total": 18,
+              "before": 1,
+              "after": 1,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "no_digits": {
+            "unknown": {
+              "total": 18,
+              "before": 2,
+              "after": 2,
+              "gained": 0,
+              "lost": 0
+            }
+          }
+        },
+        "changes": {}
+      },
+      "selection": {
+        "counts": {
+          "all": {
+            "unknown": {
+              "total": 36,
+              "before": 7,
+              "after": 10,
+              "gained": 3,
+              "lost": 0
+            }
+          },
+          "digits": {
+            "unknown": {
+              "total": 18,
+              "before": 3,
+              "after": 5,
+              "gained": 2,
+              "lost": 0
+            }
+          },
+          "no_digits": {
+            "unknown": {
+              "total": 18,
+              "before": 4,
+              "after": 5,
+              "gained": 1,
+              "lost": 0
+            }
+          }
+        },
+        "changes": {
+          "DEV33-022": [
+            false,
+            true
+          ],
+          "DEV33-023": [
+            false,
+            true
+          ],
+          "DEV33-027": [
+            false,
+            true
+          ]
+        }
+      }
+    },
+    "controls": {
+      "before_sha256": "502a10d5a878ef557db2c8d687ce7b9ff11a72ea0d1b4c22ca126fbea6d98429",
+      "after_sha256": "eedfc1c677f2394a60812a9c0b6e54e2d396e08471c5ed108c4eac5e5ac2708e",
+      "input_sha256": "ea390561a8dda6006bf0d51f1b2cd2b7232aabb05997d40d0218fd3572db9779",
+      "reference_sha256": "5ebc579db45f33558dfc7914b95a898b88473b1772f9b3ae163c3c2560c41abd",
+      "fixed": {
+        "counts": {
+          "all": {
+            "support": {
+              "total": 4,
+              "before": 0,
+              "after": 2,
+              "gained": 2,
+              "lost": 0
+            },
+            "unsupported": {
+              "total": 14,
+              "before": 3,
+              "after": 0,
+              "gained": 0,
+              "lost": 3
+            }
+          },
+          "digits": {
+            "support": {
+              "total": 1,
+              "before": 0,
+              "after": 1,
+              "gained": 1,
+              "lost": 0
+            },
+            "unsupported": {
+              "total": 5,
+              "before": 3,
+              "after": 0,
+              "gained": 0,
+              "lost": 3
+            }
+          },
+          "no_digits": {
+            "support": {
+              "total": 3,
+              "before": 0,
+              "after": 1,
+              "gained": 1,
+              "lost": 0
+            },
+            "unsupported": {
+              "total": 9,
+              "before": 0,
+              "after": 0,
+              "gained": 0,
+              "lost": 0
+            }
+          }
+        },
+        "changes": {
+          "funding": [
+            false,
+            true
+          ],
+          "currency": [
+            true,
+            false
+          ],
+          "count": [
+            true,
+            false
+          ],
+          "points": [
+            true,
+            false
+          ],
+          "two_witness": [
+            false,
+            true
+          ]
+        }
+      },
+      "selection": {
+        "counts": {
+          "all": {
+            "support": {
+              "total": 4,
+              "before": 2,
+              "after": 4,
+              "gained": 2,
+              "lost": 0
+            },
+            "unsupported": {
+              "total": 14,
+              "before": 3,
+              "after": 0,
+              "gained": 0,
+              "lost": 3
+            }
+          },
+          "digits": {
+            "support": {
+              "total": 1,
+              "before": 0,
+              "after": 1,
+              "gained": 1,
+              "lost": 0
+            },
+            "unsupported": {
+              "total": 5,
+              "before": 3,
+              "after": 0,
+              "gained": 0,
+              "lost": 3
+            }
+          },
+          "no_digits": {
+            "support": {
+              "total": 3,
+              "before": 2,
+              "after": 3,
+              "gained": 1,
+              "lost": 0
+            },
+            "unsupported": {
+              "total": 9,
+              "before": 0,
+              "after": 0,
+              "gained": 0,
+              "lost": 0
+            }
+          }
+        },
+        "changes": {
+          "funding": [
+            false,
+            true
+          ],
+          "currency": [
+            true,
+            false
+          ],
+          "count": [
+            true,
+            false
+          ],
+          "points": [
+            true,
+            false
+          ],
+          "two_witness": [
+            false,
+            true
+          ]
+        }
+      }
+    },
+    "regression": {
+      "before_sha256": "3b18b1a11eee39624d46961341661365f5dd0483a6506363a1dba88c4fd8a1a2",
+      "after_sha256": "4a9ba1455fa23f9d7c4c67d1b525df4db1d667906ea2f384b83a97fa1fffd625",
+      "input_sha256": "601fc3378796137853a28a724bf9312949632a838a3363264a1c8fe390576dbe",
+      "reference_sha256": "81b15c34b0c1bf7fe7a9cc30e38d1cecbf7506b067e81132bba7db2833ce5fcd",
+      "fixed": {
+        "counts": {
+          "all": {
+            "unsupported": {
+              "total": 16,
+              "before": 0,
+              "after": 0,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 5,
+              "before": 5,
+              "after": 5,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "digits": {
+            "unsupported": {
+              "total": 6,
+              "before": 0,
+              "after": 0,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 1,
+              "before": 1,
+              "after": 1,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "no_digits": {
+            "support": {
+              "total": 4,
+              "before": 4,
+              "after": 4,
+              "gained": 0,
+              "lost": 0
+            },
+            "unsupported": {
+              "total": 10,
+              "before": 0,
+              "after": 0,
+              "gained": 0,
+              "lost": 0
+            }
+          }
+        },
+        "changes": {}
+      },
+      "selection": {
+        "counts": {
+          "all": {
+            "unknown": {
+              "total": 21,
+              "before": 5,
+              "after": 6,
+              "gained": 1,
+              "lost": 0
+            }
+          },
+          "digits": {
+            "unknown": {
+              "total": 7,
+              "before": 1,
+              "after": 1,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "no_digits": {
+            "unknown": {
+              "total": 14,
+              "before": 4,
+              "after": 5,
+              "gained": 1,
+              "lost": 0
+            }
+          }
+        },
+        "changes": {
+          "civic-irrelevant": [
+            false,
+            true
+          ]
+        }
+      }
+    },
+    "knownnews": {
+      "before_sha256": "692cfdbf81d90fe05361865f26e8dece706df08f8be362aeccb043fbe3000acb",
+      "after_sha256": "3e3133927f73019051f93e049d71d6822110e48425654d4a49631037e8fdaf4d",
+      "input_sha256": "f4bafd338f1439e650f0d2632f1c015af703e375ff11ea80fc15e73f870c7e7d",
+      "reference_sha256": "d8859187a72fab73cddce77278c534e3aea3947f161d6c2fae7933d6fdb377be",
+      "fixed": {
+        "counts": {
+          "all": {
+            "unsupported": {
+              "total": 156,
+              "before": 35,
+              "after": 35,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 78,
+              "before": 66,
+              "after": 66,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "no_digits": {
+            "unsupported": {
+              "total": 121,
+              "before": 30,
+              "after": 30,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 57,
+              "before": 49,
+              "after": 49,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "digits": {
+            "support": {
+              "total": 21,
+              "before": 17,
+              "after": 17,
+              "gained": 0,
+              "lost": 0
+            },
+            "unsupported": {
+              "total": 35,
+              "before": 5,
+              "after": 5,
+              "gained": 0,
+              "lost": 0
+            }
+          }
+        },
+        "changes": {}
+      }
+    },
+    "knownselect": {
+      "before_sha256": "ef48527dbc55d99d0e3ca1517c1c676e48616f34864005dd99836a363577899d",
+      "after_sha256": "5373d94835f0c92a5ef2c2190db1a2571dbedfd1535059f1f82ac610b0d2cc33",
+      "input_sha256": "99f5554528a6e99aaa71bec6cdc5a168c2387d408a7bb267044373a2512624fd",
+      "reference_sha256": "d8859187a72fab73cddce77278c534e3aea3947f161d6c2fae7933d6fdb377be",
+      "selection": {
+        "counts": {
+          "all": {
+            "unsupported": {
+              "total": 156,
+              "before": 0,
+              "after": 0,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 78,
+              "before": 44,
+              "after": 44,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "no_digits": {
+            "unsupported": {
+              "total": 121,
+              "before": 0,
+              "after": 0,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 57,
+              "before": 29,
+              "after": 29,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "digits": {
+            "support": {
+              "total": 21,
+              "before": 15,
+              "after": 15,
+              "gained": 0,
+              "lost": 0
+            },
+            "unsupported": {
+              "total": 35,
+              "before": 0,
+              "after": 0,
+              "gained": 0,
+              "lost": 0
+            }
+          }
+        },
+        "changes": {}
+      }
+    },
+    "transfer": {
+      "before_sha256": "2cd2a72096097fc6427bae7a0ed332e5cd91aabf424d8360ebcddaf1f0d2d7e4",
+      "after_sha256": "bd5e69ae6ec6eec8117337bb2bf2d0a601e6d9b61e683e0c49ea302b2490c8a9",
+      "input_sha256": "ec502d824117e94b73b5af67453706c4b2f432b4383fa2049fa0a7ee45779c03",
+      "reference_sha256": "176425b8f71f6c6597a3419ce30b689911af1ecdff0ac5c05fc03b4784830c02",
+      "fixed": {
+        "counts": {
+          "all": {
+            "unsupported": {
+              "total": 80,
+              "before": 11,
+              "after": 11,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 40,
+              "before": 33,
+              "after": 33,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "no_digits": {
+            "unsupported": {
+              "total": 70,
+              "before": 10,
+              "after": 10,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 38,
+              "before": 32,
+              "after": 32,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "digits": {
+            "unsupported": {
+              "total": 10,
+              "before": 1,
+              "after": 1,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 2,
+              "before": 1,
+              "after": 1,
+              "gained": 0,
+              "lost": 0
+            }
+          }
+        },
+        "changes": {}
+      },
+      "selection": {
+        "counts": {
+          "all": {
+            "unsupported": {
+              "total": 80,
+              "before": 11,
+              "after": 11,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 40,
+              "before": 33,
+              "after": 33,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "no_digits": {
+            "unsupported": {
+              "total": 70,
+              "before": 10,
+              "after": 10,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 38,
+              "before": 32,
+              "after": 32,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "digits": {
+            "unsupported": {
+              "total": 10,
+              "before": 1,
+              "after": 1,
+              "gained": 0,
+              "lost": 0
+            },
+            "support": {
+              "total": 2,
+              "before": 1,
+              "after": 1,
+              "gained": 0,
+              "lost": 0
+            }
+          }
+        },
+        "changes": {}
+      }
+    }
+  }
+}

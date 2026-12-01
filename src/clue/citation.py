@@ -18,9 +18,19 @@ from .core import (
     title_parts,
     validate_candidate,
 )
+from .citation_witness import (
+    joint_witnesses,
+    measure_gaps,
+    measures,
+    model_claim,
+    meaning_gaps,
+    rate_witness,
+)
 from .financial_citation import HEAD, check_financial_citation
 
-VERSION = "citation-alignment-v5.2"
+PREVIOUS_VERSION = "citation-alignment-v5.2"
+VERSION = "citation-alignment-v6"
+VERSIONS = {PREVIOUS_VERSION, VERSION}
 REV = "3778d23ecb30a63babb17f5efb37b1493b08d975"
 ROLES = {"support": "entailment", "counter": "contradiction"}
 LABELS = {"entailment", "contradiction", "neutral"}
@@ -117,19 +127,23 @@ def fixed_record(article, candidate, score, *, recovery=False):
     record = {
         "version": VERSION,
         "recovery": recovery,
-        "binding": digest([article, candidate, recovery]),
+        "binding": digest([VERSION, article, candidate, recovery]),
         "matrix": [],
         "joint": None,
     }
     if HEAD.fullmatch(article["title"].strip()):
         return record
     record["matrix"] = [
-        [checked_scores(score, q["text"], part["claim"]) for q in quotes]
+        [checked_scores(score, q["text"], model_claim(part["claim"])) for q in quotes]
         for part in parts
     ]
-    if len(parts) > 1 and len(quotes) > 1 and not candidate["counter"]:
+    if (
+        len(quotes) > 1
+        and not candidate["counter"]
+        and (len(parts) > 1 or joint_witnesses(article["title"], quotes))
+    ):
         premise = " ".join(q["text"] for q in sorted(quotes, key=lambda q: q["id"]))
-        record["joint"] = checked_scores(score, premise, article["title"])
+        record["joint"] = checked_scores(score, premise, model_claim(article["title"]))
     return record
 
 
@@ -261,7 +275,7 @@ def binding_gaps(claim, quote):
     required = pairs(claim)
     source = pairs(quote)
     gaps = []
-    for label, unit, value in required:
+    for label, unit, value in sorted(required):
         # Only police an explicit parallel series in this grammar.
         if (
             sum(u == unit for _, u, _ in required) >= 2
@@ -277,8 +291,18 @@ def binding_gaps(claim, quote):
     return gaps
 
 
-def support_gaps(claim, quote):
-    gaps = missing_anchors(claim, quote) + binding_gaps(claim, quote)
+def support_gaps(claim, quote, version=VERSION):
+    if version == PREVIOUS_VERSION:
+        gaps = missing_anchors(claim, quote)
+    else:
+        claim_text, required, owners = measures(claim)
+        quote_text, evidence, source_owners = measures(quote)
+        gaps = (
+            missing_anchors(claim_text, quote_text)
+            + measure_gaps(required, owners, evidence, source_owners)
+            + meaning_gaps(claim, quote)
+        )
+    gaps += binding_gaps(claim, quote)
     if CAUSATIVE.search(claim) and not CAUSE_SOURCE.search(quote):
         gaps.append("causal_attribution_unconfirmed")
     claimed_units = {DURATION_UNITS[m] for m in DURATION.findall(claim)}
@@ -307,6 +331,41 @@ def support_gaps(claim, quote):
     return gaps
 
 
+def complementary_hints(part, quotes, row, recovery):
+    """Record literal witnesses for reviewer follow-up, without granting coverage."""
+    hints = []
+    for primary, scores in zip(quotes, row):
+        if primary["kind"] != "support" or not supported(
+            scores, "entailment", recovery
+        ):
+            continue
+        gaps = support_gaps(part["claim"], primary["text"])
+        for other in quotes:
+            if other["kind"] != "support" or other["id"] == primary["id"]:
+                continue
+            other_gaps = set(support_gaps(part["claim"], other["text"]))
+            literal = [
+                g
+                for g in gaps
+                if g not in other_gaps
+                and (
+                    g == "market_close"
+                    or g.startswith(("measure:", "metric:"))
+                    or g in missing_anchors(part["claim"], "")
+                )
+            ]
+            if literal:
+                hints.append(
+                    dict(
+                        part_start=part["start"],
+                        primary=primary["id"],
+                        possible_witness=other["id"],
+                        details=literal,
+                    )
+                )
+    return hints
+
+
 def inspect_record(article, candidate, record):
     quotes = validate_candidate(article, candidate)
     if not article["local_inference"]:
@@ -314,9 +373,13 @@ def inspect_record(article, candidate, record):
     if (
         not isinstance(record, dict)
         or set(record) != {"version", "binding", "matrix", "joint", "recovery"}
-        or record["version"] != VERSION
+        or record["version"] not in (PREVIOUS_VERSION, VERSION)
         or type(record["recovery"]) is not bool
-        or record["binding"] != digest([article, candidate, record["recovery"]])
+        or record["binding"]
+        != digest(
+            ([VERSION] if record["version"] == VERSION else [])
+            + [article, candidate, record["recovery"]]
+        )
     ):
         raise ValueError("citation_record_mismatch")
     parts = parts_of(article["title"])
@@ -370,8 +433,25 @@ def inspect_record(article, candidate, record):
         linked = dict(part, support=[], counter=[])
         for q, v in zip(quotes, row):
             kind = q["kind"]
-            gaps = support_gaps(part["claim"], q["text"]) if kind == "support" else []
-            if not supported(v, ROLES[kind], record["recovery"]) or gaps:
+            gaps = (
+                support_gaps(part["claim"], q["text"], record["version"])
+                if kind == "support"
+                else []
+            )
+            linked_rate = (
+                record["version"] == VERSION
+                and not record["recovery"]
+                and kind == "support"
+                and any(
+                    p["entailment"] > max(p["neutral"], p["contradiction"])
+                    for p in v.values()
+                )
+                and all(p["contradiction"] < 0.95 for p in v.values())
+                and rate_witness(part["claim"], q["text"])
+            )
+            if (
+                not linked_rate and not supported(v, ROLES[kind], record["recovery"])
+            ) or gaps:
                 result["rejected"].append(
                     {
                         "part_start": part["start"],
@@ -386,16 +466,47 @@ def inspect_record(article, candidate, record):
         result["coverage"].append(linked)
         if not linked["support"] and not linked["counter"]:
             result["uncovered"].append(part["claim"])
-    need_joint = len(parts) > 1 and len(quotes) > 1 and not candidate["counter"]
+            if record["version"] == VERSION and len(quotes) > 1:
+                hints = complementary_hints(part, quotes, row, record["recovery"])
+                if hints:
+                    result.setdefault("review_hints", []).extend(hints)
+    complementary = (
+        record["version"] == VERSION
+        and len(parts) == 1
+        and joint_witnesses(article["title"], quotes)
+    )
+    need_joint = (
+        len(quotes) > 1
+        and not candidate["counter"]
+        and (len(parts) > 1 or complementary)
+    )
     if (need_joint and not valid_scores(record["joint"])) or (
         not need_joint and record["joint"] is not None
     ):
         raise ValueError("citation_joint_shape")
+    if complementary and len(used) < len(quotes):
+        combined = " ".join(q["text"] for q in sorted(quotes, key=lambda q: q["id"]))
+        if (
+            supported(record["joint"], "entailment", recovery=True)
+            and not support_gaps(article["title"], combined)
+            and not any(
+                max(v["contradiction"] for v in edge.values()) >= 0.95
+                for edge in matrix[0]
+            )
+        ):
+            result["coverage"][0].update(
+                support=sorted(q["id"] for q in quotes), jointly_required=True
+            )
+            result["uncovered"].clear()
+            result.pop("review_hints", None)
+            used.update(q["id"] for q in quotes)
     if result["uncovered"]:
         result["reason"] = "unsupported_title_part"
     elif len(used) != len(quotes):
         result["reason"] = "unjustified_quote"
-    elif need_joint and not supported(record["joint"], "entailment"):
+    elif need_joint and not supported(
+        record["joint"], "entailment", recovery=complementary
+    ):
         result["reason"] = "joint_scope_unconfirmed"
     return result
 
@@ -420,9 +531,12 @@ def preview(article, candidate, record):
 def result_preview(article, result):
     from .core import checked_preview
 
-    enabled = str(result.get("fingerprint", "")).startswith(VERSION + ":")
-    if enabled:
-        return preview(article, result.get("candidate"), result.get("citation_record"))
+    version, sep, _ = str(result.get("fingerprint", "")).partition(":")
+    if sep and version in VERSIONS:
+        record = result.get("citation_record")
+        if not isinstance(record, dict) or record.get("version") != version:
+            raise ValueError("citation_record_mismatch")
+        return preview(article, result.get("candidate"), record)
     if "citation_record" in result or str(result.get("fingerprint", "")).startswith(
         "citation-alignment-"
     ):

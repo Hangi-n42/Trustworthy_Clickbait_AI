@@ -23,4 +23,4 @@ python -m clue demo --out ./local-demo
 
 [예선 원본](docs/preliminary_v0.1/) · [v3.3 이전 코드 아카이브](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/tree/feature/archive-pre-v33)
 
-④ 근거 선택과 ⑤ 인용 검사의 비교 결과 및 선택 실행 방법은 [인용 근거 검증 기록](docs/final_round/evidence/CITATION_COVERAGE.md)에 정리했습니다.
+④ 근거 선택과 ⑤ 인용 검사의 최신 결과는 [v6 투자 기사 인용 검증](docs/final_round/evidence/INVESTMENT_CITATION_CHECK.md)에서 확인할 수 있습니다. [v5.2 실험과 모델 실행 방법](docs/final_round/evidence/CITATION_COVERAGE.md)

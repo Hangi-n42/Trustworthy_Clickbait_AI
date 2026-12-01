@@ -7,7 +7,7 @@ from pathlib import Path
 import secrets
 import sqlite3
 import time
-from .citation import VERSION as CITATION_VERSION, result_preview
+from .citation import VERSIONS as CITATION_VERSIONS, result_preview
 from .core import (
     EVIDENCE_VERSION,
     NOTICE,
@@ -520,10 +520,9 @@ class Ledger:
                 pass
             revision = self.scope_revision(s["impact"])
             r = dict(r, _scope_revision=revision)
+            verifier = str(r.get("fingerprint", "")).split(":", 1)[0]
             evidence_version = (
-                CITATION_VERSION
-                if str(r.get("fingerprint", "")).startswith(CITATION_VERSION + ":")
-                else EVIDENCE_VERSION
+                verifier if verifier in CITATION_VERSIONS else EVIDENCE_VERSION
             )
             bundle = digest(
                 [
