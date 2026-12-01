@@ -2,5 +2,6 @@
   "head": "b8846e6c00c24c39c3032dedef879f53d8492257",
   "base": "f6bc1b7dee89dd3cf69c812defd3defbe994bdb6",
   "decision": "changes",
-  "state": "reserved"
+  "state": "sent",
+  "message_id": "1a2309a08e2002c0"
 }
