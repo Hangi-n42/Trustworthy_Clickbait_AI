@@ -66,13 +66,14 @@ jobs:
               ):
                   return
               base_sha = pr["base"]["sha"]
-              marker = f"<!-- clue-review-event:v1 {reason} {number} {head} {base_sha} {event_key} -->"
+              prefix = f"<!-- clue-review-event:v1 {reason} {number} {head} {base_sha} {event_key} "
+              marker = f"{prefix}{os.environ['GITHUB_RUN_ID']} -->"
               page = 1
               while True:
                   comments = request(f"issues/{number}/comments?per_page=100&page={page}")
                   if any(
                       (c.get("user") or {}).get("login") == "github-actions[bot]"
-                      and marker in (c.get("body") or "")
+                      and prefix in (c.get("body") or "")
                       for c in comments
                   ):
                       return
