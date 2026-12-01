@@ -30,6 +30,16 @@ CHANGE = {
 }
 
 
+# Match the change of the metric itself, not a word inside another measure
+# such as "decline width expanded" or "growth rate fell".
+DIRECT_CHANGE = re.compile(
+    r"(?:은|는|이|가)?\s*(?:[\d,.]+\s*(?:조|억|만|천)?\s*"
+    r"(?:달러|유로|위안|원|엔|명|건|개|톤|%)?\s*)?"
+    r"(?P<change>증가|성장|확대|감소|회복|돌파|상승|늘|줄)"
+    r"(?:했다|됐다|었다|어)?[.!]?"
+)
+
+
 def periods(text):
     return {m.replace(" ", "").removesuffix("도") for m in PERIOD.findall(text)}
 
@@ -65,9 +75,8 @@ def composition(parts, quotes, coverage, matrix, joint):
         word = r"(?<![\w])" + re.escape(topic) + r"(?=[은는이가을를의를\s.,]|$)"
         if not re.search(word, first) or not re.search(word, a["text"]):
             return None, "contribution_metric_unconfirmed"
-        if not any(
-            change in first.split(topic, 1)[1] for change in CHANGE[stated["change"]]
-        ):
+        direct = DIRECT_CHANGE.fullmatch(first.split(topic, 1)[1].strip())
+        if not direct or direct["change"] not in CHANGE[stated["change"]]:
             return None, "contribution_direction_unconfirmed"
         # The headline's named owner(s) before the metric must occur in its witness.
         for owner in re.findall(r"[가-힣A-Za-z0-9]+", first.split(topic, 1)[0]):

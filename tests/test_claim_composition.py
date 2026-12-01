@@ -91,3 +91,40 @@ def test_superficial_joint_approval_does_not_substitute_for_relation(
     out = inspect_record(a, c, r)
     assert out["reason"] in ("unsupported_title_part", "joint_scope_unconfirmed")
     assert out["uncovered"] or out["joint_gaps"]
+
+
+def test_expanding_decline_is_not_growth_and_recovery_rechecks_the_link():
+    from clue.selection import choose_evidence
+
+    a, c, r = example(
+        "지역산업 수출액 감소폭 확대…효자는 공연",
+        "지역산업 수출액의 감소폭이 확대됐다.",
+        SECOND,
+    )
+    assert inspect_record(a, c, r)["joint_gaps"] == [
+        "contribution_direction_unconfirmed"
+    ]
+    a, c, _ = example(TITLE, FIRST, "공연이 효자는 아니었다.")
+    bad_second = "공연이 효자는 아니었다."
+
+    def mistaken(p, h):
+        return votes(
+            "entailment"
+            if (p == FIRST and h == TITLE.split("…")[0])
+            or (p == bad_second and h == TITLE.split("…")[1])
+            or h == TITLE
+            else "neutral"
+        )
+
+    record = fixed_record(a, c, mistaken, recovery=True)
+    assert inspect_record(a, c, record)["reason"] == "joint_scope_unconfirmed"
+    chosen, rec, log = choose_evidence(a, dict(c, support=[1]), mistaken)
+    assert log["status"] == "held"
+    assert rec is None or inspect_record(a, chosen, rec)["reason"]
+    old = dict(
+        record,
+        version="citation-alignment-v7",
+        binding=digest(["citation-alignment-v7", a, c, True]),
+    )
+    with pytest.raises(ValueError, match="citation_record_mismatch"):
+        inspect_record(a, c, old)

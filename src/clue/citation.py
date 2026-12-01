@@ -31,7 +31,7 @@ from .financial_citation import HEAD, check_financial_citation
 
 PREVIOUS_VERSION = "citation-alignment-v5.2"
 V6 = "citation-alignment-v6"
-VERSION = "citation-alignment-v7"
+VERSION = "citation-alignment-v7-r2"
 VERSIONS = {PREVIOUS_VERSION, V6, VERSION}
 REV = "3778d23ecb30a63babb17f5efb37b1493b08d975"
 ROLES = {"support": "entailment", "counter": "contradiction"}
@@ -511,12 +511,16 @@ def inspect_record(article, candidate, record):
     elif need_joint:
         joint_pass = supported(record["joint"], "entailment", recovery=complementary)
         witness, gap = None, None
-        if record["version"] == VERSION and len(parts) == 2 and not record["recovery"]:
+        if record["version"] == VERSION and len(parts) == 2:
             connector = article["title"][parts[0]["end"] : parts[1]["start"]].strip()
             if connector in ("…", "...", "그리고"):
                 witness, gap = composition(
                     parts, quotes, result["coverage"], matrix, record["joint"]
                 )
+        # A recovered candidate must pass joint NLI as well; recovery never
+        # bypasses a missing or conflicting relation.
+        if record["recovery"]:
+            witness = None
         if gap or not (joint_pass or witness):
             result["reason"] = "joint_scope_unconfirmed"
             if record["version"] == VERSION:
