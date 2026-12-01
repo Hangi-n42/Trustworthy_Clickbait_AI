@@ -188,20 +188,26 @@ def test_unrelated_clause_in_one_sentence_also_ends_the_round_field():
 
 
 @pytest.mark.parametrize(
-    "tail,valid",
+    "source,valid",
     [
-        ("가 아닌 5만㎡다.", False),
-        ("부터 5만㎡까지다.", False),
-        ("와 5만㎡ 사이이다.", False),
-        ("에서 5만㎡로 조정됐다.", False),
-        ("인 것으로 추정된다.", False),
-        ("로 오기했다.", False),
-        ("다.", True),
+        ("4차 공급 총면적은 2만3000㎡가 아닌 5만㎡다.", False),
+        ("4차 공급 총면적은 2만3000㎡부터 5만㎡까지다.", False),
+        ("4차 공급 총면적은 2만3000㎡와 5만㎡ 사이이다.", False),
+        ("4차 공급 총면적은 2만3000㎡에서 5만㎡로 조정됐다.", False),
+        ("4차 공급 총면적은 2만3000㎡인 것으로 추정된다.", False),
+        ("4차 공급 총면적은 2만3000㎡로 오기했다.", False),
+        ("취소된 공고: 4차 공급 총면적은 2만3000㎡다.", False),
+        ("승인될 때 4차 공급 총면적은 2만3000㎡다.", False),
+        ("4차 공급 총면적은 2만3000㎡, 또는 3만㎡다.", False),
+        ("잘못 표기된 4차 공급 총면적은 2만3000㎡다.", False),
+        ("취소된 4차 공급 총면적은 2만3000㎡다.", False),
+        ("검토 중인 4차 공급 총면적은 2만3000㎡다.", False),
+        ("사업이 승인되면 4차 공급 총면적은 2만3000㎡다.", False),
+        ("4차 공급 총면적은 2만3000㎡다.", True),
     ],
 )
-def test_only_an_asserted_point_area_can_support_an_exact_headline(tail, valid):
+def test_only_an_asserted_point_area_can_support_an_exact_headline(source, valid):
     title = "4차 공급 총면적 23천㎡"
-    source = "4차 공급 총면적은 2만3000㎡" + tail
     assert (not support_gaps(title, source)) is valid
     a, _ = fixture("area-point")
     a.update(title=title, body=source)

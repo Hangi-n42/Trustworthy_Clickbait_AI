@@ -171,9 +171,15 @@ POINT_END = re.compile(
     r"^(?:$|[.,;!?](?!\d)|(?:이다|다|였다|이었다|이고|이며)(?=[\s.,!?;]|$)|"
     r"규모(?:다|이다)?(?=[\s.,!?;]|$)|(?:로|를|을)\s*(?:확정했다|공급했다|분양했다)[.!]?$)"
 )
-CORRECTION = re.compile(
-    r"정정|오기|오류|사실무근|아니(?:다|라|었|며)|아닌|잘못\s*(?:기재|표기|보도)|확정되지"
+UNCONFIRMED_AREA = re.compile(
+    r"정정|오기|오보|오류|오인|사실무근|허위|착오|오탈자|번복|무효|취소|철회|폐기|반려|"
+    r"초안|가안|검토|협의|논의|추정|잠정|가정|미정|예상|예정|계획|제안|요청|보류|후보|가능성|전망|"
+    r"아니(?:다|라|었|며)|아닌|잘못|사실과\s*다르|확정되지|확인되지|"
+    r"또는|내지|경우|한해서|조건부|(?:승인|통과|확정)(?:되면|될\s*때)"
 )
+
+
+AREA_SENTENCE_END = re.compile(r"(?<!\d)\.|\.(?!\d)|[!?\n]")
 
 
 def area_facts(text):
@@ -223,8 +229,12 @@ def area_facts(text):
         )
         # Per-unit prices and interval endpoints cannot establish a point area.
         after_bound = right[bounds[1].end() :].lstrip() if bounds[1] else right
+        # Status may qualify the field on either side, even before a colon
+        # or an intervening quantity. A different sentence has its own scope.
+        lead = AREA_SENTENCE_END.split(text[:m.start()])[-1]
+        tail = AREA_SENTENCE_END.split(text[m.end():], maxsplit=1)[0]
         comparable = bool(POINT_END.match(after_bound)) and not (
-            CORRECTION.search(re.split(r"[.!?]", right, maxsplit=1)[0])
+            UNCONFIRMED_AREA.search(lead) or UNCONFIRMED_AREA.search(tail)
             or right.startswith(
                 ("당", "~", "∼", "에서", "당의", "부터", "까지", "사이")
             )
