@@ -185,3 +185,33 @@ def test_unrelated_clause_in_one_sentence_also_ends_the_round_field():
         "4차 공급 일정을 논의했고 별개 부지의 총면적은 2만3000㎡다.",
     )
     assert not support_gaps("4차 공급 총면적 23천㎡", "4차 공급 총면적은 2만3000㎡다.")
+
+
+@pytest.mark.parametrize(
+    "tail,valid",
+    [
+        ("가 아닌 5만㎡다.", False),
+        ("부터 5만㎡까지다.", False),
+        ("와 5만㎡ 사이이다.", False),
+        ("에서 5만㎡로 조정됐다.", False),
+        ("인 것으로 추정된다.", False),
+        ("로 오기했다.", False),
+        ("다.", True),
+    ],
+)
+def test_only_an_asserted_point_area_can_support_an_exact_headline(tail, valid):
+    title = "4차 공급 총면적 23천㎡"
+    source = "4차 공급 총면적은 2만3000㎡" + tail
+    assert (not support_gaps(title, source)) is valid
+    a, _ = fixture("area-point")
+    a.update(title=title, body=source)
+    c = dict(claim=title, counter=[], support=[1], reason="context")
+    r = fixed_record(
+        a,
+        c,
+        lambda *_: {
+            k: dict(entailment=0.98, contradiction=0.01, neutral=0.01)
+            for k in ("ko", "cross", "baseline")
+        },
+    )
+    assert (inspect_record(a, c, r)["reason"] is None) is valid

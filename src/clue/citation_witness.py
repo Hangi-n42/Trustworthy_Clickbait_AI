@@ -165,6 +165,17 @@ def area_model_text(text):
     )
 
 
+# Accept a point area only in an asserted/nominal quantity field. The
+# endpoints of a range and a disowned or corrected figure do not state it.
+POINT_END = re.compile(
+    r"^(?:$|[.,;!?](?!\d)|(?:이다|다|였다|이었다|이고|이며)(?=[\s.,!?;]|$)|"
+    r"규모(?:다|이다)?(?=[\s.,!?;]|$)|(?:로|를|을)\s*(?:확정했다|공급했다|분양했다)[.!]?$)"
+)
+CORRECTION = re.compile(
+    r"정정|오기|오류|사실무근|아니(?:다|라|었|며)|아닌|잘못\s*(?:기재|표기|보도)|확정되지"
+)
+
+
 def area_facts(text):
     facts = []
     last = 0
@@ -211,8 +222,12 @@ def area_facts(text):
             else ""
         )
         # Per-unit prices and interval endpoints cannot establish a point area.
-        comparable = not (
-            right.startswith(("당", "~", "∼", "에서", "당의"))
+        after_bound = right[bounds[1].end() :].lstrip() if bounds[1] else right
+        comparable = bool(POINT_END.match(after_bound)) and not (
+            CORRECTION.search(re.split(r"[.!?]", right, maxsplit=1)[0])
+            or right.startswith(
+                ("당", "~", "∼", "에서", "당의", "부터", "까지", "사이")
+            )
             or left.endswith(("~", "∼"))
             or re.search(r"\d\s*[조억만천백십]\s*$", left)
             or re.match(r"(?:는|은|가|이)\s*(?:그중|일부|부분)", right)
