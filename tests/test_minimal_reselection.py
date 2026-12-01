@@ -134,3 +134,45 @@ def test_qualifier_on_a_different_named_field(headline, text, safe):
         )
         is safe
     )
+
+
+def test_minimal_candidate_still_needs_a_fresh_human_review(tmp_path):
+    from clue.citation import VERSION
+    from clue.core import digest
+    from clue.operations import Runtime
+    from clue.policy import initial_crt, signals
+    from clue.selection import SELECTION_VERSION
+
+    a, c = sample()
+    chosen, record, log = choose_evidence(a, c, relation)
+    _, result = fixture("reading")
+    fp = VERSION + ":" + digest(["fixture", SELECTION_VERSION])
+    result.update(
+        article_hash=digest(a),
+        candidate=chosen,
+        citation_record=record,
+        selection=log,
+        fingerprint=fp,
+    )
+    crt = initial_crt()
+    crt.update(
+        id="minimal",
+        fingerprint=VERSION + ":older-selection",
+        calibration={"ax": [1, 0], "alt": [1, 0]},
+    )
+    assert "TRG-11" in signals(result, crt)["flags"]
+    crt["fingerprint"] = fp
+    ops = tmp_path / "ops"
+    rt = Runtime.create(ops, True, lambda: 1000.0)
+    lead, tech, primary = [
+        (ops / (k + ".key")).read_text() for k in ("lead", "tech", "primary")
+    ]
+    rt.configure(lead, crt, 1)
+    rt.submit(tech, a, result)
+    assert rt.reader("reading")["state"] != "preview"
+    h = rt.blind(primary, "reading")["hash"]
+    rt.review(primary, "reading", h, "lock", "preview", "test source")
+    rt.review(primary, "reading", h, "reveal")
+    rt.review(primary, "reading", h, "decide", "preview", "reviewed retained witness")
+    assert rt.reader("reading")["state"] == "preview"
+    rt.close()
