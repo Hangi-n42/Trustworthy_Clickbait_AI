@@ -220,3 +220,43 @@ def test_joint_counter_signal_cannot_be_overruled_by_two_single_sentence_scores(
         inspect_record(a, c, fixed_record(a, c, score))["reason"]
         == "joint_scope_unconfirmed"
     )
+
+
+@pytest.mark.parametrize(
+    "title,quote,ok",
+    [
+        ("수출지수 2.5% ↑", "수출지수는 전월보다 2.5% 올랐다.", True),
+        ("수출지수 2.5% ↑", "수출지수는 전월보다 2.5% 올랐다는 소문이 퍼졌다.", False),
+        (
+            "수출지수 2.5% ↑",
+            "수출지수는 전월보다 2.5% 올랐다고 발표했지만 부인했다.",
+            False,
+        ),
+        ("수출지수 2.5% ↑", "그는 “수출지수는 전월보다 2.5% 올랐다”고 말했다.", False),
+        (
+            "수출지수 2.5% ↑",
+            "익명의 제보에 따르면 수출지수는 전월보다 2.5% 올랐다.",
+            False,
+        ),
+        ("1인당 지원금 10만원", "1인당 지원금은 10만5000원이다.", False),
+        ("1인당 지원금 105,000원", "1인당 지원금은 10만5000원이다.", True),
+        ("투자금 75억원", "투자금 집계와 함께 누적 조회 수 75억 뷰를 발표했다.", False),
+        ("투자금 75억원", "투자금 75억 뷰를 기록했다.", False),
+        ("투자금 75억원", "투자금은 75억 원이다.", True),
+    ],
+)
+def test_review_regressions_reach_final_preview(title, quote, ok):
+    a, c = article(title, [quote], [1])
+    scores = distribution("entailment")
+    if title.endswith("↑"):
+        scores.update(
+            cross=distribution("neutral")["cross"],
+            baseline=distribution("neutral")["baseline"],
+        )
+    chosen, record, log = choose_evidence(a, c, lambda *_: scores)
+    if ok:
+        assert preview(a, chosen, record)["quotes"][0]["id"] == 1
+    else:
+        assert log["status"] == "held"
+        with pytest.raises(ValueError):
+            preview(a, chosen, record)

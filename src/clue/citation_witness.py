@@ -15,13 +15,18 @@ def model_claim(text):
 NUM = r"\d+(?:,\d{3})*(?:\.\d+)?"
 MEASURE = re.compile(
     rf"(?<![\d.,])(?P<sign>[+−-])?(?P<symbol>[$€£¥₩])?(?:(?P<trillion>{NUM})\s*조\s*(?=\d))?"
-    rf"(?:(?P<hundred_million>{NUM})\s*억\s*(?=\d))?(?P<num>{NUM})\s*"
+    rf"(?:(?P<hundred_million>{NUM})\s*억\s*(?=\d))?(?:(?P<ten_thousand>{NUM})\s*만\s*(?=\d))?(?P<num>{NUM})\s*"
     r"(?:(?P<percent>%\s*(?:포인트|[pP])|퍼센트포인트|%|퍼센트)"
     r"|(?P<scale>조|억|만)\s*(?P<unit>달러|유로|위안|엔|원|명|건|주|개|배럴|톤)?"
     r"|(?P<currency>달러|유로|위안|엔|원))"
 )
-FINANCE = re.compile(
-    r"투자|자금|매출|이익|손실|적자|흑자|예산|대금|수익|자산|대출|보증|지원금|배당|거래액"
+MONEY_NOUN = r"(?:투자금?|자금|매출액?|영업이익|순이익|손실|적자|흑자|예산|대금|수익|자산|대출|보증액?|지원금|배당금?|거래액)"
+MONEY_BEFORE = re.compile(
+    MONEY_NOUN + r"(?:이|가|은|는|을|를)?\s*(?:(?:총|약|최대|최소)\s*)?$"
+)
+MONEY_AFTER = re.compile(r"^(?:규모의?\s*)?(?:후속|신규|전략적?)?\s*" + MONEY_NOUN)
+BARE_END = re.compile(
+    r"^(?:$|[.,!?…)]|(?:규모|이상|이하|미만|초과|가량|안팎|내외|유치|확보)(?:$|\s|[.,!?…]))"
 )
 SCALE = {None: 1, "만": 10**4, "억": 10**8, "조": 10**12}
 METRIC = re.compile(
@@ -51,15 +56,21 @@ def measures(text):
         if m["percent"]:
             unit = "pp" if re.search(r"[pP]|포인트", m["percent"]) else "%"
         if not unit:
-            # Keep an unrecognised following measure as such (e.g. barrels).
-            if not FINANCE.search(text) or re.match(
-                r"(?:개|톤|주|명|건|대|마리|시간|회|번|가구|배럴|킬로|파운드|프랑|루피|리터)",
-                text[m.end() :],
+            # Infer won only from a local monetary phrase. An unknown
+            # following unit (views, downloads, etc.) must stay untyped.
+            before, after = text[: m.start()].rstrip(), text[m.end() :].lstrip()
+            if not (
+                MONEY_AFTER.match(after)
+                or (MONEY_BEFORE.search(before) and BARE_END.match(after))
             ):
                 return m[0]
             unit = "원"
         n = Decimal(m["num"].replace(",", "")) * SCALE[m["scale"]]
-        for part, scale in (("trillion", 10**12), ("hundred_million", 10**8)):
+        for part, scale in (
+            ("trillion", 10**12),
+            ("hundred_million", 10**8),
+            ("ten_thousand", 10**4),
+        ):
             if m[part]:
                 n += Decimal(m[part].replace(",", "")) * scale
         if m["sign"] in ("-", "−"):
@@ -195,8 +206,8 @@ def meaning_gaps(claim, quote):
 RATE_TITLE = re.compile(
     rf"(?P<subject>[가-힣A-Za-z][가-힣A-Za-z0-9]{{1,24}})\s+(?P<n>{NUM})%\s*(?P<dir>↑|↓|상승|하락)"
 )
-UP = r"올랐다|오른|뛰었다|뛴|상승했다|상승한"
-DOWN = r"내렸다|내린|떨어졌다|떨어진|하락했다|하락한"
+UP = ("올랐다|뛰었다|상승했다", "오른|뛴|상승한")
+DOWN = ("내렸다|떨어졌다|하락했다", "내린|떨어진|하락한")
 
 
 def rate_witness(claim, quote):
@@ -205,17 +216,24 @@ def rate_witness(claim, quote):
         not headline
         or LIMIT.search(quote)
         or CONDITION.search(quote)
-        or re.search(r"했다가|반락|반전|장중|한때|기대", quote)
+        or re.search(
+            r"""했다가|반락|반전|장중|한때|기대|소문|루머|풍문|가정|가령|만약|[“”‘’"'「」『』]""",
+            quote,
+        )
     ):
         return False
-    predicate = UP if headline["dir"] in ("↑", "상승") else DOWN
+    direct, modifier = UP if headline["dir"] in ("↑", "상승") else DOWN
+    # Accept either a final assertion or a modifier completed by an actual
+    # index-level close. A reported verb prefix alone is not an assertion.
+    level = rf"{NUM}(?:만\s*{NUM})?"
+    predicate = rf"(?:(?:{direct})|(?:{modifier})\s+{level}(?:을|를|로)\s*(?:기록했다|장을 마쳤다))"
     # Bind the rate to the named subject and actual movement in the same clause.
     # An optional absolute change in points can precede a percentage in parentheses.
     pattern = (
-        r"(?<![가-힣A-Za-z0-9])"
+        r"(?:^|,\s+)\s*(?:[가-힣A-Za-z0-9]+\s+중심의\s+)?"
         + re.escape(headline["subject"])
         + r"(?:지수)?(?:는|은|가|이)\s*(?:(?:전장|전일|전월|전년|전분기)(?:보다|\s*대비)\s*)?"
-        + rf"(?:{NUM}\s*포인트\s*\(\s*)?(?P<n>{NUM})%(?!포인트|[pP])\s*\)?\s*(?:{predicate})"
+        + rf"(?:{NUM}\s*포인트\s*\(\s*)?(?P<n>{NUM})%(?!포인트|[pP])\s*\)?\s*{predicate}[.!]?\s*$"
     )
     matches = list(re.finditer(pattern, quote))
     return len(matches) == 1 and Decimal(matches[0]["n"].replace(",", "")) == Decimal(
