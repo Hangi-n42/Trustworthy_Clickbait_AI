@@ -49,6 +49,15 @@ PERIOD = re.compile(
 )
 
 
+# A percentage explicitly attached to a named constituent's share price is
+# not a bound on a separately named market/index. Other bounds remain vetoes.
+EQUITY_BOUND = re.compile(
+    r"(?P<company>[가-힣A-Za-z0-9]+)\s+주가(?:가|는|도)\s+"
+    r"(?:[^,;.!?%]{1,35}\s+)?\d+(?:\.\d+)?%\s*(?:이상|이하|미만|초과)\s*"
+    r"(?:올랐|내렸|하락했|상승했)(?:다|고)[.!]?"
+)
+
+
 def safe_removal(article, original, keep, pool, score, log):
     """Every recovery exit must account for all the support it drops."""
     removed = sorted(set(original["support"]) - set(keep))
@@ -72,6 +81,13 @@ def safe_removal(article, original, keep, pool, score, log):
         bound = False
         for pos, clause in enumerate(re.split(r",\s+|[;]", text)):
             if not re.search(r"최대|최소|이상|이하|미만|초과", clause):
+                continue
+            stock = EQUITY_BOUND.fullmatch(clause.strip())
+            if (
+                stock
+                and re.search(r"증시|주가지수|종합지수|시장지수", article["title"])
+                and stock["company"] not in article["title"]
+            ):
                 continue
             subjects = re.findall(
                 r"([가-힣A-Za-z]{2,}?)(?:은|는|가|이|도)(?=\s)", clause

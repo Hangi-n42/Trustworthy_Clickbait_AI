@@ -106,3 +106,31 @@ def test_invalid_or_missing_evidence_cannot_become_an_approval(ids):
     a["body"] = "기온이 높았다.\n지역 축제가 열렸다."
     _, _, log = choose_evidence(a, c, lambda *_: votes("neutral"))
     assert log["status"] == "held" and "subset_checks" not in log
+
+
+@pytest.mark.parametrize(
+    "headline,text,safe",
+    [
+        ("지역 증시 상승", "해빛 주가가 거래량 증가로 4% 이상 상승했다.", True),
+        ("해빛 주가 상승", "해빛 주가가 거래량 증가로 4% 이상 상승했다.", False),
+        ("지역 증시 상승", "시장지수가 4% 이상 상승했다.", False),
+        ("지역 증시 상승", "해빛 주가가 4% 이상 상승하면 지수가 오른다.", False),
+    ],
+)
+def test_qualifier_on_a_different_named_field(headline, text, safe):
+    from clue.selection import safe_removal
+
+    a, _ = fixture("sector")
+    a["title"] = headline
+    pool = [dict(text=headline + "했다."), dict(text=text)]
+    assert (
+        safe_removal(
+            a,
+            dict(support=[1, 2]),
+            [1],
+            pool,
+            lambda *_: votes("neutral"),
+            {"original_reason": "unjustified_quote"},
+        )
+        is safe
+    )
