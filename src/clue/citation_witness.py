@@ -172,7 +172,7 @@ POINT_END = re.compile(
     r"규모(?:다|이다)?(?=[\s.,!?;]|$)|(?:로|를|을)\s*(?:확정했다|공급했다|분양했다)[.!]?$)"
 )
 UNCONFIRMED_AREA = re.compile(
-    r"정정|오기|오보|오류|오인|사실무근|허위|착오|오탈자|번복|무효|취소|철회|폐기|반려|"
+    r"정정|오기|오보|오류|오인|사실무근|허위|착오|오탈자|번복|무효|취소|철회|폐기|반려|무산|백지화|불발|유보|폐지|중단|"
     r"초안|가안|검토|협의|논의|추정|잠정|가정|미정|예상|예정|계획|제안|요청|보류|후보|가능성|전망|"
     r"아니(?:다|라|었|며)|아닌|잘못|사실과\s*다르|확정되지|확인되지|"
     r"또는|내지|경우|한해서|조건부|(?:승인|통과|확정)(?:되면|될\s*때)"
@@ -180,6 +180,32 @@ UNCONFIRMED_AREA = re.compile(
 
 
 AREA_SENTENCE_END = re.compile(r"(?<!\d)\.|\.(?!\d)|[!?\n]")
+
+
+# A resolved correction may end in an explicit new confirmation. A dated
+# start of the service is a different predicate from its confirmed size.
+CORRECTED_AND_CONFIRMED = re.compile(
+    r"(?:정정|수정)(?:해(?:서)?|하여|한\s*(?:후|뒤)|을?\s*거쳐)\s*"
+    r"(?:최종(?:적으로)?\s*)?확정(?:한|된)\s*(?=\d+\s*차|(?:총|전체|공급)?면적|규모)"
+)
+LATER_SCHEDULE = re.compile(
+    r"^(?:이며|이고|이다|다|였다|이었다)\s*,?\s*"
+    r"(?:공급|분양|접수|착공)(?:은|는|이|가|을|를)\s+"
+    r"(?:다음\s*(?:달|주|분기)|내달|내년|오는\s*\d+월|\d+월)(?:부터|에)?"
+    r"(?:\s+\d+일(?:부터|에)?)?\s*(?:시작|개시|착수)(?:할|될)\s*"
+    r"(?:예정|계획)(?:이다|입니다|이었다)?$"
+)
+
+
+def asserted_area_context(lead, tail):
+    # Only waive the specific correction that explicitly established the new
+    # value. A cancellation or a conditional confirmation still vetoes it.
+    lead = CORRECTED_AND_CONFIRMED.sub("", lead)
+    if UNCONFIRMED_AREA.search(lead):
+        return False
+    return not UNCONFIRMED_AREA.search(tail) or bool(
+        LATER_SCHEDULE.fullmatch(tail.strip())
+    )
 
 
 def area_facts(text):
@@ -231,10 +257,10 @@ def area_facts(text):
         after_bound = right[bounds[1].end() :].lstrip() if bounds[1] else right
         # Status may qualify the field on either side, even before a colon
         # or an intervening quantity. A different sentence has its own scope.
-        lead = AREA_SENTENCE_END.split(text[:m.start()])[-1]
-        tail = AREA_SENTENCE_END.split(text[m.end():], maxsplit=1)[0]
+        lead = AREA_SENTENCE_END.split(text[: m.start()])[-1]
+        tail = AREA_SENTENCE_END.split(text[m.end() :], maxsplit=1)[0]
         comparable = bool(POINT_END.match(after_bound)) and not (
-            UNCONFIRMED_AREA.search(lead) or UNCONFIRMED_AREA.search(tail)
+            not asserted_area_context(lead, tail)
             or right.startswith(
                 ("당", "~", "∼", "에서", "당의", "부터", "까지", "사이")
             )
