@@ -1,0 +1,111 @@
+name: Forward PR review events
+
+'on':
+  pull_request_target:
+    types: [edited, reopened]
+  workflow_run:
+    workflows: [CLUE v3.3]
+    types: [completed]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  forward:
+    if: >-
+      github.repository == 'Hangi-n42/Trustworthy_Clickbait_AI' &&
+      (github.event_name != 'workflow_run' ||
+       github.event.workflow_run.event == 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # Keep the relay on the trusted ref. Never check out the PR or read its artifacts.
+      - name: Forward the event through a GitHub Actions bot comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          api = os.environ["GITHUB_API_URL"]
+          event_name = os.environ["GITHUB_EVENT_NAME"]
+          payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
+          repo_id = payload["repository"]["id"]
+          sha_pattern = re.compile(r"[0-9a-f]{40}")
+
+          def request(path, body=None):
+              data = None if body is None else json.dumps(body).encode()
+              req = Request(
+                  f"{api}/repos/{repo}/{path}",
+                  data=data,
+                  headers={
+                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                      "Accept": "application/vnd.github+json",
+                      "Content-Type": "application/json",
+                  },
+              )
+              with urlopen(req, timeout=15) as response:
+                  return json.load(response)
+
+          def relay(number, head, reason, event_key, base=None):
+              if type(number) is not int or number < 1 or not sha_pattern.fullmatch(head):
+                  return
+              pr = request(f"pulls/{number}")
+              if (
+                  pr["state"] != "open"
+                  or pr["base"]["repo"]["id"] != repo_id
+                  or pr["head"]["sha"] != head
+                  or (base is not None and pr["base"]["sha"] != base)
+              ):
+                  return
+              base_sha = pr["base"]["sha"]
+              marker = f"<!-- clue-review-event:v1 {reason} {number} {head} {base_sha} {event_key} -->"
+              page = 1
+              while True:
+                  comments = request(f"issues/{number}/comments?per_page=100&page={page}")
+                  if any(
+                      (c.get("user") or {}).get("login") == "github-actions[bot]"
+                      and marker in (c.get("body") or "")
+                      for c in comments
+                  ):
+                      return
+                  if len(comments) < 100:
+                      break
+                  page += 1
+              request(f"issues/{number}/comments", {"body": f"PR 검토 이벤트를 전달했습니다.\n\n{marker}"})
+
+          if event_name == "pull_request_target":
+              pr = payload["pull_request"]
+              action = payload["action"]
+              fields = [action, pr["updated_at"], pr["title"], pr.get("body"), pr["base"]["ref"]]
+              key = hashlib.sha256(json.dumps(fields).encode()).hexdigest()
+              relay(pr["number"], pr["head"]["sha"], action, key, pr["base"]["sha"])
+          elif event_name == "workflow_run":
+              run = payload["workflow_run"]
+              if run["path"] == ".github/workflows/clue-v33.yml" and run["event"] == "pull_request":
+                  head = run["head_sha"]
+                  run_id = run["id"]
+                  attempt = run["run_attempt"]
+                  if type(run_id) is int and type(attempt) is int:
+                      key = f"{run_id}/{attempt}"
+                      linked = run.get("pull_requests") or []
+                      if linked:
+                          for pr in linked:
+                              if pr["head"]["sha"] == head:
+                                  relay(pr["number"], head, "ci-completed", key, pr["base"]["sha"])
+                      elif run.get("head_repository") and run.get("head_branch"):
+                          # GitHub can omit linked PRs for fork heads. Match by branch and SHA.
+                          owner = run["head_repository"]["owner"]["login"]
+                          query = urlencode({"state": "open", "head": f"{owner}:{run['head_branch']}"})
+                          for pr in request(f"pulls?{query}&per_page=100"):
+                              source = pr["head"]["repo"]
+                              if source and source["id"] == run["head_repository"]["id"]:
+                                  relay(pr["number"], head, "ci-completed", key)
+          PY
