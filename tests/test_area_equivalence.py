@@ -118,7 +118,7 @@ def test_rounds_and_areas_cannot_be_paired_across_clauses(title, third, fourth, 
         ("별도 사업의 총면적은 2만3000㎡다.", False),
         ("총면적은 2만3000㎡다.", False),
         ("4차 공급 총면적은 2만3000㎡다.", True),
-        ("이곳은 한빛 거점 지구로 공급 규모는 총 2만3000㎡다.", True),
+        ("이곳은 한빛 거점 지구로 공급 규모는 총 2만3000㎡다.", False),
         ("이곳은 다른지구 거점 지구로 공급 규모는 총 2만3000㎡다.", False),
         (
             "이곳은 한빛 거점 지구로 공급 규모는 총 3만㎡다. 별도 사업의 총면적은 2만3000㎡다.",
@@ -150,10 +150,14 @@ def test_single_round_needs_either_local_quantity_or_explicit_same_site(
         ("한빛 지구를 제외하고 새빛 지구의 4차 공급 일정을 공개했다.", False),
         ("한빛 지구를 비교한 뒤 새빛 지구의 4차 공급 일정을 공개했다.", False),
         ("한빛 지구의 4차 공급 일정을 철회했다.", False),
-        ("한빛 지구의 4차 공급 일정을 공개했다.", True),
+        ("한빛 지구의 4차 공급 일정을 공개했다.", False),
+        (
+            "한빛 지구의 4차 공급 일정을 논의했으나 이번에는 새빛 지구만 공급한다.",
+            False,
+        ),
         (
             "생활개발지구(이하 한빛) 북구 새솔동 일반·공공용지 4차 분양을 실시한다.",
-            True,
+            False,
         ),
     ],
 )
@@ -173,3 +177,11 @@ def test_referential_area_names_the_allocated_site_not_a_comparison(first, valid
         },
     )
     assert (inspect_record(a, c, r)["reason"] is None) is valid
+
+
+def test_unrelated_clause_in_one_sentence_also_ends_the_round_field():
+    assert support_gaps(
+        "4차 공급 총면적 23천㎡",
+        "4차 공급 일정을 논의했고 별개 부지의 총면적은 2만3000㎡다.",
+    )
+    assert not support_gaps("4차 공급 총면적 23천㎡", "4차 공급 총면적은 2만3000㎡다.")

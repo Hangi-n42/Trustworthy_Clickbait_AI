@@ -133,6 +133,14 @@ AREA_TOTAL = re.compile(r"(?<![가-힣])(?:총(?:면적|규모)?|전체|합계)"
 AREA_ROUND = re.compile(
     r"(?<!\d)(\d+)\s*차(?=[\s.,·…]|$|분양|공급|에서는|에서|에는|분은|[는의])"
 )
+# The local field may name its quantity, modifier and lot count. A finite
+# predicate, unrelated clause or other subject between round and amount ends it.
+AREA_ROUND_FIELD = re.compile(
+    r"(?<!\d)(\d+)\s*차(?:의)?\s*"
+    r"(?:(?:공급|분양|배정)(?:분|의)?\s*)?"
+    r"(?:(?:총|전체|공급|분양|연|대지|전용|공용|건축)?\s*(?:면적|규모)(?:은|는|이|가|의)?\s*)?"
+    r"(?:(?:총|합계)\s*)?(?:\d+\s*필지\s*)?(?:약|최대|최소)?\s*$"
+)
 AREA_BOUND = re.compile(r"가량|정도|내외|안팎|이상|이하|미만|초과")
 AREA_PREFIX = re.compile(r"(최대|최소|적어도|많아야|약)\s*$")
 
@@ -217,7 +225,7 @@ def area_facts(text):
                 owners[-1] if owners else "",
                 metrics[-1] if metrics else "",
                 comparable,
-                frozenset(AREA_ROUND.findall(left)),
+                frozenset(AREA_ROUND_FIELD.findall(left)),
             )
         )
         return " "
@@ -225,7 +233,7 @@ def area_facts(text):
     return AREA.sub(capture, text), facts
 
 
-def area_comparison(claim, quote, *, first_area_round=frozenset()):
+def area_comparison(claim, quote):
     left, required = area_facts(claim)
     right, source = area_facts(quote)
     gaps = []
@@ -234,15 +242,13 @@ def area_comparison(claim, quote, *, first_area_round=frozenset()):
     if not (required or source):
         return left, right, gaps
     claim_rounds = frozenset(AREA_ROUND.findall(claim))
-    if claim_rounds - set(AREA_ROUND.findall(quote)) - first_area_round:
+    if claim_rounds - set(AREA_ROUND.findall(quote)):
         gaps.append("supply_round")
     for value, bound, scope, owner, metric, comparable, local_rounds in required:
         requested_round = local_rounds or claim_rounds
 
-        def matches(index, fact):
+        def matches(fact):
             n, qualifier, quoted_scope, named, measure, plain, quoted_rounds = fact
-            if index == 0 and not quoted_rounds:
-                quoted_rounds = first_area_round
             if requested_round and (
                 len(requested_round) != 1 or requested_round != quoted_rounds
             ):
@@ -275,69 +281,19 @@ def area_comparison(claim, quote, *, first_area_round=frozenset()):
             # contains several figures (e.g. an allocation and two subareas).
             return bool(scope or owner or len(source) == 1 or quoted_scope == "total")
 
-        if not any(matches(i, fact) for i, fact in enumerate(source)):
+        if not any(matches(fact) for fact in source):
             gaps.append(f"area:{value:f}㎡")
     return left, right, gaps
 
 
-AREA_SITE = re.compile(
-    r"^이곳은\s+(?P<site>[가-힣A-Za-z0-9]{2,})\s+(?:거점\s+)?(?:지구|단지|구역|부지)(?:로|로서|이며|이며,)\s+"
-    r"(?:공급|분양)\s*(?:규모|면적)(?:는|은|가|이)\s*총\s*(?:\d+\s*필지\s*)?(?=\d)"
-)
-FOREIGN_SCOPE = re.compile(
-    r"별도\s*(?:사업|부지|단지)|다른\s*(?:사업|부지|단지)|타\s*사업"
-)
-
-
-def supplies_site(text, site, rounds):
-    if (
-        len(AREA_ROUND.findall(text)) != 1
-        or LIMIT.search(text)
-        or re.search(
-            r"제외|별도|비교|대신|아니라|보류|연기|무산|사실무근|미확정|조건부|오보|철회",
-            text,
-        )
-    ):
-        return False
-    # The place must govern the allocation itself. An earlier comparison or
-    # an agency introducing the project does not name the allocated site.
-    place = re.escape(site)
-    numbered = re.escape(next(iter(rounds))) + r"\s*차\s*(?:분양|공급)"
-    direct = r"(?<!\w)" + place + r"\s*(?:거점\s+)?(?:지구|단지|구역|부지)(?:의)?\s+"
-    if re.search(direct + numbered, text):
-        return True
-    alias = (
-        r"[가-힣A-Za-z0-9]+\s*\(\s*이하\s+" + place + r"\s*\)\s+"
-        r"(?:[가-힣]{2,6}\s+)?[가-힣]{1,12}(?:동|읍|면|구|군)\s+"
-        r"(?:[가-힣]{1,8}[·ㆍ])?[가-힣]{1,8}(?:용지|부지)\s+"
-    )
-    return bool(re.search(alias + numbered, text))
-
-
 def mixed_round_gaps(title, quotes):
-    # The quantity and round have to share an allocation, even when just one
-    # round number occurs. Separate mentions in different sentences do not bind.
-    rounds = frozenset(AREA_ROUND.findall(title))
-    if not rounds or not area_facts(title)[1]:
+    # A site name or demonstrative does not establish that its area belongs
+    # to a given allocation round. Require that round on the actual figure;
+    # leave potentially valid cross-sentence references for human review.
+    if not AREA_ROUND.search(title) or not area_facts(title)[1]:
         return []
-    ordered = sorted(quotes, key=lambda q: q["id"])
-    text = ". ".join(q["text"] for q in ordered)
-    if FOREIGN_SCOPE.search(text):
-        return ["area_allocation_unconfirmed"]
-    direct = area_comparison(title, text)[2]
-    if not direct or len(ordered) != 2 or len(rounds) != 1:
-        return direct
-    first, second = ordered
-    site = AREA_SITE.match(second["text"].strip())
-    if (
-        second["id"] != first["id"] + 1
-        or not site
-        or frozenset(AREA_ROUND.findall(first["text"])) != rounds
-        or AREA_ROUND.search(second["text"])
-        or not supplies_site(first["text"], site["site"], rounds)
-    ):
-        return direct
-    return area_comparison(title, second["text"], first_area_round=rounds)[2]
+    text = ". ".join(q["text"] for q in sorted(quotes, key=lambda q: q["id"]))
+    return area_comparison(title, text)[2]
 
 
 # Require explicit co-reference rather than using proximity alone. Both
