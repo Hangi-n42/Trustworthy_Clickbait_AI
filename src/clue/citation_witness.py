@@ -289,6 +289,31 @@ FOREIGN_SCOPE = re.compile(
 )
 
 
+def supplies_site(text, site, rounds):
+    if (
+        len(AREA_ROUND.findall(text)) != 1
+        or LIMIT.search(text)
+        or re.search(
+            r"제외|별도|비교|대신|아니라|보류|연기|무산|사실무근|미확정|조건부|오보|철회",
+            text,
+        )
+    ):
+        return False
+    # The place must govern the allocation itself. An earlier comparison or
+    # an agency introducing the project does not name the allocated site.
+    place = re.escape(site)
+    numbered = re.escape(next(iter(rounds))) + r"\s*차\s*(?:분양|공급)"
+    direct = r"(?<!\w)" + place + r"\s*(?:거점\s+)?(?:지구|단지|구역|부지)(?:의)?\s+"
+    if re.search(direct + numbered, text):
+        return True
+    alias = (
+        r"[가-힣A-Za-z0-9]+\s*\(\s*이하\s+" + place + r"\s*\)\s+"
+        r"(?:[가-힣]{2,6}\s+)?[가-힣]{1,12}(?:동|읍|면|구|군)\s+"
+        r"(?:[가-힣]{1,8}[·ㆍ])?[가-힣]{1,8}(?:용지|부지)\s+"
+    )
+    return bool(re.search(alias + numbered, text))
+
+
 def mixed_round_gaps(title, quotes):
     # The quantity and round have to share an allocation, even when just one
     # round number occurs. Separate mentions in different sentences do not bind.
@@ -309,10 +334,7 @@ def mixed_round_gaps(title, quotes):
         or not site
         or frozenset(AREA_ROUND.findall(first["text"])) != rounds
         or AREA_ROUND.search(second["text"])
-        or not re.search(
-            r"(?<!\w)" + re.escape(site["site"]) + r"(?!\w)", first["text"]
-        )
-        or not re.search(r"(?:공급|분양)", first["text"])
+        or not supplies_site(first["text"], site["site"], rounds)
     ):
         return direct
     return area_comparison(title, second["text"], first_area_round=rounds)[2]

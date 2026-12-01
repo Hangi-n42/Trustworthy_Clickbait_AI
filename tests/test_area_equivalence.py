@@ -142,3 +142,34 @@ def test_single_round_needs_either_local_quantity_or_explicit_same_site(
         },
     )
     assert (inspect_record(a, c, r)["reason"] is None) is expected
+
+
+@pytest.mark.parametrize(
+    "first,valid",
+    [
+        ("한빛 지구를 제외하고 새빛 지구의 4차 공급 일정을 공개했다.", False),
+        ("한빛 지구를 비교한 뒤 새빛 지구의 4차 공급 일정을 공개했다.", False),
+        ("한빛 지구의 4차 공급 일정을 철회했다.", False),
+        ("한빛 지구의 4차 공급 일정을 공개했다.", True),
+        (
+            "생활개발지구(이하 한빛) 북구 새솔동 일반·공공용지 4차 분양을 실시한다.",
+            True,
+        ),
+    ],
+)
+def test_referential_area_names_the_allocated_site_not_a_comparison(first, valid):
+    a, _ = fixture("allocation-owner")
+    a.update(
+        title="4차 공급…총면적 23천㎡",
+        body=first + "\n이곳은 한빛 거점 지구로 공급 규모는 총 2만3000㎡다.",
+    )
+    c = dict(claim=a["title"], counter=[], support=[1, 2], reason="context")
+    r = fixed_record(
+        a,
+        c,
+        lambda *_: {
+            k: dict(entailment=0.98, contradiction=0.01, neutral=0.01)
+            for k in ("ko", "cross", "baseline")
+        },
+    )
+    assert (inspect_record(a, c, r)["reason"] is None) is valid
