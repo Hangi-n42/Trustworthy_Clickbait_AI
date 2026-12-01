@@ -75,12 +75,19 @@ class Runtime(Ledger):
                     lines.append("  본문 근거 펼치기")
                 else:
                     lines.append("  " + view["preview"]["reason"])
+                    for part in view["preview"].get("coverage", []):
+                        for role, label in (("support", "지지"), ("counter", "반박")):
+                            if part[role]:
+                                positions = ", ".join(map(str, part[role]))
+                                lines.append(
+                                    f"  {part['claim']} · {label} 근거 문장 {positions}"
+                                )
                     for q in view["preview"]["quotes"]:
-                        relation = (
-                            "뒷받침하는 본문"
-                            if q["kind"] == "support"
-                            else "다르게 서술한 본문"
-                        )
+                        relation = {
+                            "support": "뒷받침하는 본문",
+                            "counter": "다르게 서술한 본문",
+                            "context": "주체 확인 문맥",
+                        }[q["kind"]]
                         lines.append(f"  {relation} · {q['id']}번째 문장  {q['text']}")
             elif view["state"] == "unavailable":
                 lines.append("  분석 제공 불가 · " + view["reason"])
@@ -255,6 +262,26 @@ class Runtime(Ledger):
                 or models.fingerprint != d["result"]["fingerprint"]
             ):
                 raise ValueError("stale_designation_or_different_model")
+        if getattr(models, "citation_model", None) is not None:
+            from .citation import fixed_record
+
+            record = fixed_record(d["article"], candidate, models.citation_model)
+            updated = dict(
+                d["result"],
+                candidate=candidate,
+                citation_record=record,
+                relations=[],
+                part_relations=None,
+                selection={"status": "designated"},
+            )
+            from .citation import result_preview
+
+            try:
+                updated["preview"] = result_preview(d["article"], updated)
+            except ValueError as exc:
+                updated["preview"] = None
+                updated["errors"] = dict(updated.get("errors", {}), evidence=str(exc))
+            return self.submit(key, d["article"], updated, expected, designated=True)
         rel = models.check(d["article"], candidate)
         from .core import title_parts
 

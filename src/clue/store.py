@@ -7,11 +7,11 @@ from pathlib import Path
 import secrets
 import sqlite3
 import time
+from .citation import VERSION as CITATION_VERSION, result_preview
 from .core import (
     EVIDENCE_VERSION,
     NOTICE,
     canonical,
-    checked_preview,
     digest,
     strict_json,
     validate_article,
@@ -467,13 +467,7 @@ class Ledger:
                 raise ValueError("quotation_not_authorized")
             if (
                 item["preview"] is None
-                or checked_preview(
-                    item["article"],
-                    item["result"]["candidate"],
-                    item["result"]["relations"],
-                    item["result"].get("part_relations"),
-                )
-                != item["preview"]
+                or result_preview(item["article"], item["result"]) != item["preview"]
             ):
                 raise ValueError("evidence_check_failed")
         if automatic:
@@ -521,19 +515,19 @@ class Ledger:
             target = route(s, crt["thresholds"])
             pr = None
             try:
-                pr = checked_preview(
-                    a,
-                    r.get("candidate"),
-                    r.get("relations") or [],
-                    r.get("part_relations"),
-                )
+                pr = result_preview(a, r)
             except (ValueError, TypeError):
                 pass
             revision = self.scope_revision(s["impact"])
             r = dict(r, _scope_revision=revision)
+            evidence_version = (
+                CITATION_VERSION
+                if str(r.get("fingerprint", "")).startswith(CITATION_VERSION + ":")
+                else EVIDENCE_VERSION
+            )
             bundle = digest(
                 [
-                    EVIDENCE_VERSION,
+                    evidence_version,
                     revision,
                     digest(a),
                     r.get("fingerprint"),
@@ -541,6 +535,7 @@ class Ledger:
                     r.get("candidate"),
                     r.get("relations"),
                     r.get("part_relations"),
+                    *([r["citation_record"]] if "citation_record" in r else []),
                     crt,
                     e,
                 ]
@@ -620,7 +615,7 @@ class Ledger:
                 hash=bundle,
                 version=a["version"],
                 fingerprint=r.get("fingerprint"),
-                evidence_version=EVIDENCE_VERSION,
+                evidence_version=evidence_version,
                 target=target,
                 flags=s["flags"],
                 impact=s["impact"],
