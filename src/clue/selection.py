@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from itertools import combinations
+from time import perf_counter
 import re
 
 from .citation import (
@@ -31,6 +32,150 @@ def overlap(a, b):
 
 
 MAX_NOMINATIONS = 32
+
+
+SELECTION_VERSION = "minimal-reselection-v1"
+# A conservative veto for a qualification that would disappear with its sentence.
+# Repetition of an entire sentence cannot introduce a new scope.
+CAVEAT = re.compile(
+    r"(?:^|\s)단[, ]|다만|하지만|그러나|반면|예외|제외|(?:경우|때)에?만|(?:에|에게|에서|까지|부터)만|"
+    r"한해|한해서|한정|조건부|전제|따라\s*(?:달라|결정)|신청해야|못했|못하|않|아니|아닌|"
+    r"없(?:다|었|다고)|사실무근|허위|오보|부인|철회|취소|미정|미확정|미승인|불확실|"
+    r"예정|가정|계획|검토|추정|전망|시범|잠정|한시|유예|불가|"
+    r"(?:부터|까지)(?:\s|[.,]|$)|(?:만|라면)\s*(?:가능|허용|해당)|(?:경우|때)에?\s*(?:가능|적용)"
+)
+PERIOD = re.compile(
+    r"(?<!\d)(?:19|20)\d{2}(?=\s*년|\s|$)|\d+\s*(?:개월|분기|월|일)(?=[\s.,]|$)|지난해|올해|내년|지난달|이달|내달|상반기|하반기"
+)
+
+
+def safe_removal(article, original, keep, pool, score, log):
+    """Every recovery exit must account for all the support it drops."""
+    removed = sorted(set(original["support"]) - set(keep))
+    retained = [pool[n - 1]["text"] for n in keep]
+    for n in removed:
+        text = pool[n - 1]["text"]
+        if text in retained:
+            continue
+        detail = {"sentence": n}
+        log.setdefault("removed_checks", []).append(detail)
+        match = CAVEAT.search(text)
+        headline_periods = set(PERIOD.findall(article["title"]))
+        extra_period = (
+            set(PERIOD.findall(text))
+            - set(PERIOD.findall(" ".join(retained)))
+            - headline_periods
+        )
+        # A bound on another named group in a later clause does not limit
+        # the title (e.g. two sectors have different reported gains). An
+        # unassigned bound or a clause sharing the title topic still vetoes.
+        bound = False
+        for pos, clause in enumerate(re.split(r",\s+|[;]", text)):
+            if not re.search(r"최대|최소|이상|이하|미만|초과", clause):
+                continue
+            subjects = re.findall(
+                r"([가-힣A-Za-z]{2,}?)(?:은|는|가|이|도)(?=\s)", clause
+            )
+            if (
+                pos == 0
+                or not subjects
+                or clause.lstrip().startswith(("이들", "이는", "해당", "그중", "이 중"))
+                or any(n in article["title"] for n in subjects)
+                or overlap(article["title"], clause) >= 0.28
+            ):
+                bound = True
+        if (
+            match
+            or bound
+            or (
+                extra_period
+                and (
+                    headline_periods
+                    or log["original_reason"] == "joint_scope_unconfirmed"
+                )
+            )
+        ):
+            detail["reason"] = "removed_scope_or_exception"
+            return False
+        votes = checked_scores(score, text, model_claim(article["title"]))
+        detail["scores"] = votes
+        # A single NLI can mistake e.g. program details for a denial of a
+        # proposal. Joint-only repair vetoes two opposing votes. Existing recovery already tests each clause and also vetoes two strong whole-title counter votes.
+        if (
+            sum(
+                (
+                    v["contradiction"] > max(v["entailment"], v["neutral"])
+                    if log["original_reason"] == "joint_scope_unconfirmed"
+                    else v["contradiction"] >= 0.90
+                )
+                for v in votes.values()
+            )
+            >= 2
+        ):
+            detail["reason"] = "removed_counter_indication"
+            return False
+        detail["reason"] = "no_conflict_detected"
+    return True
+
+
+def minimal_original(article, candidate, pool, score, log, record):
+    """A failed joint check permits only an original singleton, never a new search."""
+    first = log["original_check"]
+    if any(
+        g != "relation_between_title_parts_unconfirmed"
+        for g in first.get("joint_gaps", [])
+    ):
+        log["stop"] = "unresolved_relation"
+        return candidate, record, log
+    if (
+        sum(
+            v["contradiction"] > max(v["entailment"], v["neutral"])
+            for v in record["joint"].values()
+        )
+        >= 2
+    ):
+        log["stop"] = "original_joint_contradiction"
+        return candidate, record, log
+    for n in candidate["support"]:
+        start = perf_counter()
+        attempt = {"kept": [n], "removed": sorted(set(candidate["support"]) - {n})}
+        log.setdefault("subset_checks", []).append(attempt)
+        try:
+            if not all(n in link["support"] for link in first["coverage"]):
+                attempt["reason"] = "missing_original_part"
+                continue
+            caveat = CAVEAT.search(pool[n - 1]["text"])
+            if caveat and caveat[0] not in article["title"]:
+                attempt["reason"] = "single_scope_unconfirmed"
+                continue
+            proposed = dict(candidate, support=[n])
+            if not safe_removal(article, candidate, [n], pool, score, log):
+                attempt["reason"] = log["removed_checks"][-1]["reason"]
+                continue
+            rec = fixed_record(article, proposed, score)
+            check = inspect_record(article, proposed, rec)
+            if check["reason"]:
+                attempt["reason"] = check["reason"]
+                continue
+            attempt["scores"] = checked_scores(
+                score, pool[n - 1]["text"], model_claim(article["title"])
+            )
+            if not supported(attempt["scores"], "entailment"):
+                attempt["reason"] = "single_title_unconfirmed"
+                continue
+            attempt["reason"] = "complete_original_support"
+            log.update(
+                status="recovered",
+                method="minimal_original",
+                kept=[n],
+                removed=attempt["removed"],
+                added=[],
+            )
+            return proposed, rec, log
+        finally:
+            attempt["seconds"] = round(perf_counter() - start, 6)
+    log["stop"] = "no_safe_original_subset"
+    return candidate, record, log
 
 
 def compact_evidence(article, candidate, pool, score, log):
@@ -112,11 +257,14 @@ def compact_evidence(article, candidate, pool, score, log):
         novel = not set(option) <= candidates
         rec = fixed_record(article, proposed, score, recovery=novel)
         if inspect_record(article, proposed, rec)["reason"] is None:
+            if not safe_removal(article, candidate, chosen_ids, pool, score, log):
+                continue
             log.update(
                 status="recovered",
                 method="replace_missing" if novel else "compact_original",
                 kept=sorted(set(option) & candidates),
                 added=sorted(set(option) - candidates),
+                removed=sorted(candidates - set(option)),
             )
             return proposed, rec, log
     return None
@@ -156,6 +304,7 @@ def choose_evidence(article, candidate, score):
             "invalid_sentence_list",
             "unsupported_title_part",
             "unjustified_quote",
+            "joint_scope_unconfirmed",
             "needs_two_support_sentences",
         }
     ):
@@ -169,6 +318,12 @@ def choose_evidence(article, candidate, score):
     if HEAD.fullmatch(article["title"].strip()):
         # A different quarter or issuer in a neighbouring paragraph must not rescue a failed binding.
         return candidate, record, log
+    if reason == "joint_scope_unconfirmed":
+        try:
+            return minimal_original(article, candidate, pool, score, log, record)
+        except ValueError as exc:
+            log["stop"] = str(exc)
+            return candidate, record, log
     if 2 <= len(ids) <= MAX_NOMINATIONS:
         try:
             compact = compact_evidence(article, candidate, pool, score, log)
@@ -224,10 +379,20 @@ def choose_evidence(article, candidate, score):
     try:
         upgraded = fixed_record(article, proposed, score, recovery=True)
         verification = inspect_record(article, proposed, upgraded)
+        if verification["reason"] is None and not safe_removal(
+            article, candidate, sorted(selected), pool, score, log
+        ):
+            log["stop"] = log["removed_checks"][-1]["reason"]
+            return candidate, record, log
     except ValueError as exc:
         log["stop"] = str(exc)
         return candidate, record, log
     if verification["reason"] is not None:
         return candidate, record, log
-    log["status"] = "recovered"
+    log.update(
+        status="recovered",
+        kept=sorted(selected & set(ids)),
+        added=sorted(selected - set(ids)),
+        removed=sorted(set(ids) - selected),
+    )
     return proposed, upgraded, log

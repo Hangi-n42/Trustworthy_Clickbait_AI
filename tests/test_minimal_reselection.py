@@ -1,0 +1,108 @@
+import pytest
+
+from clue.citation import fixed_record, inspect_record
+from clue.demo import fixture
+from clue.selection import choose_evidence
+
+TITLE = "중앙도서관 독서교실 개설…대상은 청소년"
+FIRST = "중앙도서관은 청소년 대상 독서교실을 개설했다."
+MORE = "독서교실의 대상은 청소년이다."
+
+
+def votes(label):
+    return {
+        k: {
+            s: 0.98 if s == label else 0.01
+            for s in ("entailment", "neutral", "contradiction")
+        }
+        for k in ("ko", "cross", "baseline")
+    }
+
+
+def sample(other=MORE, ids=(1, 2)):
+    a, _ = fixture("reading")
+    a.update(title=TITLE, body=FIRST + "\n" + other)
+    return a, dict(claim=TITLE, support=list(ids), counter=[], reason="context")
+
+
+def relation(p, h):
+    if ". " in p or (p != FIRST and h in (TITLE, "중앙도서관 독서교실 개설")):
+        return votes("neutral")
+    return votes("entailment")
+
+
+def test_joint_hold_checks_only_an_original_singleton_and_keeps_audit():
+    a, c = sample()
+    assert (
+        inspect_record(a, c, fixed_record(a, c, relation))["reason"]
+        == "joint_scope_unconfirmed"
+    )
+    chosen, rec, log = choose_evidence(a, c, relation)
+    assert chosen["support"] == [1] and log["original"] == c
+    assert (
+        log["method"] == "minimal_original"
+        and log["removed"] == [2]
+        and log["added"] == []
+    )
+    assert len(log["subset_checks"]) == 1 and log["subset_checks"][0]["seconds"] >= 0
+    assert log["removed_checks"][0]["sentence"] == 2
+    assert inspect_record(a, chosen, rec)["reason"] is None
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        "단, 기존 회원에게만 해당한다.",
+        "다만 독서교실은 시범 운영이다.",
+        "개설했다는 발표는 사실이 아니다.",
+        "이 계획을 교육청이 철회했다.",
+        "청소년 한 명에게 최대 두 번 허용된다.",
+        "내년 상반기로 운영 시기가 바뀐다.",
+    ],
+)
+def test_scope_or_disagreement_in_removed_sentence_stays_held(other):
+    a, c = sample(other)
+    chosen, r, log = choose_evidence(a, c, relation)
+    assert chosen == c and log["status"] == "held"
+    assert inspect_record(a, c, r)["reason"]
+    assert log["removed_checks"][0]["reason"] == "removed_scope_or_exception"
+
+
+def test_individual_link_coverage_does_not_replace_whole_title_check_or_counter():
+    a, c = sample()
+
+    def whole_unknown(p, h):
+        return votes("neutral") if h == TITLE else relation(p, h)
+
+    chosen, r, log = choose_evidence(a, c, whole_unknown)
+    assert (
+        chosen == c and log["subset_checks"][0]["reason"] == "single_title_unconfirmed"
+    )
+
+    def disputed(p, h):
+        return votes("contradiction") if h == TITLE and p == MORE else relation(p, h)
+
+    assert (
+        choose_evidence(a, c, disputed)[2]["removed_checks"][0]["reason"]
+        == "removed_counter_indication"
+    )
+
+    def explicit_counter(p, h):
+        return votes("contradiction") if p == MORE else votes("entailment")
+
+    counter = dict(c, support=[1], counter=[2])
+    kept, rec, log = choose_evidence(a, counter, explicit_counter)
+    assert (
+        kept == counter
+        and log["status"] == "original"
+        and inspect_record(a, kept, rec)["reason"] is None
+    )
+    assert choose_evidence(a, counter, relation)[2]["status"] == "held"
+
+
+@pytest.mark.parametrize("ids", [[1, 1], [1, 3], [], [2]])
+def test_invalid_or_missing_evidence_cannot_become_an_approval(ids):
+    a, c = sample("지역 축제가 열렸다.", ids)
+    a["body"] = "기온이 높았다.\n지역 축제가 열렸다."
+    _, _, log = choose_evidence(a, c, lambda *_: votes("neutral"))
+    assert log["status"] == "held" and "subset_checks" not in log
