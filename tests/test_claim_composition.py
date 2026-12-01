@@ -128,3 +128,19 @@ def test_expanding_decline_is_not_growth_and_recovery_rechecks_the_link():
     )
     with pytest.raises(ValueError, match="citation_record_mismatch"):
         inspect_record(a, c, old)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "지역산업 수출액이 감소했다.",
+        "지역산업 수출액의 감소폭이 확대됐다.",
+        "지역산업 발표에 따르면 다른산업 수출액이 증가했다.",
+    ],
+)
+def test_source_must_state_the_change_of_the_same_owner_even_when_models_agree(source):
+    a, c, r = example(TITLE, source, SECOND)
+    assert inspect_record(a, c, r)["reason"] == "joint_scope_unconfirmed"
+    assert inspect_record(a, c, r)["joint_gaps"]
+    valid = example(TITLE, FIRST, SECOND)
+    assert inspect_record(*valid)["reason"] is None

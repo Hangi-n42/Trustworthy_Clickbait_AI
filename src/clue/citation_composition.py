@@ -2,7 +2,7 @@
 
 import re
 
-from .citation_witness import LIMIT, SUBJECT
+from .citation_witness import LIMIT, SUBJECT, measures
 
 # These expressions identify a contributor role, not a particular topic or publisher.
 DRIVER = re.compile(
@@ -30,14 +30,43 @@ CHANGE = {
 }
 
 
-# Match the change of the metric itself, not a word inside another measure
-# such as "decline width expanded" or "growth rate fell".
+# Parse the change of the named metric in the title and its witness. A
+# movement in a derivative (e.g. the width of a decline) has a different owner.
+AMOUNT = r"[\d,.]+\s*(?:조|억|만|천)?\s*(?:달러|유로|위안|원|엔|명|건|개|톤|%)?"
 DIRECT_CHANGE = re.compile(
-    r"(?:은|는|이|가)?\s*(?:[\d,.]+\s*(?:조|억|만|천)?\s*"
-    r"(?:달러|유로|위안|원|엔|명|건|개|톤|%)?\s*)?"
-    r"(?P<change>증가|성장|확대|감소|회복|돌파|상승|늘|줄)"
-    r"(?:했다|됐다|었다|어)?[.!]?"
+    r"(?:은|는|이|가)?\s*(?P<amount>" + AMOUNT + r")?"
+    r"(?:\s*\((?:[\d,.]+\s*(?:조|억|만|천)?\s*)+(?:원|달러|유로|엔)\))?"
+    r"\s*(?:을|를)?\s*(?P<change>넘어섰다|늘었다|줄었다|올랐다|떨어졌다|"
+    r"(?:증가|성장|확대|감소|회복|돌파|상승|하락)(?:했다|됐다)?)\s*[.!]?"
 )
+EVENT = {
+    "넘어섰다": "돌파",
+    "늘었다": "증가",
+    "줄었다": "감소",
+    "올랐다": "상승",
+    "떨어졌다": "하락",
+}
+
+
+def direct_event(m):
+    return EVENT.get(m["change"], m["change"].removesuffix("했다").removesuffix("됐다"))
+
+
+def same_amount(left, right):
+    if not left:
+        return True
+    if not right:
+        return False
+    # Do not use the source's parenthetical currency conversion as its
+    # actual primary quantity; an exact typed monetary witness must match.
+    a, b = measures(left), measures(right)
+    if a[1] or b[1]:
+        return a[1] == b[1] and a[0].strip() == b[0].strip()
+    return re.sub(r"[\s,]", "", left) == re.sub(r"[\s,]", "", right)
+
+
+def nominal(word):
+    return re.sub(r"(?:에서는|에서|은|는|의)$", "", word)
 
 
 def periods(text):
@@ -76,8 +105,23 @@ def composition(parts, quotes, coverage, matrix, joint):
         if not re.search(word, first) or not re.search(word, a["text"]):
             return None, "contribution_metric_unconfirmed"
         direct = DIRECT_CHANGE.fullmatch(first.split(topic, 1)[1].strip())
-        if not direct or direct["change"] not in CHANGE[stated["change"]]:
+        actual = DIRECT_CHANGE.fullmatch(a["text"].split(topic, 1)[1].strip())
+        if (
+            not direct
+            or not actual
+            or direct_event(direct) not in CHANGE[stated["change"]]
+        ):
             return None, "contribution_direction_unconfirmed"
+        if direct_event(actual) != direct_event(direct) or not same_amount(
+            direct["amount"], actual["amount"]
+        ):
+            return None, "contribution_source_change_unconfirmed"
+        before = first.split(topic, 1)[0].strip()
+        named = a["text"].split(topic, 1)[0].strip()
+        if before and (
+            not named or nominal(before.split()[-1]) != nominal(named.split()[-1])
+        ):
+            return None, "contribution_owner_unconfirmed"
         # The headline's named owner(s) before the metric must occur in its witness.
         for owner in re.findall(r"[가-힣A-Za-z0-9]+", first.split(topic, 1)[0]):
             owner = re.sub(r"(?:에서는|에서|은|는|의)$", "", owner)
