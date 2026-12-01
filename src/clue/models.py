@@ -6,6 +6,7 @@ import math
 import time
 from pathlib import Path
 
+from .citation import valid_distribution
 from .core import (
     AX_REV,
     NLI_REV,
@@ -201,7 +202,10 @@ class LocalModels:
             raise ValueError("nli_full_pair_exceeds_budget")
         with self.torch.inference_mode():
             probs = self.nli(**tokens).logits[0].softmax(0).tolist()
-        return {self.nli.config.id2label[i]: p for i, p in enumerate(probs)}
+        distribution = {self.nli.config.id2label[i]: p for i, p in enumerate(probs)}
+        if not valid_distribution(distribution):
+            raise ValueError("invalid_nli_scores")
+        return distribution
 
     def extract(self, a, log):
         user = {
@@ -315,9 +319,15 @@ class LocalModels:
                         result["citation_record"],
                         result["selection"],
                     ) = selection
-                    result["preview"] = stage(
-                        "evidence", lambda: result_preview(a, result)
-                    )
+                    if result["citation_record"] is None:
+                        log = result["selection"]
+                        result["errors"]["evidence"] = log.get(
+                            "stop", log["original_reason"]
+                        )
+                    else:
+                        result["preview"] = stage(
+                            "evidence", lambda: result_preview(a, result)
+                        )
         elif result["candidate"] is not None:
             result["relations"] = (
                 stage("dq7", lambda: self.check(a, result["candidate"])) or []

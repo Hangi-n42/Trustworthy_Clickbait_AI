@@ -9,7 +9,7 @@ from .citation import (
     inspect_record,
     support_gaps,
     parts_of,
-    valid_scores,
+    checked_scores,
     supported,
 )
 from .core import REASONS, sentences
@@ -95,10 +95,9 @@ def choose_evidence(article, candidate, score):
         )
         for similarity, q in shortlist:
             try:
-                relation = score(q["text"], claim)
-            except ValueError:
-                return candidate, record, log
-            if not valid_scores(relation):
+                relation = checked_scores(score, q["text"], claim)
+            except ValueError as exc:
+                log["stop"] = str(exc)
                 return candidate, record, log
             log["attempts"].append(
                 {"id": q["id"], "part_start": part["start"], "scores": relation}
@@ -121,7 +120,8 @@ def choose_evidence(article, candidate, score):
     try:
         upgraded = fixed_record(article, proposed, score, recovery=True)
         verification = inspect_record(article, proposed, upgraded)
-    except ValueError:
+    except ValueError as exc:
+        log["stop"] = str(exc)
         return candidate, record, log
     if verification["reason"] is not None:
         return candidate, record, log

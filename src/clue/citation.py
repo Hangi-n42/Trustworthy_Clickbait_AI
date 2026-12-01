@@ -124,11 +124,12 @@ def fixed_record(article, candidate, score, *, recovery=False):
     if HEAD.fullmatch(article["title"].strip()):
         return record
     record["matrix"] = [
-        [score(q["text"], part["claim"]) for q in quotes] for part in parts
+        [checked_scores(score, q["text"], part["claim"]) for q in quotes]
+        for part in parts
     ]
     if len(parts) > 1 and len(quotes) > 1 and not candidate["counter"]:
         premise = " ".join(q["text"] for q in sorted(quotes, key=lambda q: q["id"]))
-        record["joint"] = score(premise, article["title"])
+        record["joint"] = checked_scores(score, premise, article["title"])
     return record
 
 
@@ -169,6 +170,13 @@ def valid_scores(scores):
         and set(scores) == {"ko", "cross", "baseline"}
         and all(valid_distribution(v) for v in scores.values())
     )
+
+
+def checked_scores(score, premise, claim):
+    scores = score(premise, claim)
+    if not valid_scores(scores):
+        raise ValueError("invalid_citation_scores")
+    return scores
 
 
 def supported(scores, label, recovery=False):

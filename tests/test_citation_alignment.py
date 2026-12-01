@@ -1,9 +1,14 @@
 import copy
+import sys
+from contextlib import nullcontext
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
+from clue import cli, models
 from clue.citation import VERSION, fixed_record, inspect_record, preview, result_preview
-from clue.core import digest
+from clue.core import canonical, digest, strict_json
 from clue.demo import fixture
 from clue.operations import Runtime
 from clue.policy import initial_crt
@@ -249,3 +254,105 @@ def test_parallel_quantities_group_and_event_binding(claim, quote, blocked):
     from clue.citation import binding_gaps
 
     assert bool(binding_gaps(claim, quote)) == blocked
+
+
+@pytest.fixture(params=["matrix", "joint"])
+def invalid_citation_model(request):
+    a, candidate = civic()
+    _, scored = fixture("civic", impact=3)
+    model = object.__new__(models.LocalModels)
+    model.fingerprint = VERSION + ":test"
+    model.files = {}
+    model.choice = lambda article, key: scored["scores"][key]
+    model.relation = lambda *_: N["baseline"]
+    model.extract = lambda article, log: (
+        candidate if article == a else fixture(article["case_id"])[1]["candidate"]
+    )
+
+    def citation_score(text, claim):
+        joint = claim == a["title"]
+        if "도서관" in text and joint == (request.param == "joint"):
+            value = float("inf") if joint else float("nan")
+            return dict(S, ko=dict(S["ko"], entailment=value))
+        return score(text, claim)
+
+    model.citation_model = citation_score
+    return model
+
+
+def assert_invalid_score_held(result):
+    assert result["selection"]["status"] == "held"
+    assert result["errors"]["evidence"] == "invalid_citation_scores"
+    assert result["citation_record"] is None
+    assert result["preview"] is None
+
+
+def test_live_persists_invalid_citation_hold(tmp_path, invalid_citation_model):
+    a, _ = civic()
+    runtime = Runtime.create(tmp_path / "ops", True)
+    try:
+        key = (tmp_path / "ops" / "tech.key").read_text()
+        lead = (tmp_path / "ops" / "lead.key").read_text()
+        crt = initial_crt()
+        crt.update(id="test", fingerprint=invalid_citation_model.fingerprint)
+        runtime.configure(lead, crt, 1)
+        assert runtime.live(key, a, invalid_citation_model)["state"] == "pending"
+        assert_invalid_score_held(runtime.case("civic")["result"])
+        assert runtime.reader("civic")["state"] == "none"
+    finally:
+        runtime.close()
+
+
+def test_batch_infer_writes_hold_then_scores_next_article(
+    tmp_path, monkeypatch, invalid_citation_model
+):
+    a, _ = civic()
+    second, _ = fixture("next")
+    source = tmp_path / "articles.jsonl"
+    source.write_text(canonical(a) + "\n" + canonical(second) + "\n")
+    # The CLI only needs these package versions when the model constructor is stubbed.
+    for module in ("torch", "transformers"):
+        monkeypatch.setitem(sys.modules, module, SimpleNamespace(__version__="test"))
+    monkeypatch.setattr(models, "LocalModels", lambda *_: invalid_citation_model)
+    out = tmp_path / "batch"
+    cli.main(
+        [
+            "infer",
+            "--input", str(source),
+            "--out", str(out),
+            "--ax-dir", "ax",
+            "--nli-dir", "nli",
+            "--citation-nli-dir", "citation",
+        ]
+    )
+    first, following = map(strict_json, (out / "scores.jsonl").read_text().splitlines())
+    assert [first["case_id"], following["case_id"]] == ["civic", "next"]
+    assert_invalid_score_held(first)
+    assert following["preview"] is not None
+
+
+def test_recovery_input_with_bad_scores_preserves_original_hold():
+    a, c = civic()
+    empty = dict(c, support=[])
+    chosen, record, log = choose_evidence(a, empty, lambda *_: dict(S, cross=None))
+    assert chosen == empty and record is None
+    assert log["status"] == "held" and log["original_reason"] == "no_evidence"
+    assert log["stop"] == "invalid_citation_scores" and log["attempts"] == []
+
+
+def test_shared_nli_rejects_invalid_scores_before_batch_or_citation_use():
+    model = object.__new__(models.LocalModels)
+    model.nt = Mock(model_max_length=512)
+
+    class Tokens(dict):
+        input_ids = SimpleNamespace(shape=(1, 2))
+
+    model.nt.return_value = Tokens()
+    model.torch = SimpleNamespace(inference_mode=nullcontext)
+    model.nli = Mock()
+    model.nli.config.id2label = dict(enumerate(S["baseline"]))
+    logits = Mock()
+    logits.softmax.return_value.tolist.return_value = [float("nan"), 0.0, 0.0]
+    model.nli.return_value.logits = [logits]
+    with pytest.raises(ValueError, match="invalid_nli_scores"):
+        model.relation("source", "claim")
