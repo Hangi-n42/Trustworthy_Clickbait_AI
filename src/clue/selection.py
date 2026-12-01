@@ -34,7 +34,7 @@ def overlap(a, b):
 MAX_NOMINATIONS = 32
 
 
-SELECTION_VERSION = "minimal-reselection-v1"
+SELECTION_VERSION = "minimal-reselection-v2"
 # A conservative veto for a qualification that would disappear with its sentence.
 # Repetition of an entire sentence cannot introduce a new scope.
 CAVEAT = re.compile(
@@ -60,6 +60,37 @@ EQUITY_BOUND = re.compile(
 )
 
 
+# For access/eligibility, absence of a negative word is insufficient. Only
+# drop a simple restatement of the beneficiary explicitly named by the keeper.
+PARTICIPATION = re.compile(
+    r"접수\s*대상|신청|첨부|등록|동의서|증빙|자격|수강생|참가자|참여자|"
+    r"참석|(?:참여|참가)(?:할|하|해|가\s*가능)|이용자|대상(?:자|은|는|이|을|으로)|국한|요건|자격증|전제조건|"
+    r"(?:하|되|이|라|으)면.{0,55}(?:수\s*있|가능|받|이용|허용|제공|적용)"
+)
+SIMPLE_TARGET = re.compile(
+    r"(?P<context>[가-힣A-Za-z0-9 ]{1,35}(?:의\s*|\s+))?"
+    r"(?:신청\s*|참가\s*|참여\s*|접수\s*)?대상(?:자)?(?:은|는)\s*"
+    r"(?P<group>[가-힣A-Za-z0-9]{2,18}?)(?:이다|다)[.!]?"
+)
+
+
+def repeats_eligibility(text, retained):
+    if not PARTICIPATION.search(text):
+        return True
+    field = SIMPLE_TARGET.fullmatch(text.strip())
+    if not field:
+        return False
+    group = re.escape(field["group"])
+    same_target = (
+        r"(?<!\w)" + group + r"(?:을|를)?\s*대상(?:으로|[ .]|$)"
+        r"|대상(?:자)?(?:은|는)\s*" + group + r"(?:이다|다)(?:[.!]|$)"
+    )
+    subjects = [w.removesuffix("의") for w in (field["context"] or "").split()]
+    return any(
+        re.search(same_target, s) and all(w in s for w in subjects) for s in retained
+    )
+
+
 def safe_removal(article, original, keep, pool, score, log):
     """Every recovery exit must account for all the support it drops."""
     removed = sorted(set(original["support"]) - set(keep))
@@ -70,6 +101,11 @@ def safe_removal(article, original, keep, pool, score, log):
             continue
         detail = {"sentence": n}
         log.setdefault("removed_checks", []).append(detail)
+        if not repeats_eligibility(text, retained):
+            detail.update(
+                reason="removed_scope_or_exception", basis="eligibility_not_repeated"
+            )
+            return False
         match = CAVEAT.search(text)
         headline_periods = set(PERIOD.findall(article["title"]))
         extra_period = (
