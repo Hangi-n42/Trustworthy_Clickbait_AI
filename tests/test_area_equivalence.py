@@ -110,3 +110,35 @@ def test_rounds_and_areas_cannot_be_paired_across_clauses(title, third, fourth, 
     )
     with pytest.raises(ValueError, match="citation_record_mismatch"):
         inspect_record(a, c, stale)
+
+
+@pytest.mark.parametrize(
+    "second,expected",
+    [
+        ("별도 사업의 총면적은 2만3000㎡다.", False),
+        ("총면적은 2만3000㎡다.", False),
+        ("4차 공급 총면적은 2만3000㎡다.", True),
+        ("이곳은 한빛 거점 지구로 공급 규모는 총 2만3000㎡다.", True),
+        ("이곳은 다른지구 거점 지구로 공급 규모는 총 2만3000㎡다.", False),
+        (
+            "이곳은 한빛 거점 지구로 공급 규모는 총 3만㎡다. 별도 사업의 총면적은 2만3000㎡다.",
+            False,
+        ),
+    ],
+)
+def test_single_round_needs_either_local_quantity_or_explicit_same_site(
+    second, expected
+):
+    title = "4차 공급…총면적 23천㎡"
+    a, _ = fixture("site")
+    a.update(title=title, body="한빛 지구의 4차 공급 일정을 공개했다.\n" + second)
+    c = dict(claim=title, counter=[], support=[1, 2], reason="context")
+    r = fixed_record(
+        a,
+        c,
+        lambda *_: {
+            k: dict(entailment=0.98, contradiction=0.01, neutral=0.01)
+            for k in ("ko", "cross", "baseline")
+        },
+    )
+    assert (inspect_record(a, c, r)["reason"] is None) is expected

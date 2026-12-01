@@ -35,7 +35,7 @@ from .financial_citation import HEAD, check_financial_citation
 PREVIOUS_VERSION = "citation-alignment-v5.2"
 V6 = "citation-alignment-v6"
 V7 = "citation-alignment-v7-r3"
-VERSION = "citation-alignment-v7.1-r3"
+VERSION = "citation-alignment-v7.1-r4"
 VERSIONS = {PREVIOUS_VERSION, V6, V7, VERSION}
 REV = "3778d23ecb30a63babb17f5efb37b1493b08d975"
 ROLES = {"support": "entailment", "counter": "contradiction"}
