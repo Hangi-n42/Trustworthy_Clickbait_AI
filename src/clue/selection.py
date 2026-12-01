@@ -1,6 +1,7 @@
 """Conservative, bounded support recovery after a failed extractive selection."""
 
 from functools import lru_cache
+from itertools import combinations
 import re
 
 from .citation import (
@@ -12,6 +13,7 @@ from .citation import (
     checked_scores,
     supported,
 )
+from .citation_witness import joint_witnesses, model_claim, rate_witness
 from .core import REASONS, sentences
 
 MAX_PROPOSALS = 4
@@ -26,6 +28,98 @@ def overlap(a, b):
 
     left, right = grams(a), grams(b)
     return len(left & right) / max(len(left), 1)
+
+
+MAX_NOMINATIONS = 32
+
+
+def compact_evidence(article, candidate, pool, score, log):
+    """Prefer a subset already nominated. Look outside it only for an uncovered claim."""
+    ids = candidate["support"]
+    parts = parts_of(article["title"])
+    by_id = {q["id"]: q for q in pool}
+    candidates = set(ids)
+    covers = {}
+    log["compact_checks"] = []
+    for index, part in enumerate(parts):
+        claim = part["claim"]
+
+        def consider(n, original):
+            text = by_id[n]["text"]
+            relation = checked_scores(score, text, model_claim(claim))
+            log["compact_checks"].append(
+                dict(sentence=n, part_start=part["start"], scores=relation)
+            )
+            opposing = sum(
+                v["contradiction"] >= RECOVERY_SCORE for v in relation.values()
+            )
+            if opposing >= 2 or (opposing and overlap(claim, text) >= 0.45):
+                # A conflicting nominated witness cannot silently disappear.
+                log["conflicting_id"] = n
+                return False
+            # Retaining an already validated quote may preserve an original edge.
+            prior_edges = log.get("original_check", {}).get("coverage", [])
+            established = (
+                index < len(prior_edges) and n in prior_edges[index]["support"]
+            )
+            strong = (
+                established
+                or max(relation[k]["entailment"] for k in ("ko", "cross")) >= 0.90
+            )
+            accepted = (
+                strong
+                and supported(relation, "entailment", recovery=not original)
+                and overlap(claim, text) >= (0.28 if original else 0.45)
+            )
+            if (
+                accepted or (original and rate_witness(claim, text))
+            ) and not support_gaps(claim, text):
+                covers.setdefault(n, set()).add(index)
+            return True
+
+        for n in ids:
+            if not consider(n, True):
+                return None
+        if not any(index in covered for covered in covers.values()):
+            ranked = sorted(
+                (q for q in pool if q["id"] not in candidates),
+                key=lambda q: (-overlap(claim, q["text"]), q["id"]),
+            )
+            for q in ranked[:MAX_PROPOSALS]:
+                if overlap(claim, q["text"]) >= 0.45:
+                    if not consider(q["id"], False):
+                        return None
+
+    # Smallest complete set first. Keep original IDs ahead of equally short replacements.
+    options = [(n,) for n in covers]
+    options.extend(combinations(covers, 2))
+    complete = set(range(len(parts)))
+    viable = [o for o in options if set().union(*(covers[n] for n in o)) == complete]
+    if len(parts) == 1:
+        for n in ids:
+            if n + 1 in candidates:
+                quotes = [dict(by_id[j], kind="support") for j in (n, n + 1)]
+                if joint_witnesses(article["title"], quotes):
+                    viable.append((n, n + 1))
+    viable.sort(
+        key=lambda opt: (len(opt), sum(n not in candidates for n in opt), sorted(opt))
+    )
+    for option in viable[:MAX_PROPOSALS]:
+        chosen_ids = sorted(option)
+        if chosen_ids == sorted(ids):
+            continue
+        proposed = dict(candidate, support=chosen_ids)
+        novel = not set(option) <= candidates
+        rec = fixed_record(article, proposed, score, recovery=novel)
+        if inspect_record(article, proposed, rec)["reason"] is None:
+            log.update(
+                status="recovered",
+                method="replace_missing" if novel else "compact_original",
+                kept=sorted(set(option) & candidates),
+                added=sorted(set(option) - candidates),
+            )
+            return proposed, rec, log
+    return None
 
 
 def choose_evidence(article, candidate, score):
@@ -75,6 +169,16 @@ def choose_evidence(article, candidate, score):
     if HEAD.fullmatch(article["title"].strip()):
         # A different quarter or issuer in a neighbouring paragraph must not rescue a failed binding.
         return candidate, record, log
+    if 2 <= len(ids) <= MAX_NOMINATIONS:
+        try:
+            compact = compact_evidence(article, candidate, pool, score, log)
+        except ValueError as exc:
+            log["stop"] = str(exc)
+            return candidate, record, log
+        if compact is not None:
+            return compact
+        if "conflicting_id" in log:
+            return candidate, record, log
     if len(ids) > MAX_ORIGINAL_RECHECK:
         log["stop"] = "original_review_budget"
         return candidate, record, log
@@ -95,7 +199,7 @@ def choose_evidence(article, candidate, score):
         )
         for similarity, q in shortlist:
             try:
-                relation = checked_scores(score, q["text"], claim)
+                relation = checked_scores(score, q["text"], model_claim(claim))
             except ValueError as exc:
                 log["stop"] = str(exc)
                 return candidate, record, log

@@ -95,11 +95,17 @@ def main():
         from clue.selection import choose_evidence
 
         def recover(a, c, score):
-            chosen, _, log = choose_evidence(a, c, score)
+            chosen, record, log = choose_evidence(a, c, score)
             return {
                 "selection": log["status"],
                 "chosen": chosen,
                 "attempts": log["attempts"],
+                "method": log.get("method"),
+                "compact_checks": log.get("compact_checks", []),
+                "stop": log.get("stop"),
+                "check": inspect_record(a, chosen, record)
+                if record is not None
+                else None,
             }
 
     base = lru_cache(2048)(baseline.relation)
