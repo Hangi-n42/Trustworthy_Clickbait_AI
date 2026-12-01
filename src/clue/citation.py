@@ -26,11 +26,13 @@ from .citation_witness import (
     meaning_gaps,
     rate_witness,
 )
+from .citation_composition import composition
 from .financial_citation import HEAD, check_financial_citation
 
 PREVIOUS_VERSION = "citation-alignment-v5.2"
-VERSION = "citation-alignment-v6"
-VERSIONS = {PREVIOUS_VERSION, VERSION}
+V6 = "citation-alignment-v6"
+VERSION = "citation-alignment-v7"
+VERSIONS = {PREVIOUS_VERSION, V6, VERSION}
 REV = "3778d23ecb30a63babb17f5efb37b1493b08d975"
 ROLES = {"support": "entailment", "counter": "contradiction"}
 LABELS = {"entailment", "contradiction", "neutral"}
@@ -331,7 +333,7 @@ def support_gaps(claim, quote, version=VERSION):
     return gaps
 
 
-def complementary_hints(part, quotes, row, recovery):
+def complementary_hints(part, quotes, row, recovery, version):
     """Record literal witnesses for reviewer follow-up, without granting coverage."""
     hints = []
     for primary, scores in zip(quotes, row):
@@ -339,11 +341,11 @@ def complementary_hints(part, quotes, row, recovery):
             scores, "entailment", recovery
         ):
             continue
-        gaps = support_gaps(part["claim"], primary["text"])
+        gaps = support_gaps(part["claim"], primary["text"], version)
         for other in quotes:
             if other["kind"] != "support" or other["id"] == primary["id"]:
                 continue
-            other_gaps = set(support_gaps(part["claim"], other["text"]))
+            other_gaps = set(support_gaps(part["claim"], other["text"], version))
             literal = [
                 g
                 for g in gaps
@@ -373,11 +375,11 @@ def inspect_record(article, candidate, record):
     if (
         not isinstance(record, dict)
         or set(record) != {"version", "binding", "matrix", "joint", "recovery"}
-        or record["version"] not in (PREVIOUS_VERSION, VERSION)
+        or record["version"] not in VERSIONS
         or type(record["recovery"]) is not bool
         or record["binding"]
         != digest(
-            ([VERSION] if record["version"] == VERSION else [])
+            ([record["version"]] if record["version"] != PREVIOUS_VERSION else [])
             + [article, candidate, record["recovery"]]
         )
     ):
@@ -439,7 +441,7 @@ def inspect_record(article, candidate, record):
                 else []
             )
             linked_rate = (
-                record["version"] == VERSION
+                record["version"] != PREVIOUS_VERSION
                 and not record["recovery"]
                 and kind == "support"
                 and any(
@@ -466,12 +468,14 @@ def inspect_record(article, candidate, record):
         result["coverage"].append(linked)
         if not linked["support"] and not linked["counter"]:
             result["uncovered"].append(part["claim"])
-            if record["version"] == VERSION and len(quotes) > 1:
-                hints = complementary_hints(part, quotes, row, record["recovery"])
+            if record["version"] != PREVIOUS_VERSION and len(quotes) > 1:
+                hints = complementary_hints(
+                    part, quotes, row, record["recovery"], record["version"]
+                )
                 if hints:
                     result.setdefault("review_hints", []).extend(hints)
     complementary = (
-        record["version"] == VERSION
+        record["version"] != PREVIOUS_VERSION
         and len(parts) == 1
         and joint_witnesses(article["title"], quotes)
     )
@@ -488,7 +492,7 @@ def inspect_record(article, candidate, record):
         combined = " ".join(q["text"] for q in sorted(quotes, key=lambda q: q["id"]))
         if (
             supported(record["joint"], "entailment", recovery=True)
-            and not support_gaps(article["title"], combined)
+            and not support_gaps(article["title"], combined, record["version"])
             and not any(
                 max(v["contradiction"] for v in edge.values()) >= 0.95
                 for edge in matrix[0]
@@ -504,10 +508,23 @@ def inspect_record(article, candidate, record):
         result["reason"] = "unsupported_title_part"
     elif len(used) != len(quotes):
         result["reason"] = "unjustified_quote"
-    elif need_joint and not supported(
-        record["joint"], "entailment", recovery=complementary
-    ):
-        result["reason"] = "joint_scope_unconfirmed"
+    elif need_joint:
+        joint_pass = supported(record["joint"], "entailment", recovery=complementary)
+        witness, gap = None, None
+        if record["version"] == VERSION and len(parts) == 2 and not record["recovery"]:
+            connector = article["title"][parts[0]["end"] : parts[1]["start"]].strip()
+            if connector in ("…", "...", "그리고"):
+                witness, gap = composition(
+                    parts, quotes, result["coverage"], matrix, record["joint"]
+                )
+        if gap or not (joint_pass or witness):
+            result["reason"] = "joint_scope_unconfirmed"
+            if record["version"] == VERSION:
+                result["joint_gaps"] = [
+                    gap or "relation_between_title_parts_unconfirmed"
+                ]
+        elif witness:
+            result["joint_witness"] = witness
     return result
 
 
