@@ -54,6 +54,7 @@ def test_joint_hold_checks_only_an_original_singleton_and_keeps_audit():
     [
         "단, 기존 회원에게만 해당한다.",
         "등록 회원만 참여할 수 있다.",
+        "보호자가 동의해야 독서교실에 들어갈 수 있다.",
         "독서교실 접수 대상은 부산 거주 청소년으로 국한된다.",
         "신청서에 보호자 동의를 첨부하면 독서교실에 참여할 수 있다.",
         "독서교실의 대상은 대학생이다.",
@@ -183,3 +184,16 @@ def test_minimal_candidate_still_needs_a_fresh_human_review(tmp_path):
     rt.review(primary, "reading", h, "decide", "preview", "reviewed retained witness")
     assert rt.reader("reading")["state"] == "preview"
     rt.close()
+
+
+def test_participants_attached_to_another_event_are_not_redundant():
+    a, c = sample()
+    wrong = "중앙도서관은 독서교실을 개설했고 청소년 대상 전시회를 열었다."
+    a["body"] = wrong + "\n" + MORE
+
+    def mistaken(p, h):
+        return relation(FIRST if p == wrong else p, h)
+
+    chosen, _, log = choose_evidence(a, c, mistaken)
+    assert chosen == c and log["status"] == "held"
+    assert log["removed_checks"][0]["basis"] == "eligibility_not_repeated"

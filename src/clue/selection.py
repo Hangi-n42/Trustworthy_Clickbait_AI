@@ -34,7 +34,7 @@ def overlap(a, b):
 MAX_NOMINATIONS = 32
 
 
-SELECTION_VERSION = "minimal-reselection-v2"
+SELECTION_VERSION = "minimal-reselection-v3"
 # A conservative veto for a qualification that would disappear with its sentence.
 # Repetition of an entire sentence cannot introduce a new scope.
 CAVEAT = re.compile(
@@ -68,27 +68,38 @@ PARTICIPATION = re.compile(
     r"(?:하|되|이|라|으)면.{0,55}(?:수\s*있|가능|받|이용|허용|제공|적용)"
 )
 SIMPLE_TARGET = re.compile(
-    r"(?P<context>[가-힣A-Za-z0-9 ]{1,35}(?:의\s*|\s+))?"
+    r"(?P<event>[가-힣A-Za-z0-9]{2,30}?)(?:의)?\s+"
     r"(?:신청\s*|참가\s*|참여\s*|접수\s*)?대상(?:자)?(?:은|는)\s*"
     r"(?P<group>[가-힣A-Za-z0-9]{2,18}?)(?:이다|다)[.!]?"
 )
 
 
-def repeats_eligibility(text, retained):
-    if not PARTICIPATION.search(text):
+def repeats_eligibility(text, retained, headline):
+    # An eligibility headline requires affirmative evidence of redundancy.
+    # A novel sentence cannot disappear simply because no marker recognized it.
+    if (
+        not re.search(r"대상|자격|참가자|참여자|대상층", headline)
+        and not PARTICIPATION.search(text)
+        and not re.search(r"해야.{0,60}수\s*있", text)
+    ):
         return True
     field = SIMPLE_TARGET.fullmatch(text.strip())
     if not field:
         return False
-    group = re.escape(field["group"])
-    same_target = (
-        r"(?<!\w)" + group + r"(?:을|를)?\s*대상(?:으로|[ .]|$)"
-        r"|대상(?:자)?(?:은|는)\s*" + group + r"(?:이다|다)(?:[.!]|$)"
+    group, event = map(re.escape, (field["group"], field["event"]))
+    # Both arguments belong to a single syntactic phrase, in either order.
+    same = (
+        r"(?<!\w)(?:"
+        + group
+        + r"(?:을|를)?\s*대상(?:으로(?:\s*(?:한|하는))?|의)?\s+"
+        + event
+        + r"(?=[을를은는이가의에\s.!]|$)|"
+        + event
+        + r"(?:의)?\s+(?:접수\s*)?대상(?:자)?(?:은|는)\s*"
+        + group
+        + r"(?:이다|다)(?=[.!\s]|$))"
     )
-    subjects = [w.removesuffix("의") for w in (field["context"] or "").split()]
-    return any(
-        re.search(same_target, s) and all(w in s for w in subjects) for s in retained
-    )
+    return any(re.search(same, s) for s in retained)
 
 
 def safe_removal(article, original, keep, pool, score, log):
@@ -101,7 +112,7 @@ def safe_removal(article, original, keep, pool, score, log):
             continue
         detail = {"sentence": n}
         log.setdefault("removed_checks", []).append(detail)
-        if not repeats_eligibility(text, retained):
+        if not repeats_eligibility(text, retained, article["title"]):
             detail.update(
                 reason="removed_scope_or_exception", basis="eligibility_not_repeated"
             )
