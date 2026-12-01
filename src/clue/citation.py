@@ -21,6 +21,7 @@ from .core import (
 from .citation_witness import (
     area_comparison,
     area_model_text,
+    mixed_round_gaps,
     joint_witnesses,
     measure_gaps,
     measures,
@@ -33,8 +34,8 @@ from .financial_citation import HEAD, check_financial_citation
 
 PREVIOUS_VERSION = "citation-alignment-v5.2"
 V6 = "citation-alignment-v6"
-V7 = "citation-alignment-v7"
-VERSION = "citation-alignment-v7.1"
+V7 = "citation-alignment-v7-r2"
+VERSION = "citation-alignment-v7.1-r2"
 VERSIONS = {PREVIOUS_VERSION, V6, V7, VERSION}
 REV = "3778d23ecb30a63babb17f5efb37b1493b08d975"
 ROLES = {"support": "entailment", "counter": "contradiction"}
@@ -522,19 +523,25 @@ def inspect_record(article, candidate, record):
         result["reason"] = "unsupported_title_part"
     elif len(used) != len(quotes):
         result["reason"] = "unjustified_quote"
+    elif (
+        record["version"] == VERSION
+        and not candidate["counter"]
+        and (round_gaps := mixed_round_gaps(article["title"], quotes))
+    ):
+        result.update(reason="joint_scope_unconfirmed", joint_gaps=round_gaps)
     elif need_joint:
         joint_pass = supported(record["joint"], "entailment", recovery=complementary)
         witness, gap = None, None
-        if (
-            record["version"] in (V7, VERSION)
-            and len(parts) == 2
-            and not record["recovery"]
-        ):
+        if record["version"] in (V7, VERSION) and len(parts) == 2:
             connector = article["title"][parts[0]["end"] : parts[1]["start"]].strip()
             if connector in ("…", "...", "그리고"):
                 witness, gap = composition(
                     parts, quotes, result["coverage"], matrix, record["joint"]
                 )
+        # A recovered candidate must pass joint NLI as well; recovery never
+        # bypasses a missing or conflicting relation.
+        if record["recovery"]:
+            witness = None
         if gap or not (joint_pass or witness):
             result["reason"] = "joint_scope_unconfirmed"
             if record["version"] in (V7, VERSION):

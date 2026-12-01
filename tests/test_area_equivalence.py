@@ -82,3 +82,31 @@ def test_only_model_spelling_changes_and_previous_record_replays():
         area_model_text("접수하면 약 2만3000㎡ 이상")
         == "접수하면 약 23000제곱미터 이상"
     )
+
+
+@pytest.mark.parametrize("title", ["4차 공급 총면적 23천㎡", "4차 공급…총면적 23천㎡"])
+@pytest.mark.parametrize(
+    "third,fourth,valid", [("2만3000㎡", "1만㎡", False), ("1만㎡", "2만3000㎡", True)]
+)
+def test_rounds_and_areas_cannot_be_paired_across_clauses(title, third, fourth, valid):
+    source = f"3차 공급 총면적은 {third}이고 4차 공급 총면적은 {fourth}다."
+    assert (not support_gaps(title, source)) is valid
+    a, _ = fixture("allocation")
+    a.update(title=title, body=source)
+    c = dict(claim=title, counter=[], support=[1], reason="context")
+
+    def votes(p, h):
+        return {
+            k: dict(entailment=0.98, contradiction=0.01, neutral=0.01)
+            for k in ("ko", "cross", "baseline")
+        }
+
+    r = fixed_record(a, c, votes)
+    assert (inspect_record(a, c, r)["reason"] is None) is valid
+    stale = dict(
+        r,
+        version="citation-alignment-v7.1",
+        binding=digest(["citation-alignment-v7.1", a, c, False]),
+    )
+    with pytest.raises(ValueError, match="citation_record_mismatch"):
+        inspect_record(a, c, stale)

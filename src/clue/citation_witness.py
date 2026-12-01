@@ -130,7 +130,9 @@ AREA_OWNER = re.compile(
 AREA_METRIC = re.compile(r"(전용|공용|건축|계약|대지|공급|임대|연)\s*면적")
 AREA_PARTIAL = re.compile(r"일부|부분|세부|중에서|그중|이\s*중|가운데")
 AREA_TOTAL = re.compile(r"(?<![가-힣])(?:총(?:면적|규모)?|전체|합계)")
-AREA_ROUND = re.compile(r"(?<!\d)(\d+)\s*차(?=[\s.,]|$|분양|공급)")
+AREA_ROUND = re.compile(
+    r"(?<!\d)(\d+)\s*차(?=[\s.,·…]|$|분양|공급|에서는|에서|에는|분은|[는의])"
+)
 AREA_BOUND = re.compile(r"가량|정도|내외|안팎|이상|이하|미만|초과")
 AREA_PREFIX = re.compile(r"(최대|최소|적어도|많아야|약)\s*$")
 
@@ -215,6 +217,7 @@ def area_facts(text):
                 owners[-1] if owners else "",
                 metrics[-1] if metrics else "",
                 comparable,
+                frozenset(AREA_ROUND.findall(left)),
             )
         )
         return " "
@@ -230,12 +233,18 @@ def area_comparison(claim, quote):
         gaps.append("area_unit_unverified")
     if not (required or source):
         return left, right, gaps
-    if set(AREA_ROUND.findall(claim)) - set(AREA_ROUND.findall(quote)):
+    claim_rounds = frozenset(AREA_ROUND.findall(claim))
+    if claim_rounds - set(AREA_ROUND.findall(quote)):
         gaps.append("supply_round")
-    for value, bound, scope, owner, metric, comparable in required:
+    for value, bound, scope, owner, metric, comparable, local_rounds in required:
+        requested_round = local_rounds or claim_rounds
 
         def matches(fact):
-            n, qualifier, quoted_scope, named, measure, plain = fact
+            n, qualifier, quoted_scope, named, measure, plain, quoted_rounds = fact
+            if requested_round and (
+                len(requested_round) != 1 or requested_round != quoted_rounds
+            ):
+                return False
             if not (comparable and plain and value == n and qualifier == bound):
                 return False
             if (
@@ -267,6 +276,17 @@ def area_comparison(claim, quote):
         if not any(matches(fact) for fact in source):
             gaps.append(f"area:{value:f}㎡")
     return left, right, gaps
+
+
+def mixed_round_gaps(title, quotes):
+    # Separately passing headline clauses must not take their number and
+    # claimed round from different allocations in the retained evidence.
+    if not AREA_ROUND.search(title) or not area_facts(title)[1]:
+        return []
+    text = ". ".join(q["text"] for q in sorted(quotes, key=lambda q: q["id"]))
+    if len(set(AREA_ROUND.findall(text))) < 2:
+        return []
+    return area_comparison(title, text)[2]
 
 
 # Require explicit co-reference rather than using proximity alone. Both
