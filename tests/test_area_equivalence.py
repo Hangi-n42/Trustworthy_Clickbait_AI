@@ -1,0 +1,84 @@
+import pytest
+
+from clue.citation import (
+    VERSION,
+    V7,
+    fixed_record,
+    inspect_record,
+    result_preview,
+    support_gaps,
+)
+from clue.citation_witness import area_model_text
+from clue.core import digest
+from clue.demo import fixture
+
+
+@pytest.mark.parametrize(
+    "title,source,valid",
+    [
+        (
+            "155천㎡ 규모",
+            "공급 규모는 총 22필지 15만5000㎡다. 연구용지는 7만㎡다.",
+            True,
+        ),
+        ("면적은 23천㎡", "면적은 2만3000㎡", True),
+        ("면적 1만 3천500㎡", "면적 13,500제곱미터", True),
+        ("면적 2.5천㎡", "면적 2,500m²", True),
+        ("총면적 23천㎡", "총면적은 5만㎡, 일부 면적은 2만3000㎡", False),
+        ("23천㎡ 규모", "총 5만㎡ 중 산업용지는 2만3000㎡", False),
+        ("산업용지 23천㎡", "연구용지 2만3000㎡", False),
+        ("동부 면적 23천㎡", "서부 면적은 2만3000㎡", False),
+        ("전용면적 23천㎡", "공용면적은 2만3000㎡", False),
+        ("4차 공급 23천㎡", "3차 공급, 4필지 2만3000㎡", False),
+        ("4차 공급", "공급 면적은 4㎡", False),
+        ("면적 23천㎡", "면적은 2만3001㎡", False),
+        ("면적 23천㎡", "면적은 2만3000평", False),
+        ("면적 23천㎡", "총액은 2만3000원", False),
+        ("면적 23천㎡", "면적은 약 2만3000㎡", False),
+        ("면적 23천㎡", "면적은 2만3000㎡ 이상", False),
+        ("면적 23천㎡", "2만3000㎡당 적용한다", False),
+        ("면적 23천㎡", "면적은 1조 2만3000㎡", False),
+        ("면적 23천㎡", "면적은 1만㎡~2만3000㎡", False),
+        ("면적 약 23천㎡", "면적 약 2만3000㎡", True),
+        ("면적 23평", "면적 23㎡", False),
+        ("면적 23천㎡ 공급", "접수한 경우에만 2만3000㎡ 공급", False),
+        ("매각 확정", "매각을 검토한다", False),
+        ("가격 동향", "가격 동향", True),
+    ],
+)
+def test_comparable_area_requires_same_field_dimension_quantity_and_bound(
+    title, source, valid
+):
+    assert (not support_gaps(title, source)) is valid
+
+
+def test_only_model_spelling_changes_and_previous_record_replays():
+    a, _ = fixture("area")
+    a.update(title="면적은 23천㎡", body="면적은 2만3000㎡다.")
+    c = dict(claim=a["title"], support=[1], counter=[], reason="context")
+
+    def positive(p, h):
+        assert "23000제곱미터" in p and "23000제곱미터" in h
+        return {
+            k: dict(entailment=0.98, neutral=0.01, contradiction=0.01)
+            for k in ("ko", "cross", "baseline")
+        }
+
+    r = fixed_record(a, c, positive)
+    assert inspect_record(a, c, r)["reason"] is None
+    assert (
+        result_preview(
+            a, dict(candidate=c, citation_record=r, fingerprint=VERSION + ":new")
+        )["quotes"][0]["text"]
+        == a["body"]
+    )
+    old = dict(r, version=V7, binding=digest([V7, a, c, False]))
+    assert inspect_record(a, c, old)["reason"] == "unsupported_title_part"
+    with pytest.raises(ValueError, match="citation_record_mismatch"):
+        result_preview(
+            a, dict(candidate=c, citation_record=old, fingerprint=VERSION + ":current")
+        )
+    assert (
+        area_model_text("접수하면 약 2만3000㎡ 이상")
+        == "접수하면 약 23000제곱미터 이상"
+    )
