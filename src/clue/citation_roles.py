@@ -242,24 +242,51 @@ def separated_intervals(a, b):
 
 
 SPEAKER = re.compile(r'^\s*([가-힣A-Za-z·]{2,25})\s*(?:\\?["]|[“「])')
-QUOTATION = re.compile(r'["“「]')
+DIRECT_QUOTE = re.compile(r'“([^“”]+)”|「([^「」]+)」|\\?"([^"]+?)\\?"')
+DIRECT_SPEECH = re.compile(
+    r"^\s*(?:이?라(?:고|며|면서)|고|며)\s*"
+    r"(?:말했|밝혔|경고했|설명했|강조했|주장했|덧붙였|답했|전망했|지적했|평가했)"
+)
+INDIRECT_SOURCE = re.compile(
+    r"(?:발언|진술|자료|성명|인터뷰|글|말|전언)(?:을|를|이|가|의|에\s*따르)"
+    r"|인용|전언|말한|전한|밝힌|보도한|작성한|발표한|주장한|전달한|대독|전재"
+)
 AFTER_ASSERTION = re.compile(
-    r"(?P<verb>[가-힣A-Za-z0-9]+?)(?P<ending>했고|했으며|했지만|하였고|하였으며|한\s+(?:뒤|후|다음)(?:에)?|"
+    r"(?P<verb>[가-힣A-Za-z0-9]+?)(?P<ending>했고|했으며|했지만|하였고|하였으며|하고|한\s+(?:뒤|후|다음)(?:에)?|"
     r"됐고|됐으며|됐지만|된\s+(?:뒤|후|다음)(?:에)?)\s+"
 )
 
 
-def attributed_to(speaker, quote):
-    opening = QUOTATION.search(quote)
-    before = quote[: opening.start()].strip() if opening else quote
-    actors = event_actors(before)
-    if actors:
-        return actors == {speaker}
+def attributed_to(speaker, claim, quote):
+    source = list(DIRECT_QUOTE.finditer(quote))
+    headline = list(DIRECT_QUOTE.finditer(claim))
+    if len(source) != 1 or len(headline) != 1:
+        return False
+    direct = source[0]
+    before = quote[: direct.start()].strip()
+    if not DIRECT_SPEECH.match(quote[direct.end() :]) or INDIRECT_SOURCE.search(before):
+        return False
+
+    # The claimed words must occur inside this speaker's quotation. A word
+    # mentioned only in the reporter's surrounding narrative is insufficient.
+    def topic_terms(fragment):
+        words = [ENDING.sub("", w) for w in TOKEN.findall(fragment)]
+        return [re.sub(r"(?:졌지만|졌고|졌다)$", "", w) for w in words if len(w) >= 2]
+
+    statement = next(t for t in direct.groups() if t is not None)
+    title_words = next(t for t in headline[0].groups() if t is not None)
+    if not all(t in statement for t in topic_terms(title_words)):
+        return False
+    lead = SUBJECT.match(before)
+    if lead:
+        remainder = before[lead.end() :]
+        return lead[1] == speaker and not re.search(
+            r"(?:^|\s)[가-힣A-Za-z0-9]{2,}(?:은|는|이|가)(?=\s)", remainder
+        )
     # A named speaker with an appositive professional title can immediately
     # introduce a direct quotation. An object mention cannot supply attribution.
     return bool(
-        opening
-        and re.search(
+        re.search(
             r"(?<![가-힣A-Za-z])"
             + re.escape(speaker)
             + r"(?:\s+(?:[가-힣A-Za-z]+\s+){0,3}(?:대표|회장|은행장|장관|의장|최고경영자)(?:\([A-Za-z]+\))?)?"
@@ -272,6 +299,16 @@ def attributed_to(speaker, quote):
 def has_asserted_clause(claim, quote):
     wanted = explicit_event(claim)
     if not wanted or wanted[1] or not AFTER_ASSERTION.search(quote):
+        return False
+    # Plain -하고 can introduce a wish, a hypothetical or an unfinished
+    # action. Recover it only under an asserted past-tense matrix predicate.
+    if re.search(r"하고\s+", quote) and (
+        not re.search(r"(?:했다|하였다|됐다|되었다)[.!?]*$", quote.strip())
+        or re.search(
+            r"싶|희망|바라|바랐|의향|의사|욕구|할\s*경우|가정|계획|예정|목표|검토|요청|조건|주장|소문",
+            quote,
+        )
+    ):
         return False
     start = 0
     anchors = ""
@@ -304,9 +341,12 @@ def has_asserted_clause(claim, quote):
 def support_conflict(claim, quote, *, joint):
     if UNCERTAIN.search(quote) and not UNCERTAIN.search(claim):
         return "forecast_or_plan_used_as_fact"
+    intention = r"하고\s*싶|하길\s*바라|했으면\s*하는|하려는\s*(?:의사|의향)"
+    if re.search(intention, quote) and not re.search(intention, claim):
+        return "support_intention_unconfirmed"
     attributed = SPEAKER.match(claim)
     if attributed:
-        if not attributed_to(attributed[1], quote):
+        if not attributed_to(attributed[1], claim, quote):
             return "support_attribution_unconfirmed"
     else:
         actors, witnesses = event_actors(claim), event_actors(quote)

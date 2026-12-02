@@ -930,6 +930,48 @@
       "quote": "이수진은 인터뷰에서 “저가매수는 위험하다”고 경고했다.",
       "error": null,
       "role": "support"
+    },
+    {
+      "case_id": "FRAME-61",
+      "title": "이수진 “저가매수는 위험”",
+      "quote": "이수진은 박지훈이 말한 “저가매수는 위험하다”를 인용했다.",
+      "error": "support_attribution_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-62",
+      "title": "이수진 “저가매수는 위험”",
+      "quote": "이수진은 설명회에서 “저가매수는 위험하다”고 경고했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-63",
+      "title": "이수진 “저가매수는 위험”",
+      "quote": "이수진은 저가매수의 위험을 언급한 뒤 “채권을 상환한다”고 말했다.",
+      "error": "support_attribution_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-64",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행하고 투자금을 확보했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-65",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행하고 싶다.",
+      "error": "support_intention_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-66",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행하고 싶다는 의사를 표명했다.",
+      "error": "support_intention_unconfirmed",
+      "role": "support"
     }
   ]
 }
