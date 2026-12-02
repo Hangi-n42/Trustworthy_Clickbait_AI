@@ -320,6 +320,59 @@ def test_review_regressions_reach_final_preview(title, quote, ok):
             "한빛은 올해 회사채를 발행했지만 주식을 매입하지 않았다.",
             "counter_object_unconfirmed",
         ),
+        (
+            "한빛은 올해 회사채를 발행했다",
+            "한빛은 올해 회사채를 발행했지만 회사채를 상환하지 않았다.",
+            "counter_predicate_unconfirmed",
+        ),
+        (
+            "운용사는 채권을 상환했다",
+            "운용사는 채권을 매입하지 않았다.",
+            "counter_predicate_unconfirmed",
+        ),
+        (
+            "조합은 투자를 확정하지 않았다",
+            "조합은 투자를 발표했다.",
+            "counter_predicate_unconfirmed",
+        ),
+        ("조합은 투자를 확정하지 않았다", "조합은 투자를 확정했다.", None),
+        (
+            "철도공사는 운임 1.5%를 인하했다",
+            "철도공사는 운임 15%를 인하하지 않았다.",
+            "counter_predicate_unconfirmed",
+        ),
+        (
+            "운용사는 채권 매입을 추진하기로 결정했다",
+            "운용사는 채권 매각을 추진하기로 결정하지 않았다.",
+            "counter_object_unconfirmed",
+        ),
+        (
+            "운용사는 채권을 매입했다",
+            "운용사는 채권을 매입했다.",
+            "same_assertion_not_counter",
+        ),
+        ("운용사는 채권을 매입했다", "운용사는 채권을 안 매입했다.", None),
+        (
+            "은행은 가계 금리를 인하했다",
+            "은행은 기업 금리를 인상했다.",
+            "counter_predicate_unconfirmed",
+        ),
+        ("은행은 가계 금리를 인하했다", "은행은 가계 금리를 인상했다.", None),
+        (
+            "운용사는 채권을 매입했다",
+            "운용사는 채권을 보관했다.",
+            "explicit_counter_relation_missing",
+        ),
+        (
+            "은행은 모든 고객에게 수수료를 면제한다",
+            "은행은 신규 가입자에게만 수수료를 면제한다.",
+            None,
+        ),
+        (
+            "은행은 모든 고객에게 수수료를 면제한다",
+            "은행은 신규 가입자에게만 장학금을 지급한다.",
+            "counter_event_unconfirmed",
+        ),
         ("한빛은 회사채를 발행했다", "한빛은 회사채를 발행하지 않았다.", None),
     ],
 )

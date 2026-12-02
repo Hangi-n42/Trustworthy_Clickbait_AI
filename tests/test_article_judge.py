@@ -189,7 +189,7 @@ def test_article_over_limit_is_held_with_the_full_tail_still_in_the_prompt():
     assert "마지막에 부결됐다." in seen[0][1]["content"]
 
 
-def test_implicit_counter_requires_all_three_and_keeps_wrong_actor_veto():
+def test_implicit_counter_needs_a_source_event_even_with_three_high_scores():
     from clue.citation_roles import checked_role
 
     good = {
@@ -203,7 +203,7 @@ def test_implicit_counter_requires_all_three_and_keeps_wrong_actor_veto():
             "counter",
             good,
         )
-        is None
+        == "counter_event_unconfirmed"
     )
     assert (
         checked_role(

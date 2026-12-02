@@ -8,7 +8,7 @@ UNCERTAIN = re.compile(
     r"(?:전망|예상|추정)(?:했|한|하|치|이다|된다|을|이|(?=$|[\s.]))|가능성|예정|(?:할|될|한다는|하겠다는)\s*계획|계획(?:이다|\s*단계)|검토\s*(?:중|단계)|목표(?:로|치)|전망치|예상치|할 것으로|될 것으로"
 )
 DENIAL = re.compile(
-    r"않|아니|아닌|못했|못하|없|부인|취소|철회|무산|반려|미확정|미정|사실무근|오보|불발|제외"
+    r"(?<!\S)(?:안|못)\s+|않|아니|아닌|못했|못하|없|부인|취소|철회|무산|반려|미확정|미정|사실무근|오보|불발|제외"
 )
 RESTRICTION = re.compile(r"에게만|에만|에서만|한해서|한하여|경우에만|때만|한정")
 UNIVERSAL = re.compile(r"모든|누구나|전원|전체|예외 없이")
@@ -47,7 +47,9 @@ PERIOD_TOKEN = re.compile(
     r"(?<![0-9])(?:(?:19|20)\d{2}\s*년|(?:1[0-2]|0?[1-9])\s*월|(?:3[01]|[12]\d|0?[1-9])\s*일|[1-4]\s*분기)"
     r"|(?:이번|지난|다음)\s*(?:달|분기)|올해|금년|지난해|작년|전년|내년|재작년|금월|이달|전월|내달|상반기|하반기|오늘|어제|내일"
 )
-CLAUSE_BREAK = re.compile(r"[,;…]|지만\s+|(?:했고|하고|했고도|했고서|했으며|했으나|했는데|반면)\s+")
+CLAUSE_BREAK = re.compile(
+    r"[,;…]|지만\s+|(?:했고|하고|했고도|했고서|했으며|했으나|했는데|반면)\s+"
+)
 
 
 def event_periods(text):
@@ -95,6 +97,47 @@ def unrelated_denial(claim, quote):
     )
 
 
+# Only a terminal predicate asserts the event. Words in an earlier affirmative
+# clause or in a quotation about a *different* action cannot supply the verb.
+# Keep the entire local object/modifier phrase, including decimals and units.
+EVENT_END = re.compile(
+    r"(?P<stem>[가-힣A-Za-z0-9]+?)(?P<form>"
+    r"하지\s*(?:않았다|않는다|못했다)|되지\s*(?:않았다|않는다|못했다)|"
+    r"하였다|했다|한다|하다|되었다|됐다|된다|되다)$"
+)
+
+
+def explicit_event(clause):
+    """Return a same-event witness only for an unambiguous finite assertion."""
+    clause = clause.strip().rstrip(".!?。").strip()
+    match = EVENT_END.search(clause)
+    if not match:
+        return None
+    form = match["form"]
+    prefix = clause[: match.start()]
+    short = re.search(r"(?:^|(?<=\s))(?:안|못)\s+$", prefix)
+    prefix = prefix[: short.start()] if short else prefix
+    negated = bool(short or form.startswith(("하지", "되지")))
+    if DENIAL.search(prefix) or DENIAL.search(match["stem"]):
+        return None
+    content = PERIOD_TOKEN.sub(
+        lambda m: PERIOD_WORDS.get(m[0].replace(" ", ""), m[0]), prefix
+    )
+    # Subjects, amounts, conditions and other modifiers remain in the key.
+    voice = "되다" if form.startswith(("되", "됐")) else "하다"
+    return (re.sub(r"\s+", "", content) + match["stem"] + voice, negated)
+
+
+def mismatched_predicate(claim, quote):
+    """An explicit grammatical denial must name the event it actually negates."""
+    claim_event = explicit_event(claim)
+    quotes = [explicit_event(c) for c in CLAUSE_BREAK.split(quote)]
+    if not claim_event:
+        return True
+    key, negative = claim_event
+    return len(quotes) != 1 or quotes[0] != (key, not negative)
+
+
 def event_terms(text):
     subject = SUBJECT.match(text)
     tail = text[subject.end() :] if subject else text
@@ -108,6 +151,23 @@ def event_terms(text):
     }
 
 
+def restricted_scope_match(claim, quote):
+    # Keep subject, predicate, and the surrounding object. Only the explicit
+    # beneficiary/location may narrow. An omitted referent is not evidence.
+    for broad in re.finditer(r"(?:모든|전체)\s+[가-힣]+?(에게|에서|에)(?=\s)", claim):
+        for narrow in re.finditer(r"(에게|에서|에)만(?=\s)", quote):
+            prefix = claim[: broad.start()]
+            if broad[1] != narrow[1] or not quote.startswith(prefix):
+                continue
+            qualifier = quote[len(prefix) : narrow.start()]
+            if re.fullmatch(r"[가-힣]+(?:\s+[가-힣]+){0,2}", qualifier):
+                if claim[broad.end() :].strip(" .!?") == quote[narrow.end() :].strip(
+                    " .!?"
+                ):
+                    return True
+    return False
+
+
 def role_gap(claim, quote, kind):
     """A strong NLI score alone cannot turn silence into a rebuttal or a forecast into a fact."""
     if kind == "support":
@@ -119,20 +179,40 @@ def role_gap(claim, quote, kind):
         return "counter_actor_unconfirmed"
     if event_periods(claim) != event_periods(quote):
         return "counter_period_unconfirmed"
+    if bool(UNCERTAIN.search(claim)) != bool(UNCERTAIN.search(quote)):
+        return "counter_certainty_unconfirmed"
     if unrelated_denial(claim, quote):
         return "counter_object_unconfirmed"
+    if bool(DENIAL.search(quote)) != bool(DENIAL.search(claim)):
+        if mismatched_predicate(claim, quote):
+            return "counter_predicate_unconfirmed"
+        return None
+    if re.sub(r"[\s.!?]+$", "", claim) == re.sub(r"[\s.!?]+$", "", quote):
+        return "same_assertion_not_counter"
     if not event_terms(claim) & event_terms(quote):
         return "counter_event_unconfirmed"
-    if bool(DENIAL.search(quote)) != bool(DENIAL.search(claim)):
-        return None
     if UNIVERSAL.search(claim) and RESTRICTION.search(quote):
-        return None
-    if any(
-        (re.search(up, claim) and re.search(down, quote))
-        or (re.search(down, claim) and re.search(up, quote))
-        for up, down in OPPOSITES
-    ):
-        return None
+        return (
+            None
+            if restricted_scope_match(claim, quote)
+            else "counter_scope_unconfirmed"
+        )
+    for up, down in OPPOSITES:
+        if (re.search(up, claim) and re.search(down, quote)) or (
+            re.search(down, claim) and re.search(up, quote)
+        ):
+            # A sales increase cannot refute a profit decrease. Normalize only
+            # the opposing predicate; preserve the arguments of both clauses.
+            def frame(text):
+                return re.sub(r"\s+", "", re.sub(up + "|" + down, "◇", text)).rstrip(
+                    ".!?"
+                )
+
+            return (
+                None
+                if frame(claim) == frame(quote)
+                else "counter_predicate_unconfirmed"
+            )
     # Only compare values bound to a shared named metric. Merely seeing another number
     # in the article does not give that number a contradictory role.
     _, _, desired = measures(claim)
@@ -150,12 +230,6 @@ def checked_role(claim, quote, kind, scores, *, combined=False):
     from .citation_witness import rate_witness
 
     gap = role_gap(claim, quote, kind)
-    if (
-        gap in {"counter_event_unconfirmed", "explicit_counter_relation_missing"}
-        and scores
-    ):
-        if all(p["contradiction"] >= 0.90 for p in scores.values()):
-            return None
     if gap:
         return gap
     if kind == "support" and scores and not combined and not rate_witness(claim, quote):
