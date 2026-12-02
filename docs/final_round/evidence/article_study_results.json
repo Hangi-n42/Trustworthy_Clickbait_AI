@@ -1613,6 +1613,39 @@
     }
   },
   "submission": {
+    "artifact_provenance": {
+      "correction": "The preserved pre-run manifest inherited the intermediate v6 archive hash. The final archive hash was recovered from the organizer server and verified against the final Git tree and the wheel. The recorded predictions and original manifest are preserved.",
+      "documentation_only_archive_exception": {
+        "path": "tools/article_study/README.md",
+        "sha256": "8f08adf0e113826e451970c8ec9601de9cc1862490c7b42c37435bda202aea6a",
+        "verified_git_commit": "0b40f9715be710d346e416c7297e7881a068cef0"
+      },
+      "git_commit": "90b0a7f2479816d2a704677990d3770ff0c32f20",
+      "organizer_extracted_source_and_installed_wheel_checks": 64,
+      "organizer_server_source_archive": {
+        "name": "accepted-src.tgz",
+        "sha256": "1fbf6f91299e73d308490c62c8fbccd4f89f331e303e383fc1bbfe23f5067388"
+      },
+      "original_freeze_record_sha256": "1f6f17f789b6eefcb5d276873adedd6bfa530871885d2ba5423055ecab2c282b",
+      "run_record_sha256": "8067f84baf288ac0453f643646060162719df8cfdeab170a93dcaa9973277a37",
+      "runtime_and_research_files_at_runtime_commit": 41,
+      "runtime_fingerprint": "citation-alignment-v7.1-r9:docp1-v1:920c62ad3a4ea20022af30d3e24e9dc4860356b1aed40de7738649dec79a4a32",
+      "source_files_verified": 42,
+      "src_clue_git_tree": "1cf7af65f13211e11d3bcc012b2014af60cbed46",
+      "superseded_archive": {
+        "name": "final-src.tgz",
+        "role_guard": "v6",
+        "scope": "intermediate only",
+        "sha256": "f9dc8bee0893fcd712235ac301508bf5cff0845ba319dfc994ac6b7514a39639"
+      },
+      "tested_wheel": {
+        "name": "clue_model_pipeline-3.3.0-py3-none-any.whl",
+        "sha256": "91dfc80c13d73bacdb29c6e0722c1b3a119e42b3d5f29e6724351304c1f1ecc3"
+      },
+      "tools_article_study_git_tree": "b41729741a31cd8bc7eba10ee252c131aa45b757",
+      "tracked_source_archive_files_verified": 42,
+      "wheel_payload_files_verified": 22
+    },
     "confirmation": {
       "base.alt": {
         "auroc": 0.7005208333333334,
@@ -2183,7 +2216,7 @@
       "prior_count": 32532,
       "review_regression_sha256": "2db10670f501dce59e67d3e7cf289c99115035e59687bbdfe70bd711ba73bcfe",
       "role_guard": "v13",
-      "source": "f9dc8bee0893fcd712235ac301508bf5cff0845ba319dfc994ac6b7514a39639"
+      "source": "1fbf6f91299e73d308490c62c8fbccd4f89f331e303e383fc1bbfe23f5067388"
     }
   },
   "tail_probe": {
