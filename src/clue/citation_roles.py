@@ -18,7 +18,81 @@ OPPOSITES = (
     ("승인|허가", "거부|반려"),
     ("시작|개시", "종료|중단"),
 )
-GENERIC_SUBJECT = {"회사", "당사", "기관", "은행", "그", "이사회", "정부"}
+# Relative dates cannot be resolved to absolute dates without an anchored publication date.
+PERIOD_WORDS = {
+    "올해": "올해",
+    "금년": "올해",
+    "지난해": "지난해",
+    "작년": "지난해",
+    "전년": "지난해",
+    "내년": "내년",
+    "재작년": "재작년",
+    "금월": "이달",
+    "이달": "이달",
+    "이번달": "이달",
+    "지난달": "지난달",
+    "전월": "지난달",
+    "다음달": "내달",
+    "내달": "내달",
+    "이번분기": "이번분기",
+    "지난분기": "지난분기",
+    "다음분기": "다음분기",
+    "상반기": "상반기",
+    "하반기": "하반기",
+    "오늘": "오늘",
+    "어제": "어제",
+    "내일": "내일",
+}
+PERIOD_TOKEN = re.compile(
+    r"(?<![0-9])(?:(?:19|20)\d{2}\s*년|(?:1[0-2]|0?[1-9])\s*월|(?:3[01]|[12]\d|0?[1-9])\s*일|[1-4]\s*분기)"
+    r"|(?:이번|지난|다음)\s*(?:달|분기)|올해|금년|지난해|작년|전년|내년|재작년|금월|이달|전월|내달|상반기|하반기|오늘|어제|내일"
+)
+CLAUSE_BREAK = re.compile(r"[,;…]|지만\s+|(?:했고|하고|했고도|했고서|했으며|했으나|했는데|반면)\s+")
+
+
+def event_periods(text):
+    values = {m[0].replace(" ", "") for m in PERIOD_TOKEN.finditer(text)}
+    return {PERIOD_WORDS.get(t, t.lstrip("0")) for t in values}
+
+
+def event_actors(text):
+    actors = set()
+    for clause in CLAUSE_BREAK.split(text):
+        clause = clause.lstrip()
+        # An explicit leading date is an adverb in “지난해 한빛은 …”.
+        while match := PERIOD_TOKEN.match(clause):
+            clause = re.sub(
+                r"^(?:에는|에도|에|은|는|도)?\s*", "", clause[match.end() :]
+            )
+        subject = SUBJECT.match(clause)
+        if subject:
+            actors.add(subject[1])
+    return actors
+
+
+OBJECT = re.compile(
+    r"(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9]{2,}?)(?:을|를)(?=\s|[,.!?]|$)"
+)
+ANAPHOR = re.compile(
+    r"(?:해당|그|이)\s*(?:거래|사안|사건|안건|조치|계획|사항)(?:을|를|에|은|는)"
+)
+
+
+def unrelated_denial(claim, quote):
+    """A denial about a different explicit object does not refute an affirmed event."""
+    if bool(DENIAL.search(claim)) == bool(DENIAL.search(quote)):
+        return False
+    denial, affirmation = (claim, quote) if DENIAL.search(claim) else (quote, claim)
+    targets = set(OBJECT.findall(affirmation))
+    if not targets:
+        return False
+    clauses = [c for c in CLAUSE_BREAK.split(denial) if DENIAL.search(c)]
+    return bool(clauses) and all(
+        OBJECT.search(c)
+        and targets.isdisjoint(OBJECT.findall(c))
+        and not ANAPHOR.search(c)
+        for c in clauses
+    )
 
 
 def event_terms(text):
@@ -40,15 +114,13 @@ def role_gap(claim, quote, kind):
         if UNCERTAIN.search(quote) and not UNCERTAIN.search(claim):
             return "forecast_or_plan_used_as_fact"
         return None
-    actor, witness = SUBJECT.match(claim), SUBJECT.match(quote)
-    if (
-        actor
-        and witness
-        and actor[1] != witness[1]
-        and actor[1] not in quote
-        and witness[1] not in GENERIC_SUBJECT
-    ):
+    actors, witnesses = event_actors(claim), event_actors(quote)
+    if actors and witnesses and (actors != witnesses or len(actors) != 1):
         return "counter_actor_unconfirmed"
+    if event_periods(claim) != event_periods(quote):
+        return "counter_period_unconfirmed"
+    if unrelated_denial(claim, quote):
+        return "counter_object_unconfirmed"
     if not event_terms(claim) & event_terms(quote):
         return "counter_event_unconfirmed"
     if bool(DENIAL.search(quote)) != bool(DENIAL.search(claim)):

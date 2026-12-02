@@ -131,7 +131,7 @@ def test_counter_must_refer_to_the_same_event_despite_shared_issuer_and_negation
         role_gap(
             "공단은 채권을 발행했다", "공단은 사무실을 이전하지 않았다.", "counter"
         )
-        == "counter_event_unconfirmed"
+        == "counter_object_unconfirmed"
     )
     assert (
         role_gap("분기 매출 증가 전망", "분기 매출 증가를 전망했다.", "support") is None

@@ -270,3 +270,70 @@ def test_review_regressions_reach_final_preview(title, quote, ok):
         assert log["status"] == "held"
         with pytest.raises(ValueError):
             preview(a, chosen, record)
+
+
+@pytest.mark.parametrize(
+    "title, quote, error",
+    [
+        (
+            "한빛은 회사채를 발행했다",
+            "새빛은 한빛과 별도로 회사채를 발행하지 않았다.",
+            "counter_actor_unconfirmed",
+        ),
+        (
+            "한빛은 올해 회사채를 발행했다",
+            "한빛은 지난해 회사채를 발행하지 않았다.",
+            "counter_period_unconfirmed",
+        ),
+        (
+            "올해 한빛은 회사채를 발행했다",
+            "올해 새빛은 한빛 대신 회사채를 발행하지 않았다.",
+            "counter_actor_unconfirmed",
+        ),
+        (
+            "한빛은 1분기 회사채를 발행했다",
+            "한빛은 2분기 회사채를 발행하지 않았다.",
+            "counter_period_unconfirmed",
+        ),
+        (
+            "한빛은 올해 회사채를 발행했다",
+            "한빛은 올해 투자했지만 지난해 회사채를 발행하지 않았다.",
+            "counter_period_unconfirmed",
+        ),
+        (
+            "한빛은 올해 회사채를 발행했다",
+            "한빛은 올해 투자했지만 새빛은 올해 회사채를 발행하지 않았다.",
+            "counter_actor_unconfirmed",
+        ),
+        (
+            "한빛은 올해 회사채를 발행했다",
+            "한빛은 금년 회사채를 발행하지 않았다.",
+            None,
+        ),
+        (
+            "한빛은 올해 회사채를 발행했다",
+            "한빛은 올해 주식을 매입하지 않았다.",
+            "counter_object_unconfirmed",
+        ),
+        (
+            "한빛은 올해 회사채를 발행했다",
+            "한빛은 올해 회사채를 발행했지만 주식을 매입하지 않았다.",
+            "counter_object_unconfirmed",
+        ),
+        ("한빛은 회사채를 발행했다", "한빛은 회사채를 발행하지 않았다.", None),
+    ],
+)
+def test_explicit_rebuttal_uses_same_actor_and_period_in_reader_path(
+    title, quote, error
+):
+    a, c = article(title, [quote], [])
+    c["counter"] = [1]
+    rec = fixed_record(a, c, lambda *args: distribution("contradiction"))
+    r = dict(
+        candidate=c, citation_record=rec, fingerprint=VERSION + ":docp1-v1:current"
+    )
+    if error:
+        with pytest.raises(ValueError, match=error):
+            result_preview(a, r)
+    else:
+        assert result_preview(a, r)["coverage"][0]["counter"] == [1]
