@@ -267,15 +267,18 @@ def attributed_to(speaker, claim, quote):
     if not DIRECT_SPEECH.match(quote[direct.end() :]) or INDIRECT_SOURCE.search(before):
         return False
 
-    # The claimed words must occur inside this speaker's quotation. A word
-    # mentioned only in the reporter's surrounding narrative is insufficient.
-    def topic_terms(fragment):
-        words = [ENDING.sub("", w) for w in TOKEN.findall(fragment)]
-        return [re.sub(r"(?:졌지만|졌고|졌다)$", "", w) for w in words if len(w) >= 2]
+    # An embedded proposition can be quoted only to reject it. Compare the
+    # whole utterance, preserving order, uncertainty and negation. No substring
+    # or overlapping-keyword fallback can establish an attributed stance.
+    def utterance(text):
+        words = text.strip().rstrip(".!").split()
+        if words:
+            words[-1] = re.sub(r"(?<=[가-힣])(?:하다|입니다|이다)$", "", words[-1])
+        return tuple(re.sub(r"(?<=[가-힣])(?:은|는|이|가)$", "", w) for w in words)
 
     statement = next(t for t in direct.groups() if t is not None)
     title_words = next(t for t in headline[0].groups() if t is not None)
-    if not all(t in statement for t in topic_terms(title_words)):
+    if utterance(statement) != utterance(title_words):
         return False
     lead = SUBJECT.match(before)
     if lead:
@@ -296,19 +299,28 @@ def attributed_to(speaker, claim, quote):
     )
 
 
+# Recover a nonterminal clause only within a directly asserted event. A
+# content clause under "misunderstood", "wished" or another attitude is not
+# established by its past-tense matrix verb. Fail closed on other syntax.
+MATRIX_FACT = re.compile(
+    r"(?P<arg>.+?(?:을|를|이|가))\s+(?:확보|유치|발행|상환|매입|매각|지급|수령|완료|개시|종료|"
+    r"출시|설립|개최|접수|선정|채택|조달|착공|상장|인수|발표|공시|기록|확정|변경|제출|체결)"
+    r"(?:했다|하였다|됐다|되었다)[.!?]*$"
+)
+EMBEDDED = re.compile(
+    r"다고|라고|다는|라는|다며|고자|려고|려는|하고픈|하고\s*싶|할\s|한\s|하는\s|"
+    r"했을|한다면|했으면|하기|했겠|했는|했다는|계획|방침|의향|추측|오해|착각|사실무근|가정|조건|정정|부인"
+)
+
+
 def has_asserted_clause(claim, quote):
     wanted = explicit_event(claim)
     if not wanted or wanted[1] or not AFTER_ASSERTION.search(quote):
         return False
-    # Plain -하고 can introduce a wish, a hypothetical or an unfinished
-    # action. Recover it only under an asserted past-tense matrix predicate.
-    if re.search(r"하고\s+", quote) and (
-        not re.search(r"(?:했다|하였다|됐다|되었다)[.!?]*$", quote.strip())
-        or re.search(
-            r"싶|희망|바라|바랐|의향|의사|욕구|할\s*경우|가정|계획|예정|목표|검토|요청|조건|주장|소문",
-            quote,
-        )
-    ):
+    last = list(AFTER_ASSERTION.finditer(quote))[-1]
+    matrix = quote[last.end() :].strip()
+    fact = MATRIX_FACT.fullmatch(matrix)
+    if not fact or EMBEDDED.search(fact["arg"]) or UNCERTAIN.search(quote):
         return False
     start = 0
     anchors = ""

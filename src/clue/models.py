@@ -242,7 +242,7 @@ class LocalModels:
                                 "preserve-and-complete-v1",
                             ],
                         }[EXTRACTION],
-                        "claim-evidence-and-role-guard-v12",
+                        "claim-evidence-and-role-guard-v13",
                         hash_file(Path(__file__).with_name("citation_roles.py")),
                     ]
                 )
