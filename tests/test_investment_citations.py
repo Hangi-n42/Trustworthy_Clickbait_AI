@@ -93,6 +93,16 @@ def test_joint_action_must_survive_delivery_with_both_witnesses(tmp_path):
     assert p == result_preview(
         a, dict(candidate=c, citation_record=record, fingerprint=VERSION + ":test")
     )
+    mapped = result_preview(
+        a,
+        dict(
+            candidate=c, citation_record=record, fingerprint=VERSION + ":docp1-v1:trial"
+        ),
+    )
+    witnesses = mapped["coverage"][0]["witnesses"]
+    assert [w["sentence"] for w in witnesses] == [1, 2]
+    assert all(w["text"] == a["title"][w["start"] : w["end"]] for w in witnesses)
+    assert "접수" in witnesses[0]["text"] and "연장" in witnesses[1]["text"]
     d = tmp_path / "review"
     runtime = Runtime.create(d, True, lambda: 1000.0)
     tech, primary, lead = [

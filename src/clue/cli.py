@@ -50,12 +50,15 @@ def main(argv=None):
     op("receive", "article").add_argument("--previous")
     op("ingest", "input", "scores").add_argument("--previous")
     m = op("live", "article", "ax-dir", "nli-dir", "device")
+    models.add_article_args(m)
     m.add_argument("--citation-nli-dir")
     m.add_argument("--previous")
     m.add_argument("--raw-out", required=True)
-    op(
+    designation = op(
         "designate", "case", "hash", "candidate", "ax-dir", "nli-dir", "device"
-    ).add_argument("--citation-nli-dir")
+    )
+    models.add_article_args(designation)
+    designation.add_argument("--citation-nli-dir")
     op("list", private=False)
     op("show", "case", private=False)
     op("reader", "case", private=False)
@@ -189,9 +192,7 @@ def main(argv=None):
             result = ledger.live(
                 key,
                 read_json(a.article),
-                lambda: models.LocalModels(
-                    a.ax_dir, a.nli_dir, a.device, a.citation_nli_dir
-                ),
+                lambda: models.configured_models(a),
                 a.previous,
             )
             write_json(a.raw_out, result.pop("result"))
@@ -202,7 +203,7 @@ def main(argv=None):
                 a.case,
                 a.hash,
                 read_json(a.candidate),
-                models.LocalModels(a.ax_dir, a.nli_dir, a.device, a.citation_nli_dir),
+                models.configured_models(a),
             )
         elif name in ("list", "show"):
             return print(ledger.reader_screen(getattr(a, "case", None)))

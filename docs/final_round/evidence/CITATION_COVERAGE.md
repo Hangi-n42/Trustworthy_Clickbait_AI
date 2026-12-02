@@ -77,8 +77,8 @@
 
 ```bash
 python -m pip install -e '.[test,inference]'
-python tools/prepare_models.py --out "$MODELS" --with-citation
-python -m clue infer --input "$ARTICLES" --out "$RUN" --device cuda \
+python tools/prepare_models.py --out "$MODELS" --legacy-sentence-judge --with-citation
+python -m clue infer --legacy-sentence-judge --input "$ARTICLES" --out "$RUN" --device cuda \
   --ax-dir "$MODELS/ax" --nli-dir "$MODELS/nli" --citation-nli-dir "$MODELS/citation"
 
 python tools/prepare_citation_benchmark.py "$KLUE_JSON" "$SET" --confirmation news --round 5

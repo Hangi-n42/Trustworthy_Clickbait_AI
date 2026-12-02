@@ -708,11 +708,30 @@ class Ledger:
                     "UPDATE reviews SET revealed=? WHERE " + wh, (self.clock(), *ids)
                 )
                 self.log(who["name"], k, "revealed", hash=expected, slot=slot)
-                return {
+                revealed = {
                     "signals": d["sig"],
                     "preview": d["preview"],
                     "candidate": d["result"].get("candidate"),
                 }
+                if ":docp1-v1:" in str(d["result"].get("fingerprint", "")):
+                    from .citation import parts_of
+
+                    result = d["result"]
+                    generation = result.get("generation") or {}
+                    revealed["evidence_review"] = {
+                        "article_version": d["article"]["version"],
+                        "title_parts": [
+                            dict(part=i, **part)
+                            for i, part in enumerate(parts_of(d["article"]["title"]), 1)
+                        ],
+                        "proposed_links": generation.get("links")
+                        or generation.get("first_links", []),
+                        "verified_links": (d["preview"] or {}).get("coverage", []),
+                        "failure": result.get("errors", {}).get("evidence")
+                        or result.get("errors", {}).get("generate")
+                        or result.get("errors", {}).get("selection"),
+                    }
+                return revealed
             elif op == "decide":
                 if (
                     not rec

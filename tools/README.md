@@ -13,6 +13,7 @@ python -m clue demo --out .clue-private/first-demo
 ~~~
 
 - 저장소에 고정된 파일 체크섬과 배포 리비전으로 로컬 모델 검증. 위 다운로드에는 기사 입력이 필요하지 않음. 추론은 로컬 전용.
+- 제목 전체 문맥과 주장별 인용 검사의 재현 조건, 후보 비교 및 제출 결과는 [전체 기사 실험 기록](../docs/final_round/evidence/ARTICLE_JUDGE_AND_CLAIMS.md) 참조. 예전 ② 문장 최고점 경로 재현은 준비·실행 모두에 `--legacy-sentence-judge` 지정.
 - 실제 개발 기사 재구성·추론·보정·검토 기록은 [개발 실행 안내](../docs/final_round/evidence/IMPLEMENTATION.md) 참조.
 - 실제 사람 판정·검토 예산이 확보된 뒤 실행하는 연구 절차는 [정책 비교 자료 계약](../docs/final_round/evidence/POLICY_INPUTS.md) 참조.
 

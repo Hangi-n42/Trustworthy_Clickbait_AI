@@ -1,0 +1,14 @@
+# 대회 서버에서 전체 기사 판정과 주장별 인용 비교
+
+- 모델 실행은 A100 CUDA에서 수행. 원문·라벨·체크포인트는 로컬 전용 경로 사용.
+- 원천 자료 보유 환경에서 `draw.py --data-root <데이터 경로> --prior-exposure <이전 원문 JSONL> --out <새 실험 폴더>`로 원문 그룹 분리. 실험 폴더의 `gold.jsonl`은 보정·사후 채점 전용.
+- `score.py`는 지정한 리비전의 보조 모델에 동일 입력을 순서 반전 전후로 실행. `baseline.py`는 같은 입력의 A.X와 기존 문장 단위 점수 계산. 출력 파일 이름은 `<모델 키>.<분할>.jsonl`과 `base.<분할>.jsonl`. `compare.py select`는 이 파일들이 있는 폴더에서 실행.
+- 모델·프롬프트·선택지 순서·보정계수 고정 후 최종 확인 자료 실행. 보정과 선택에 사용한 기사의 성능을 최종 확인으로 집계하지 않음.
+- `prepare_probes.py`로 합성 투자 기사와 고정 인용을 생성. `citation_checks.py`로 ⑤만 비교. `claim_trials.py`로 ④ 후보를 바꾸어 같은 ⑤로 검사. `score_links.py`로 단계별 통과와 C5 원문 문장 번호 일치 집계. C5 기록은 주장별 지지·반박 정답과 구분.
+- `human_budget.py`는 기존 C5 검토시간을 이용한 동일 대기열 예산 재생. `reader_replay.py`는 실제 추론 출력을 사용해 합성 감독 계정으로 승인·보류·철회·수정·재승인을 재현. 각 도구의 입력 경로는 `--help`로 확인.
+
+- 보조 모델 체크포인트를 비교할 때는 `tools/prepare_models.py --out <연구 폴더> --article-model <키>` 사용. `score.py`는 해당 폴더의 `article`을 지정. 배포 기본 실행에서는 기록에 명시한 최종 가중치와 해시 검사.
+- 역할 질문 비교는 `edge_votes.py` 및 `--generic-question` 사용. 별도 KorNLI 대조는 `transfer_split.py --source xnli.dev.ko.tsv --previous-source xnli.test.ko.tsv --out <새 폴더>`로 재구성. 원전은 KakaoBrain KorNLUDatasets의 `0df0fe7d496eb61b092e022e238c2230b29f1cbc` 리비전. 범용 의미 검사 학습 자료 노출 가능성은 별도 한계.
+- 생성 오류 보완 후보는 같은 입력에 `claim_trials.py --repair-only`와 `--focused-only`를 각각 실행. `score_links.py --expected-links <합성 참조 JSON>`으로 오류 역할이 통과했는지 비교. `release_check.py`는 최종 CLI가 동일 기사 버전과 A.X 주점수를 유지했는지, 원문 범위와 연결된 문장이 실제로 재현되는지 검사. `compare.py confirm mid --order balanced`로 고정 구성의 기술 대조와 짝지은 오차 차이 재산출.
+- `paired_citations.py`로 동일 원문·다른 구성의 과거 및 후속 전체 실행을 기사별로 대조. `fixed_c5.py`는 기존 검토자가 남긴 번호 전체를 한 묶음으로 주고 가능한 역할을 확인하는 별도 진단. 역할의 정답을 역추정하지 않음.
+- 제한된 문장 지목 실험은 `pointer_trial.py`에서 기호, JSON 정수 슬롯, 직접 생성한 정수와 원문 구절을 서로 비교. 후보 생성과 모든 원문 의미·승인 조건을 독립적으로 재검사. 실제 C5 판단이나 기존 승인으로 새 기사 버전을 대신 승인할 수 없음.

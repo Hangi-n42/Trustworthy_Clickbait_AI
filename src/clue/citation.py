@@ -23,6 +23,7 @@ from .citation_witness import (
     area_model_text,
     mixed_round_gaps,
     joint_witnesses,
+    coordinated_spans,
     measure_gaps,
     measures,
     model_claim,
@@ -578,7 +579,48 @@ def result_preview(article, result):
         record = result.get("citation_record")
         if not isinstance(record, dict) or record.get("version") != version:
             raise ValueError("citation_record_mismatch")
-        return preview(article, result.get("candidate"), record)
+        checked = preview(article, result.get("candidate"), record)
+        if str(result["fingerprint"]).partition(":")[2].startswith("docp1-v1:"):
+            from .citation_roles import checked_role
+
+            by_id = {q["id"]: q["text"] for q in checked["quotes"]}
+            positions = {q["id"]: j for j, q in enumerate(checked["quotes"])}
+            for i, part in enumerate(checked["coverage"]):
+                for kind in ("support", "counter"):
+                    for sentence_id in part[kind]:
+                        scores = (
+                            record["matrix"][i][positions[sentence_id]]
+                            if record["matrix"]
+                            else None
+                        )
+                        gap = checked_role(
+                            part["claim"],
+                            by_id[sentence_id],
+                            kind,
+                            scores,
+                            combined=part.get("jointly_required", False),
+                        )
+                        if gap:
+                            raise ValueError(gap)
+                if part.get("jointly_required") and joint_witnesses(
+                    part["claim"], checked["quotes"]
+                ):
+                    cut = coordinated_spans(part["claim"])[0]
+                    first, second = sorted(part["support"])
+                    spans = (
+                        (part["start"], part["start"] + cut.start(), first),
+                        (part["start"] + cut.end(), part["end"], second),
+                    )
+                    part["witnesses"] = [
+                        {
+                            "start": lo,
+                            "end": hi,
+                            "text": article["title"][lo:hi],
+                            "sentence": n,
+                        }
+                        for lo, hi, n in spans
+                    ]
+        return checked
     if "citation_record" in result or str(result.get("fingerprint", "")).startswith(
         "citation-alignment-"
     ):

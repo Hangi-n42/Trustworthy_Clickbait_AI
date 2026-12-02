@@ -75,15 +75,38 @@ class Runtime(Ledger):
                     lines.append("  본문 근거 펼치기")
                 else:
                     lines.append("  " + view["preview"]["reason"])
+                    quotes = {q["id"]: q for q in view["preview"]["quotes"]}
+                    displayed = set()
                     for part in view["preview"].get("coverage", []):
                         for role, label in (("support", "지지"), ("counter", "반박")):
                             if part[role]:
                                 positions = ", ".join(map(str, part[role]))
-                                label = "공동 지지" if part.get("jointly_required") else label
+                                label = (
+                                    "공동 지지"
+                                    if part.get("jointly_required")
+                                    else label
+                                )
                                 lines.append(
                                     f"  {part['claim']} · {label} 근거 문장 {positions}"
                                 )
-                    for q in view["preview"]["quotes"]:
+                                for span in part.get("witnesses", []):
+                                    lines.append(
+                                        f"    {span['text']} → 원문 {span['sentence']}번"
+                                    )
+                                for n in part[role]:
+                                    quote = quotes[n]
+                                    kind = (
+                                        "주체 확인 문맥"
+                                        if quote["kind"] == "context"
+                                        else "원문"
+                                    )
+                                    lines.append(
+                                        f"    {kind} {n}번째 문장  {quote['text']}"
+                                    )
+                                    displayed.add(n)
+                    for q in quotes.values():
+                        if q["id"] in displayed:
+                            continue
                         relation = {
                             "support": "뒷받침하는 본문",
                             "counter": "다르게 서술한 본문",
