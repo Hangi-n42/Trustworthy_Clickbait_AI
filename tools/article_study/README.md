@@ -12,3 +12,6 @@
 - 생성 오류 보완 후보는 같은 입력에 `claim_trials.py --repair-only`와 `--focused-only`를 각각 실행. `score_links.py --expected-links <합성 참조 JSON>`으로 오류 역할이 통과했는지 비교. `release_check.py`는 최종 CLI가 동일 기사 버전과 A.X 주점수를 유지했는지, 원문 범위와 연결된 문장이 실제로 재현되는지 검사. `compare.py confirm mid --order balanced`로 고정 구성의 기술 대조와 짝지은 오차 차이 재산출.
 - `paired_citations.py`로 동일 원문·다른 구성의 과거 및 후속 전체 실행을 기사별로 대조. `fixed_c5.py`는 기존 검토자가 남긴 번호 전체를 한 묶음으로 주고 가능한 역할을 확인하는 별도 진단. 역할의 정답을 역추정하지 않음.
 - 제한된 문장 지목 실험은 `pointer_trial.py`에서 기호, JSON 정수 슬롯, 직접 생성한 정수와 원문 구절을 서로 비교. 후보 생성과 모든 원문 의미·승인 조건을 독립적으로 재검사. 실제 C5 판단이나 기존 승인으로 새 기사 버전을 대신 승인할 수 없음.
+
+- 후속 확인에는 `draw.py --follow-up`과 앞선 모든 원문 그룹을 포함한 `--prior-exposure` 사용. 보정계수·모델 선택은 기존 64건에서 고정. 첫 확인의 기사나 라벨을 후속 자료로 재사용하지 않음.
+- `prepare_probes.py`의 `event-controls.jsonl`은 대상·시점·부정절 등 지지·반박 반례의 판정용 입력. `event-ref.json`은 채점 전용. 실제 의미 모델 검사는 `citation_checks.py`로 실행. 같은 예제에서 세 모델이 지목된 의미 역할에 0.98의 확률을 주도록 고정하는 별도 회귀는 `tests/test_investment_citations.py`에 수록.
