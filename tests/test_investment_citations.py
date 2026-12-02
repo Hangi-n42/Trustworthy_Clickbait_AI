@@ -275,9 +275,14 @@ def test_review_regressions_reach_final_preview(title, quote, ok):
 
 
 @pytest.mark.parametrize(
-    "title, quote, error",
+    "title, quote, error, role",
     [
-        (v["title"], v["quote"], v["error"])
+        (
+            v["title"],
+            v["quote"],
+            v.get("expected_guard", v["error"]),
+            v.get("role", "counter"),
+        )
         for v in json.loads(
             (
                 Path(__file__).resolve().parents[1]
@@ -286,12 +291,16 @@ def test_review_regressions_reach_final_preview(title, quote, ok):
         )["same_event"]
     ],
 )
-def test_explicit_rebuttal_uses_same_actor_and_period_in_reader_path(
-    title, quote, error
-):
+def test_role_uses_same_event_in_reader_path(title, quote, error, role):
     a, c = article(title, [quote], [])
-    c["counter"] = [1]
-    rec = fixed_record(a, c, lambda *args: distribution("contradiction"))
+    c[role] = [1]
+    rec = fixed_record(
+        a,
+        c,
+        lambda *args: distribution(
+            "contradiction" if role == "counter" else "entailment"
+        ),
+    )
     r = dict(
         candidate=c, citation_record=rec, fingerprint=VERSION + ":docp1-v1:current"
     )
@@ -299,4 +308,4 @@ def test_explicit_rebuttal_uses_same_actor_and_period_in_reader_path(
         with pytest.raises(ValueError, match=error):
             result_preview(a, r)
     else:
-        assert result_preview(a, r)["coverage"][0]["counter"] == [1]
+        assert result_preview(a, r)["coverage"][0][role] == [1]

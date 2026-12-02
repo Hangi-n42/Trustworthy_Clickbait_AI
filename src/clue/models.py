@@ -242,7 +242,7 @@ class LocalModels:
                                 "preserve-and-complete-v1",
                             ],
                         }[EXTRACTION],
-                        "claim-evidence-and-role-guard-v8",
+                        "claim-evidence-and-role-guard-v9",
                     ]
                 )
             )

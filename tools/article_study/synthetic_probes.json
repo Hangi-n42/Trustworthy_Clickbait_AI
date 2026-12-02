@@ -665,7 +665,8 @@
       "case_id": "REBUTTAL-19",
       "title": "은행은 가계 금리를 인하했다",
       "quote": "은행은 가계 금리를 인상했다.",
-      "error": null
+      "error": null,
+      "expected_guard": "counter_change_basis_unconfirmed"
     },
     {
       "case_id": "REBUTTAL-20",
@@ -780,6 +781,92 @@
       "title": "은행은 매출 100억원을 발표했다",
       "quote": "은행은 매출 120억원을 발표할 것으로 예상했다.",
       "error": "counter_certainty_unconfirmed"
+    },
+    {
+      "case_id": "WITNESS-39",
+      "title": "한빛은 회사채를 발행했다",
+      "quote": "새빛은 한빛과 별도로 회사채를 발행했다.",
+      "error": "support_actor_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-40",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 지난해 회사채를 발행했다.",
+      "error": "support_period_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-41",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 상환했다.",
+      "error": "support_action_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-42",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행하지 않았다.",
+      "error": "support_polarity_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-43",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 금년 회사채를 발행했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-44",
+      "title": "재단은 회사채를 매입했다",
+      "quote": "재단은 주식을 매입했다.",
+      "error": "support_object_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-45",
+      "title": "한빛은 국내 매출 100억 원을 발표했다",
+      "quote": "한빛은 해외 매출 100억 원을 발표했다.",
+      "error": "support_measure_scope_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-46",
+      "title": "한빛은 국내 매출 100억 원을 발표했다",
+      "quote": "한빛은 국내 매출 100억 원을 발표했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "EVENT-47",
+      "title": "한빛은 올해 회사채 매입을 시작했다",
+      "quote": "한빛은 올해 회사채 매입을 종료했다.",
+      "error": "explicit_counter_relation_missing"
+    },
+    {
+      "case_id": "EVENT-48",
+      "title": "한빛은 올해 회사채 매입을 시작했다",
+      "quote": "한빛은 올해 회사채 매입을 시작하지 않았다.",
+      "error": null
+    },
+    {
+      "case_id": "EVENT-49",
+      "title": "조합은 올해 주식 매입을 개시했다",
+      "quote": "조합은 올해 주식 매입을 중단했다.",
+      "error": "explicit_counter_relation_missing"
+    },
+    {
+      "case_id": "EVENT-50",
+      "title": "은행은 올해 대출 금리를 인하했다",
+      "quote": "은행은 올해 대출 금리를 인상했다.",
+      "error": "counter_change_basis_unconfirmed"
+    },
+    {
+      "case_id": "EVENT-51",
+      "title": "한빛은 올해 1분기 매출이 전년 동기 대비 증가했다",
+      "quote": "한빛은 올해 1분기 매출이 전년 동기 대비 감소했다.",
+      "error": null
     }
   ]
 }

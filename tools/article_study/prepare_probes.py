@@ -38,7 +38,8 @@ with (dest / "event-controls.jsonl").open("x") as f:
             local_inference=True,
             quotation=True,
         )
-        c = dict(claim=title, support=[], counter=[1], reason="context")
+        c = dict(claim=title, support=[], counter=[], reason="context")
+        c[item.get("role", "counter")] = [1]
         f.write(canonical(dict(id=case, article=a, candidate=c)) + "\n")
         event_ref[case] = item["error"] is None
 (dest / "event-ref.json").write_text(canonical(event_ref))

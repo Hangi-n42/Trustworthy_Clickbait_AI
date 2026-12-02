@@ -12,11 +12,14 @@ DENIAL = re.compile(
 )
 RESTRICTION = re.compile(r"에게만|에만|에서만|한해서|한하여|경우에만|때만|한정")
 UNIVERSAL = re.compile(r"모든|누구나|전원|전체|예외 없이")
-OPPOSITES = (
-    ("상승|증가|올랐|인상|확대", "하락|감소|내렸|인하|축소"),
-    ("면제", "부과|징수"),
-    ("승인|허가", "거부|반려"),
-    ("시작|개시", "종료|중단"),
+# Starting and ending, approving and later revoking, and successive rate
+# decisions can all occur during the same period. Opposite words alone cannot
+# prove a contradiction. A directional outturn must name a shared reporting
+# period and comparison base as well as the metric and the changed direction.
+RISE = r"상승|증가|올랐|인상|확대"
+FALL = r"하락|감소|내렸|인하|축소"
+COMPARISON_BASE = re.compile(
+    r"(?:전년|전분기|전월|전일|전장|직전\s*분기)(?:\s*동기)?\s*(?:대비|보다)"
 )
 # Relative dates cannot be resolved to absolute dates without an anchored publication date.
 PERIOD_WORDS = {
@@ -238,12 +241,42 @@ def separated_intervals(a, b):
     return precedes(a, b) or precedes(b, a)
 
 
-def role_gap(claim, quote, kind):
+def support_conflict(claim, quote, *, joint):
+    if UNCERTAIN.search(quote) and not UNCERTAIN.search(claim):
+        return "forecast_or_plan_used_as_fact"
+    actors, witnesses = event_actors(claim), event_actors(quote)
+    if actors and witnesses and not actors.issubset(witnesses):
+        return "support_actor_unconfirmed"
+    needed, observed = event_periods(claim), event_periods(quote)
+    if needed and (observed or not joint) and not needed.issubset(observed):
+        return "support_period_unconfirmed"
+    if bool(DENIAL.search(claim)) != bool(DENIAL.search(quote)):
+        return "support_polarity_unconfirmed"
+    # A proven multi-sentence composition has separate witnesses for each
+    # action. Do not require every one of its sentences to repeat the title.
+    if not joint:
+        title_action = EVENT_END.search(claim.strip().rstrip(".!?"))
+        cited_action = EVENT_END.search(quote.strip().rstrip(".!?"))
+        if (
+            title_action
+            and cited_action
+            and title_action["stem"] != cited_action["stem"]
+        ):
+            return "support_action_unconfirmed"
+        targets, objects = set(OBJECT.findall(claim)), set(OBJECT.findall(quote))
+        if targets and objects and targets.isdisjoint(objects):
+            return "support_object_unconfirmed"
+        if MEASURE.search(claim) and MEASURE.search(quote):
+            a, b = numeric_event(claim), numeric_event(quote)
+            if a and b and a[0] != b[0]:
+                return "support_measure_scope_unconfirmed"
+    return None
+
+
+def role_gap(claim, quote, kind, *, joint=False):
     """A strong NLI score alone cannot turn silence into a rebuttal or a forecast into a fact."""
     if kind == "support":
-        if UNCERTAIN.search(quote) and not UNCERTAIN.search(claim):
-            return "forecast_or_plan_used_as_fact"
-        return None
+        return support_conflict(claim, quote, joint=joint)
     actors, witnesses = event_actors(claim), event_actors(quote)
     if actors and witnesses and (actors != witnesses or len(actors) != 1):
         return "counter_actor_unconfirmed"
@@ -267,22 +300,24 @@ def role_gap(claim, quote, kind):
             if restricted_scope_match(claim, quote)
             else "counter_scope_unconfirmed"
         )
-    for up, down in OPPOSITES:
-        if (re.search(up, claim) and re.search(down, quote)) or (
-            re.search(down, claim) and re.search(up, quote)
-        ):
-            # A sales increase cannot refute a profit decrease. Normalize only
-            # the opposing predicate; preserve the arguments of both clauses.
-            def frame(text):
-                return re.sub(r"\s+", "", re.sub(up + "|" + down, "◇", text)).rstrip(
-                    ".!?"
-                )
+    if (re.search(RISE, claim) and re.search(FALL, quote)) or (
+        re.search(FALL, claim) and re.search(RISE, quote)
+    ):
 
-            return (
-                None
-                if frame(claim) == frame(quote)
-                else "counter_predicate_unconfirmed"
+        def frame(text):
+            return re.sub(r"\s+", "", re.sub(RISE + "|" + FALL, "◇", text)).rstrip(
+                ".!?"
             )
+
+        if frame(claim) != frame(quote):
+            return "counter_predicate_unconfirmed"
+        if not (
+            METRIC.search(claim)
+            and COMPARISON_BASE.search(claim)
+            and PERIOD_TOKEN.search(COMPARISON_BASE.sub("", claim))
+        ):
+            return "counter_change_basis_unconfirmed"
+        return None
     if MEASURE.search(claim) and MEASURE.search(quote):
         a, b = numeric_event(claim), numeric_event(quote)
         if not a or not b or a[0] != b[0]:
@@ -297,7 +332,7 @@ def checked_role(claim, quote, kind, scores, *, combined=False):
     """Use the bound forward NLI record; structured and joint evidence keep their own proof."""
     from .citation_witness import rate_witness
 
-    gap = role_gap(claim, quote, kind)
+    gap = role_gap(claim, quote, kind, joint=combined)
     if gap:
         return gap
     if kind == "support" and scores and not combined and not rate_witness(claim, quote):
