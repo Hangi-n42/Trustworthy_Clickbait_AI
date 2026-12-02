@@ -115,6 +115,238 @@ def measure_gaps(required, owners, evidence, source_owners):
     ]
 
 
+# Only square metres have a verified cross-notation conversion. Match the
+# entire number so a suffix of a larger amount cannot become a second witness.
+AREA = re.compile(
+    rf"(?<![\d.,조억만천])(?P<sign>[+−-])?"
+    rf"(?P<amount>(?:{NUM}\s*억\s*)?(?:{NUM}\s*만\s*)?(?:{NUM}\s*천\s*)?(?:{NUM})?)"
+    r"\s*(?:㎡|m²|m2(?!\d)|제곱미터)(?![²\d])"
+)
+AREA_PART = re.compile(rf"({NUM})\s*(억|만|천)?")
+AREA_UNIT_OTHER = re.compile(r"\d\s*(?:평(?!균)|ha\b|헥타르|㎢|km²|제곱킬로미터)", re.I)
+AREA_OWNER = re.compile(
+    r"([가-힣A-Za-z0-9]+(?:용지|구역|지구|부지|단지|센터|공장|지점|법인|지사|회사|건물)|[A-Za-z]\d*동)"
+)
+AREA_METRIC = re.compile(r"(전용|공용|건축|계약|대지|공급|임대|연)\s*면적")
+AREA_PARTIAL = re.compile(r"일부|부분|세부|중에서|그중|이\s*중|가운데")
+AREA_TOTAL = re.compile(r"(?<![가-힣])(?:총(?:면적|규모)?|전체|합계)")
+AREA_ROUND = re.compile(
+    r"(?<!\d)(\d+)\s*차(?=[\s.,·…]|$|분양|공급|에서는|에서|에는|분은|[는의])"
+)
+# The local field may name its quantity, modifier and lot count. A finite
+# predicate, unrelated clause or other subject between round and amount ends it.
+AREA_ROUND_FIELD = re.compile(
+    r"(?<!\d)(\d+)\s*차(?:의)?\s*"
+    r"(?:(?:공급|분양|배정)(?:분|의)?\s*)?"
+    r"(?:(?:총|전체|공급|분양|연|대지|전용|공용|건축)?\s*(?:면적|규모)(?:은|는|이|가|의)?\s*)?"
+    r"(?:(?:총|합계)\s*)?(?:\d+\s*필지\s*)?(?:약|최대|최소)?\s*$"
+)
+AREA_BOUND = re.compile(r"가량|정도|내외|안팎|이상|이하|미만|초과")
+AREA_PREFIX = re.compile(r"(최대|최소|적어도|많아야|약)\s*$")
+
+
+def area_value(m):
+    value = sum(
+        Decimal(n.replace(",", ""))
+        * {"억": 10**8, "만": 10**4, "천": 1000, "": 1}[scale]
+        for n, scale in AREA_PART.findall(m["amount"])
+    )
+    return -value if m["sign"] in ("-", "−") else value
+
+
+def area_model_text(text):
+    # Only spelling changes. All source words, qualifications and sentence IDs
+    # are retained; dimensional and scope checks always use the original text.
+    return AREA.sub(
+        lambda m: (
+            format(area_value(m), "f") + "제곱미터" if m["amount"].strip() else m[0]
+        ),
+        text,
+    )
+
+
+# Accept a point area only in an asserted/nominal quantity field. The
+# endpoints of a range and a disowned or corrected figure do not state it.
+POINT_END = re.compile(
+    r"^(?:$|[.,;!?](?!\d)|(?:이다|다|였다|이었다|이고|이며)(?=[\s.,!?;]|$)|"
+    r"규모(?:다|이다)?(?=[\s.,!?;]|$)|(?:로|를|을)\s*(?:확정했다|공급했다|분양했다)[.!]?$)"
+)
+UNCONFIRMED_AREA = re.compile(
+    r"정정|오기|오보|오류|오인|사실무근|허위|착오|오탈자|번복|무효|취소|철회|폐기|반려|무산|백지화|불발|유보|폐지|중단|"
+    r"초안|가안|검토|협의|논의|추정|잠정|가정|미정|예상|예정|계획|제안|요청|보류|후보|가능성|전망|"
+    r"아니(?:다|라|었|며)|아닌|잘못|사실과\s*다르|확정되지|확인되지|"
+    r"또는|내지|경우|한해서|조건부|(?:승인|통과|확정)(?:되면|될\s*때)"
+)
+
+
+AREA_SENTENCE_END = re.compile(r"(?<!\d)\.|\.(?!\d)|[!?\n]")
+
+
+# A resolved correction may end in an explicit new confirmation. A dated
+# start of the service is a different predicate from its confirmed size.
+CORRECTED_AND_CONFIRMED = re.compile(
+    r"(?:정정|수정)(?:해(?:서)?|하여|한\s*(?:후|뒤)|을?\s*거쳐)\s*"
+    r"(?:최종(?:적으로)?\s*)?확정(?:한|된)\s*(?=\d+\s*차|(?:총|전체|공급)?면적|규모)"
+)
+LATER_SCHEDULE = re.compile(
+    r"^(?:이며|이고|이다|다|였다|이었다)\s*,?\s*"
+    r"(?:공급|분양|접수|착공)(?:은|는|이|가|을|를)\s+"
+    r"(?:다음\s*(?:달|주|분기)|내달|내년|오는\s*\d+월|\d+월)(?:부터|에)?"
+    r"(?:\s+\d+일(?:부터|에)?)?\s*(?:시작|개시|착수)(?:할|될)\s*"
+    r"(?:예정|계획)(?:이다|입니다|이었다)?$"
+)
+
+
+def asserted_area_context(lead, tail):
+    # Only waive the specific correction that explicitly established the new
+    # value. A cancellation or a conditional confirmation still vetoes it.
+    lead = CORRECTED_AND_CONFIRMED.sub("", lead)
+    if UNCONFIRMED_AREA.search(lead):
+        return False
+    return not UNCONFIRMED_AREA.search(tail) or bool(
+        LATER_SCHEDULE.fullmatch(tail.strip())
+    )
+
+
+def area_facts(text):
+    facts = []
+    last = 0
+
+    def capture(m):
+        nonlocal last
+        amount = m["amount"].strip()
+        if not amount:
+            return m[0]
+        value = area_value(m)
+        # Do not inherit a previous field's label, even in a single sentence
+        # containing a total followed by a breakdown.
+        left = re.split(
+            r"[.!?;:…]|\s(?:반면|그리고|이며|이고)\s", text[last : m.start()]
+        )[-1].rstrip()
+        right = text[m.end() :].lstrip()
+        last = m.end()
+        bounds = AREA_PREFIX.search(left), AREA_BOUND.match(right)
+        bound = tuple(b[1] if i == 0 else b[0] for i, b in enumerate(bounds) if b)
+        owners = AREA_OWNER.findall(left)
+        field = re.search(
+            r"([가-힣A-Za-z0-9]+?)의?\s+(?:총)?면적(?:은|는|이|가|을|를)?\s*(?:약|최대|최소)?$",
+            left,
+        )
+        if field and field[1] not in (
+            "총",
+            "전체",
+            "공급",
+            "임대",
+            "전용",
+            "공용",
+            "부지",
+            "일부",
+            "부분",
+            "세부",
+        ):
+            owners.append(field[1])
+        metrics = AREA_METRIC.findall(left)
+        scale = (
+            "part"
+            if AREA_PARTIAL.search(left)
+            else "total"
+            if AREA_TOTAL.search(left)
+            else ""
+        )
+        # Per-unit prices and interval endpoints cannot establish a point area.
+        after_bound = right[bounds[1].end() :].lstrip() if bounds[1] else right
+        # Status may qualify the field on either side, even before a colon
+        # or an intervening quantity. A different sentence has its own scope.
+        lead = AREA_SENTENCE_END.split(text[: m.start()])[-1]
+        tail = AREA_SENTENCE_END.split(text[m.end() :], maxsplit=1)[0]
+        comparable = bool(POINT_END.match(after_bound)) and not (
+            not asserted_area_context(lead, tail)
+            or right.startswith(
+                ("당", "~", "∼", "에서", "당의", "부터", "까지", "사이")
+            )
+            or left.endswith(("~", "∼"))
+            or re.search(r"\d\s*[조억만천백십]\s*$", left)
+            or re.match(r"(?:는|은|가|이)\s*(?:그중|일부|부분)", right)
+        )
+        facts.append(
+            (
+                value,
+                bound,
+                scale,
+                owners[-1] if owners else "",
+                metrics[-1] if metrics else "",
+                comparable,
+                frozenset(AREA_ROUND_FIELD.findall(left)),
+            )
+        )
+        return " "
+
+    return AREA.sub(capture, text), facts
+
+
+def area_comparison(claim, quote):
+    left, required = area_facts(claim)
+    right, source = area_facts(quote)
+    gaps = []
+    if AREA_UNIT_OTHER.search(claim):
+        gaps.append("area_unit_unverified")
+    if not (required or source):
+        return left, right, gaps
+    claim_rounds = frozenset(AREA_ROUND.findall(claim))
+    if claim_rounds - set(AREA_ROUND.findall(quote)):
+        gaps.append("supply_round")
+    for value, bound, scope, owner, metric, comparable, local_rounds in required:
+        requested_round = local_rounds or claim_rounds
+
+        def matches(fact):
+            n, qualifier, quoted_scope, named, measure, plain, quoted_rounds = fact
+            if requested_round and (
+                len(requested_round) != 1 or requested_round != quoted_rounds
+            ):
+                return False
+            if not (comparable and plain and value == n and qualifier == bound):
+                return False
+            if (
+                scope
+                and scope != quoted_scope
+                or owner
+                and owner != named
+                or metric
+                and metric != measure
+            ):
+                return False
+            if (
+                not scope
+                and not owner
+                and (
+                    quoted_scope == "part"
+                    or named
+                    and quoted_scope != "total"
+                    or measure
+                    and not metric
+                    and measure not in ("공급",)
+                )
+            ):
+                return False
+            # An implicit headline total needs an identified total if the quote
+            # contains several figures (e.g. an allocation and two subareas).
+            return bool(scope or owner or len(source) == 1 or quoted_scope == "total")
+
+        if not any(matches(fact) for fact in source):
+            gaps.append(f"area:{value:f}㎡")
+    return left, right, gaps
+
+
+def mixed_round_gaps(title, quotes):
+    # A site name or demonstrative does not establish that its area belongs
+    # to a given allocation round. Require that round on the actual figure;
+    # leave potentially valid cross-sentence references for human review.
+    if not AREA_ROUND.search(title) or not area_facts(title)[1]:
+        return []
+    text = ". ".join(q["text"] for q in sorted(quotes, key=lambda q: q["id"]))
+    return area_comparison(title, text)[2]
+
+
 # Require explicit co-reference rather than using proximity alone. Both
 # sentences must name the same grammatical subject and another title topic.
 SUBJECT = re.compile(r"^\s*([가-힣A-Za-z][가-힣A-Za-z0-9]{1,20}?)(?:은|는|이|가)(?=\s)")
