@@ -241,12 +241,77 @@ def separated_intervals(a, b):
     return precedes(a, b) or precedes(b, a)
 
 
+SPEAKER = re.compile(r'^\s*([가-힣A-Za-z·]{2,25})\s*["“「]')
+QUOTATION = re.compile(r'["“「]')
+AFTER_ASSERTION = re.compile(
+    r"(?P<verb>[가-힣A-Za-z0-9]+?)(?P<ending>했고|했으며|했지만|하였고|하였으며|한\s+(?:뒤|후|다음)(?:에)?|"
+    r"됐고|됐으며|됐지만|된\s+(?:뒤|후|다음)(?:에)?)\s+"
+)
+
+
+def attributed_to(speaker, quote):
+    opening = QUOTATION.search(quote)
+    before = quote[: opening.start()].strip() if opening else quote
+    actors = event_actors(before)
+    if actors:
+        return actors == {speaker}
+    # A named speaker with an appositive professional title can immediately
+    # introduce a direct quotation. An object mention cannot supply attribution.
+    return bool(
+        opening
+        and re.search(
+            r"(?<![가-힣A-Za-z])"
+            + re.escape(speaker)
+            + r"(?:\s+(?:[가-힣A-Za-z]+\s+){0,3}(?:대표|회장|은행장|장관|의장|최고경영자)(?:\([A-Za-z]+\))?)?"
+            r"(?:은|는|이|가|도|마저|조차)$",
+            before,
+        )
+    )
+
+
+def has_asserted_clause(claim, quote):
+    wanted = explicit_event(claim)
+    if not wanted or wanted[1] or not AFTER_ASSERTION.search(quote):
+        return False
+    start = 0
+    anchors = ""
+    for match in AFTER_ASSERTION.finditer(quote):
+        verb = "됐다" if match["ending"].startswith(("됐", "된")) else "했다"
+        fragment = quote[start : match.start()] + match["verb"] + verb
+        if explicit_event(fragment) == wanted or (
+            anchors
+            and not event_actors(fragment)
+            and explicit_event(anchors + fragment) == wanted
+        ):
+            return True
+        # Only inherit an explicit actor and date. New actors replace prior
+        # attribution and a conflicting local date never borrows the old one.
+        head = re.match(r"^\s*([가-힣A-Za-z0-9]+(?:은|는|이|가)\s+)", fragment)
+        if head:
+            anchors = head[0]
+            date = PERIOD_TOKEN.match(fragment, head.end())
+            if date:
+                anchors += date[0] + " "
+        start = match.end()
+    final = quote[start:]
+    return explicit_event(final) == wanted or bool(
+        anchors
+        and not event_actors(final)
+        and explicit_event(anchors + final) == wanted
+    )
+
+
 def support_conflict(claim, quote, *, joint):
     if UNCERTAIN.search(quote) and not UNCERTAIN.search(claim):
         return "forecast_or_plan_used_as_fact"
-    actors, witnesses = event_actors(claim), event_actors(quote)
-    if actors and witnesses and not actors.issubset(witnesses):
-        return "support_actor_unconfirmed"
+    attributed = SPEAKER.match(claim)
+    if attributed:
+        if not attributed_to(attributed[1], quote):
+            return "support_attribution_unconfirmed"
+    else:
+        actors, witnesses = event_actors(claim), event_actors(quote)
+        if actors and witnesses and not actors.issubset(witnesses):
+            return "support_actor_unconfirmed"
     needed, observed = event_periods(claim), event_periods(quote)
     if needed and (observed or not joint) and not needed.issubset(observed):
         return "support_period_unconfirmed"
@@ -255,6 +320,12 @@ def support_conflict(claim, quote, *, joint):
     # A proven multi-sentence composition has separate witnesses for each
     # action. Do not require every one of its sentences to repeat the title.
     if not joint:
+        if explicit_event(claim) and AFTER_ASSERTION.search(quote):
+            if has_asserted_clause(claim, quote):
+                return None
+            if event_actors(claim) and event_actors(claim) != event_actors(quote):
+                return "support_actor_unconfirmed"
+            return "support_clause_unconfirmed"
         title_action = EVENT_END.search(claim.strip().rstrip(".!?"))
         cited_action = EVENT_END.search(quote.strip().rstrip(".!?"))
         if (

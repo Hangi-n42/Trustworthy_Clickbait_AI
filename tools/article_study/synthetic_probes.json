@@ -867,6 +867,62 @@
       "title": "한빛은 올해 1분기 매출이 전년 동기 대비 증가했다",
       "quote": "한빛은 올해 1분기 매출이 전년 동기 대비 감소했다.",
       "error": null
+    },
+    {
+      "case_id": "CLAUSE-52",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행했고 투자금을 확보했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-53",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행한 뒤 투자금을 확보했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-54",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 투자를 유치했고 회사채를 발행했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-55",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 투자를 유치했고 새빛은 회사채를 발행했다.",
+      "error": "support_actor_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-56",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행할 경우 투자금을 확보할 것으로 예상했다.",
+      "error": "forecast_or_plan_used_as_fact",
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-57",
+      "title": "이수진 \"저가매수는 위험\"",
+      "quote": "이수진은 인터뷰에서 “저가매수는 위험하다”고 경고했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-58",
+      "title": "이수진 \"저가매수는 위험\"",
+      "quote": "박지훈은 이수진과의 통화 뒤 “저가매수는 위험하다”고 경고했다.",
+      "error": "support_attribution_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-59",
+      "title": "이수진 \"저가매수는 위험\"",
+      "quote": "애널리스트 이수진 연구소 대표도 “저가매수는 위험하다”고 말했다.",
+      "error": null,
+      "role": "support"
     }
   ]
 }
