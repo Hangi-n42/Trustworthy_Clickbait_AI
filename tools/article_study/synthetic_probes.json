@@ -923,6 +923,13 @@
       "quote": "애널리스트 이수진 연구소 대표도 “저가매수는 위험하다”고 말했다.",
       "error": null,
       "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-60",
+      "title": "이수진 \\\"저가매수는 위험\\\"",
+      "quote": "이수진은 인터뷰에서 “저가매수는 위험하다”고 경고했다.",
+      "error": null,
+      "role": "support"
     }
   ]
 }

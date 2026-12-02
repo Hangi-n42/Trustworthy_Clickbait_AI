@@ -241,7 +241,7 @@ def separated_intervals(a, b):
     return precedes(a, b) or precedes(b, a)
 
 
-SPEAKER = re.compile(r'^\s*([가-힣A-Za-z·]{2,25})\s*["“「]')
+SPEAKER = re.compile(r'^\s*([가-힣A-Za-z·]{2,25})\s*(?:\\?["]|[“「])')
 QUOTATION = re.compile(r'["“「]')
 AFTER_ASSERTION = re.compile(
     r"(?P<verb>[가-힣A-Za-z0-9]+?)(?P<ending>했고|했으며|했지만|하였고|하였으며|한\s+(?:뒤|후|다음)(?:에)?|"
