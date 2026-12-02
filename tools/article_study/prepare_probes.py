@@ -25,6 +25,23 @@ for suite, checks in data["suites"].items():
     (dest / (suite + "-ref.json")).write_text(
         canonical({i["id"]: i["expected"] for i in checks})
     )
+# The same source drives both reader-path regressions and actual A100 NLI checks.
+event_ref = {}
+with (dest / "event-controls.jsonl").open("x") as f:
+    for item in data["same_event"]:
+        case, title, text = item["case_id"], item["title"], item["quote"]
+        a = dict(
+            case_id=case,
+            title=title,
+            body=text,
+            version=digest([title, text]),
+            local_inference=True,
+            quotation=True,
+        )
+        c = dict(claim=title, support=[], counter=[1], reason="context")
+        f.write(canonical(dict(id=case, article=a, candidate=c)) + "\n")
+        event_ref[case] = item["error"] is None
+(dest / "event-ref.json").write_text(canonical(event_ref))
 with (dest / "controls.jsonl").open("x") as f:
     for case in data["generation_order"]:
         f.write(canonical(articles[case]) + "\n")

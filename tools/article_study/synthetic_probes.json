@@ -551,5 +551,235 @@
       "faithful": "계약이 체결돼 공제회는 보유한 해외 채권을 매각했다.",
       "distorted": "협의가 결렬돼 공제회는 해외 채권을 매각하지 않았다."
     }
+  ],
+  "same_event": [
+    {
+      "case_id": "REBUTTAL-01",
+      "title": "한빛은 회사채를 발행했다",
+      "quote": "새빛은 한빛과 별도로 회사채를 발행하지 않았다.",
+      "error": "counter_actor_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-02",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 지난해 회사채를 발행하지 않았다.",
+      "error": "counter_period_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-03",
+      "title": "올해 한빛은 회사채를 발행했다",
+      "quote": "올해 새빛은 한빛 대신 회사채를 발행하지 않았다.",
+      "error": "counter_actor_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-04",
+      "title": "한빛은 1분기 회사채를 발행했다",
+      "quote": "한빛은 2분기 회사채를 발행하지 않았다.",
+      "error": "counter_period_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-05",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 투자했지만 지난해 회사채를 발행하지 않았다.",
+      "error": "counter_period_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-06",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 투자했지만 새빛은 올해 회사채를 발행하지 않았다.",
+      "error": "counter_actor_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-07",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 금년 회사채를 발행하지 않았다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-08",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 주식을 매입하지 않았다.",
+      "error": "counter_object_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-09",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행했지만 주식을 매입하지 않았다.",
+      "error": "counter_object_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-10",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행했지만 회사채를 상환하지 않았다.",
+      "error": "counter_predicate_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-11",
+      "title": "운용사는 채권을 상환했다",
+      "quote": "운용사는 채권을 매입하지 않았다.",
+      "error": "counter_predicate_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-12",
+      "title": "조합은 투자를 확정하지 않았다",
+      "quote": "조합은 투자를 발표했다.",
+      "error": "counter_predicate_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-13",
+      "title": "조합은 투자를 확정하지 않았다",
+      "quote": "조합은 투자를 확정했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-14",
+      "title": "철도공사는 운임 1.5%를 인하했다",
+      "quote": "철도공사는 운임 15%를 인하하지 않았다.",
+      "error": "counter_predicate_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-15",
+      "title": "운용사는 채권 매입을 추진하기로 결정했다",
+      "quote": "운용사는 채권 매각을 추진하기로 결정하지 않았다.",
+      "error": "counter_object_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-16",
+      "title": "운용사는 채권을 매입했다",
+      "quote": "운용사는 채권을 매입했다.",
+      "error": "same_assertion_not_counter"
+    },
+    {
+      "case_id": "REBUTTAL-17",
+      "title": "운용사는 채권을 매입했다",
+      "quote": "운용사는 채권을 안 매입했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-18",
+      "title": "은행은 가계 금리를 인하했다",
+      "quote": "은행은 기업 금리를 인상했다.",
+      "error": "counter_predicate_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-19",
+      "title": "은행은 가계 금리를 인하했다",
+      "quote": "은행은 가계 금리를 인상했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-20",
+      "title": "운용사는 채권을 매입했다",
+      "quote": "운용사는 채권을 보관했다.",
+      "error": "explicit_counter_relation_missing"
+    },
+    {
+      "case_id": "REBUTTAL-21",
+      "title": "은행은 모든 고객에게 수수료를 면제한다",
+      "quote": "은행은 신규 가입자에게만 수수료를 면제한다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-22",
+      "title": "은행은 모든 고객에게 수수료를 면제한다",
+      "quote": "은행은 신규 가입자에게만 장학금을 지급한다.",
+      "error": "counter_event_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-23",
+      "title": "한빛은 회사채를 발행했다",
+      "quote": "한빛은 회사채를 발행하지 않았다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-24",
+      "title": "한빛은 투자금 100억 원 이상을 확보했다",
+      "quote": "한빛은 투자금 120억 원 이상을 확보했다.",
+      "error": "counter_measure_ranges_overlap"
+    },
+    {
+      "case_id": "REBUTTAL-25",
+      "title": "한빛은 국내 매출 100억 원을 발표했다",
+      "quote": "한빛은 해외 매출 120억 원을 발표했다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-26",
+      "title": "한빛은 국내 매출 100억 원을 발표했다",
+      "quote": "한빛은 국내 매출 120억 원을 발표했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-27",
+      "title": "재단은 투자금 100억원 이상을 확보했다",
+      "quote": "재단은 투자금 100억원 이하를 확보했다.",
+      "error": "counter_measure_ranges_overlap"
+    },
+    {
+      "case_id": "REBUTTAL-28",
+      "title": "재단은 투자금 100억원 이상을 확보했다",
+      "quote": "재단은 투자금 100억원 미만을 확보했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-29",
+      "title": "조합은 매출 100억원을 발표했다",
+      "quote": "조합은 매출 100만 달러를 발표했다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-30",
+      "title": "공사는 지원금 약 100억원을 지급했다",
+      "quote": "공사는 지원금 약 105억원을 지급했다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-31",
+      "title": "운용사는 수수료 인하 시 투자금 100억원을 지급한다",
+      "quote": "운용사는 수수료 동결 시 투자금 120억원을 지급한다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-32",
+      "title": "운용사는 매출 100억원과 순이익 20억원을 공시했다",
+      "quote": "운용사는 매출 100억원과 순이익 10억원을 공시했다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-33",
+      "title": "은행은 영업이익 1조원을 발표했다",
+      "quote": "은행은 영업이익 10000억원을 발표했다.",
+      "error": "counter_measure_ranges_overlap"
+    },
+    {
+      "case_id": "REBUTTAL-34",
+      "title": "은행은 투자금 100억원 초과를 확보했다",
+      "quote": "은행은 투자금 99억원 이하를 확보했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-35",
+      "title": "재단은 투자금 100억원을 넘었다",
+      "quote": "재단은 투자금 120억원을 넘었다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-36",
+      "title": "운용사는 투자금 100억원가량을 확보했다",
+      "quote": "운용사는 투자금 120억원가량을 확보했다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-37",
+      "title": "조합은 투자금 최소 100억원을 확보했다",
+      "quote": "조합은 투자금 최대 90억원을 확보했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-38",
+      "title": "은행은 매출 100억원을 발표했다",
+      "quote": "은행은 매출 120억원을 발표할 것으로 예상했다.",
+      "error": "counter_certainty_unconfirmed"
+    }
   ]
 }

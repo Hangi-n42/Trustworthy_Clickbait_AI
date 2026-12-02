@@ -2,7 +2,7 @@
 
 import re
 
-from .citation_witness import ENDING, SUBJECT, TOKEN, measures
+from .citation_witness import ENDING, MEASURE, METRIC, SUBJECT, TOKEN, measures
 
 UNCERTAIN = re.compile(
     r"(?:전망|예상|추정)(?:했|한|하|치|이다|된다|을|이|(?=$|[\s.]))|가능성|예정|(?:할|될|한다는|하겠다는)\s*계획|계획(?:이다|\s*단계)|검토\s*(?:중|단계)|목표(?:로|치)|전망치|예상치|할 것으로|될 것으로"
@@ -168,6 +168,76 @@ def restricted_scope_match(claim, quote):
     return False
 
 
+# Compare the set of possible values under one stated metric. Everything
+# outside that one quantity must describe the same accounting/event frame.
+APPROXIMATE = re.compile(
+    r"대략|약(?=\s*\d)|가량|쯤|안팎|내외|가까|육박|전후|수준|추산|추정|잠정|평균|각각|범위|사이"
+)
+LOWER = {"최소": True, "적어도": True, "이상": True, "초과": False}
+UPPER = {"최대": True, "많아야": True, "이하": True, "미만": False}
+
+
+def numeric_event(text):
+    matches = list(MEASURE.finditer(text))
+    if len(matches) != 1 or APPROXIMATE.search(text):
+        return None
+    _, values, _ = measures(text)
+    if len(values) != 1:
+        return None
+    ((value, unit),) = values
+    m = matches[0]
+    before, after = text[: m.start()].rstrip(), text[m.end() :].lstrip()
+    pre = re.search(r"(?:최소|적어도|최대|많아야)$", before)
+    post = re.match(r"이상|초과|이하|미만", after)
+    # Compound or unrecognised qualifiers have no interval proof.
+    if pre and post:
+        return None
+    if pre:
+        before = before[: pre.start()]
+    if post:
+        after = after[post.end() :]
+    bound = (pre or post)[0] if pre or post else ""
+    # A repeated reporting threshold ("100억원을 넘었다", "120억원을 넘었다")
+    # can be true twice. Only these unambiguous scalar assertions carry an
+    # interval proof; other predicates go to review.
+    if not re.fullmatch(
+        r"(?:(?:을|를|이|가|은|는|으로|로)\s*)?"
+        r"(?:확보했다|발표했다|공시했다|기록했다|보고했다|지급했다|수령했다|집계됐다|이다|이었다|였다|다)?[.!?]*",
+        after.strip(),
+    ):
+        return None
+    owner = re.search(
+        r"(" + METRIC.pattern + r")(?:은|는|이|가|을|를|으로|이자)?\s*$", before
+    )
+    if not owner:
+        return None
+    metric = owner[1]
+    after = re.sub(r"^(?:을|를)", "을", after.lstrip())
+    after = re.sub(r"^(?:은|는)", "은", after)
+    frame = re.sub(r"\s+", "", before + "◇" + after).strip(".!?")
+    low = None if bound in UPPER else value
+    high = None if bound in LOWER else value
+    return (metric, unit, frame), (
+        low,
+        LOWER.get(bound, True),
+        high,
+        UPPER.get(bound, True),
+    )
+
+
+def separated_intervals(a, b):
+    def precedes(left, right):
+        hi, closed_hi = left[2:]
+        lo, closed_lo = right[:2]
+        return (
+            hi is not None
+            and lo is not None
+            and (hi < lo or hi == lo and not (closed_hi and closed_lo))
+        )
+
+    return precedes(a, b) or precedes(b, a)
+
+
 def role_gap(claim, quote, kind):
     """A strong NLI score alone cannot turn silence into a rebuttal or a forecast into a fact."""
     if kind == "support":
@@ -213,15 +283,13 @@ def role_gap(claim, quote, kind):
                 if frame(claim) == frame(quote)
                 else "counter_predicate_unconfirmed"
             )
-    # Only compare values bound to a shared named metric. Merely seeing another number
-    # in the article does not give that number a contradictory role.
-    _, _, desired = measures(claim)
-    _, _, actual = measures(quote)
-    for metric in desired.keys() & actual.keys():
-        if desired[metric].isdisjoint(actual[metric]) and {
-            unit for _, unit in desired[metric]
-        } == {unit for _, unit in actual[metric]}:
-            return None
+    if MEASURE.search(claim) and MEASURE.search(quote):
+        a, b = numeric_event(claim), numeric_event(quote)
+        if not a or not b or a[0] != b[0]:
+            return "counter_measure_scope_unconfirmed"
+        if not separated_intervals(a[1], b[1]):
+            return "counter_measure_ranges_overlap"
+        return None
     return "explicit_counter_relation_missing"
 
 

@@ -1,3 +1,5 @@
+from pathlib import Path
+import json
 import pytest
 
 from clue.citation import (
@@ -275,105 +277,13 @@ def test_review_regressions_reach_final_preview(title, quote, ok):
 @pytest.mark.parametrize(
     "title, quote, error",
     [
-        (
-            "한빛은 회사채를 발행했다",
-            "새빛은 한빛과 별도로 회사채를 발행하지 않았다.",
-            "counter_actor_unconfirmed",
-        ),
-        (
-            "한빛은 올해 회사채를 발행했다",
-            "한빛은 지난해 회사채를 발행하지 않았다.",
-            "counter_period_unconfirmed",
-        ),
-        (
-            "올해 한빛은 회사채를 발행했다",
-            "올해 새빛은 한빛 대신 회사채를 발행하지 않았다.",
-            "counter_actor_unconfirmed",
-        ),
-        (
-            "한빛은 1분기 회사채를 발행했다",
-            "한빛은 2분기 회사채를 발행하지 않았다.",
-            "counter_period_unconfirmed",
-        ),
-        (
-            "한빛은 올해 회사채를 발행했다",
-            "한빛은 올해 투자했지만 지난해 회사채를 발행하지 않았다.",
-            "counter_period_unconfirmed",
-        ),
-        (
-            "한빛은 올해 회사채를 발행했다",
-            "한빛은 올해 투자했지만 새빛은 올해 회사채를 발행하지 않았다.",
-            "counter_actor_unconfirmed",
-        ),
-        (
-            "한빛은 올해 회사채를 발행했다",
-            "한빛은 금년 회사채를 발행하지 않았다.",
-            None,
-        ),
-        (
-            "한빛은 올해 회사채를 발행했다",
-            "한빛은 올해 주식을 매입하지 않았다.",
-            "counter_object_unconfirmed",
-        ),
-        (
-            "한빛은 올해 회사채를 발행했다",
-            "한빛은 올해 회사채를 발행했지만 주식을 매입하지 않았다.",
-            "counter_object_unconfirmed",
-        ),
-        (
-            "한빛은 올해 회사채를 발행했다",
-            "한빛은 올해 회사채를 발행했지만 회사채를 상환하지 않았다.",
-            "counter_predicate_unconfirmed",
-        ),
-        (
-            "운용사는 채권을 상환했다",
-            "운용사는 채권을 매입하지 않았다.",
-            "counter_predicate_unconfirmed",
-        ),
-        (
-            "조합은 투자를 확정하지 않았다",
-            "조합은 투자를 발표했다.",
-            "counter_predicate_unconfirmed",
-        ),
-        ("조합은 투자를 확정하지 않았다", "조합은 투자를 확정했다.", None),
-        (
-            "철도공사는 운임 1.5%를 인하했다",
-            "철도공사는 운임 15%를 인하하지 않았다.",
-            "counter_predicate_unconfirmed",
-        ),
-        (
-            "운용사는 채권 매입을 추진하기로 결정했다",
-            "운용사는 채권 매각을 추진하기로 결정하지 않았다.",
-            "counter_object_unconfirmed",
-        ),
-        (
-            "운용사는 채권을 매입했다",
-            "운용사는 채권을 매입했다.",
-            "same_assertion_not_counter",
-        ),
-        ("운용사는 채권을 매입했다", "운용사는 채권을 안 매입했다.", None),
-        (
-            "은행은 가계 금리를 인하했다",
-            "은행은 기업 금리를 인상했다.",
-            "counter_predicate_unconfirmed",
-        ),
-        ("은행은 가계 금리를 인하했다", "은행은 가계 금리를 인상했다.", None),
-        (
-            "운용사는 채권을 매입했다",
-            "운용사는 채권을 보관했다.",
-            "explicit_counter_relation_missing",
-        ),
-        (
-            "은행은 모든 고객에게 수수료를 면제한다",
-            "은행은 신규 가입자에게만 수수료를 면제한다.",
-            None,
-        ),
-        (
-            "은행은 모든 고객에게 수수료를 면제한다",
-            "은행은 신규 가입자에게만 장학금을 지급한다.",
-            "counter_event_unconfirmed",
-        ),
-        ("한빛은 회사채를 발행했다", "한빛은 회사채를 발행하지 않았다.", None),
+        (v["title"], v["quote"], v["error"])
+        for v in json.loads(
+            (
+                Path(__file__).resolve().parents[1]
+                / "tools/article_study/synthetic_probes.json"
+            ).read_text(encoding="utf-8")
+        )["same_event"]
     ],
 )
 def test_explicit_rebuttal_uses_same_actor_and_period_in_reader_path(
