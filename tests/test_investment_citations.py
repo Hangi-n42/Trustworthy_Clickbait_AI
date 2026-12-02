@@ -1,3 +1,5 @@
+from pathlib import Path
+import json
 import pytest
 
 from clue.citation import (
@@ -93,6 +95,16 @@ def test_joint_action_must_survive_delivery_with_both_witnesses(tmp_path):
     assert p == result_preview(
         a, dict(candidate=c, citation_record=record, fingerprint=VERSION + ":test")
     )
+    mapped = result_preview(
+        a,
+        dict(
+            candidate=c, citation_record=record, fingerprint=VERSION + ":docp1-v1:trial"
+        ),
+    )
+    witnesses = mapped["coverage"][0]["witnesses"]
+    assert [w["sentence"] for w in witnesses] == [1, 2]
+    assert all(w["text"] == a["title"][w["start"] : w["end"]] for w in witnesses)
+    assert "접수" in witnesses[0]["text"] and "연장" in witnesses[1]["text"]
     d = tmp_path / "review"
     runtime = Runtime.create(d, True, lambda: 1000.0)
     tech, primary, lead = [
@@ -260,3 +272,40 @@ def test_review_regressions_reach_final_preview(title, quote, ok):
         assert log["status"] == "held"
         with pytest.raises(ValueError):
             preview(a, chosen, record)
+
+
+@pytest.mark.parametrize(
+    "title, quote, error, role",
+    [
+        (
+            v["title"],
+            v["quote"],
+            v.get("expected_guard", v["error"]),
+            v.get("role", "counter"),
+        )
+        for v in json.loads(
+            (
+                Path(__file__).resolve().parents[1]
+                / "tools/article_study/synthetic_probes.json"
+            ).read_text(encoding="utf-8")
+        )["same_event"]
+    ],
+)
+def test_role_uses_same_event_in_reader_path(title, quote, error, role):
+    a, c = article(title, [quote], [])
+    c[role] = [1]
+    rec = fixed_record(
+        a,
+        c,
+        lambda *args: distribution(
+            "contradiction" if role == "counter" else "entailment"
+        ),
+    )
+    r = dict(
+        candidate=c, citation_record=rec, fingerprint=VERSION + ":docp1-v1:current"
+    )
+    if error:
+        with pytest.raises(ValueError, match=error):
+            result_preview(a, r)
+    else:
+        assert result_preview(a, r)["coverage"][0][role] == [1]

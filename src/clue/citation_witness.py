@@ -362,6 +362,10 @@ LIMIT = re.compile(
 )
 
 
+def coordinated_spans(title):
+    return list(re.finditer(r"(?<=[고며])\s+", title))
+
+
 def joint_witnesses(title, quotes):
     if len(quotes) != 2 or any(q["kind"] != "support" for q in quotes):
         return False
@@ -374,9 +378,11 @@ def joint_witnesses(title, quotes):
     if not actor or LIMIT.search(title):
         return False
     # The coordinated actions must be asserted about this same subject.
-    clauses = re.split(r"(?<=[고며])\s+", title)
-    if len(clauses) != 2:
+    cuts = coordinated_spans(title)
+    if len(cuts) != 1:
         return False
+    cut = cuts[0]
+    clauses = [title[: cut.start()], title[cut.end() :]]
 
     def words(s):
         return {

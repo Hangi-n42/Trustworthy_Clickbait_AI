@@ -19,8 +19,8 @@ python -m pip install -e .
 python -m clue demo --out ./local-demo
 ```
 
-실제 모델 실행에는 사용이 허용된 입력과 두 로컬 가중치 경로가 필요하다. 출력 폴더에는 원문과 검사 결과가 포함될 수 있으므로 로컬에서 관리한다. 합성 시연, 실제 모델 추론, 독립 평가와 운영 승인의 결과를 구분한다.
+실제 모델 실행에는 사용이 허용된 입력과 A.X, 전체 기사 보조 판정 모델, 인용 검증 모델의 로컬 가중치가 필요하다. 출력 폴더에는 원문과 검사 결과가 포함될 수 있으므로 로컬에서 관리한다. 합성 시연, 실제 모델 추론, 독립 평가와 운영 승인의 결과를 구분한다.
 
 [예선 원본](docs/preliminary_v0.1/) · [v3.3 이전 코드 아카이브](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/tree/feature/archive-pre-v33)
 
-④ 근거 선택과 ⑤ 인용 검사의 최신 결과는 [v6 투자 기사 인용 검증](docs/final_round/evidence/INVESTMENT_CITATION_CHECK.md)에서 확인할 수 있습니다. [v5.2 실험과 모델 실행 방법](docs/final_round/evidence/CITATION_COVERAGE.md)
+전체 기사의 왜곡 가능성 판정과 주장별 인용 검증은 [A100 비교 결과와 실행 방법](docs/final_round/evidence/ARTICLE_JUDGE_AND_CLAIMS.md) 참조. 이전 시험 기록은 [v6 투자 기사 인용 검증](docs/final_round/evidence/INVESTMENT_CITATION_CHECK.md)과 [v5.2 실험](docs/final_round/evidence/CITATION_COVERAGE.md)에 보존.

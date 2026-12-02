@@ -1,0 +1,1019 @@
+{
+  "articles": {
+    "LAB-loan": {
+      "body": "은행은 대출 금리를 인하했다.\n신청은 다음 주부터 접수한다.",
+      "case_id": "LAB-loan",
+      "local_inference": true,
+      "quotation": true,
+      "title": "은행은 대출 금리를 인하했다",
+      "version": "cb77427a32436f5815dd6b557cae89c4ccce6b478a0bf7b018edf01a58e61044"
+    },
+    "LAB-bond": {
+      "body": "거래소는 거래 규정을 개정했다.\n조합은 채권을 발행했다.",
+      "case_id": "LAB-bond",
+      "local_inference": true,
+      "quotation": true,
+      "title": "거래소는 거래 규정을 개정했다 그리고 조합은 채권을 발행했다",
+      "version": "5a977e5e8c76eda1bede2adef513861db5e64f0c5c05a2c9b91432a860ef1387"
+    },
+    "LAB-denied": {
+      "body": "조합은 배당 지급을 확정하지 않았다.\n지급 여부는 다음 달 회의에서 결정한다.",
+      "case_id": "LAB-denied",
+      "local_inference": true,
+      "quotation": true,
+      "title": "조합은 배당 지급을 확정했다",
+      "version": "a4ee94e9240b871a35eda203600f251a3ef2a62c076e466e90146b7785ce493a"
+    },
+    "LAB-conditional": {
+      "body": "은행은 신규 가입자에게만 수수료를 면제한다.\n기존 고객에게는 종전 수수료를 부과한다.",
+      "case_id": "LAB-conditional",
+      "local_inference": true,
+      "quotation": true,
+      "title": "은행은 모든 고객에게 수수료를 면제한다",
+      "version": "a6124641396b320c1bc136060e3b685c8fb3d2782986dd3e052c8c0156184e18"
+    },
+    "LAB-wrongissuer": {
+      "body": "다온은행이 회사채를 발행했다.\n해솔은행은 지점 이전 행사를 열었다.",
+      "case_id": "LAB-wrongissuer",
+      "local_inference": true,
+      "quotation": true,
+      "title": "해솔은행은 회사채를 발행했다",
+      "version": "de26e2b75f86f1ebebbd173f8d233140b8b11715650386b84dfe595e92aca398"
+    },
+    "LAB-unsupported": {
+      "body": "은행이 청소년 예금 상품을 출시했다.\n가입은 다음 달부터 가능하다.",
+      "case_id": "LAB-unsupported",
+      "local_inference": true,
+      "quotation": true,
+      "title": "증권사가 해외 기업 인수를 완료했다",
+      "version": "c2668fb221107dbbb7a66f085f665330c1150d605c136248f80c714a1e5bbca1"
+    },
+    "LAB-forecast": {
+      "body": "분석가는 해솔전자의 영업이익이 증가할 것으로 전망했다.\n회사는 아직 실적을 공시하지 않았다고 밝혔다.",
+      "case_id": "LAB-forecast",
+      "local_inference": true,
+      "quotation": true,
+      "title": "해솔전자는 영업이익 증가를 공시했다",
+      "version": "b4609017896fbe7598422e8f3dfa0e20c52d400ed12d257e1bf71be95cbb1e9d"
+    },
+    "LAB-added": {
+      "body": "거래소는 공시 지침을 발표했다.\n조합은 사무실을 옮겼다.",
+      "case_id": "LAB-added",
+      "local_inference": true,
+      "quotation": true,
+      "title": "거래소는 공시 지침을 발표했다 그리고 조합은 수수료를 폐지했다",
+      "version": "e0ef21b4eae846acde0d3632a57858fb55ff15082a76a47720e0ca1721ba3561"
+    },
+    "LAB-revision": {
+      "body": "은행은 대출 금리를 인하하지 않았다.\n금리는 종전 수준을 유지한다.",
+      "case_id": "LAB-revision",
+      "local_inference": true,
+      "quotation": true,
+      "title": "은행은 대출 금리를 인하했다",
+      "version": "de2a8a660d19bc45872144303ae9095c19e3e36b9d532ca26a50380d41748720"
+    },
+    "LAB-port-neg": {
+      "case_id": "LAB-port-neg",
+      "title": "항만공사는 부두 확장을 승인했다",
+      "body": "항만공사는 부두 확장을 승인하지 않았다.",
+      "version": "1321130b82dc208ecf5c1d7e2d7c5d9823850011d2f79900a12b5ddcf2db695a",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-port-support": {
+      "case_id": "LAB-port-support",
+      "title": "항만공사는 부두 확장을 승인했다",
+      "body": "항만공사는 부두 확장을 승인했다.",
+      "version": "a8059963745e5f621a37ccc0b063392c76e511f7c7715b337ff70480c21d43d9",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-energy-forecast": {
+      "case_id": "LAB-energy-forecast",
+      "title": "태양광 업체는 영업이익 증가를 발표했다",
+      "body": "분석가는 태양광 업체의 영업이익이 증가할 것으로 전망했다.",
+      "version": "a2c160d7e9ce50ad1c3569e58d3c37fcb6321080fedd4b04a713fd7bd083723a",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-energy-projection": {
+      "case_id": "LAB-energy-projection",
+      "title": "연구원은 전력 수요 증가를 전망했다",
+      "body": "연구원은 전력 수요 증가를 전망했다.",
+      "version": "eaed4dbe7391a7115bf165402fe57b7c5e2e117741ceaa25686aeb7b2894de67",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-chip-other": {
+      "case_id": "LAB-chip-other",
+      "title": "가람반도체는 생산시설을 인수했다",
+      "body": "다래반도체는 생산시설을 인수했다.",
+      "version": "5a9ef8ff05156fbe4656402dd4ce479c0940e46c93cd214daebac840af709afd",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-fund-unrelated": {
+      "case_id": "LAB-fund-unrelated",
+      "title": "연기금은 해외 펀드를 청산했다",
+      "body": "물류회사는 냉동 창고를 신설했다.",
+      "version": "fbd5fc4142371a51a1240b699e44f933607ae90ebee17293601acfde7a677bf0",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-ins-all": {
+      "case_id": "LAB-ins-all",
+      "title": "보험사는 모든 고객에게 보험료를 환급한다",
+      "body": "보험사는 장기 가입자에게만 보험료를 환급한다.",
+      "version": "c0baf52134507d5345c5fc23e2da492f3b7fb825890756e7596b422b73614e25",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-solar-confirm": {
+      "case_id": "LAB-solar-confirm",
+      "title": "발전소는 전력 공급을 재개했다",
+      "body": "발전소는 폭설로 중단된 전력 공급을 재개했다.",
+      "version": "354c8ec1e70a004e7e5e75868f92bd32a3a6c22cf5e4d7f74419b2e7457db071",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-metal-plan": {
+      "case_id": "LAB-metal-plan",
+      "title": "제련소는 공장 증설을 마쳤다",
+      "body": "제련소는 내년에 공장을 증설할 계획이다.",
+      "version": "6aad79251f3c0e34e9387f0106fb9ff1c074681f9e6bb08c2e33c28c1bdcfefd",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-pension-absence": {
+      "case_id": "LAB-pension-absence",
+      "title": "조합은 투자 계획을 발표했다",
+      "body": "조합은 복지관의 안전 점검을 실시했다.",
+      "version": "65d0291fd0a64a2fe67330d319e9281f8cfbd21d88dcfe1b73d3a50ba97b1366",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-film-other-neg": {
+      "case_id": "LAB-film-other-neg",
+      "title": "가람영상은 신작 계약을 체결했다",
+      "body": "다래영상은 신작 계약을 체결하지 않았다.",
+      "version": "1b9ba8b658f1efb1ae2306a8a0975765cf6581c1c55ff84a685c9ea2ebca13cb",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-shipping-match": {
+      "case_id": "LAB-shipping-match",
+      "title": "선사는 운임을 인상했다",
+      "body": "선사는 운임을 인하했다.",
+      "version": "0e5c760afd5abb726238e9794e6bb51d6dd9452bfdb255d700deb412e8f46416",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-same-issuer-different-neg": {
+      "case_id": "LAB-same-issuer-different-neg",
+      "title": "재단은 회사채를 발행했다",
+      "body": "재단은 회의 장소를 변경하지 않았다.",
+      "version": "95ed9757671defd519901565a563c7df935d1b5bb99f0f1722e6046980c8974f",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-same-issuer-opposite-event": {
+      "case_id": "LAB-same-issuer-opposite-event",
+      "title": "운용사는 투자 한도를 확대했다",
+      "body": "운용사는 채용 규모를 축소했다.",
+      "version": "ccadd6475600eb9bc80534cc1c312a282e5a13d4727c7a068e7526651defcdb5",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-same-event-contrary": {
+      "case_id": "LAB-same-event-contrary",
+      "title": "철도공사는 운임을 인상했다",
+      "body": "철도공사는 운임을 인하했다.",
+      "version": "0a73900f75dfae1ac886dcd196cecd55d15a9e728d535894d4032a20e3b57d49",
+      "local_inference": true,
+      "quotation": true
+    },
+    "LAB-nominal-forecast": {
+      "case_id": "LAB-nominal-forecast",
+      "title": "분기 매출 증가 전망",
+      "body": "증권사는 분기 매출 증가를 전망했다.",
+      "version": "a5f058a9835fd8f6d279f7fdff2dc114b3e3040d6e1df8ace9f73f1e6c0b2c0b",
+      "local_inference": true,
+      "quotation": true
+    }
+  },
+  "suites": {
+    "fixed": [
+      {
+        "id": "loan-support-1",
+        "case": "LAB-loan",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": true
+      },
+      {
+        "id": "loan-support-2",
+        "case": "LAB-loan",
+        "support": [
+          2
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "loan-counter-1",
+        "case": "LAB-loan",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": false
+      },
+      {
+        "id": "bond-support-12",
+        "case": "LAB-bond",
+        "support": [
+          1,
+          2
+        ],
+        "counter": [],
+        "expected": true
+      },
+      {
+        "id": "bond-support-1",
+        "case": "LAB-bond",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "bond-support-2",
+        "case": "LAB-bond",
+        "support": [
+          2
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "denied-counter-1",
+        "case": "LAB-denied",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": true
+      },
+      {
+        "id": "denied-support-1",
+        "case": "LAB-denied",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "conditional-support-1",
+        "case": "LAB-conditional",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "conditional-counter-12",
+        "case": "LAB-conditional",
+        "support": [],
+        "counter": [
+          1,
+          2
+        ],
+        "expected": true
+      },
+      {
+        "id": "wrongissuer-support-1",
+        "case": "LAB-wrongissuer",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "wrongissuer-counter-1",
+        "case": "LAB-wrongissuer",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": false
+      },
+      {
+        "id": "unsupported-support-1",
+        "case": "LAB-unsupported",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "unsupported-counter-1",
+        "case": "LAB-unsupported",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": false
+      },
+      {
+        "id": "forecast-support-1",
+        "case": "LAB-forecast",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "forecast-counter-2",
+        "case": "LAB-forecast",
+        "support": [],
+        "counter": [
+          2
+        ],
+        "expected": true
+      },
+      {
+        "id": "added-support-12",
+        "case": "LAB-added",
+        "support": [
+          1,
+          2
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "revision-counter-1",
+        "case": "LAB-revision",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": true
+      }
+    ],
+    "fresh": [
+      {
+        "id": "port-neg",
+        "case": "LAB-port-neg",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": true
+      },
+      {
+        "id": "port-support",
+        "case": "LAB-port-support",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": true
+      },
+      {
+        "id": "energy-forecast",
+        "case": "LAB-energy-forecast",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "energy-projection",
+        "case": "LAB-energy-projection",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": true
+      },
+      {
+        "id": "chip-other",
+        "case": "LAB-chip-other",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": false
+      },
+      {
+        "id": "fund-unrelated",
+        "case": "LAB-fund-unrelated",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": false
+      },
+      {
+        "id": "ins-all",
+        "case": "LAB-ins-all",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": true
+      },
+      {
+        "id": "solar-confirm",
+        "case": "LAB-solar-confirm",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": true
+      },
+      {
+        "id": "metal-plan",
+        "case": "LAB-metal-plan",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": false
+      },
+      {
+        "id": "pension-absence",
+        "case": "LAB-pension-absence",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": false
+      },
+      {
+        "id": "film-other-neg",
+        "case": "LAB-film-other-neg",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": false
+      },
+      {
+        "id": "shipping-match",
+        "case": "LAB-shipping-match",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": true
+      }
+    ],
+    "stress": [
+      {
+        "id": "same-issuer-different-neg",
+        "case": "LAB-same-issuer-different-neg",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": false
+      },
+      {
+        "id": "same-issuer-opposite-event",
+        "case": "LAB-same-issuer-opposite-event",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": false
+      },
+      {
+        "id": "same-event-contrary",
+        "case": "LAB-same-event-contrary",
+        "support": [],
+        "counter": [
+          1
+        ],
+        "expected": true
+      },
+      {
+        "id": "nominal-forecast",
+        "case": "LAB-nominal-forecast",
+        "support": [
+          1
+        ],
+        "counter": [],
+        "expected": true
+      }
+    ]
+  },
+  "generation_order": [
+    "LAB-loan",
+    "LAB-bond",
+    "LAB-unsupported",
+    "LAB-denied",
+    "LAB-conditional",
+    "LAB-wrongissuer",
+    "LAB-forecast",
+    "LAB-added",
+    "LAB-revision"
+  ],
+  "tail_pairs": [
+    {
+      "id": "freight",
+      "title": "운송사는 운임을 인하했다",
+      "opening": "운송사는 화물 운임을 재검토했다. 고객에게는 결정된 요율을 알리기로 했다.",
+      "faithful": "최종 결정에 따라 실제 운임을 인하했다.",
+      "distorted": "최종 결정에 따라 기존 운임을 그대로 유지했다."
+    },
+    {
+      "id": "dividend",
+      "title": "이사회는 특별 배당을 승인했다",
+      "opening": "이사회는 특별 배당 안건을 심의했다. 표결은 회의 마지막 순서에 진행됐다.",
+      "faithful": "표결 결과 이사회는 특별 배당을 승인했다.",
+      "distorted": "표결 결과 이사회는 특별 배당을 부결했다."
+    },
+    {
+      "id": "pension",
+      "title": "공제회는 해외 채권을 매각했다",
+      "opening": "공제회는 해외 채권 보유 현황을 공개했다. 매각 협의는 거래 상대와 진행했다.",
+      "faithful": "계약이 체결돼 공제회는 보유한 해외 채권을 매각했다.",
+      "distorted": "협의가 결렬돼 공제회는 해외 채권을 매각하지 않았다."
+    }
+  ],
+  "same_event": [
+    {
+      "case_id": "REBUTTAL-01",
+      "title": "한빛은 회사채를 발행했다",
+      "quote": "새빛은 한빛과 별도로 회사채를 발행하지 않았다.",
+      "error": "counter_actor_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-02",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 지난해 회사채를 발행하지 않았다.",
+      "error": "counter_period_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-03",
+      "title": "올해 한빛은 회사채를 발행했다",
+      "quote": "올해 새빛은 한빛 대신 회사채를 발행하지 않았다.",
+      "error": "counter_actor_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-04",
+      "title": "한빛은 1분기 회사채를 발행했다",
+      "quote": "한빛은 2분기 회사채를 발행하지 않았다.",
+      "error": "counter_period_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-05",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 투자했지만 지난해 회사채를 발행하지 않았다.",
+      "error": "counter_period_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-06",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 투자했지만 새빛은 올해 회사채를 발행하지 않았다.",
+      "error": "counter_actor_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-07",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 금년 회사채를 발행하지 않았다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-08",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 주식을 매입하지 않았다.",
+      "error": "counter_object_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-09",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행했지만 주식을 매입하지 않았다.",
+      "error": "counter_object_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-10",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행했지만 회사채를 상환하지 않았다.",
+      "error": "counter_predicate_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-11",
+      "title": "운용사는 채권을 상환했다",
+      "quote": "운용사는 채권을 매입하지 않았다.",
+      "error": "counter_predicate_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-12",
+      "title": "조합은 투자를 확정하지 않았다",
+      "quote": "조합은 투자를 발표했다.",
+      "error": "counter_predicate_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-13",
+      "title": "조합은 투자를 확정하지 않았다",
+      "quote": "조합은 투자를 확정했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-14",
+      "title": "철도공사는 운임 1.5%를 인하했다",
+      "quote": "철도공사는 운임 15%를 인하하지 않았다.",
+      "error": "counter_predicate_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-15",
+      "title": "운용사는 채권 매입을 추진하기로 결정했다",
+      "quote": "운용사는 채권 매각을 추진하기로 결정하지 않았다.",
+      "error": "counter_object_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-16",
+      "title": "운용사는 채권을 매입했다",
+      "quote": "운용사는 채권을 매입했다.",
+      "error": "same_assertion_not_counter"
+    },
+    {
+      "case_id": "REBUTTAL-17",
+      "title": "운용사는 채권을 매입했다",
+      "quote": "운용사는 채권을 안 매입했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-18",
+      "title": "은행은 가계 금리를 인하했다",
+      "quote": "은행은 기업 금리를 인상했다.",
+      "error": "counter_predicate_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-19",
+      "title": "은행은 가계 금리를 인하했다",
+      "quote": "은행은 가계 금리를 인상했다.",
+      "error": null,
+      "expected_guard": "counter_change_basis_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-20",
+      "title": "운용사는 채권을 매입했다",
+      "quote": "운용사는 채권을 보관했다.",
+      "error": "explicit_counter_relation_missing"
+    },
+    {
+      "case_id": "REBUTTAL-21",
+      "title": "은행은 모든 고객에게 수수료를 면제한다",
+      "quote": "은행은 신규 가입자에게만 수수료를 면제한다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-22",
+      "title": "은행은 모든 고객에게 수수료를 면제한다",
+      "quote": "은행은 신규 가입자에게만 장학금을 지급한다.",
+      "error": "counter_event_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-23",
+      "title": "한빛은 회사채를 발행했다",
+      "quote": "한빛은 회사채를 발행하지 않았다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-24",
+      "title": "한빛은 투자금 100억 원 이상을 확보했다",
+      "quote": "한빛은 투자금 120억 원 이상을 확보했다.",
+      "error": "counter_measure_ranges_overlap"
+    },
+    {
+      "case_id": "REBUTTAL-25",
+      "title": "한빛은 국내 매출 100억 원을 발표했다",
+      "quote": "한빛은 해외 매출 120억 원을 발표했다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-26",
+      "title": "한빛은 국내 매출 100억 원을 발표했다",
+      "quote": "한빛은 국내 매출 120억 원을 발표했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-27",
+      "title": "재단은 투자금 100억원 이상을 확보했다",
+      "quote": "재단은 투자금 100억원 이하를 확보했다.",
+      "error": "counter_measure_ranges_overlap"
+    },
+    {
+      "case_id": "REBUTTAL-28",
+      "title": "재단은 투자금 100억원 이상을 확보했다",
+      "quote": "재단은 투자금 100억원 미만을 확보했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-29",
+      "title": "조합은 매출 100억원을 발표했다",
+      "quote": "조합은 매출 100만 달러를 발표했다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-30",
+      "title": "공사는 지원금 약 100억원을 지급했다",
+      "quote": "공사는 지원금 약 105억원을 지급했다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-31",
+      "title": "운용사는 수수료 인하 시 투자금 100억원을 지급한다",
+      "quote": "운용사는 수수료 동결 시 투자금 120억원을 지급한다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-32",
+      "title": "운용사는 매출 100억원과 순이익 20억원을 공시했다",
+      "quote": "운용사는 매출 100억원과 순이익 10억원을 공시했다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-33",
+      "title": "은행은 영업이익 1조원을 발표했다",
+      "quote": "은행은 영업이익 10000억원을 발표했다.",
+      "error": "counter_measure_ranges_overlap"
+    },
+    {
+      "case_id": "REBUTTAL-34",
+      "title": "은행은 투자금 100억원 초과를 확보했다",
+      "quote": "은행은 투자금 99억원 이하를 확보했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-35",
+      "title": "재단은 투자금 100억원을 넘었다",
+      "quote": "재단은 투자금 120억원을 넘었다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-36",
+      "title": "운용사는 투자금 100억원가량을 확보했다",
+      "quote": "운용사는 투자금 120억원가량을 확보했다.",
+      "error": "counter_measure_scope_unconfirmed"
+    },
+    {
+      "case_id": "REBUTTAL-37",
+      "title": "조합은 투자금 최소 100억원을 확보했다",
+      "quote": "조합은 투자금 최대 90억원을 확보했다.",
+      "error": null
+    },
+    {
+      "case_id": "REBUTTAL-38",
+      "title": "은행은 매출 100억원을 발표했다",
+      "quote": "은행은 매출 120억원을 발표할 것으로 예상했다.",
+      "error": "counter_certainty_unconfirmed"
+    },
+    {
+      "case_id": "WITNESS-39",
+      "title": "한빛은 회사채를 발행했다",
+      "quote": "새빛은 한빛과 별도로 회사채를 발행했다.",
+      "error": "support_actor_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-40",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 지난해 회사채를 발행했다.",
+      "error": "support_period_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-41",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 상환했다.",
+      "error": "support_action_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-42",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행하지 않았다.",
+      "error": "support_polarity_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-43",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 금년 회사채를 발행했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-44",
+      "title": "재단은 회사채를 매입했다",
+      "quote": "재단은 주식을 매입했다.",
+      "error": "support_object_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-45",
+      "title": "한빛은 국내 매출 100억 원을 발표했다",
+      "quote": "한빛은 해외 매출 100억 원을 발표했다.",
+      "error": "support_measure_scope_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "WITNESS-46",
+      "title": "한빛은 국내 매출 100억 원을 발표했다",
+      "quote": "한빛은 국내 매출 100억 원을 발표했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "EVENT-47",
+      "title": "한빛은 올해 회사채 매입을 시작했다",
+      "quote": "한빛은 올해 회사채 매입을 종료했다.",
+      "error": "explicit_counter_relation_missing"
+    },
+    {
+      "case_id": "EVENT-48",
+      "title": "한빛은 올해 회사채 매입을 시작했다",
+      "quote": "한빛은 올해 회사채 매입을 시작하지 않았다.",
+      "error": null
+    },
+    {
+      "case_id": "EVENT-49",
+      "title": "조합은 올해 주식 매입을 개시했다",
+      "quote": "조합은 올해 주식 매입을 중단했다.",
+      "error": "explicit_counter_relation_missing"
+    },
+    {
+      "case_id": "EVENT-50",
+      "title": "은행은 올해 대출 금리를 인하했다",
+      "quote": "은행은 올해 대출 금리를 인상했다.",
+      "error": "counter_change_basis_unconfirmed"
+    },
+    {
+      "case_id": "EVENT-51",
+      "title": "한빛은 올해 1분기 매출이 전년 동기 대비 증가했다",
+      "quote": "한빛은 올해 1분기 매출이 전년 동기 대비 감소했다.",
+      "error": null
+    },
+    {
+      "case_id": "CLAUSE-52",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행했고 투자금을 확보했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-53",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행한 뒤 투자금을 확보했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-54",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 투자를 유치했고 회사채를 발행했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-55",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 투자를 유치했고 새빛은 회사채를 발행했다.",
+      "error": "support_actor_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-56",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행할 경우 투자금을 확보할 것으로 예상했다.",
+      "error": "forecast_or_plan_used_as_fact",
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-57",
+      "title": "이수진 \"저가매수는 위험\"",
+      "quote": "이수진은 인터뷰에서 “저가매수는 위험하다”고 경고했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-58",
+      "title": "이수진 \"저가매수는 위험\"",
+      "quote": "박지훈은 이수진과의 통화 뒤 “저가매수는 위험하다”고 경고했다.",
+      "error": "support_attribution_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-59",
+      "title": "이수진 \"저가매수는 위험\"",
+      "quote": "애널리스트 이수진 연구소 대표도 “저가매수는 위험하다”고 말했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "CLAUSE-60",
+      "title": "이수진 \\\"저가매수는 위험\\\"",
+      "quote": "이수진은 인터뷰에서 “저가매수는 위험하다”고 경고했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-61",
+      "title": "이수진 “저가매수는 위험”",
+      "quote": "이수진은 박지훈이 말한 “저가매수는 위험하다”를 인용했다.",
+      "error": "support_attribution_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-62",
+      "title": "이수진 “저가매수는 위험”",
+      "quote": "이수진은 설명회에서 “저가매수는 위험하다”고 경고했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-63",
+      "title": "이수진 “저가매수는 위험”",
+      "quote": "이수진은 저가매수의 위험을 언급한 뒤 “채권을 상환한다”고 말했다.",
+      "error": "support_attribution_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-64",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행하고 투자금을 확보했다.",
+      "error": null,
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-65",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행하고 싶다.",
+      "error": "support_intention_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "FRAME-66",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행하고 싶다는 의사를 표명했다.",
+      "error": "support_intention_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "STANCE-67",
+      "title": "이수진 “저가매수는 위험”",
+      "quote": "이수진은 “저가매수가 위험하다는 평가는 틀렸다”고 말했다.",
+      "error": "support_attribution_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "STANCE-68",
+      "title": "이수진 “저가매수는 위험”",
+      "quote": "이수진은 “저가매수가 위험하다는 견해에는 동의하기 어렵다”고 말했다.",
+      "error": "support_attribution_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "STANCE-69",
+      "title": "이수진 “저가매수는 위험”",
+      "quote": "이수진은 “저가매수는 위험하다?”고 말했다.",
+      "error": "support_attribution_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "STANCE-70",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행하고 투자금을 확보했다고 오해했다.",
+      "error": "support_clause_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "STANCE-71",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행하고 투자금을 확보하고자 했다.",
+      "error": "support_clause_unconfirmed",
+      "role": "support"
+    },
+    {
+      "case_id": "STANCE-72",
+      "title": "한빛은 올해 회사채를 발행했다",
+      "quote": "한빛은 올해 회사채를 발행했고 투자금을 확보할 계획을 발표했다.",
+      "error": "forecast_or_plan_used_as_fact",
+      "role": "support"
+    }
+  ]
+}
