@@ -133,8 +133,12 @@ class LocalModels:
             self.citation_model = load_citation_models(
                 citation_nli_dir, device, self.relation
             )
+            from .selection import SELECTION_VERSION
+
             self.fingerprint = (
-                VERSION + ":" + digest([self.fingerprint, REV, CROSS_REV, VERSION])
+                VERSION
+                + ":"
+                + digest([self.fingerprint, REV, CROSS_REV, VERSION, SELECTION_VERSION])
             )
 
     def prompt(self, system, user):
