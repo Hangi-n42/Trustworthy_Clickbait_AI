@@ -218,3 +218,64 @@ def test_unscorable_edge_is_held_without_losing_other_article_sources():
         "citation_pair_too_long",
         "answer_needs_review",
     ]
+
+
+def test_infer_writes_separate_private_audit_with_unchanged_score_rows(
+    tmp_path, monkeypatch
+):
+    import sys
+    from types import SimpleNamespace
+    from clue import models
+    from clue.cli import main
+    from clue.core import canonical, read_json
+
+    a = dict(
+        case_id="review",
+        version="1",
+        title="은행은 거래를 승인했다.",
+        body="은행은 거래를 승인했다.",
+        local_inference=True,
+        quotation=False,
+    )
+    r = dict(
+        article_hash=digest(a),
+        candidate={"reason": "context"},
+        generation={"links": [dict(part=1, support=[1], counter=[])]},
+        preview=None,
+        errors={},
+        seconds={},
+    )
+    m = SimpleNamespace(
+        article_judge=object(),
+        files={},
+        fingerprint="test",
+        process=lambda article: r,
+        citation_model=lambda *_: scores(POS),
+    )
+    for mod in ("torch", "transformers"):
+        monkeypatch.setitem(sys.modules, mod, SimpleNamespace(__version__="test"))
+    monkeypatch.setattr(models, "configured_models", lambda args: m)
+    source = tmp_path / "input.jsonl"
+    source.write_text(canonical(a) + "\n")
+    for audit_flag, folder in [(False, "default"), (True, "private")]:
+        dest = tmp_path / folder
+        args = [
+            "infer",
+            "--input",
+            str(source),
+            "--out",
+            str(dest),
+            "--ax-dir",
+            "ax",
+            "--nli-dir",
+            "nli",
+        ]
+        main(args + (["--audit-claim-links"] if audit_flag else []))
+        assert (dest / "scores.jsonl").read_text() == canonical(r) + "\n"
+        assert (dest / "claim_audit.jsonl").exists() == audit_flag
+        assert read_json(dest / "run.json")["complete"]
+        if audit_flag:
+            assert (
+                read_json(dest / "claim_audit.jsonl")["source_sentences"][0]["text"]
+                == a["body"]
+            )
