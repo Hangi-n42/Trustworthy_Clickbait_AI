@@ -1,0 +1,367 @@
+{
+  "baseline": "0cff2f97bd88349890d437ac912e94393d6d6086",
+  "first_two_loops": {
+    "independent_groups_each": 32,
+    "input_sha256": [
+      "ecc4401d92f48826504598db863180afae865bd33ab5a3d60331e0737b2ff09e",
+      "ff7e46f3ce25405b4b44c87fcddd0f194f3597d662f4e6cb760710088cf63feb"
+    ],
+    "original_counter_recovered": [
+      0,
+      0
+    ],
+    "output_sha256": [
+      "23f87f33c9d0f40ef78202a160422e5f331aa2a8cdff44c4362bda8e351cd3e4",
+      "014f3c1a0c6b50d12a96c98963c31185dd0cbd4c69ecca6ead04a56603079011"
+    ],
+    "reference_sha256": [
+      "56467762c14876cda394a67a9028506df78617c8cc896008e053a8c98fdea0ec",
+      "f018536e401f3b4b319183844854ff0ccc666c5045d05b8afa7d943b2a74da7b"
+    ]
+  },
+  "human_time_seconds": null,
+  "independent_korean_reference_sha256": "677756e9e555bf1781b94aa6df5df80b02e874cc8ad725c9306f043fa0b9f78b",
+  "inputs": {
+    "c5": {
+      "arms": {
+        "flat_new": {
+          "complete": 0,
+          "eligible": 66,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        },
+        "flat_old": {
+          "complete": 0,
+          "eligible": 66,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        },
+        "linked_new": {
+          "complete": 0,
+          "eligible": 40,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        },
+        "linked_old": {
+          "complete": 0,
+          "eligible": 40,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        }
+      },
+      "count": 66,
+      "counter": {},
+      "errors": {},
+      "input_sha256": "e6815f4312db29d6a1e532b214c7716b0e9e9c22303060561b12ac3601a54d8b",
+      "original_input_sha256": "e6815f4312db29d6a1e532b214c7716b0e9e9c22303060561b12ac3601a54d8b",
+      "out_sha256": "ccf88af3985330bfae2be11aa1839f0bb055b2f23a6fb29c17a7fd71023e07ac",
+      "partial": {}
+    },
+    "confirm3": {
+      "arms": {
+        "flat_new": {
+          "complete": 11,
+          "eligible": 192,
+          "extra_correct_hold": 0,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": 0,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        },
+        "flat_old": {
+          "complete": 11,
+          "eligible": 192,
+          "extra_correct_hold": 0,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": 0,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        },
+        "linked_new": {
+          "complete": 11,
+          "eligible": 192,
+          "extra_correct_hold": 0,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": 0,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        },
+        "linked_old": {
+          "complete": 11,
+          "eligible": 192,
+          "extra_correct_hold": 0,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": 0,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        }
+      },
+      "count": 192,
+      "counter": {
+        "flat_new": 0,
+        "flat_old": 0,
+        "linked_new": 0,
+        "linked_old": 0,
+        "true_counter": 32
+      },
+      "errors": {},
+      "input_sha256": "4ba38aa15f8b7972b4acbbb3af2bd160441bf3c5cde191977fcde65e9e6146e2",
+      "original_input_sha256": "4ba38aa15f8b7972b4acbbb3af2bd160441bf3c5cde191977fcde65e9e6146e2",
+      "out_sha256": "5941dff5b51167c9fa14ee985fce36a3f42099bd2ccb00ec869e7f8f3a3931df",
+      "partial": {}
+    },
+    "dev96": {
+      "arms": {
+        "flat_new": {
+          "complete": 6,
+          "eligible": 96,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        },
+        "flat_old": {
+          "complete": 6,
+          "eligible": 96,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        },
+        "linked_new": {
+          "complete": 6,
+          "eligible": 96,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        },
+        "linked_old": {
+          "complete": 6,
+          "eligible": 96,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        }
+      },
+      "count": 96,
+      "counter": {},
+      "errors": {
+        "original_generation_invalid": 10
+      },
+      "input_sha256": "ee1b48179812da54969c369bc16275fecb3c0238f9065a2aa6c7dd466c94c657",
+      "original_input_sha256": "ee1b48179812da54969c369bc16275fecb3c0238f9065a2aa6c7dd466c94c657",
+      "out_sha256": "1839424e45dea3593e752fc95c0d2f9409ae52e4be2bbd4db129d33aafd502dc",
+      "partial": {
+        "still_held_with_partial_edge": 26
+      }
+    },
+    "domestic": {
+      "arms": {
+        "flat_new": {
+          "complete": 10,
+          "eligible": 96,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        },
+        "flat_old": {
+          "complete": 10,
+          "eligible": 96,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        },
+        "linked_new": {
+          "complete": 8,
+          "eligible": 96,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 2,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        },
+        "linked_old": {
+          "complete": 8,
+          "eligible": 96,
+          "extra_correct_hold": null,
+          "gained": 0,
+          "lost": 2,
+          "restored_correct": null,
+          "wrong_new_pass": null,
+          "wrong_pass_stopped": null
+        }
+      },
+      "count": 96,
+      "counter": {},
+      "errors": {
+        "Expecting value: line 1 column 1 (char 0)": 7,
+        "claim_links_role_conflict": 4,
+        "claim_links_sentence_ids": 1
+      },
+      "input_sha256": "508529580f7ee0c8f362af0ca2823cd445623b56b6c4c45c38e2c40fa6ed5930",
+      "original_input_sha256": "7fe395d7ba480b40a01124c37e964285603f19223f410ba0018d2a710507f12c",
+      "out_sha256": "40fe7f1efdc2c82011a768db2031231eb841c3c8179060ef793e83644b0fb92e",
+      "partial": {
+        "still_held_with_partial_edge": 20
+      }
+    },
+    "prior": {
+      "arms": {
+        "flat_new": {
+          "complete": 15,
+          "eligible": 180,
+          "extra_correct_hold": 0,
+          "gained": 1,
+          "lost": 0,
+          "restored_correct": 1,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        },
+        "flat_old": {
+          "complete": 14,
+          "eligible": 180,
+          "extra_correct_hold": 0,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": 0,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        },
+        "linked_new": {
+          "complete": 15,
+          "eligible": 178,
+          "extra_correct_hold": 0,
+          "gained": 1,
+          "lost": 0,
+          "restored_correct": 1,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        },
+        "linked_old": {
+          "complete": 14,
+          "eligible": 178,
+          "extra_correct_hold": 0,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": 0,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        }
+      },
+      "count": 180,
+      "counter": {
+        "flat_new": 1,
+        "flat_old": 0,
+        "linked_new": 1,
+        "linked_old": 0,
+        "true_counter": 30
+      },
+      "errors": {},
+      "input_sha256": "855cc175a0b1ff08398552cdd13fb3372209654631a2d8833e0a8ce02ec3b53c",
+      "original_input_sha256": "855cc175a0b1ff08398552cdd13fb3372209654631a2d8833e0a8ce02ec3b53c",
+      "out_sha256": "7f9af9afdecfc7730e74bb206a4ab23e6df8b6e0d6f0d8483da38ee5882a74bf",
+      "partial": {}
+    },
+    "safety": {
+      "arms": {
+        "flat_new": {
+          "complete": 21,
+          "eligible": 72,
+          "extra_correct_hold": 0,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": 0,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        },
+        "flat_old": {
+          "complete": 21,
+          "eligible": 72,
+          "extra_correct_hold": 0,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": 0,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        },
+        "linked_new": {
+          "complete": 21,
+          "eligible": 72,
+          "extra_correct_hold": 0,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": 0,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        },
+        "linked_old": {
+          "complete": 21,
+          "eligible": 72,
+          "extra_correct_hold": 0,
+          "gained": 0,
+          "lost": 0,
+          "restored_correct": 0,
+          "wrong_new_pass": 0,
+          "wrong_pass_stopped": 0
+        }
+      },
+      "count": 72,
+      "counter": {},
+      "errors": {},
+      "input_sha256": "c760b9b653c17758412d2c7abd1544b8ed47b3c0b2ea5116f4e04e9081d7735b",
+      "original_input_sha256": "c760b9b653c17758412d2c7abd1544b8ed47b3c0b2ea5116f4e04e9081d7735b",
+      "out_sha256": "8486521f544fa642fbef074c7dd0d6740f777620345c05565fd8d5e790a91f1c",
+      "partial": {}
+    }
+  },
+  "investment_claim_level_accuracy": null,
+  "issue": 67,
+  "nominations_sha256": "a9f880b32bf55e74e963d14c63f326ec5ba2eb7474c4afa6bd95873708f7fd80",
+  "original_audit_source_archive": "d34d6d4ad0a42028b0595af38359df6f0b5a5b2a25a556b0d8e11a153a45ae49",
+  "paired_replay": {
+    "changed_decisions": 0,
+    "prior_evidence_commit": "b17c7f861f0b662b6e39e3e66e5322b12374859b",
+    "records": 702,
+    "server_archive_sha256": "c2857afee8abcda8c3c0301c189efdd660860f548c3335f9eaf591992c44f16e"
+  },
+  "reader_default_change": false,
+  "runtime": "organizer A100 40GB",
+  "tested_code": "2ae6b666173f00ecefed2c4fccd8c756fb6d6eec"
+}
