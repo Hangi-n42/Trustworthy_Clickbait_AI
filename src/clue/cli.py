@@ -210,14 +210,7 @@ def main(argv=None):
         elif name == "reader":
             res = ledger.reader(a.case)
         elif name == "original":
-            item = ledger.case(a.case)["article"]
-            res = {
-                "case_id": a.case,
-                "source_version": item["version"],
-                "open_in_originating_news_service": True,
-            }
-            if item["quotation"]:
-                res["original"] = item["body"]
+            res = ledger.original(a.case)
         elif name == "blind":
             res = ledger.blind(key, a.case)
         elif name == "appeal":

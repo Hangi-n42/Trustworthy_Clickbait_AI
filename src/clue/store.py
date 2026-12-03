@@ -18,6 +18,8 @@ from .core import (
 )
 from .policy import number, initial_crt, route, signals, validate_crt
 
+VERSION_CONFLICT = "TRG-01 same version carries different content"
+
 
 def token_hash(t):
     return hashlib.sha256(t.encode()).hexdigest()
@@ -32,6 +34,35 @@ class Ledger:
         self.db = sqlite3.connect(self.path, isolation_level=None, timeout=15)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
+        if self.db.execute("PRAGMA user_version").fetchone()[0] == 0:
+            self._upgrade_source_versions()
+
+    def _upgrade_source_versions(self):
+        # The original ledger recorded conflicts against the intake or analysis hash.
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            if self.db.execute("PRAGMA user_version").fetchone()[0] == 0:
+                self.db.execute(
+                    "ALTER TABLE versions ADD COLUMN quarantined INTEGER NOT NULL DEFAULT 0"
+                )
+                self.db.execute(
+                    """UPDATE versions SET quarantined=1 WHERE (id,version) IN (
+                        SELECT anchor.case_id, json_extract(anchor.data,'$.version')
+                        FROM events AS loss JOIN events AS anchor ON anchor.case_id=loss.case_id
+                        AND json_extract(anchor.data,'$.hash')=json_extract(loss.data,'$.hash')
+                        WHERE loss.kind='withdrawn' AND json_extract(loss.data,'$.reason')=?
+                        AND anchor.kind IN ('input_received','route') AND anchor.n<loss.n)""",
+                    (VERSION_CONFLICT,),
+                )
+                self.db.execute(
+                    """UPDATE cases SET state='withdrawn' WHERE (id,version) IN
+                       (SELECT id,version FROM versions WHERE quarantined=1)"""
+                )
+                self.db.execute("PRAGMA user_version=1")
+            self.db.commit()
+        except BaseException:
+            self.db.rollback()
+            raise
 
     @classmethod
     def create(cls, dir, simulated=False, clock=time.time):
@@ -44,12 +75,14 @@ class Ledger:
           CREATE TABLE actors(name TEXT PRIMARY KEY,person TEXT,role TEXT,token TEXT UNIQUE);
           CREATE TABLE cases(id TEXT PRIMARY KEY,version TEXT,hash TEXT,article TEXT,result TEXT,
               sig TEXT,target TEXT,state TEXT,preview TEXT,epoch INTEGER,queued REAL,first_at REAL);
-          CREATE TABLE versions(id TEXT,version TEXT,hash TEXT,PRIMARY KEY(id,version));
+          CREATE TABLE versions(id TEXT,version TEXT,hash TEXT,quarantined INTEGER NOT NULL DEFAULT 0,
+              PRIMARY KEY(id,version));
           CREATE TABLE reviews(id TEXT,hash TEXT,epoch INTEGER,person TEXT,role TEXT,judgment TEXT,
               locked REAL,revealed REAL,decision TEXT,reason TEXT,PRIMARY KEY(id,hash,epoch,person,role));
           CREATE TABLE events(n INTEGER PRIMARY KEY,ts REAL,actor TEXT,case_id TEXT,kind TEXT,data TEXT);
           CREATE TABLE incidents(id TEXT PRIMARY KEY,scope TEXT,epoch INTEGER,started REAL,affected TEXT,closed REAL);
           CREATE TABLE crt_ids(id TEXT PRIMARY KEY,hash TEXT);
+          PRAGMA user_version=1;
         """)
         crt = initial_crt()
         settings = {
@@ -142,6 +175,12 @@ class Ledger:
         for field in ("article", "sig", "preview", "result"):
             d[field] = strict_json(d[field]) if d[field] is not None else None
         return d
+
+    def source_version(self, case_id, version):
+        return self.db.execute(
+            "SELECT hash,quarantined FROM versions WHERE id=? AND version=?",
+            (case_id, version),
+        ).fetchone()
 
     def event_rows(self, key, k=None):
         with self.action(key, {"primary", "lead", "technical"}, "logs", k or "") as who:
@@ -499,13 +538,13 @@ class Ledger:
         ) as who:
             if r.get("case_id") != k or r.get("article_hash") != digest(a):
                 raise ValueError("article_hash_mismatch")
-            prior = self.db.execute(
-                "SELECT hash FROM versions WHERE id=? AND version=?", (k, a["version"])
-            ).fetchone()
-            if prior and prior[0] != digest(a):
+            prior = self.source_version(k, a["version"])
+            if prior and prior["quarantined"]:
+                raise ValueError("TRG-01 source_version_quarantined")
+            if prior and prior["hash"] != digest(a):
                 raise ValueError("TRG-01 version_reused")
             self.db.execute(
-                "INSERT OR IGNORE INTO versions VALUES(?,?,?)",
+                "INSERT OR IGNORE INTO versions(id,version,hash) VALUES(?,?,?)",
                 (k, a["version"], digest(a)),
             )
             old = self.db.execute("SELECT * FROM cases WHERE id=?", (k,)).fetchone()
@@ -823,6 +862,24 @@ class Ledger:
             return result
         finally:
             self.db.commit()
+
+    def original(self, k):
+        row = self.db.execute(
+            """SELECT c.article,c.version,v.quarantined FROM cases c
+               JOIN versions v ON v.id=c.id AND v.version=c.version WHERE c.id=?""",
+            (k,),
+        ).fetchone()
+        if not row:
+            raise ValueError("unknown_case")
+        article = strict_json(row["article"])
+        result = dict(
+            case_id=k,
+            source_version=row["version"],
+            open_in_originating_news_service=True,
+        )
+        if article["quotation"] and not row["quarantined"]:
+            result["original"] = article["body"]
+        return result
 
     def appeal(self, k, reason):
         if not isinstance(reason, str) or not reason.strip() or len(reason) > 500:
