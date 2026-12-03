@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 import math
 from .core import canonical, digest, strict_json, validate_article
 from .policy import route, signals
-from .store import Ledger
+from .store import Ledger, VERSION_CONFLICT
 
 
 class Runtime(Ledger):
@@ -151,20 +151,15 @@ class Runtime(Ledger):
             old = self.db.execute("SELECT * FROM cases WHERE id=?", (k,)).fetchone()
             if old and previous is not None and old["hash"] != previous:
                 raise ValueError("stale_source_update")
-            known = self.db.execute(
-                "SELECT hash FROM versions WHERE id=? AND version=?", (k, a["version"])
-            ).fetchone()
-            if (
-                old
-                and old["version"] == a["version"]
-                and digest(strict_json(old["article"])) == article_hash
-                and old["epoch"] == self.get("epoch")
-            ):
-                return old["hash"]
-            if old and old["hash"] != previous:
-                raise ValueError("stale_source_update")
-            if known and known[0] != article_hash:
-                if old and old["version"] == a["version"]:
+            known = self.source_version(k, a["version"])
+            if old and old["version"] == a["version"] and known:
+                if known["quarantined"]:
+                    return None
+                if known["hash"] != article_hash:
+                    self.db.execute(
+                        "UPDATE versions SET quarantined=1 WHERE id=? AND version=?",
+                        (k, a["version"]),
+                    )
                     self.db.execute(
                         "UPDATE cases SET state='withdrawn' WHERE id=?", (k,)
                     )
@@ -172,10 +167,18 @@ class Runtime(Ledger):
                         who["name"],
                         k,
                         "withdrawn",
-                        reason="TRG-01 same version carries different content",
+                        reason=VERSION_CONFLICT,
                         hash=old["hash"],
+                        version=a["version"],
+                        original_hash=known["hash"],
+                        conflicting_hash=article_hash,
                     )
                     return None
+                if old["epoch"] == self.get("epoch"):
+                    return old["hash"]
+            if old and old["hash"] != previous:
+                raise ValueError("stale_source_update")
+            if known and known["hash"] != article_hash:
                 raise ValueError("version_collision")
             if known and old and old["version"] != a["version"]:
                 raise ValueError("obsolete_article_version")
@@ -196,7 +199,7 @@ class Runtime(Ledger):
                 "raw": None,
             }
             self.db.execute(
-                "INSERT OR IGNORE INTO versions VALUES(?,?,?)",
+                "INSERT OR IGNORE INTO versions(id,version,hash) VALUES(?,?,?)",
                 (k, a["version"], article_hash),
             )
             state = (

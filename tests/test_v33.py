@@ -63,6 +63,74 @@ def approve(r, k, case, choice="preview"):
     return r.review(k, case, h, "decide", choice, "verified")
 
 
+@pytest.mark.parametrize("detected_at", ["intake", "pending", "preview"])
+def test_source_conflict_survives_late_work_and_requires_new_version(ops, detected_at):
+    ledger, technical, reviewer, _, _, _ = ops
+    article, scores = fixture("revision", 0.98, 2)
+    stamp = ledger.receive(technical, article)
+    if detected_at != "intake":
+        ledger.submit(technical, article, scores, stamp)
+        stamp = ledger.case("revision")["hash"]
+    if detected_at == "pending":
+        ledger.review(reviewer, "revision", stamp, "lock", "preview", "검토 시작")
+        ledger.review(reviewer, "revision", stamp, "reveal")
+    if detected_at == "preview":
+        assert approve(ledger, reviewer, "revision") == "preview"
+    conflict = dict(article, body=article["body"] + " 정정된 내용.")
+    worker = Runtime(ledger.path)
+    try:
+        assert ledger.receive(technical, conflict) is None
+        assert worker.receive(technical, article, stamp) is None
+        assert worker.reader("revision")["state"] == "withdrawn"
+        assert "original" not in worker.original("revision")
+        with pytest.raises(ValueError, match="source_version_quarantined"):
+            worker.submit(technical, article, scores, stamp)
+        with pytest.raises(ValueError, match="source_version_quarantined"):
+            worker.live(
+                technical, article, lambda: pytest.fail("quarantined model ran")
+            )
+        with pytest.raises(ValueError, match="not_in_review"):
+            worker.review(reviewer, "revision", stamp, "decide", "preview", "이전 결정")
+        revised = dict(conflict, version="2")
+        updated = dict(scores, article_hash=digest(revised))
+        assert worker.ingest_cached(technical, revised, updated, stamp) == "pending"
+        assert "preview" not in worker.reader("revision")
+        with pytest.raises(ValueError, match="stale_or_shadow"):
+            worker.review(reviewer, "revision", stamp, "decide", "preview", "이전 결정")
+        assert approve(worker, reviewer, "revision") == "preview"
+        assert worker.reader("revision")["version"] == "2"
+        assert worker.original("revision")["original"] == revised["body"]
+    finally:
+        worker.close()
+
+
+def test_existing_ledger_quarantines_legacy_conflicts_only(ops):
+    ledger, technical, reviewer, _, _, _ = ops
+    for case in ("affected", "other"):
+        article, scores = fixture(case, 0.98, 2)
+        ledger.ingest_cached(technical, article, scores)
+        approve(ledger, reviewer, case)
+    stamp = ledger.case("affected")["hash"]
+    # Historical releases could republish after recording this withdrawal.
+    ledger.log(
+        "tech",
+        "affected",
+        "withdrawn",
+        reason="TRG-01 same version carries different content",
+        hash=stamp,
+    )
+    ledger.db.execute("ALTER TABLE versions DROP COLUMN quarantined")
+    ledger.db.execute("PRAGMA user_version=0")
+    migrated = Runtime(ledger.path)
+    try:
+        assert migrated.reader("affected")["state"] == "withdrawn"
+        assert migrated.receive(technical, ledger.case("affected")["article"]) is None
+        assert migrated.reader("other")["state"] == "preview"
+        assert migrated.original("other")["original"] == article["body"]
+    finally:
+        migrated.close()
+
+
 def test_states_and_incident(tmp_path):
     result = demo(tmp_path / "one")
     doc = read_json(result["report"])
