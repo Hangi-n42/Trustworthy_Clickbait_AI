@@ -638,6 +638,8 @@ def configured_models(args):
 
 def add_args(p):
     add_article_args(p)
+    p.add_argument("--audit-claim-links", action="store_true",
+                   help="Write private claim-by-claim diagnostics alongside scores.")
     p.add_argument(
         "--citation-nli-dir",
         help="Optional pinned Korean verifier for the citation study.",
@@ -665,6 +667,9 @@ def run(args):
         torch.cuda.reset_peak_memory_stats()
     started = time.perf_counter()
     m = configured_models(args)
+    audit_links = getattr(args, "audit_claim_links", False)
+    if audit_links and m.article_judge is None:
+        raise ValueError("claim_audit_requires_document_profile")
     run_info = {
         "spec": SPEC,
         "fingerprint": m.fingerprint,
@@ -681,6 +686,16 @@ def run(args):
     with (dest / "scores.jsonl").open("x") as f:
         for a in articles:
             r = m.process(a)
+            if audit_links and r.get("generation", {}).get("links") and r.get("candidate"):
+                from .claim_audit import claim_audit, contrast_checker
+
+                source = dict(reason=r["candidate"]["reason"], links=r["generation"]["links"])
+                try:
+                    r["reviewer_claim_audit"] = claim_audit(
+                        a, source, m.citation_model, role_check=contrast_checker(m.citation_model)
+                    )
+                except (ValueError, RuntimeError) as exc:
+                    r["reviewer_claim_audit"] = {"held": str(exc)}
             f.write(canonical(r) + "\n")
             f.flush()
             print(

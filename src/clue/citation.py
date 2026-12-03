@@ -571,7 +571,7 @@ def preview(article, candidate, record):
     }
 
 
-def result_preview(article, result):
+def result_preview(article, result, *, audit_role_check=None):
     from .core import checked_preview
 
     version, sep, _ = str(result.get("fingerprint", "")).partition(":")
@@ -593,7 +593,7 @@ def result_preview(article, result):
                             if record["matrix"]
                             else None
                         )
-                        gap = checked_role(
+                        gap = (audit_role_check or checked_role)(
                             part["claim"],
                             by_id[sentence_id],
                             kind,

@@ -3,7 +3,7 @@
 import re
 
 from .citation import checked_scores, model_claim, parts_of, support_gaps, supported
-from .citation_roles import checked_role
+from .citation_roles import DENIAL, OBJECT, checked_role
 from .core import digest, sentences, validate_article
 from .models import linked_candidate
 from .selection import MAX_NOMINATIONS
@@ -36,14 +36,51 @@ def claim_audit(article, nominations, score, *, role_check=checked_role):
                     reason = "claim_conditions_unconfirmed"
                 else:
                     reason = role_check(claim, quote["text"], role, relation)
-                edges.append(dict(sentence=number, start=quote["start"], end=quote["end"],
-                                  role=role, reason=reason))
+                edge = dict(
+                    sentence=number,
+                    start=quote["start"],
+                    end=quote["end"],
+                    role=role,
+                    reason=reason,
+                )
+                if question:
+                    # Literal units are navigation aids; the entire quote remains visible.
+                    edge["unit_markers"] = list(
+                        dict.fromkeys(
+                            re.findall(
+                                r"(?:주|건|인|가구)당|총액|총량|합계|배당률|수익률",
+                                quote["text"],
+                            )
+                        )
+                    )
+                edges.append(edge)
         result.append(dict(**part, question=question, edges=edges))
     # Keep every nomination, including unresolved restrictions and dissent. A
     # compound title may require an independent joint check even if all edges pass.
-    return dict(article_hash=digest(article), parts=result,
-                all_edges_confirmed=all(p["edges"] and all(e["reason"] is None for e in p["edges"])
-                                        for p in result))
+    confirmed = all(
+        p["edges"] and all(e["reason"] is None for e in p["edges"]) for p in result
+    )
+    joint_reason = None
+    if confirmed and len(parts) > 1:
+        # Contrasting or causally linked clauses need a separate composition proof.
+        if any(e["role"] == "counter" for p in result for e in p["edges"]):
+            joint_reason = "mixed_claims_need_review"
+        else:
+            ids = sorted({e["sentence"] for p in result for e in p["edges"]})
+            premise = " ".join(pool[n - 1]["text"] for n in ids)
+            try:
+                joint = checked_scores(score, premise, model_claim(article["title"]))
+                if not supported(joint, "entailment", recovery=True):
+                    joint_reason = "joint_scope_unconfirmed"
+            except ValueError as exc:
+                joint_reason = str(exc)
+    return dict(
+        article_hash=digest(article),
+        parts=result,
+        all_edges_confirmed=confirmed,
+        joint_reason=joint_reason,
+        complete=confirmed and joint_reason is None,
+    )
 
 
 # Construct a testable positive witness without changing the period, object
@@ -72,26 +109,72 @@ def contrast_checker(score):
     def check(claim, quote, kind, scores, *, combined=False):
         gap = checked_role(claim, quote, kind, scores, combined=combined)
         if kind != "counter" or gap not in {
-            "counter_predicate_unconfirmed", "counter_actor_unconfirmed",
-            "explicit_counter_relation_missing", "counter_event_unconfirmed",
+            "counter_predicate_unconfirmed",
+            "counter_actor_unconfirmed",
+            "explicit_counter_relation_missing",
+            "counter_event_unconfirmed",
         }:
             return gap
         witness, category = positive_witness(claim)
-        if not witness or scores is None or event_periods(claim) != event_periods(quote):
+        if (
+            not witness
+            or scores is None
+            or event_periods(claim) != event_periods(quote)
+        ):
             return gap
-        if UNCERTAIN.search(quote) or re.search(r"만약|가정|오해|부인|사실무근|인용|제외|[“\"‘]|(?:라면|다면|더라도)", quote):
+        if UNCERTAIN.search(quote) or re.search(
+            r"만약|가정|오해|부인|사실무근|인용|제외|[“\"‘]|(?:라면|다면|더라도)", quote
+        ):
             return gap
-        if not all(v["contradiction"] >= .95 for v in scores.values()):
+        if not all(v["contradiction"] >= 0.95 for v in scores.values()):
             return gap
         if category:
+            targets = OBJECT.findall(witness)
+            if not targets or any(word not in quote for word in targets):
+                return gap
             # A class mentioned as customer or object cannot witness existence.
-            if not re.search(r"(?:^|\s)(?:일부\s+|대|중소|중견)?"+category+r"(?:들)?(?:은|는|이|가)\s", quote):
+            if not re.search(
+                r"(?:^|\s)(?:일부\s+|대|중소|중견)?"
+                + category
+                + r"(?:들)?(?:은|는|이|가)\s",
+                quote,
+            ):
                 return gap
         elif not event_actors(claim) or event_actors(claim) != event_actors(quote):
             return gap
         if support_gaps(witness, quote):
             return gap
         evidence = checked_scores(score, quote, witness)
-        return None if all(v["entailment"] >= .95 for v in evidence.values()) else gap
+        if all(v["entailment"] >= 0.95 for v in evidence.values()):
+            return None
+        # Only an independently asserted final clause may resolve an abstention.
+        # Preserve the full premise and require two positive full-premise votes.
+        if (
+            not category
+            or "," not in quote
+            or DENIAL.search(quote)
+            or sum(v["entailment"] >= 0.90 for v in evidence.values()) < 2
+            or max(v["contradiction"] for v in evidence.values()) >= 0.10
+        ):
+            return gap
+        tail = quote.rsplit(",", 1)[-1].strip()
+        if not re.match(
+            r"(?:때로\s+|일부\s+|가끔\s+)?(?:대|중소|중견)?"
+            + category
+            + r"(?:들)?(?:은|는|이|가)\s",
+            tail,
+        ):
+            return gap
+        if (
+            any(w not in tail for w in targets)
+            or support_gaps(witness, tail)
+            or re.search(
+                r"듯|모른|가정|가령|가능|반문|주장|믿|생각|거짓|오류|착각|아니|생겼다면",
+                tail,
+            )
+        ):
+            return gap
+        clause = checked_scores(score, tail, witness)
+        return None if min(v["entailment"] for v in clause.values()) >= 0.90 else gap
 
     return check
