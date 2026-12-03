@@ -38,10 +38,10 @@
     },
     "BK05_Model": {
       "outside_page": [],
-      "pages": 34,
-      "rasterized_pages": 34,
+      "pages": 37,
+      "rasterized_pages": 37,
       "replacement_glyphs": [],
-      "sha256": "3f351d62d13d9d448fffc968556ac1c6bb6363ef5825928df0df9ab2523003bd",
+      "sha256": "8fcc54500769e0f14f6c390d204d20f5ac66a19366441f46b5f4b58d1660dc7d",
       "sparse_pages": [],
       "template_tables": 77
     },
@@ -64,6 +64,6 @@
       "template_tables": 99
     }
   },
-  "mode": "in-place python-docx XML integrity & 633 official template tables verified; LibreOffice visual re-render pending",
-  "updated_at_kst": "2026-12-01"
+  "mode": "633 official template tables verified. BK05 rerendered and visually checked in LibreOffice for #40. Full set visual rerender pending.",
+  "updated_at_kst": "2026-12-02"
 }
