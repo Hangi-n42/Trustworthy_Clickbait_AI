@@ -5,7 +5,12 @@ from functools import lru_cache
 import time
 
 from clue.claim_audit import claim_audit, contrast_checker
-from clue.citation import VERSION, fixed_record, load_citation_models, result_preview
+from clue.citation import (
+    VERSION,
+    fixed_record,
+    load_citation_models,
+    _preview_with_roles,
+)
 from clue.citation_roles import checked_role
 from clue.core import canonical, digest, rows, validate_article
 from clue.models import LocalModels, linked_candidate
@@ -19,29 +24,29 @@ def compare(article, links, score, *, fixed=None):
         raise ValueError("local_rights_missing")
     parts = parts_of(article["title"])
     legacy = fixed or linked_candidate(article, parts, links, nomination_limit=32)
-    if fixed is None:
-        candidate, record, log = choose_evidence(article, legacy, score)
-        failure = log.get("stop") or log["original_reason"]
-    else:
-        candidate, record, failure = fixed, None, None
-        try:
+    candidate, record, failure = legacy, None, None
+    try:
+        if fixed is None:
+            candidate, record, log = choose_evidence(article, legacy, score)
+            failure = log.get("stop") or log["original_reason"]
+        else:
             record = fixed_record(article, candidate, score)
-        except ValueError as exc:
-            failure = str(exc)
+    except ValueError as exc:
+        failure = str(exc)
     result = {}
     for role_id, check in (("old", checked_role), ("new", contrast_checker(score))):
         reason = failure
         old = None
         if record is not None:
             try:
-                old = result_preview(
+                old = _preview_with_roles(
                     article,
                     dict(
                         candidate=candidate,
                         citation_record=record,
                         fingerprint=VERSION + ":docp1-v1:comparison",
                     ),
-                    audit_role_check=check,
+                    check,
                 )
                 reason = None
             except ValueError as exc:
@@ -54,12 +59,19 @@ def compare(article, links, score, *, fixed=None):
         # Fixed role-labelled rows are one exact claim; multi-claim C5 data without
         # role labels must not be invented to make new-style edges.
         if links is not None:
-            audit = claim_audit(article, links, score, role_check=check)
-            result["linked_" + role_id] = {
-                "complete": audit["complete"],
-                "joint_reason": audit["joint_reason"],
-                "parts": audit["parts"],
-            }
+            try:
+                audit = claim_audit(article, links, score, role_check=check)
+                result["linked_" + role_id] = {
+                    "complete": audit["complete"],
+                    "joint_reason": audit["joint_reason"],
+                    "parts": audit["parts"],
+                }
+            except ValueError as exc:
+                result["linked_" + role_id] = {
+                    "complete": False,
+                    "reason": str(exc),
+                    "parts": [],
+                }
     return result
 
 
@@ -112,8 +124,9 @@ def main():
                     record["generation"] = trace
                     c = ax.extract_repaired(a, trace)
                     links = dict(reason=c["reason"], links=trace["links"])
+                record["nominations"] = links
                 record["comparisons"] = compare(a, links, score, fixed=fixed)
-            except (RuntimeError, ValueError) as exc:
+            except ValueError as exc:
                 record["hold"] = str(exc)
             record["seconds"] = round(time.perf_counter() - start, 6)
             stream.write(canonical(record) + "\n")

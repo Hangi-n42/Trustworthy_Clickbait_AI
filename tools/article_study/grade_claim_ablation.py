@@ -44,8 +44,10 @@ def summarize(inputs, outputs, reference=None):
                 arm not in comparisons or "flat_old" not in comparisons
             ):
                 raise ValueError("missing_arm")
-            a = bool(comparisons.get(arm, {}).get("complete", False))
-            b = bool(comparisons.get("flat_old", {}).get("complete", False))
+            a = comparisons.get(arm, {}).get("complete", False)
+            b = comparisons.get("flat_old", {}).get("complete", False)
+            if type(a) is not bool or type(b) is not bool:
+                raise ValueError("invalid_completion_flag")
             t = totals[arm]
             t["eligible"] += 1
             t["complete"] += a

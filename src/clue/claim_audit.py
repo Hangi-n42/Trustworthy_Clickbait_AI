@@ -75,6 +75,10 @@ def claim_audit(article, nominations, score, *, role_check=checked_role):
             except ValueError as exc:
                 joint_reason = str(exc)
     return dict(
+        source_sentences=[
+            pool[n - 1]
+            for n in sorted({e["sentence"] for p in result for e in p["edges"]})
+        ],
         article_hash=digest(article),
         parts=result,
         all_edges_confirmed=confirmed,
@@ -189,3 +193,27 @@ def contrast_checker(score):
         return None if min(v["entailment"] for v in clause.values()) >= 0.90 else gap
 
     return check
+
+
+def reviewer_row(article, result, score):
+    identity = {
+        "case_id": article["case_id"],
+        "version": article["version"],
+        "article_hash": digest(article),
+    }
+    if identity["article_hash"] != result.get("article_hash"):
+        raise ValueError("article_version_mismatch")
+    source = result.get("generation", {}).get("links")
+    original = result.get("selection", {}).get("original") or result.get("candidate")
+    if not article["local_inference"] or not original or not source:
+        return dict(**identity, held="no_permitted_nominations")
+    try:
+        audit = claim_audit(
+            article,
+            dict(reason=original["reason"], links=source),
+            score,
+            role_check=contrast_checker(score),
+        )
+    except (ValueError, RuntimeError) as exc:
+        return dict(**identity, held=str(exc))
+    return {**identity, **audit}

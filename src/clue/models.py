@@ -638,8 +638,11 @@ def configured_models(args):
 
 def add_args(p):
     add_article_args(p)
-    p.add_argument("--audit-claim-links", action="store_true",
-                   help="Write private claim-by-claim diagnostics alongside scores.")
+    p.add_argument(
+        "--audit-claim-links",
+        action="store_true",
+        help="Write private claim-by-claim diagnostics alongside scores.",
+    )
     p.add_argument(
         "--citation-nli-dir",
         help="Optional pinned Korean verifier for the citation study.",
@@ -682,20 +685,24 @@ def run(args):
         "complete": False,
         "model_load_seconds": round(time.perf_counter() - started, 4),
     }
+    if audit_links:
+        run_info["reviewer_audit_code_sha256"] = hash_file(
+            Path(__file__).with_name("claim_audit.py")
+        )
     write_json(dest / "run.json", run_info)
-    with (dest / "scores.jsonl").open("x") as f:
+    from contextlib import nullcontext
+
+    audit_stream = (
+        (dest / "claim_audit.jsonl").open("x") if audit_links else nullcontext()
+    )
+    with audit_stream as audit_file, (dest / "scores.jsonl").open("x") as f:
         for a in articles:
             r = m.process(a)
-            if audit_links and r.get("generation", {}).get("links") and r.get("candidate"):
-                from .claim_audit import claim_audit, contrast_checker
+            if audit_file is not None:
+                from .claim_audit import reviewer_row
 
-                source = dict(reason=r["candidate"]["reason"], links=r["generation"]["links"])
-                try:
-                    r["reviewer_claim_audit"] = claim_audit(
-                        a, source, m.citation_model, role_check=contrast_checker(m.citation_model)
-                    )
-                except (ValueError, RuntimeError) as exc:
-                    r["reviewer_claim_audit"] = {"held": str(exc)}
+                audit_file.write(canonical(reviewer_row(a, r, m.citation_model)) + "\n")
+                audit_file.flush()
             f.write(canonical(r) + "\n")
             f.flush()
             print(

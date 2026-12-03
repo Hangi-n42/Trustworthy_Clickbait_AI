@@ -93,3 +93,96 @@ def test_cross_role_and_invalid_sentence_fail_closed():
                 ),
                 lambda *_: pytest.fail(),
             )
+
+
+def test_negative_matrix_never_erases_negated_or_hypothetical_reason():
+    claim = "수수료를 환급하는 은행은 없다."
+
+    def ambiguous_or_strong(q, witness):
+        assert "은행이 있다" in witness
+        full = scores(POS)
+        return (
+            dict(full, ko={"entailment": 0.01, "neutral": 0.98, "contradiction": 0.01})
+            if "," in q
+            else full
+        )
+
+    check = audit.contrast_checker(ambiguous_or_strong)
+    for q in (
+        "동의하지 않았다, 일부 은행들은 수수료를 환급하기 때문이다.",
+        "동의했다, 일부 은행들은 수수료를 환급하기 때문이다.",
+    ):
+        assert check(claim, q, "counter", scores(NEG)) is None
+    for q in (
+        "동의하지 않았다, 일부 은행들은 수수료를 환급하지 않기 때문이다.",
+        "그 말은 허위였다, 일부 은행들은 수수료를 환급하기 때문이다.",
+        "동의하지 않았다, 일부 은행들은 수수료를 환급한다고 가정했다.",
+    ):
+        assert check(claim, q, "counter", scores(NEG))
+
+
+def test_reader_cannot_receive_unapproved_reviewer_edges():
+    from clue.citation import result_preview, VERSION
+
+    a = dict(
+        case_id="review",
+        title="주가",
+        body="주가.",
+        version="1",
+        local_inference=True,
+        quotation=False,
+    )
+    with pytest.raises(ValueError, match="citation_record_mismatch"):
+        result_preview(
+            a,
+            {
+                "fingerprint": VERSION + ":docp1-v1:a",
+                "reviewer_claim_audit": {"complete": True},
+            },
+        )
+
+
+def test_audit_preserves_shared_quote_once_and_rejects_stale_versions():
+    a = dict(
+        case_id="r",
+        version="1",
+        title="거래소는 발표했다…다음은?",
+        body="거래소는 발표했다.",
+        local_inference=True,
+        quotation=False,
+    )
+    links = [dict(part=i, support=[1], counter=[]) for i in (1, 2)]
+    r = dict(
+        article_hash=digest(a),
+        generation={"links": links},
+        candidate={"reason": "context"},
+    )
+    result = audit.reviewer_row(a, r, lambda *_: scores(POS))
+    assert [s["id"] for s in result["source_sentences"]] == [1]
+    assert [p["edges"][0]["sentence"] for p in result["parts"]] == [1, 1]
+    assert not result["complete"]
+    with pytest.raises(ValueError, match="article_version_mismatch"):
+        audit.reviewer_row(dict(a, version="2"), r, lambda *_: pytest.fail())
+
+
+def test_ablation_handles_missing_gold_and_rejects_bad_pairing():
+    from tools.article_study.grade_claim_ablation import ARMS, summarize
+
+    a = dict(
+        case_id="x",
+        title="a",
+        body="b",
+        version="1",
+        quotation=False,
+        local_inference=True,
+    )
+    inp = [dict(id="i", article=a)]
+    comp = {arm: {"complete": arm == "linked_new"} for arm in ARMS}
+    out = [dict(id="i", article_hash=digest(a), comparisons=comp)]
+    assert summarize(inp, out)["linked_new"]["wrong_new_pass"] is None
+    assert summarize(inp, out, {"i": False})["linked_new"]["wrong_new_pass"] == 1
+    with pytest.raises(ValueError, match="article_version_mismatch"):
+        summarize(inp, [dict(out[0], article_hash="stale")])
+    comp["flat_new"]["complete"] = "false"
+    with pytest.raises(ValueError, match="invalid_completion_flag"):
+        summarize(inp, out)

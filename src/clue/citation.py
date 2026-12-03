@@ -571,7 +571,13 @@ def preview(article, candidate, record):
     }
 
 
-def result_preview(article, result, *, audit_role_check=None):
+def result_preview(article, result):
+    from .citation_roles import checked_role
+
+    return _preview_with_roles(article, result, checked_role)
+
+
+def _preview_with_roles(article, result, role_check):
     from .core import checked_preview
 
     version, sep, _ = str(result.get("fingerprint", "")).partition(":")
@@ -581,8 +587,6 @@ def result_preview(article, result, *, audit_role_check=None):
             raise ValueError("citation_record_mismatch")
         checked = preview(article, result.get("candidate"), record)
         if str(result["fingerprint"]).partition(":")[2].startswith("docp1-v1:"):
-            from .citation_roles import checked_role
-
             by_id = {q["id"]: q["text"] for q in checked["quotes"]}
             positions = {q["id"]: j for j, q in enumerate(checked["quotes"])}
             for i, part in enumerate(checked["coverage"]):
@@ -593,7 +597,7 @@ def result_preview(article, result, *, audit_role_check=None):
                             if record["matrix"]
                             else None
                         )
-                        gap = (audit_role_check or checked_role)(
+                        gap = role_check(
                             part["claim"],
                             by_id[sentence_id],
                             kind,
