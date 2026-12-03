@@ -1,0 +1,75 @@
+{
+  "experiment": "issue73_fixed_replay",
+  "article_judge": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "attribution_py_sha256": "c5911de28d2c719d4627d4db39fa87ec47eebeaefe42d5eb4d2167faa97b13c8",
+  "suite_sha256": "c579d538f88ab928a17c16ff409c19817e5873824fb57cc3b22c5221016fe2e9",
+  "results_sha256": "2dfb1c63d15e4042837b33c050ce9f3a04711ca107c94d61ca62084f187f4cdd",
+  "additional_baseline_sha256": "2d30a4e4b4b4275c5113b83e67685620db21b8571c180e8c53bc94990de2f007",
+  "additional": [
+    {
+      "id": "NEW-1",
+      "category": "EC",
+      "member": "EC_M02_002778_L.json",
+      "body_sha256": "06a315f2c314e136a4bb88596f573552d6a522a2014e6838df1f23a794e38ada",
+      "sentence": 12,
+      "expected_speaker_sha256": "289f885c6c79db9ae940c4216bc1e6d740706b328232038691d2179555207f43",
+      "extracted": true,
+      "witness_passed": true
+    },
+    {
+      "id": "NEW-4",
+      "category": "EC",
+      "member": "EC_M02_001820_L.json",
+      "body_sha256": "2d700200b982be7946d886904982a11e08830c3964ab665ee3a7b324e9ee8118",
+      "sentence": 13,
+      "expected_speaker_sha256": "bdedc810e571cb3b5002f50449c0a6c2aa22b83a8a5b5919415c49ea7647542e",
+      "extracted": false,
+      "witness_passed": false
+    },
+    {
+      "id": "NEW-6",
+      "category": "EC",
+      "member": "EC_M05_020297_L.json",
+      "body_sha256": "58e464f3c53599541e6afecf72c09a73c0a3366f97fc47752272ac445789f786",
+      "sentence": 8,
+      "expected_speaker_sha256": "f39ab768eb744d2e8341ec5d46860d48faf406085271e5b20502ddfe55cd6297",
+      "extracted": true,
+      "witness_passed": true
+    },
+    {
+      "id": "NEW-37",
+      "category": "GB",
+      "member": "GB_M11_057364_L.json",
+      "body_sha256": "21c959575f04d1e0dc0fb43d86bf4074022433cd9100407d4517849f324fc1b8",
+      "sentence": 4,
+      "expected_speaker_sha256": "79ad355a7159db20f96d6f32a8fa8ce8396ce24f44befb936029e673965a01eb",
+      "extracted": false,
+      "witness_passed": false
+    },
+    {
+      "id": "NEW-41",
+      "category": "GB",
+      "member": "GB_M12_064111_L.json",
+      "body_sha256": "65d99e8cbfef16719e133ee4c93a426116c71c528335c10b8ed59504070a6557",
+      "sentence": 13,
+      "expected_speaker_sha256": "d94e5b5f10424b82a6f8e6bd6787b2c2d804be8004891086abb9cf0408876a70",
+      "extracted": false,
+      "witness_passed": false
+    },
+    {
+      "id": "NEW-42",
+      "category": "GB",
+      "member": "GB_M11_063058_L.json",
+      "body_sha256": "4e15b778559d418516d0e64a0484b2c85a2c3fa29c662eacb5b85c0cdc7aad83",
+      "sentence": 3,
+      "expected_speaker_sha256": "55e8bc579a2adf7fbf9ed9281e836c9c02f5fe7b493ca8b5ffb63cb4643bd5cd",
+      "extracted": true,
+      "witness_passed": true
+    }
+  ],
+  "review_replay": {
+    "attribution_py_sha256": "b4807619d13316a4328ebfa3ec5636ce52af34650e9de0798e73a660f9799171",
+    "matched_spans_and_witness_inputs": 55,
+    "fresh_model_inference": false
+  }
+}
