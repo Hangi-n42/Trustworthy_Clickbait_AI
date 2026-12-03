@@ -152,7 +152,16 @@ def main():
     trial.add_argument("--reason-check", action="store_true", help="Compare the reason variant to baseline and compact.")
     trial.add_argument("--source-audit", type=Path, metavar="PRIVATE_TSV",
                        help="Compare the source-audit variants using the locally held, frozen witness table.")
+    parser.add_argument("--source-details", type=Path, metavar="PRIVATE_JSON",
+                        help="Optional local-only per-article trace for --source-audit. The primary output is aggregate only.")
     args = parser.parse_args()
+    if args.source_details and not args.source_audit:
+        parser.error("--source-details requires --source-audit")
+    if args.source_audit:
+        inputs = {p.resolve() for p in (args.input, args.reference, args.source_audit)}
+        outputs = [p.resolve() for p in (args.out, args.source_details) if p]
+        if len(set(outputs)) != len(outputs) or inputs.intersection(outputs):
+            parser.error("source-audit inputs and both outputs must use separate paths")
     profiles = PROFILES
     pairs = (("baseline", "roles"), ("support_only", "roles"), ("roles", "minimal"), ("baseline", "minimal"))
     if args.follow_up:
@@ -248,6 +257,8 @@ def main():
                     counts["gained" if after[k] else "lost"][k] += 1
         changes[f"{old}/{new}"] = grouped
     extra = {"source_audit": source_grader.aggregate(audit, records, all_scores, profiles, pairs)} if args.source_audit else {}
+    if args.source_details:
+        write_json(args.source_details, records)
     write_json(args.out, {**extra, "profiles": summary, "transitions": changes, "identical_upstream_cases": len(upstream),
                           "input_sha256": input_hash, "reference_sha256": reference_hash,
                           "runs": {n: {k: r[k] for k in ("model", "prompt_hashes", "raw_sha256", "seconds", "code", "gpu", "packages")}

@@ -152,3 +152,21 @@ def test_original_nominations_can_require_relinking_or_more_than_two_even_after_
     assert deletion_outcome({(1, "support", 1), (2, "counter", 3)}, claims) == "known_ids_missing"
     claims[0] = ("support", [{1, 2}])
     assert deletion_outcome(set(), claims) == "known_options_need_three_or_more"
+
+
+def test_frozen_source_table_must_be_supplied_privately_and_match_its_hash(tmp_path):
+    from tools.article_study.grade_sentence_audit import load_audit
+
+    changed = tmp_path / "changed.tsv"
+    changed.write_text("case_id\n")
+    with pytest.raises(ValueError, match="source_audit_hash_mismatch"):
+        load_audit(changed, [])
+
+
+def test_source_details_cannot_overwrite_the_frozen_source_or_aggregate(tmp_path, monkeypatch):
+    options = ["grade", "--runs", "runs", "--reference", "ref", "--input", "input",
+               "--source-audit", "private.tsv", "--out", str(tmp_path / "out")]
+    for target in ("private.tsv", str(tmp_path / "out")):
+        monkeypatch.setattr(sys, "argv", options + ["--source-details", target])
+        with pytest.raises(SystemExit):
+            grader.main()

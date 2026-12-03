@@ -154,4 +154,4 @@ def aggregate(audit, records, scores, profiles, pairs):
                         count["claim_witness_gains" if b else "claim_witness_losses"] += 1
             tally[split] = count
         changes[old + "/" + new] = tally
-    return {"audit_sha256": AUDIT_SHA256, "profiles": totals, "transitions": changes, "cases": records}
+    return {"audit_sha256": AUDIT_SHA256, "profiles": totals, "transitions": changes}
