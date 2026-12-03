@@ -1,0 +1,817 @@
+{
+  "release-news": {
+    "metrics": {
+      "all": {
+        "unsupported": 156,
+        "legacy_unsupported": 52,
+        "lost_unsupported": 17,
+        "support": 78,
+        "legacy_support": 66,
+        "new_support": 66,
+        "new_unsupported": 35,
+        "recovered_support": 44,
+        "lost_support": 2,
+        "gained_support": 2
+      },
+      "no_digit": {
+        "unsupported": 121,
+        "legacy_unsupported": 43,
+        "lost_unsupported": 13,
+        "new_unsupported": 30,
+        "support": 57,
+        "legacy_support": 48,
+        "new_support": 49,
+        "recovered_support": 29,
+        "gained_support": 2,
+        "lost_support": 1
+      },
+      "with_digit": {
+        "support": 21,
+        "legacy_support": 18,
+        "new_support": 17,
+        "unsupported": 35,
+        "recovered_support": 15,
+        "legacy_unsupported": 9,
+        "lost_unsupported": 4,
+        "lost_support": 1,
+        "new_unsupported": 5
+      }
+    },
+    "hashes": {
+      "fixed.json": "c9d0e25d3799865129423b0eb842c2b3ddb16eebaf20b0846309a76aa2b031d4",
+      "selection.json": "d84754f9b5ffe216a1351a75fb427d6ff4185908b4c595d26881d208f41a51ef",
+      "gold.json": "001881303da1862807e5ea40307098129c2438964a04e206a973603ef4579da6",
+      "fixed.out.json": "166c3365e104240f78e2514e6153f54a43dc3ec2b375dc20a60bae69b743d1c7",
+      "selection.out.json": "ddec16c138fbbd6013b07fe9fa88d2131b8ce7c901a09052f30988dbd4444d53"
+    },
+    "news_and_policy": {
+      "all": {
+        "unsupported": 30,
+        "legacy_unsupported": 9,
+        "new_unsupported": 6,
+        "support": 15,
+        "legacy_support": 9,
+        "new_support": 8,
+        "recovered_support": 5,
+        "lost_unsupported": 3,
+        "lost_support": 1
+      },
+      "no_digit": {
+        "unsupported": 19,
+        "legacy_unsupported": 8,
+        "new_unsupported": 6,
+        "support": 8,
+        "lost_unsupported": 2,
+        "legacy_support": 4,
+        "new_support": 3,
+        "lost_support": 1
+      },
+      "with_digit": {
+        "unsupported": 11,
+        "support": 7,
+        "legacy_support": 5,
+        "new_support": 5,
+        "recovered_support": 5,
+        "legacy_unsupported": 1,
+        "lost_unsupported": 1
+      }
+    }
+  },
+  "release-xnli": {
+    "metrics": {
+      "all": {
+        "support": 50,
+        "legacy_support": 33,
+        "new_support": 32,
+        "unsupported": 100,
+        "lost_support": 2,
+        "legacy_unsupported": 13,
+        "new_unsupported": 10,
+        "lost_unsupported": 3,
+        "recovered_support": 3,
+        "gained_support": 1
+      },
+      "no_digit": {
+        "support": 42,
+        "legacy_support": 27,
+        "new_support": 26,
+        "unsupported": 91,
+        "lost_support": 2,
+        "legacy_unsupported": 13,
+        "new_unsupported": 10,
+        "lost_unsupported": 3,
+        "recovered_support": 3,
+        "gained_support": 1
+      },
+      "with_digit": {
+        "support": 8,
+        "legacy_support": 6,
+        "new_support": 6,
+        "unsupported": 9
+      }
+    },
+    "hashes": {
+      "fixed.json": "712cc12712c3718b969713281de53a998927913acd9be11f821aa4f468ef20c9",
+      "selection.json": "412c0f0f594bf82bcfc3b71dcf40ae21394cac937beda00c4fd81cb742bc975d",
+      "gold.json": "4e90bd32fd7d77e181571ad26e108ee3934550c5614a0d9251f3fc4e7811b669",
+      "fixed.out.json": "5f40af2c341ed94e8c3b5af1c649c27788793cd7a9b6be5035a2d138854d7ef7",
+      "selection.out.json": "9916aa7558c01362e8270a011ad0e3d5f1ce148ec73ecbc9af0c4cd73078dfa3"
+    }
+  },
+  "round4-news": {
+    "metrics": {
+      "all": {
+        "unsupported": 38,
+        "legacy_unsupported": 14,
+        "new_unsupported": 12,
+        "support": 19,
+        "legacy_support": 17,
+        "new_support": 17,
+        "recovered_support": 12,
+        "lost_unsupported": 3,
+        "gained_unsupported": 1,
+        "recovered_unsupported": 1
+      },
+      "no_digit": {
+        "unsupported": 35,
+        "legacy_unsupported": 13,
+        "new_unsupported": 11,
+        "support": 17,
+        "legacy_support": 15,
+        "new_support": 15,
+        "recovered_support": 12,
+        "lost_unsupported": 3,
+        "gained_unsupported": 1,
+        "recovered_unsupported": 1
+      },
+      "with_digit": {
+        "unsupported": 3,
+        "legacy_unsupported": 1,
+        "new_unsupported": 1,
+        "support": 2,
+        "legacy_support": 2,
+        "new_support": 2
+      }
+    },
+    "hashes": {
+      "gold.json": "d0f00f29e02bf294a8c5d1840be6e4bc28ae18f82c9c5f6749e1225447d344f0",
+      "fixed.json": "83db48dd7a9944ac38b002ca787fb2717d898f86cf1661df00fe3382b462971c",
+      "selection.json": "f241cd06ba0f8e58a4e476b1038c565d2f625a5892b6134c7ebd1a8a49204b3e",
+      "fixed.out.json": "22f22fd8b4bb8cd3da4e0db26bb98a28f81ba2783157c27d9e2ae5c3e3e6eadc",
+      "selection.out.json": "d816add7fac6b1a20cf81d7dad479286257c7b3a7051af9d91fbf5b2d5443504"
+    },
+    "news_and_policy": {
+      "all": {
+        "unsupported": 12,
+        "legacy_unsupported": 2,
+        "new_unsupported": 2,
+        "support": 6,
+        "legacy_support": 6,
+        "new_support": 6,
+        "recovered_support": 3
+      },
+      "no_digit": {
+        "unsupported": 11,
+        "legacy_unsupported": 2,
+        "new_unsupported": 2,
+        "support": 4,
+        "legacy_support": 4,
+        "new_support": 4,
+        "recovered_support": 3
+      },
+      "with_digit": {
+        "unsupported": 1,
+        "support": 2,
+        "legacy_support": 2,
+        "new_support": 2
+      }
+    }
+  },
+  "round4-xnli": {
+    "metrics": {
+      "all": {
+        "unsupported": 120,
+        "support": 60,
+        "legacy_support": 52,
+        "new_support": 51,
+        "lost_support": 1,
+        "legacy_unsupported": 15,
+        "new_unsupported": 13,
+        "recovered_support": 7,
+        "gained_unsupported": 1,
+        "lost_unsupported": 3,
+        "recovered_unsupported": 1
+      },
+      "no_digit": {
+        "unsupported": 106,
+        "support": 59,
+        "legacy_support": 51,
+        "new_support": 50,
+        "lost_support": 1,
+        "legacy_unsupported": 15,
+        "new_unsupported": 13,
+        "recovered_support": 7,
+        "gained_unsupported": 1,
+        "lost_unsupported": 3,
+        "recovered_unsupported": 1
+      },
+      "with_digit": {
+        "unsupported": 14,
+        "support": 1,
+        "legacy_support": 1,
+        "new_support": 1
+      }
+    },
+    "hashes": {
+      "gold.json": "4c5f28f410c07d70187c9862f9cf68e4819c3623cfc0fdd738930db78bfa2212",
+      "fixed.json": "fdade474ba43098ca08f64ca16d8b965711cc30813afc0c97329968355e71d88",
+      "selection.json": "7ee5a0764b88cd1b6772599751fcdd80ba6560bf91063a35e0b77f95b3cca71a",
+      "fixed.out.json": "26f8fbb9d6c4d6f5a3c26afe98496cdc80c927123ca4435b915deefd24bba67f",
+      "selection.out.json": "fb4e5730ef33e9f11694205c429f738312ff095a3aa3862eb4e1f5cc0c8cf128"
+    }
+  },
+  "last-news": {
+    "metrics": {
+      "all": {
+        "unsupported": 54,
+        "legacy_unsupported": 19,
+        "lost_unsupported": 17,
+        "support": 27,
+        "legacy_support": 26,
+        "new_support": 24,
+        "recovered_support": 19,
+        "new_unsupported": 4,
+        "lost_support": 2,
+        "recovered_unsupported": 1,
+        "gained_unsupported": 2
+      },
+      "no_digit": {
+        "unsupported": 44,
+        "legacy_unsupported": 17,
+        "lost_unsupported": 15,
+        "support": 21,
+        "legacy_support": 20,
+        "new_support": 19,
+        "recovered_support": 15,
+        "new_unsupported": 3,
+        "lost_support": 1,
+        "recovered_unsupported": 1,
+        "gained_unsupported": 1
+      },
+      "with_digit": {
+        "unsupported": 10,
+        "support": 6,
+        "legacy_support": 6,
+        "new_support": 5,
+        "recovered_support": 4,
+        "legacy_unsupported": 2,
+        "lost_unsupported": 2,
+        "new_unsupported": 1,
+        "gained_unsupported": 1,
+        "lost_support": 1
+      }
+    },
+    "hashes": {
+      "gold.json": "38691010a96184afaee93cfeff7410e92c0c3cfcd92f1652841d3ec5b3220d12",
+      "fixed.json": "444b36d596f7916e4ff45b8142076afebb43d310c153f6f2f2566983988a9baf",
+      "selection.json": "1dc39c5df3b6ffc7f422948b19fec279819459a8fab21aef67283c561b3b2860",
+      "fixed.out.json": "bfe6774e58d60849b6bcc364ec14a5a82f3a9fa544cf185785b8df5e166502b7",
+      "selection.out.json": "15b18e4955a9bf46a000b8c242e1932334e19a0ca9e8e4b4cb1aee4f71dda25f"
+    },
+    "news_and_policy": {
+      "all": {
+        "unsupported": 22,
+        "legacy_unsupported": 6,
+        "lost_unsupported": 6,
+        "support": 11,
+        "legacy_support": 11,
+        "new_support": 10,
+        "recovered_support": 7,
+        "new_unsupported": 2,
+        "gained_unsupported": 2,
+        "lost_support": 1
+      },
+      "no_digit": {
+        "unsupported": 13,
+        "legacy_unsupported": 4,
+        "lost_unsupported": 4,
+        "support": 7,
+        "legacy_support": 7,
+        "new_support": 7,
+        "recovered_support": 4,
+        "new_unsupported": 1,
+        "gained_unsupported": 1
+      },
+      "with_digit": {
+        "unsupported": 9,
+        "legacy_unsupported": 2,
+        "lost_unsupported": 2,
+        "support": 4,
+        "legacy_support": 4,
+        "new_support": 3,
+        "recovered_support": 3,
+        "new_unsupported": 1,
+        "gained_unsupported": 1,
+        "lost_support": 1
+      }
+    }
+  },
+  "last-xnli": {
+    "metrics": {
+      "all": {
+        "support": 40,
+        "new_support": 20,
+        "gained_support": 1,
+        "legacy_support": 30,
+        "recovered_support": 11,
+        "unsupported": 80,
+        "lost_support": 11,
+        "legacy_unsupported": 12,
+        "lost_unsupported": 11,
+        "new_unsupported": 1,
+        "recovered_unsupported": 1
+      },
+      "no_digit": {
+        "support": 37,
+        "new_support": 18,
+        "gained_support": 1,
+        "unsupported": 69,
+        "legacy_support": 28,
+        "lost_support": 11,
+        "legacy_unsupported": 12,
+        "lost_unsupported": 11,
+        "recovered_support": 9,
+        "new_unsupported": 1,
+        "recovered_unsupported": 1
+      },
+      "with_digit": {
+        "support": 3,
+        "legacy_support": 2,
+        "new_support": 2,
+        "recovered_support": 2,
+        "unsupported": 11
+      }
+    },
+    "hashes": {
+      "gold.json": "ff05f8cb8d64528b9f08cba07922aba6e8cabbecb5dbb09f8aeef825974215c8",
+      "fixed.json": "4ac2b11d64ddaea7bc9a4b72bdf6e75922f76b2560f85c9ab70712d942fa4c50",
+      "selection.json": "3eefd14e9912814a94b2e7353b2e9844de1e236e8b5fee9a6c1a44aec786787b",
+      "fixed.out.json": "f4dee1581924204ef76fdf2a3aa1648b0f954d68e2049aee53b2d0a11c5d8e24",
+      "selection.out.json": "0a40d15b70dfa0fe995cb460822d911391240379a94313d99da3ed98d4f89b18"
+    }
+  },
+  "news": {
+    "metrics": {
+      "all": {
+        "support": 24,
+        "legacy_support": 22,
+        "new_support": 19,
+        "recovered_support": 18,
+        "lost_support": 4,
+        "unsupported": 48,
+        "legacy_unsupported": 13,
+        "new_unsupported": 3,
+        "lost_unsupported": 11,
+        "recovered_unsupported": 1,
+        "gained_support": 1,
+        "gained_unsupported": 1
+      },
+      "no_digit": {
+        "support": 15,
+        "legacy_support": 14,
+        "new_support": 14,
+        "recovered_support": 13,
+        "unsupported": 33,
+        "legacy_unsupported": 9,
+        "new_unsupported": 3,
+        "lost_unsupported": 7,
+        "lost_support": 1,
+        "recovered_unsupported": 1,
+        "gained_support": 1,
+        "gained_unsupported": 1
+      },
+      "with_digit": {
+        "support": 9,
+        "legacy_support": 8,
+        "lost_support": 3,
+        "new_support": 5,
+        "recovered_support": 5,
+        "unsupported": 15,
+        "legacy_unsupported": 4,
+        "lost_unsupported": 4
+      }
+    },
+    "hashes": {
+      "gold.json": "f580c4310315560564ab41b36997628bc5a4e4827a5ca12988a53133566e650e",
+      "fixed.json": "8a62605e527305871c0062c899141c0bf2fd3ccae29591b66ce10a59e4481b12",
+      "selection.json": "690eeb98d414cc6c1cb8c8358fe954316fb6c11ac3681633e04a3c45d5c67243",
+      "fixed.out.json": "49036932acf2d4b4c1499ad44644606ab5f66ce46de3d2ccf61ae6b66675d71a",
+      "selection.out.json": "f2ebad55ed71ed9f6cfaaec069ee57286f37ec004fa9233522938d71d215e5e6"
+    },
+    "news_and_policy": {
+      "all": {
+        "support": 24,
+        "legacy_support": 22,
+        "new_support": 19,
+        "recovered_support": 18,
+        "lost_support": 4,
+        "unsupported": 48,
+        "legacy_unsupported": 13,
+        "new_unsupported": 3,
+        "lost_unsupported": 11,
+        "recovered_unsupported": 1,
+        "gained_support": 1,
+        "gained_unsupported": 1
+      },
+      "no_digit": {
+        "support": 15,
+        "legacy_support": 14,
+        "new_support": 14,
+        "recovered_support": 13,
+        "unsupported": 33,
+        "legacy_unsupported": 9,
+        "new_unsupported": 3,
+        "lost_unsupported": 7,
+        "lost_support": 1,
+        "recovered_unsupported": 1,
+        "gained_support": 1,
+        "gained_unsupported": 1
+      },
+      "with_digit": {
+        "support": 9,
+        "legacy_support": 8,
+        "lost_support": 3,
+        "new_support": 5,
+        "recovered_support": 5,
+        "unsupported": 15,
+        "legacy_unsupported": 4,
+        "lost_unsupported": 4
+      }
+    }
+  },
+  "xnli": {
+    "metrics": {
+      "all": {
+        "support": 40,
+        "legacy_support": 28,
+        "lost_support": 11,
+        "unsupported": 80,
+        "legacy_unsupported": 13,
+        "new_unsupported": 2,
+        "new_support": 20,
+        "recovered_support": 11,
+        "lost_unsupported": 11,
+        "gained_support": 3
+      },
+      "no_digit": {
+        "support": 34,
+        "legacy_support": 22,
+        "lost_support": 8,
+        "unsupported": 69,
+        "legacy_unsupported": 13,
+        "new_unsupported": 2,
+        "new_support": 17,
+        "recovered_support": 10,
+        "lost_unsupported": 11,
+        "gained_support": 3
+      },
+      "with_digit": {
+        "unsupported": 11,
+        "support": 6,
+        "legacy_support": 6,
+        "lost_support": 3,
+        "new_support": 3,
+        "recovered_support": 1
+      }
+    },
+    "hashes": {
+      "gold.json": "cc18bb11d2eb47e9ccf18b6a90771c713fce52cd1faecb968eb90ffc78a404ff",
+      "fixed.json": "71ede4d6b13d0f4dc752d60fe2a78bc73ee1b5e19293dda812e4c5ca30585a5c",
+      "selection.json": "84e74a52e9fc1e9df4ba17c298c780327c9abb7381095ccd2545afa2754c1e2b",
+      "fixed.out.json": "584901db7128e7d7a5d97dadde195952418e3820c150a6a9d913ad69b4401a2f",
+      "selection.out.json": "4090cf8a98ebd260ec46d5b024bce538c3989e904fa5c66db481444d76717e7f"
+    }
+  },
+  "economic36": {
+    "count": 36,
+    "legacy_passed": 3,
+    "fixed_passed": 3,
+    "selection": {
+      "held": 29,
+      "recovered": 4,
+      "original": 3
+    },
+    "paired": {
+      "False:held": 28,
+      "False:recovered": 4,
+      "False:original": 1,
+      "True:original": 2,
+      "True:held": 1
+    },
+    "input_digest": "1af37bb1ad3e583649afa4c557f35537af456a08607ca4a4d3c59975b64ec0e1",
+    "results_digest": "fb2d488cef0126c180a2d58d63c185aa16d62a3019a98647ee58dc72e5210c2a"
+  },
+  "controls": {
+    "cases": 21,
+    "support": 5,
+    "wrong": {
+      "legacy": [
+        "headline",
+        "civic-both",
+        "bank-confirm",
+        "acquisition-both",
+        "proposal-only",
+        "rumour",
+        "rounded"
+      ],
+      "aligned": []
+    }
+  },
+  "a100_live": [
+    {
+      "case": "DEV33-008",
+      "hash": "39a8f55a8cc6c57527a800104cdde055f83db2779e533972cac1b6ec3aaf0e5c",
+      "original": "unjustified_quote",
+      "selection": "recovered",
+      "ids": [
+        2
+      ],
+      "reason": null,
+      "seconds": 1.1485
+    },
+    {
+      "case": "DEV33-014",
+      "hash": "e9569f6ab37944cff35e15bad43ea8373c607fc0672b91673e2aca6f185e0602",
+      "original": null,
+      "selection": "original",
+      "ids": [
+        5,
+        4
+      ],
+      "reason": null,
+      "seconds": 0.9373
+    },
+    {
+      "case": "DEV33-033",
+      "hash": "d5fb9f24f83f3a6f26c6dfd79a563a36f3b0b8e71d4e340d3978c4f2c6afb879",
+      "original": "unsupported_title_part",
+      "selection": "held",
+      "ids": [
+        1,
+        2
+      ],
+      "reason": "unsupported_title_part",
+      "seconds": 1.3152
+    }
+  ],
+  "runtime": {
+    "fingerprint": "citation-alignment-v5.2:573d64f0c4e84906dae475d14707a740014a1b43210727853f09639fc02e783d",
+    "device": "cuda",
+    "torch": "2.7.1+cu118",
+    "transformers": "4.57.6"
+  },
+  "policy_v1": {
+    "all": {
+      "unsupported": 80,
+      "support": 40,
+      "legacy_support": 35,
+      "new_support": 34,
+      "recovered_support": 32,
+      "legacy_unsupported": 19,
+      "lost_unsupported": 19,
+      "gained_support": 2,
+      "lost_support": 3,
+      "new_unsupported": 1,
+      "gained_unsupported": 1,
+      "recovered_unsupported": 1
+    },
+    "no_digit": {
+      "unsupported": 42,
+      "support": 25,
+      "legacy_support": 23,
+      "new_support": 22,
+      "recovered_support": 20,
+      "legacy_unsupported": 14,
+      "lost_unsupported": 14,
+      "gained_support": 1,
+      "lost_support": 2,
+      "new_unsupported": 1,
+      "gained_unsupported": 1,
+      "recovered_unsupported": 1
+    },
+    "with_digit": {
+      "unsupported": 38,
+      "support": 15,
+      "legacy_support": 12,
+      "new_support": 12,
+      "recovered_support": 12,
+      "legacy_unsupported": 5,
+      "lost_unsupported": 5,
+      "gained_support": 1,
+      "lost_support": 1
+    }
+  },
+  "previous60": {
+    "legacy": {
+      "U": 3,
+      "S": 15,
+      "R": 5
+    },
+    "aligned": {
+      "U": 3,
+      "S": 16,
+      "R": 4
+    }
+  },
+  "v52_regression_round4-news": {
+    "metrics": {
+      "all": {
+        "unsupported": 38,
+        "legacy_unsupported": 14,
+        "new_unsupported": 10,
+        "lost_unsupported": 5,
+        "support": 19,
+        "legacy_support": 17,
+        "new_support": 17,
+        "recovered_support": 12,
+        "gained_unsupported": 1
+      },
+      "no_digit": {
+        "unsupported": 35,
+        "legacy_unsupported": 13,
+        "new_unsupported": 10,
+        "support": 17,
+        "legacy_support": 15,
+        "new_support": 15,
+        "recovered_support": 12,
+        "lost_unsupported": 4,
+        "gained_unsupported": 1
+      },
+      "with_digit": {
+        "unsupported": 3,
+        "legacy_unsupported": 1,
+        "lost_unsupported": 1,
+        "support": 2,
+        "legacy_support": 2,
+        "new_support": 2
+      }
+    },
+    "hashes": {
+      "fixed.json": "83db48dd7a9944ac38b002ca787fb2717d898f86cf1661df00fe3382b462971c",
+      "selection.json": "f241cd06ba0f8e58a4e476b1038c565d2f625a5892b6134c7ebd1a8a49204b3e",
+      "gold.json": "d0f00f29e02bf294a8c5d1840be6e4bc28ae18f82c9c5f6749e1225447d344f0",
+      "fixed.out.json": "d25b82dfc4523952874bcb7cf7ff9f54bcf9ebbc2f5031c3772ecd3f607a8b0e",
+      "selection.out.json": "d51e0bb9c22f10d4feeb65be04b57b1deef3be11837cf113fbca92a0d1eb2b28"
+    },
+    "news_and_policy": {
+      "all": {
+        "unsupported": 12,
+        "legacy_unsupported": 2,
+        "new_unsupported": 2,
+        "support": 6,
+        "legacy_support": 6,
+        "new_support": 6,
+        "recovered_support": 3
+      },
+      "no_digit": {
+        "unsupported": 11,
+        "legacy_unsupported": 2,
+        "new_unsupported": 2,
+        "support": 4,
+        "legacy_support": 4,
+        "new_support": 4,
+        "recovered_support": 3
+      },
+      "with_digit": {
+        "unsupported": 1,
+        "support": 2,
+        "legacy_support": 2,
+        "new_support": 2
+      }
+    }
+  },
+  "v52_regression_round4-xnli": {
+    "metrics": {
+      "all": {
+        "unsupported": 120,
+        "support": 60,
+        "legacy_support": 52,
+        "new_support": 49,
+        "lost_support": 3,
+        "legacy_unsupported": 15,
+        "new_unsupported": 12,
+        "recovered_support": 6,
+        "gained_unsupported": 1,
+        "lost_unsupported": 4
+      },
+      "no_digit": {
+        "unsupported": 106,
+        "support": 59,
+        "legacy_support": 51,
+        "new_support": 48,
+        "lost_support": 3,
+        "legacy_unsupported": 15,
+        "new_unsupported": 12,
+        "recovered_support": 6,
+        "gained_unsupported": 1,
+        "lost_unsupported": 4
+      },
+      "with_digit": {
+        "unsupported": 14,
+        "support": 1,
+        "legacy_support": 1,
+        "new_support": 1
+      }
+    },
+    "hashes": {
+      "fixed.json": "fdade474ba43098ca08f64ca16d8b965711cc30813afc0c97329968355e71d88",
+      "selection.json": "7ee5a0764b88cd1b6772599751fcdd80ba6560bf91063a35e0b77f95b3cca71a",
+      "gold.json": "4c5f28f410c07d70187c9862f9cf68e4819c3623cfc0fdd738930db78bfa2212",
+      "fixed.out.json": "2d9be79a3d56828a453578ac87b1506563ee47623403f6d9fbf6dae8d6cf29cc",
+      "selection.out.json": "7ded7566293c9e5e6fc2a658fb66e7d4f0263deee56fed376307209a8b9091ac"
+    }
+  },
+  "counter_news_probe": {
+    "legacy": {
+      "neutral": 1,
+      "entailment": 4,
+      "contradiction": 7
+    },
+    "aligned": {
+      "neutral": 1,
+      "contradiction": 8,
+      "entailment": 3
+    }
+  },
+  "fresh_general_review": {
+    "metrics": {
+      "all": {
+        "unsupported": 100,
+        "support": 50,
+        "legacy_support": 48,
+        "new_support": 47,
+        "recovered_support": 25,
+        "legacy_unsupported": 34,
+        "new_unsupported": 25,
+        "gained_support": 1,
+        "lost_unsupported": 9,
+        "lost_support": 2
+      },
+      "no_digit": {
+        "unsupported": 85,
+        "legacy_unsupported": 30,
+        "new_unsupported": 21,
+        "support": 44,
+        "legacy_support": 42,
+        "new_support": 41,
+        "recovered_support": 23,
+        "gained_support": 1,
+        "lost_unsupported": 9,
+        "lost_support": 2
+      },
+      "with_digit": {
+        "unsupported": 15,
+        "support": 6,
+        "legacy_support": 6,
+        "new_support": 6,
+        "recovered_support": 2,
+        "legacy_unsupported": 4,
+        "new_unsupported": 4
+      }
+    },
+    "hashes": {
+      "gold.json": "11fe44dd45d0a40ab2d041fdd99b40db213580a975a2d3d11165751b45c54c2a",
+      "fixed.json": "a4cc3ba994a8cf855b9aab4eb56f5b8e9508ac6acedf15903aa9f0cb94fbc386",
+      "selection.json": "841d2b411ebc91991e8911e8573ad8a3ff064e35178ba63e107781603f3973c9",
+      "fixed.out.json": "7527ff9953f162d6aa4082914dcf5be0007ceb4be95b035d35de0c59d0232123",
+      "selection.out.json": "abf305b7f8613b42ecea42680604eadacd187c7e1c363d3bab0226feabb3ce0d"
+    }
+  },
+  "first_unseen_v5_before_v52_guards": {
+    "release-news": {
+      "unsupported": 156,
+      "legacy_unsupported": 52,
+      "lost_unsupported": 14,
+      "support": 78,
+      "legacy_support": 66,
+      "new_support": 66,
+      "new_unsupported": 38,
+      "recovered_support": 44,
+      "lost_support": 2,
+      "gained_support": 2,
+      "recovered_unsupported": 3
+    },
+    "release-xnli": {
+      "support": 50,
+      "legacy_support": 33,
+      "new_support": 33,
+      "unsupported": 100,
+      "lost_support": 1,
+      "legacy_unsupported": 13,
+      "new_unsupported": 10,
+      "lost_unsupported": 3,
+      "recovered_support": 3,
+      "gained_support": 1
+    }
+  }
+}

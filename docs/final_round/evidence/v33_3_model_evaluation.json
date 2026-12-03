@@ -110,12 +110,15 @@
       },
       "diagnostics": {
         "n": 300,
-        "evidence_ok_count": 14,
-        "evidence_error_counts": {
-          "no_evidence": 37,
-          "citation_relation_unconfirmed": 218,
-          "invalid_sentence_list": 30,
-          "unsupported_title_value_or_entity": 1
+        "legacy_evidence_diagnostic": {
+          "original_count_field": "diagnostics.evidence_ok_count",
+          "rows_without_evidence_stage_error": 14,
+          "evidence_stage_error_counts": {
+            "no_evidence": 37,
+            "citation_relation_unconfirmed": 218,
+            "invalid_sentence_list": 30,
+            "unsupported_title_value_or_entity": 1
+          }
         },
         "flag_counts_default_crt": {
           "suspected_P2": 63,
@@ -132,6 +135,52 @@
           "auroc": 0.9237111111111111,
           "brier": 0.103436694584097,
           "ece": 0.0354051720023993
+        }
+      },
+      "evidence_reconciliation": {
+        "issue": "#59",
+        "finding": "The historical citation check passed on 11 of 300 rows. The #38 pre-study code incremented evidence_ok_count whenever errors.evidence was empty. The ledger replay matched all three reported JSON parse failures to errors.generate. Those same three rows had no candidate, no DQ-7 or evidence stage record, and no preview. They account for the entire difference between 14 and 11.",
+        "population_check": "The 300 unique selection IDs match in input and ledger order. All 300 article hashes include the input version and match the ledger. The question spec and model fingerprint match the run metadata, every ledger fingerprint, the A100 summary and the public record.",
+        "outcome_rule": "Give JSON parse failure precedence. For each of the remaining 297 rows, replay the historical checked_preview over the saved input, candidate and relation scores. Require agreement with the recorded preview or evidence failure. Record one outcome per row. The six categories in aggregate.evidence sum to 300.",
+        "stage_counts": {
+          "dq7_stage_entered": 297,
+          "dq7_candidate_validation_failed_before_nli": 67,
+          "dq7_relations_recorded": 230,
+          "evidence_check_executed": 297,
+          "parse_failures_counted_by_legacy_diagnostic": 3
+        },
+        "public_evidence_baseline": {
+          "commit": "a010acf77365cd169bbb2886c5c7b522a5c0284b",
+          "file_sha256": "1beb316221830f40d00f1a9d5d1c87a6001f51857f16ede5aed82ebc044ec6d9"
+        },
+        "historical_artifacts": {
+          "inference_commit": "07dc9d91ec3438423178182e65b1aa600b820411",
+          "citation_check_version": "v33-extractive-3",
+          "core_source_sha256": "786f20b1c6cb735f9fb888d0988b37fc733b8d556cec9fbe07dc3f560a9f660b",
+          "models_source_sha256": "e83acfa3ee7549f6f98d2ff1f1e135677bd5e813fefc9d0762f480bcd45d61d5",
+          "inference_input_digest": "f67badeec9fd3de33a7bc6201186d2bb112023d39a434ad94e0e4678ad1d36e3",
+          "articles_jsonl_sha256": "f7db4c065a792b9adcd91621f5cb2968a4344bc7847f42ba7a92ca8288352d86",
+          "run_metadata_sha256": "ae0b7fe52d8b21b77d520a1beca79e07401c6cf6bf74455e90605cbda4f7b280",
+          "scores_jsonl_sha256": "affcf83f4109f17fa65e3fc2f762827f92d62e0d762920c6877c920943d6c0ed",
+          "analysis_summary_sha256": "7f51d512a167611fa4444f95e0a5fd0edb9122a23c7803a24936ab258d4b3a66",
+          "analysis_summary_public_reference": "https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/36#issuecomment-7234851830",
+          "prestudy_analysis_source": "run_issue38_prestudy.py lines 16, 39–56 and 361–368 in the retained #38 selection pre-study",
+          "prestudy_analysis_source_sha256": "49cf9237e170b06f69f3486d9890c3f41dd76c1ba1f5b18e7c580f32a5e02c67",
+          "prestudy_report_sha256": "aa787e56ab34b5643669c91a4f46a60aed485f4b97adfaaff7f20932e4549767"
+        },
+        "provenance_limit": "The A100 summary's selection aggregate and the pre-study report's full selection diagnostic match the original public JSON. The original A100 summary exporter source was unavailable. The replay uses the recorded inference commit and its v33-extractive-3 checker, with no model inference or current citation implementation.",
+        "reproduction": {
+          "local_inputs": {
+            "SELECTION_ARTICLES": "#35 handoff_for_inference_NO_LABELS/selection_300.articles.jsonl",
+            "SELECTION_RUN_DIR": "#36 issue36-infer-v33_3/selection_300 with run.json and scores.jsonl, beside the parent directory's analysis_summary_v33_3.json",
+            "SELECTION_PRESTUDY_DIR": "#38 issue38-prestudy-v1 with run_issue38_prestudy.py and prestudy_report_v33_3.json"
+          },
+          "commands": [
+            "audit_dir=$(mktemp -d)",
+            "git archive 07dc9d91ec3438423178182e65b1aa600b820411 src/clue | tar -x -C \"$audit_dir\"",
+            "PYTHONPATH=\"$audit_dir/src\" python tools/reconcile_selection_evidence.py \"$SELECTION_ARTICLES\" \"$SELECTION_RUN_DIR\" \"$SELECTION_PRESTUDY_DIR\"",
+            "git show a010acf77365cd169bbb2886c5c7b522a5c0284b:docs/final_round/evidence/v33_3_model_evaluation.json | shasum -a 256"
+          ]
         }
       },
       "convergence_sel_50_to_300": {
