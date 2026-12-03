@@ -66,3 +66,11 @@ def test_confirmation_articles_keep_the_reference_outside_the_input():
     for article, ref in fixtures:
         assert set(article) == {"case_id", "title", "body", "version", "local_inference", "quotation"}
         assert ref["cohort"] == "confirmation" and ref["alternatives"]
+
+
+def test_reason_definition_only_appends_the_same_guidance_on_both_requests():
+    base = models.extraction_prompts("compact")
+    variant = models.extraction_prompts("compact_reason")
+    additions = [b.removeprefix(a) for a, b in zip(base, variant)]
+    assert all(b.startswith(a) for a, b in zip(base, variant))
+    assert additions[0] == additions[1] and "context=사건 경위" in additions[0]

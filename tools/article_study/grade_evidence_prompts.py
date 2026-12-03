@@ -135,16 +135,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("input", "reference", "runs", "out"):
         parser.add_argument("--" + key, required=True, type=Path)
-    parser.add_argument("--follow-up", action="store_true", help="Compare baseline to the compact follow-up.")
+    trial = parser.add_mutually_exclusive_group()
+    trial.add_argument("--follow-up", action="store_true", help="Compare baseline to the compact follow-up.")
+    trial.add_argument("--reason-check", action="store_true", help="Compare baseline to the reason-definition variant.")
     args = parser.parse_args()
-    profiles = ("baseline", "compact") if args.follow_up else PROFILES
+    profiles = PROFILES
+    if args.follow_up or args.reason_check:
+        profiles = ("baseline", "compact_reason" if args.reason_check else "compact")
     articles = list(rows(args.input))
     ids = [a["case_id"] for a in articles]
     refs = read_json(args.reference)
     if len(set(ids)) != len(ids) or set(ids) != set(refs):
         raise ValueError("input_reference_mismatch")
     input_hash, reference_hash = file_hash(args.input), file_hash(args.reference)
-    validate_frozen_inputs(refs, args.follow_up, input_hash, reference_hash)
+    validate_frozen_inputs(refs, args.follow_up or args.reason_check, input_hash, reference_hash)
     receipts, all_scores, wrong_counters = {}, {}, {}
     upstream = {}
     for name in profiles:
@@ -182,7 +186,7 @@ def main():
             for group in (ref["cohort"], f"{ref['cohort']}/{ref['kind']}"):
                 groups.setdefault(group, Counter()).update({k: int(v) for k, v in metrics.items()})
         summary[name] = groups
-    pairs = (("baseline", "compact"),) if args.follow_up else (
+    pairs = (profiles,) if len(profiles) == 2 else (
         ("baseline", "roles"), ("support_only", "roles"), ("roles", "minimal"), ("baseline", "minimal")
     )
     for old, new in pairs:
