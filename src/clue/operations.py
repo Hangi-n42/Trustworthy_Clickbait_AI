@@ -180,7 +180,10 @@ class Runtime(Ledger):
                 if known["hash"] is not None and old["state"] == "unavailable":
                     saved = strict_json(old["article"])
                     if not saved["body"].strip() and known["hash"] == digest(saved):
-                        self.db.execute("UPDATE versions SET hash=NULL WHERE id=? AND version=?", (k, version))
+                        self.db.execute(
+                            "UPDATE versions SET hash=NULL WHERE id=? AND version=?",
+                            (k, version),
+                        )
                         known = self.source_version(k, version)
                 if problem:
                     if known["hash"] is None:
@@ -227,8 +230,12 @@ class Runtime(Ledger):
             if problem:
                 # Reserve the version without trusting partial text, rights or model inputs.
                 a = dict(
-                    case_id=k, version=version, title="수정 원문 확인 중",
-                    body="", local_inference=False, quotation=False,
+                    case_id=k,
+                    version=version,
+                    title="수정 원문 확인 중",
+                    body="",
+                    local_inference=False,
+                    quotation=False,
                 )
                 h = digest(["incomplete-source", k, version, e])
             else:
@@ -265,7 +272,7 @@ class Runtime(Ledger):
                             **({"errors": {"input": problem}} if problem else {}),
                             "scope_snapshot": {
                                 str(i): self.scope_revision(i) for i in (1, 2, 3, None)
-                            }
+                            },
                         }
                     ),
                     canonical(sig),
@@ -302,7 +309,9 @@ class Runtime(Ledger):
             raise ValueError("TRG-01 source_version_quarantined")
         if problem:
             return {
-                "state": "unavailable", "case_id": a["case_id"], "hash": marker,
+                "state": "unavailable",
+                "case_id": a["case_id"],
+                "hash": marker,
                 "result": {"errors": {"input": problem}},
             }
         failure = None
@@ -472,7 +481,9 @@ class Runtime(Ledger):
                     )
             return packet
 
-    def audit_label(self, key, k, y, istar, exposed, injected, valid, reason, *, audit_id=None):
+    def audit_label(
+        self, key, k, y, istar, exposed, injected, valid, reason, *, audit_id=None
+    ):
         with self.action(key, {"lead", "primary"}, "audit_label", k) as who:
             if (
                 type(y) != int
@@ -484,8 +495,10 @@ class Runtime(Ledger):
             ):
                 raise ValueError("audit_schema")
             draws = [
-                strict_json(row[0]) for row in self.db.execute(
-                    "SELECT data FROM events WHERE case_id=? AND kind='audit_draw'", (k,)
+                strict_json(row[0])
+                for row in self.db.execute(
+                    "SELECT data FROM events WHERE case_id=? AND kind='audit_draw'",
+                    (k,),
                 )
             ]
             if audit_id is None:
@@ -496,8 +509,14 @@ class Runtime(Ledger):
                 audit_id = digest(["audit", selected["hash"]])
             else:
                 # Pre-upgrade draw events have exactly the same deterministic packet ID.
-                selected = next((draw for draw in draws
-                                 if digest(["audit", draw["hash"]]) == audit_id), None)
+                selected = next(
+                    (
+                        draw
+                        for draw in draws
+                        if digest(["audit", draw["hash"]]) == audit_id
+                    ),
+                    None,
+                )
                 if selected is None:
                     raise ValueError("frozen_draw_required")
             sampled_hash = selected["hash"]

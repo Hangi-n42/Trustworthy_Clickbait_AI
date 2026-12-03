@@ -441,8 +441,9 @@ class Ledger:
     def blocked(self, exclude_automatic=None):
         crt = self.get("crt")
         n, old = self.db.execute(
-            "SELECT count(*),min(queued) FROM cases WHERE state IN ('pending','second') AND (? IS NULL OR id!=?)",
-            (exclude_automatic, exclude_automatic),
+            """SELECT count(*),min(queued) FROM cases WHERE epoch=?
+               AND state IN ('pending','second') AND (? IS NULL OR id!=?)""",
+            (self.get("epoch"), exclude_automatic, exclude_automatic),
         ).fetchone()
         if self.get("stopped"):
             return "scope_stopped"
@@ -944,12 +945,24 @@ class Ledger:
         self.case(k)
         self.log("reader", k, "appeal", reason=reason)
 
-    def queue(self, key):
+    def queue(self, key, *, reprocess=False):
         with self.action(key, {"primary", "lead", "technical"}, "queue"):
+            epoch = self.get("epoch")
+            if reprocess:
+                return [
+                    dict(row)
+                    for row in self.db.execute(
+                        """SELECT id AS case_id,version,hash,epoch,state,queued AS since
+                           FROM cases WHERE epoch!=? AND state IN ('intake','pending','second','ready')
+                           ORDER BY queued,id""",
+                        (epoch,),
+                    )
+                ]
             items = [
                 self.case(r[0])
                 for r in self.db.execute(
-                    "SELECT id FROM cases WHERE state IN ('pending','second')"
+                    "SELECT id FROM cases WHERE epoch=? AND state IN ('pending','second')",
+                    (epoch,),
                 )
             ]
             items.sort(
