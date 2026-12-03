@@ -57,10 +57,20 @@ def valid_followup(trace, sentence_count):
 
 
 def first_links(trace, parts, sentence_count):
+    if "raw" not in trace:
+        return None, False, False, None
     try:
         answer = response(trace)
+    except (ValueError, AttributeError, TypeError):
+        return None, False, False, "json"
+    if isinstance(answer, dict):
+        if "reason" not in answer:
+            return None, False, False, "missing_reason"
+        if not isinstance(answer["reason"], str) or answer["reason"] not in REASONS:
+            return None, False, False, "invalid_reason"
+    try:
         if (not isinstance(answer, dict) or set(answer) != {"reason", "links"}
-                or answer["reason"] not in REASONS or not isinstance(answer["links"], list)):
+                or not isinstance(answer["links"], list)):
             raise ValueError("schema")
         links, edge_ids, over_part = {}, set(), False
         for row in answer["links"]:
@@ -76,9 +86,9 @@ def first_links(trace, parts, sentence_count):
                     raise ValueError("id")
                 over_part |= len(ids) > 2
                 edge_ids.update((part, role, n) for n in ids)
-        return edge_ids, len(links) == parts, over_part
+        return edge_ids, len(links) == parts, over_part, None
     except (ValueError, KeyError, TypeError):
-        return None, False, False
+        return None, False, False, "other_schema"
 
 
 def edges(links):
@@ -90,7 +100,7 @@ def score(result, article, ref, *, wrong_counter_edges=None):
     sentence_count = len(sentences(article["body"]))
     initial = result.get("generation") or {}
     followups = initial.get("requests", [])
-    first, complete, over_part = first_links(initial, n, sentence_count)
+    first, complete, over_part, failure = first_links(initial, n, sentence_count)
     has_raw = "raw" in initial
     rejected_format = has_raw and first is None
     raw = first or set()
@@ -99,6 +109,8 @@ def score(result, article, ref, *, wrong_counter_edges=None):
     output = edges(preview["coverage"]) if preview is not None else set()
     measured = {
         "cases": True, "format_failure": rejected_format, "missing_part": first is not None and not complete,
+        "first_json_failure": failure == "json", "first_missing_reason": failure == "missing_reason",
+        "first_invalid_reason": failure == "invalid_reason", "first_other_schema": failure == "other_schema",
         "first_no_response": not has_raw,
         "first_length_hold": initial.get("request_error") == "full_input_exceeds_budget",
         "followup_length_hold": any(r.get("request_error") == "full_input_exceeds_budget" for r in followups),
@@ -137,11 +149,16 @@ def main():
         parser.add_argument("--" + key, required=True, type=Path)
     trial = parser.add_mutually_exclusive_group()
     trial.add_argument("--follow-up", action="store_true", help="Compare baseline to the compact follow-up.")
-    trial.add_argument("--reason-check", action="store_true", help="Compare baseline to the reason-definition variant.")
+    trial.add_argument("--reason-check", action="store_true", help="Compare the reason variant to baseline and compact.")
     args = parser.parse_args()
     profiles = PROFILES
-    if args.follow_up or args.reason_check:
-        profiles = ("baseline", "compact_reason" if args.reason_check else "compact")
+    pairs = (("baseline", "roles"), ("support_only", "roles"), ("roles", "minimal"), ("baseline", "minimal"))
+    if args.follow_up:
+        profiles = ("baseline", "compact")
+        pairs = (profiles,)
+    elif args.reason_check:
+        profiles = ("baseline", "compact", "compact_reason")
+        pairs = (("baseline", "compact_reason"), ("compact", "compact_reason"))
     articles = list(rows(args.input))
     ids = [a["case_id"] for a in articles]
     refs = read_json(args.reference)
@@ -186,9 +203,6 @@ def main():
             for group in (ref["cohort"], f"{ref['cohort']}/{ref['kind']}"):
                 groups.setdefault(group, Counter()).update({k: int(v) for k, v in metrics.items()})
         summary[name] = groups
-    pairs = (profiles,) if len(profiles) == 2 else (
-        ("baseline", "roles"), ("support_only", "roles"), ("roles", "minimal"), ("baseline", "minimal")
-    )
     for old, new in pairs:
         grouped = {}
         for cid, before in all_scores[old].items():

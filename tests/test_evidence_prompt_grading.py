@@ -1,6 +1,10 @@
+import sys
+
 import pytest
 
+from clue.core import canonical, digest, read_json, write_json
 from clue.models import LocalModels
+from tools.article_study import grade_evidence_prompts as grader
 from tools.article_study.grade_evidence_prompts import FROZEN_HASHES, score, validate_frozen_inputs
 
 
@@ -56,7 +60,7 @@ def test_grader_requires_the_registered_cohorts_and_exact_input_and_reference_ha
      {}, {"missing_followup", "missing_part", "followup_length_hold"}),
     ({"raw": '{"reason":"context","links":[{"part":1,"support":[],"counter":[]}]}'},
      {"dq1": "full_input_exceeds_budget"}, {"empty"}),
-    ({"raw": "{bad", "request_error": "invalid_response_json"}, {}, {"format_failure"}),
+    ({"raw": "{bad", "request_error": "invalid_response_json"}, {}, {"format_failure", "first_json_failure"}),
     ({"raw": '{"reason":"context","links":[]}', "requests": [{"part": 1, "raw": "{}"}]},
      {}, {"missing_followup", "missing_part", "followup_format_failure"}),
 ])
@@ -74,3 +78,47 @@ def test_token_budget_rejection_is_recorded_on_the_active_request():
     with pytest.raises(ValueError, match="full_input_exceeds_budget"):
         model.generate_json("system", {}, request, 96)
     assert request == {"part": 2, "request_error": "full_input_exceeds_budget"}
+
+
+def test_reason_trial_scores_the_same_article_against_both_controls(tmp_path, monkeypatch):
+    refs, articles = {}, []
+    groups = (("real", 100), ("control", 100), ("challenge", 32), ("confirmation", 16))
+    for cohort, count in groups:
+        for i in range(count):
+            cid = f"{cohort}-{i}"
+            article = dict(ARTICLE, case_id=cid)
+            articles.append(article)
+            refs[cid] = {"article_hash": digest(article), "cohort": cohort, "kind": "test", "alternatives": None}
+    inputs, reference = tmp_path / "in", tmp_path / "ref"
+    inputs.write_text("".join(canonical(a) + "\n" for a in articles))
+    write_json(reference, refs)
+    input_hash = grader.file_hash(inputs)
+    monkeypatch.setitem(grader.FROZEN_HASHES, True, (input_hash, grader.file_hash(reference)))
+
+    valid = '{"reason":"context","links":[{"part":1,"support":[],"counter":[1]}]}'
+    for profile in ("baseline", "compact", "compact_reason"):
+        directory = tmp_path / profile
+        directory.mkdir()
+        source = directory / "raw.jsonl"
+        with source.open("w") as records:
+            for article in articles:
+                cid = article["case_id"]
+                text = valid
+                if profile == "compact" and cid in {"real-0", "real-1"}:
+                    text = valid.replace('"context"', '"counter"') if cid == "real-0" else "{bad"
+                records.write(canonical({"case_id": cid, "article_hash": digest(article), "scores": {}, "alt": {},
+                                         "fingerprint": profile, "generation": {"raw": text}}) + "\n")
+        write_json(directory / "receipt.json", {
+            "completed": True, "profile": profile, "model": profile, "expected": len(articles), "seconds": 1,
+            "code": "test", "snapshots": {}, "gpu": "test", "packages": {}, "input_sha256": input_hash,
+            "raw_sha256": grader.file_hash(source), "prompt_hashes": [digest(p) for p in grader.extraction_prompts(profile)],
+        })
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["grade", "--reason-check", "--input", str(inputs), "--reference", str(reference),
+                                      "--runs", str(tmp_path), "--out", str(out)])
+    grader.main()
+    changes = read_json(out)["transitions"]
+    assert set(changes) == {"baseline/compact_reason", "compact/compact_reason"}
+    assert changes["baseline/compact_reason"]["real"]["lost"] == {}
+    removed = changes["compact/compact_reason"]["real"]["lost"]
+    assert removed["format_failure"] == 2 and removed["first_invalid_reason"] == removed["first_json_failure"] == 1
