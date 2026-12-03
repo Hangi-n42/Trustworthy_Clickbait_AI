@@ -131,6 +131,36 @@ def test_existing_ledger_quarantines_legacy_conflicts_only(ops):
         migrated.close()
 
 
+def test_current_source_conflict_after_another_worker_finishes(ops):
+    ledger, technical, reviewer, _, _, _ = ops
+    article, scores = fixture("race", 0.98, 2)
+    intake = ledger.receive(technical, article)
+    worker = Runtime(ledger.path)
+    try:
+        worker.submit(technical, article, scores, intake)
+        assert approve(worker, reviewer, "race") == "preview"
+        with pytest.raises(ValueError, match="stale_source_update"):
+            ledger.receive(technical, dict(article, version="2"), intake)
+        assert worker.reader("race")["state"] == "preview"
+        assert (
+            ledger.receive(
+                technical, dict(article, body=article["body"] + " 변경."), intake
+            )
+            is None
+        )
+    finally:
+        worker.close()
+    reopened = Runtime(ledger.path)
+    try:
+        assert reopened.reader("race")["state"] == "withdrawn"
+        assert "original" not in reopened.original("race")
+        assert reopened.receive(technical, article, intake) is None
+        with pytest.raises(ValueError, match="source_version_quarantined"):
+            reopened.submit(technical, article, scores, intake)
+    finally:
+        reopened.close()
+
+
 def test_states_and_incident(tmp_path):
     result = demo(tmp_path / "one")
     doc = read_json(result["report"])

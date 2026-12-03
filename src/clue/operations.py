@@ -149,8 +149,6 @@ class Runtime(Ledger):
         article_hash = digest(a)
         with self.action(key, {"technical"}, "receive", k) as who:
             old = self.db.execute("SELECT * FROM cases WHERE id=?", (k,)).fetchone()
-            if old and previous is not None and old["hash"] != previous:
-                raise ValueError("stale_source_update")
             known = self.source_version(k, a["version"])
             if old and old["version"] == a["version"] and known:
                 if known["quarantined"]:
@@ -174,6 +172,8 @@ class Runtime(Ledger):
                         conflicting_hash=article_hash,
                     )
                     return None
+                if previous is not None and old["hash"] != previous:
+                    raise ValueError("stale_source_update")
                 if old["epoch"] == self.get("epoch"):
                     return old["hash"]
             if old and old["hash"] != previous:
