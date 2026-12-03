@@ -35,7 +35,9 @@ POST_DETAIL = re.compile(
     r"[^,.!?'‘’\n]{1,65}(?:자리|회견|간담회|회의|현장)에서|이날)\s*)?"
 )
 DEPENDENT = re.compile(
-    r"""["“”‘’'「」『』]|(?:라고|다고|라며|다며)\s*[^.]{0,20}(?:전했|밝혔|말했|설명했|강조했)|이\s*같이|[습입]니다[.!?]"""
+    r"(?:했다고|밝혔다고|말했다고|전했다고)(?:\s|$)"
+    r"|(?:다고|라고|다는|라는|라며|다며)[^\n]*(?:보도|전했|전하|전한|전해|알렸|알려)"
+    r"""|["“”‘’'「」『』]|(?:라고|다고|라며|다며)\s*[^.]{0,20}(?:전했|밝혔|말했|설명했|강조했)|이\s*같이|[습입]니다[.!?]"""
 )
 # Quoted product/event names followed by an explicit Korean noun particle
 # are printed untouched; only their punctuation is ignored during speech detection.
@@ -45,6 +47,18 @@ OTHER_MARK = re.compile(r"(?<![A-Za-z])'|'(?![A-Za-z])|[‘’「」『』]")
 MAX_CONTEXT = 600  # Conservative private preview budget in source characters.
 
 
+def last_reporting_boundary(body, pairs, limit):
+    # A newline can be inside the missing quote. Keep only the prefix through
+    # the last closed quote with an explicit reporting predicate.
+    for _, end in reversed(pairs):
+        if end <= limit and (verb := END.match(body, end, limit)):
+            return verb.end()
+    return 0
+
+
+CLOSING_PARTICLE = re.compile(r"\s*(?:이?라고|이?라며|이?라는|고\s)")
+
+
 def quote_ranges(body):
     """Keep verified pairs before the first damaged passage and fence off the suffix."""
     ranges = []
@@ -52,8 +66,8 @@ def quote_ranges(body):
     for m in MARK.finditer(body):
         ch = m.group()[-1]
         if opening is None:
-            if ch == "”":
-                return ranges, body.rfind("\n", 0, m.start()) + 1
+            if ch == "”" or (ch == '"' and CLOSING_PARTICLE.match(body, m.end())):
+                return ranges, last_reporting_boundary(body, ranges, m.start())
             opening = m
         else:
             if (opening.group()[-1], ch) not in {('"', '"'), ("“", "”")} or not body[
@@ -117,7 +131,7 @@ def identified(label):
 # roles separately and display the entire indirect sentence, including its verb.
 RELAY = re.compile(
     rf"(?P<speaker>{ROLE})(?:은|는|이|가)\s+(?P<claim>.+?)"
-    r"(?:말했다|밝혔다)고\s+(?P<source>[가-힣A-Za-z]+(?:통신|신문|방송))"
+    rf"{VERB}고\s+(?P<source>[가-힣A-Za-z]+(?:통신|신문|방송))"
     r"(?:은|는|이|가)\s+(?:보도했다|전했다)[.!?]"
 )
 # Only the subject of this reporting clause can receive an anonymous badge.
@@ -367,10 +381,16 @@ def ambiguous_ranges(body, paired):
             _, a = stack.pop()
             if not stack:
                 result.append((a, mark.end()))
-        elif ch in pairs or ch == "'":
+        elif ch in pairs or (
+            ch == "'" and not CLOSING_PARTICLE.match(body, mark.end())
+        ):
             stack.append((pairs.get(ch, ch), mark.start()))
         else:
-            start = stack[0][1] if stack else body.rfind("\n", 0, mark.start()) + 1
+            start = (
+                stack[0][1]
+                if stack
+                else last_reporting_boundary(body, paired, mark.start())
+            )
             return result + [(start, len(body))]
     if stack:
         result.append((stack[0][1], len(body)))

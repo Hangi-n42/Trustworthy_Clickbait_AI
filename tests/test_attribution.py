@@ -219,3 +219,36 @@ def test_nested_named_subject_in_indirect_report_is_held():
         "정부 대표가 출국한 뒤 홍길동은 투자할 것이라고 말했다고 한빛통신이 보도했다."
     )
     assert not excerpts(body, [1])
+
+
+@pytest.mark.parametrize("close", ["”", '"', "’", "」", "』"])
+def test_missing_opener_cannot_turn_multiline_speech_into_narration(close):
+    body = (
+        "은행 대표는 “회의를 열었다”고 말했다.\n회의록에는 다음과 같이 적혀 있다.\n"
+        f"아직 확정되지 않았다.\n추가 논의가\n필요하다.{close}라고 밝혔다."
+    )
+    (item,) = excerpts(body, [1, 2, 3, 4, 5])
+    assert display_excerpt(body, item)["화자"] == "은행 대표"
+    assert not excerpts(body.split("\n", 1)[1], [1, 2, 3, 4])
+
+
+@pytest.mark.parametrize("verb", ["주장했다", "설명했다", "말했다", "반박했다"])
+def test_unresolved_reported_speech_cannot_fall_back_to_narration(verb):
+    body = f"그가 투자를 확대할 것이라고 {verb}고 한빛통신이 보도했다."
+    assert not excerpts(body, [1])
+    assert not excerpts(
+        f"◇“사업 확대”=은행은 그가 곧 투자할 것이라고 {verb}고 전한 뒤 성장을 전망했다.",
+        [1],
+    )
+
+
+def test_incomplete_indirect_claim_and_known_source_use_separate_paths():
+    assert not excerpts("그가 증자를 보류해야 한다고 주장했다고\n통신사는 전했다.", [1])
+    body = "정부 대표가 투자를 확대할 것이라고 주장했다고 한빛통신이 보도했다."
+    (item,) = excerpts(body, [1])
+    f = display_excerpt(body, item)
+    assert (f["화자"], f["보도 또는 기록 출처"], f["간접 보도 원문"]) == (
+        "정부 대표",
+        "한빛통신",
+        body,
+    )

@@ -66,5 +66,10 @@
       "extracted": true,
       "witness_passed": true
     }
-  ]
+  ],
+  "review_replay": {
+    "attribution_py_sha256": "b4807619d13316a4328ebfa3ec5636ce52af34650e9de0798e73a660f9799171",
+    "matched_spans_and_witness_inputs": 55,
+    "fresh_model_inference": false
+  }
 }
