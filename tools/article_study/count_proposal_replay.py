@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import re
 
-from clue.citation import STANCE, V7_1_R9, has_proposal, support_gaps
+from clue.citation import STANCE, V7_1_R9, V7_1_R10, has_proposal, support_gaps
 from clue.citation_roles import checked_role
 from clue.core import canonical
 from clue.models import hash_file
@@ -76,6 +76,7 @@ def prepare(root):
 
 
 def evaluate(data, score):
+    new_gaps = partial(support_gaps, version=V7_1_R10)
     old_gaps = partial(support_gaps, version=V7_1_R9)
     transitions = {}
     direct = Counter()
@@ -84,7 +85,7 @@ def evaluate(data, score):
         for arm, quotes in row["bundles"].items():
             old, new = (
                 classify(claim, quotes, score, checked_role, gap_check=check)
-                for check in (old_gaps, support_gaps)
+                for check in (old_gaps, new_gaps)
             )
             if "not_run" in (old["prediction"], new["prediction"]):
                 raise ValueError("incomplete_replay")
@@ -92,7 +93,7 @@ def evaluate(data, score):
                 old["prediction"] + "->" + new["prediction"]
             ] += 1
         for text in row["inflected_sentences"]:
-            for name, check in (("old", old_gaps), ("new", support_gaps)):
+            for name, check in (("old", old_gaps), ("new", new_gaps)):
                 direct[name + "_literal_marker"] += int(
                     bool(re.search(STANCE["proposal"], text))
                     if name == "old"

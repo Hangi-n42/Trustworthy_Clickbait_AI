@@ -7,6 +7,7 @@ import re
 
 from .citation import (
     HEAD,
+    VERSION,
     fixed_record,
     inspect_record,
     support_gaps,
@@ -217,7 +218,7 @@ def minimal_original(article, candidate, pool, score, log, record):
             if not safe_removal(article, candidate, [n], pool, score, log):
                 attempt["reason"] = log["removed_checks"][-1]["reason"]
                 continue
-            rec = fixed_record(article, proposed, score)
+            rec = fixed_record(article, proposed, score, version=record["version"])
             check = inspect_record(article, proposed, rec)
             if check["reason"]:
                 attempt["reason"] = check["reason"]
@@ -243,7 +244,7 @@ def minimal_original(article, candidate, pool, score, log, record):
     return candidate, record, log
 
 
-def compact_evidence(article, candidate, pool, score, log):
+def compact_evidence(article, candidate, pool, score, log, *, version=VERSION):
     """Prefer a subset already nominated. Look outside it only for an uncovered claim."""
     ids = candidate["support"]
     parts = parts_of(article["title"])
@@ -283,7 +284,7 @@ def compact_evidence(article, candidate, pool, score, log):
             )
             if (
                 accepted or (original and rate_witness(claim, text))
-            ) and not support_gaps(claim, text):
+            ) and not support_gaps(claim, text, version):
                 covers.setdefault(n, set()).add(index)
             return True
 
@@ -320,7 +321,7 @@ def compact_evidence(article, candidate, pool, score, log):
             continue
         proposed = dict(candidate, support=chosen_ids)
         novel = not set(option) <= candidates
-        rec = fixed_record(article, proposed, score, recovery=novel)
+        rec = fixed_record(article, proposed, score, recovery=novel, version=version)
         if inspect_record(article, proposed, rec)["reason"] is None:
             if not safe_removal(article, candidate, chosen_ids, pool, score, log):
                 continue
@@ -335,7 +336,7 @@ def compact_evidence(article, candidate, pool, score, log):
     return None
 
 
-def choose_evidence(article, candidate, score):
+def choose_evidence(article, candidate, score, *, version=VERSION):
     score = lru_cache(maxsize=48)(score)
     log = {
         "original": candidate,
@@ -345,7 +346,7 @@ def choose_evidence(article, candidate, score):
     }
     record = None
     try:
-        record = fixed_record(article, candidate, score)
+        record = fixed_record(article, candidate, score, version=version)
         log["original_check"] = inspect_record(article, candidate, record)
         reason = log["original_check"]["reason"]
         if reason is None:
@@ -391,7 +392,9 @@ def choose_evidence(article, candidate, score):
             return candidate, record, log
     if 2 <= len(ids) <= MAX_NOMINATIONS:
         try:
-            compact = compact_evidence(article, candidate, pool, score, log)
+            compact = compact_evidence(
+                article, candidate, pool, score, log, version=version
+            )
         except ValueError as exc:
             log["stop"] = str(exc)
             return candidate, record, log
@@ -432,7 +435,7 @@ def choose_evidence(article, candidate, score):
             if (
                 similarity >= 0.45
                 and supported(relation, "entailment", recovery=True)
-                and not support_gaps(claim, q["text"])
+                and not support_gaps(claim, q["text"], version)
             ):
                 choices.append((relation["ko"]["entailment"], similarity, -q["id"]))
         if not choices:
@@ -442,7 +445,9 @@ def choose_evidence(article, candidate, score):
         return candidate, record, log
     proposed = dict(candidate, support=sorted(selected))
     try:
-        upgraded = fixed_record(article, proposed, score, recovery=True)
+        upgraded = fixed_record(
+            article, proposed, score, recovery=True, version=version
+        )
         verification = inspect_record(article, proposed, upgraded)
         if verification["reason"] is None and not safe_removal(
             article, candidate, sorted(selected), pool, score, log

@@ -46,7 +46,9 @@ def test_complete_input_rejects_missing_rights_before_tokenization():
 
 
 def test_submission_profile_resolves_complete_model_pair(monkeypatch, tmp_path):
-    monkeypatch.setattr(models, "LocalModels", lambda *args: args)
+    monkeypatch.setattr(
+        models, "LocalModels", lambda *args, citation_version: (args, citation_version)
+    )
     args = SimpleNamespace(
         ax_dir=tmp_path / "ax",
         nli_dir=tmp_path / "nli",
@@ -55,10 +57,13 @@ def test_submission_profile_resolves_complete_model_pair(monkeypatch, tmp_path):
         citation_nli_dir=None,
         article_judge_dir=None,
     )
-    result = models.configured_models(args)
+    result, version = models.configured_models(args)
+    assert version == models.V7_1_R9
     assert result[-2:] == (tmp_path / "citation", tmp_path / "article")
     args.legacy_sentence_judge = True
-    assert len(models.configured_models(args)) == 4
+    args.citation_version = "r10"
+    result, version = models.configured_models(args)
+    assert len(result) == 4 and version == models.V7_1_R10
 
 
 def test_claim_nominations_keep_both_roles_and_reject_invented_links():

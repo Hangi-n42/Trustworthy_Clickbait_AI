@@ -6,7 +6,7 @@ import math
 import time
 from pathlib import Path
 
-from .citation import valid_distribution
+from .citation import V7_1_R9, V7_1_R10, valid_distribution
 from .core import (
     AX_REV,
     NLI_REV,
@@ -177,7 +177,14 @@ def local_fingerprints(ax, nli):
 
 class LocalModels:
     def __init__(
-        self, ax_dir, nli_dir, device, citation_nli_dir=None, article_dir=None
+        self,
+        ax_dir,
+        nli_dir,
+        device,
+        citation_nli_dir=None,
+        article_dir=None,
+        *,
+        citation_version=V7_1_R9,
     ):
         import torch
         from transformers import (
@@ -186,6 +193,10 @@ class LocalModels:
             AutoTokenizer,
         )
 
+        if citation_version not in (V7_1_R9, V7_1_R10):
+            raise ValueError("unsupported_citation_version")
+        if citation_version == V7_1_R10 and not citation_nli_dir:
+            raise ValueError("citation_version_requires_claim_verifier")
         if article_dir and not citation_nli_dir:
             raise ValueError("article_profile_requires_claim_verifier")
         self.article_judge = None
@@ -210,7 +221,7 @@ class LocalModels:
 
         self.citation_model = None
         if citation_nli_dir:
-            from .citation import VERSION, REV, CROSS_REV, load_citation_models
+            from .citation import REV, CROSS_REV, load_citation_models
 
             self.citation_model = load_citation_models(
                 citation_nli_dir, device, self.relation
@@ -218,9 +229,17 @@ class LocalModels:
             from .selection import SELECTION_VERSION
 
             self.fingerprint = (
-                VERSION
+                citation_version
                 + ":"
-                + digest([self.fingerprint, REV, CROSS_REV, VERSION, SELECTION_VERSION])
+                + digest(
+                    [
+                        self.fingerprint,
+                        REV,
+                        CROSS_REV,
+                        citation_version,
+                        SELECTION_VERSION,
+                    ]
+                )
             )
 
         if article_dir:
@@ -230,7 +249,7 @@ class LocalModels:
             self.files["article"] = self.article_judge.snapshot
             self.files["citation"] = {"ko": REV, "cross": CROSS_REV}
             self.fingerprint = (
-                VERSION
+                citation_version
                 + ":docp1-v1:"
                 + digest(
                     [
@@ -581,7 +600,10 @@ class LocalModels:
                 selection = stage(
                     "selection",
                     lambda: choose_evidence(
-                        a, result["candidate"], self.citation_model
+                        a,
+                        result["candidate"],
+                        self.citation_model,
+                        version=self.fingerprint.partition(":")[0],
                     ),
                 )
                 if selection is not None:
@@ -623,6 +645,12 @@ class LocalModels:
 
 
 def add_article_args(parser):
+    parser.add_argument(
+        "--citation-version",
+        choices=("r9", "r10"),
+        default="r9",
+        help="Citation verifier for new results (Phase 1 default: r9).",
+    )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
         "--article-judge-dir", help="Pinned full-article P1 model directory."
@@ -635,9 +663,14 @@ def add_article_args(parser):
 
 
 def configured_models(args):
+    version = {"r9": V7_1_R9, "r10": V7_1_R10}[getattr(args, "citation_version", "r9")]
     if args.legacy_sentence_judge:
         return LocalModels(
-            args.ax_dir, args.nli_dir, args.device, args.citation_nli_dir
+            args.ax_dir,
+            args.nli_dir,
+            args.device,
+            args.citation_nli_dir,
+            citation_version=version,
         )
     root = Path(args.ax_dir).parent
     return LocalModels(
@@ -646,6 +679,7 @@ def configured_models(args):
         args.device,
         args.citation_nli_dir or root / "citation",
         args.article_judge_dir or root / "article",
+        citation_version=version,
     )
 
 

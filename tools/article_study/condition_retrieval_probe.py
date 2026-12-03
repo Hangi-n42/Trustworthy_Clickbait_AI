@@ -6,7 +6,7 @@ from statistics import fmean
 from clue.citation import checked_scores, model_claim
 from clue.citation_roles import checked_role
 from clue.initial_conditions import MAX_CONDITIONS
-from tools.article_study.paired_claim_trial import classify
+from tools.article_study.paired_claim_trial import classify_r10 as classify
 
 
 def evidence(sentences, numbers):

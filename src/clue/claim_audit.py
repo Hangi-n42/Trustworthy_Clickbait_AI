@@ -2,7 +2,15 @@
 
 import re
 
-from .citation import checked_scores, model_claim, parts_of, support_gaps, supported
+from .citation import (
+    VERSION,
+    V7_1_R10,
+    checked_scores,
+    model_claim,
+    parts_of,
+    support_gaps,
+    supported,
+)
 from .citation_roles import (
     DENIAL,
     DIRECT_QUOTE,
@@ -39,7 +47,7 @@ def claim_audit(article, nominations, score, *, role_check=checked_role):
 
 
 def _audit_nominations(
-    article, parts, links, pool, score, role_check, *, full_body=None
+    article, parts, links, pool, score, role_check, *, full_body=None, version=VERSION
 ):
     result = []
     for part, row in zip(parts, links):
@@ -71,7 +79,9 @@ def _audit_nominations(
                         )
                         if not supported(relation, label):
                             reason = "meaning_unconfirmed"
-                        elif role == "support" and support_gaps(claim, quote["text"]):
+                        elif role == "support" and support_gaps(
+                            claim, quote["text"], version
+                        ):
                             reason = "claim_conditions_unconfirmed"
                         else:
                             reason = role_check(claim, quote["text"], role, relation)
@@ -205,7 +215,7 @@ def positive_witness(claim):
     return None, None
 
 
-def contrast_checker(score):
+def contrast_checker(score, *, version=VERSION):
     from .citation_roles import UNCERTAIN, event_actors, event_periods
 
     def check(claim, quote, kind, scores, *, combined=False):
@@ -244,7 +254,7 @@ def contrast_checker(score):
                 return gap
         elif not event_actors(claim) or event_actors(claim) != event_actors(quote):
             return gap
-        if support_gaps(witness, quote):
+        if support_gaps(witness, quote, version):
             return gap
         evidence = checked_scores(score, quote, witness)
         if all(v["entailment"] >= 0.95 for v in evidence.values()):
@@ -280,7 +290,7 @@ def contrast_checker(score):
             return gap
         if (
             any(w not in tail for w in targets)
-            or support_gaps(witness, tail)
+            or support_gaps(witness, tail, version)
             or re.search(
                 r"듯|모른|가정|가령|가능|반문|주장|믿|생각|거짓|오류|착각|아니|생겼다면",
                 tail,
@@ -356,14 +366,20 @@ def reviewer_row(article, result, score, *, propose_conditions=None):
         )
 
     try:
+        version = (
+            V7_1_R10
+            if str(result.get("fingerprint", "")).startswith(V7_1_R10 + ":")
+            else VERSION
+        )
         audit = _audit_nominations(
             article,
             parts,
             source,
             pool,
             score,
-            contrast_checker(score),
+            contrast_checker(score, version=version),
             full_body=full_body,
+            version=version,
         )
     except RuntimeError as exc:
         return dict(**identity, held="verification_failed", verification_error=str(exc))

@@ -45,3 +45,5 @@ python tools/article_study/grade_claim_ablation.py --inputs inputs.jsonl --outpu
 PYTHONPATH=src python tools/article_study/date_role_audit.py --input private-inputs.jsonl --out private-date-audit.jsonl
 python -m pytest -q tests/test_date_role_audit.py tests/test_claim_audit.py
 ```
+
+Phase 1의 기본 인용 검사기는 r9다. 수량 표현을 구분하는 r10을 실험하려면 `clue live`, `infer`, `designate`에 `--citation-version r10`을 지정한다. r10 실행은 별도 지문을 기록한다. r9 보정 설정으로 r10 결과를 읽으면 보정값이 비고 검토 경로로 간다.

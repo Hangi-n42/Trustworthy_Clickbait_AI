@@ -37,8 +37,9 @@ PREVIOUS_VERSION = "citation-alignment-v5.2"
 V6 = "citation-alignment-v6"
 V7 = "citation-alignment-v7-r3"
 V7_1_R9 = "citation-alignment-v7.1-r9"
-VERSION = "citation-alignment-v7.1-r10"
-VERSIONS = {PREVIOUS_VERSION, V6, V7, V7_1_R9, VERSION}
+V7_1_R10 = "citation-alignment-v7.1-r10"
+VERSION = V7_1_R9
+VERSIONS = {PREVIOUS_VERSION, V6, V7, V7_1_R9, V7_1_R10}
 REV = "3778d23ecb30a63babb17f5efb37b1493b08d975"
 ROLES = {"support": "entailment", "counter": "contradiction"}
 LABELS = {"entailment", "contradiction", "neutral"}
@@ -127,15 +128,17 @@ def parts_of(title):
     return parts
 
 
-def fixed_record(article, candidate, score, *, recovery=False):
+def fixed_record(article, candidate, score, *, recovery=False, version=VERSION):
+    if version not in (V7_1_R9, V7_1_R10):
+        raise ValueError("unsupported_citation_version")
     quotes = validate_candidate(article, candidate)
     if not article["local_inference"]:
         raise ValueError("local_rights_missing")
     parts = parts_of(article["title"])
     record = {
-        "version": VERSION,
+        "version": version,
         "recovery": recovery,
-        "binding": digest([VERSION, article, candidate, recovery]),
+        "binding": digest([version, article, candidate, recovery]),
         "matrix": [],
         "joint": None,
     }
@@ -323,7 +326,9 @@ def support_gaps(claim, quote, version=VERSION):
         gaps = missing_anchors(claim, quote)
     else:
         quantity_claim, quantity_quote, area_gaps = (
-            area_comparison(claim, quote) if version in (V7_1_R9, VERSION) else (claim, quote, [])
+            area_comparison(claim, quote)
+            if version in (V7_1_R9, V7_1_R10)
+            else (claim, quote, [])
         )
         claim_text, required, owners = measures(quantity_claim)
         quote_text, evidence, source_owners = measures(quantity_quote)
@@ -346,7 +351,7 @@ def support_gaps(claim, quote, version=VERSION):
             claim,
         ):
             continue
-        if name == "proposal" and version == VERSION:
+        if name == "proposal" and version == V7_1_R10:
             if has_proposal(quote) and not has_proposal(claim):
                 gaps.append(name)
         elif re.search(pattern, quote) and not re.search(pattern, claim):
@@ -541,7 +546,7 @@ def inspect_record(article, candidate, record):
     elif len(used) != len(quotes):
         result["reason"] = "unjustified_quote"
     elif (
-        record["version"] in (V7_1_R9, VERSION)
+        record["version"] in (V7_1_R9, V7_1_R10)
         and not candidate["counter"]
         and (round_gaps := mixed_round_gaps(article["title"], quotes))
     ):
@@ -549,7 +554,7 @@ def inspect_record(article, candidate, record):
     elif need_joint:
         joint_pass = supported(record["joint"], "entailment", recovery=complementary)
         witness, gap = None, None
-        if record["version"] in (V7, V7_1_R9, VERSION) and len(parts) == 2:
+        if record["version"] in (V7, V7_1_R9, V7_1_R10) and len(parts) == 2:
             connector = article["title"][parts[0]["end"] : parts[1]["start"]].strip()
             if connector in ("…", "...", "그리고"):
                 witness, gap = composition(
@@ -561,7 +566,7 @@ def inspect_record(article, candidate, record):
             witness = None
         if gap or not (joint_pass or witness):
             result["reason"] = "joint_scope_unconfirmed"
-            if record["version"] in (V7, V7_1_R9, VERSION):
+            if record["version"] in (V7, V7_1_R9, V7_1_R10):
                 result["joint_gaps"] = [
                     gap or "relation_between_title_parts_unconfirmed"
                 ]

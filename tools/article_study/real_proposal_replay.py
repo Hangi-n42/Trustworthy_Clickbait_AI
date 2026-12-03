@@ -1,6 +1,7 @@
 """Find finite past proposal verbs in previously used, non-sealed source articles."""
 
 import argparse
+from unittest.mock import patch
 from collections import Counter
 from contextlib import ExitStack
 from functools import partial
@@ -14,16 +15,17 @@ from zipfile import ZipFile
 from clue.citation import (
     STANCE,
     V7_1_R9,
+    V7_1_R10,
     checked_scores,
     has_proposal,
     model_claim,
     support_gaps,
     supported,
 )
-from clue.citation_roles import checked_role, counter_relation_gap, event_periods
+from clue.citation_roles import checked_role, event_periods
 from clue.core import canonical, digest, sentences, text_hash
 from clue.models import hash_file
-from tools.article_study.paired_claim_trial import classify
+from tools.article_study.paired_claim_trial import classify_r10 as classify
 
 
 def finite_verbs(text, kiwi):
@@ -146,7 +148,10 @@ def prepare(split_root, source_dir, *, alternatives=False):
 
 
 def evaluate(data, score):
-    checks = {"r9": partial(support_gaps, version=V7_1_R9), "r10": support_gaps}
+    checks = {
+        "r9": partial(support_gaps, version=V7_1_R9),
+        "r10": partial(support_gaps, version=V7_1_R10),
+    }
     outcomes = {}
     decision_changes = 0
     for item in data["rows"]:
@@ -207,7 +212,10 @@ def allow_one_sided_period(claim, quote, kind, scores):
     if reason == "counter_period_unconfirmed" and (
         bool(event_periods(claim)) != bool(event_periods(quote))
     ):
-        return counter_relation_gap(claim, quote)
+        # Scope this counterfactual to one serial replay call. The shipped rule
+        # file is part of the Phase 1 fingerprint.
+        with patch("clue.citation_roles.event_periods", return_value=set()):
+            return checked_role(claim, quote, kind, scores)
     return reason
 
 

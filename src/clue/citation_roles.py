@@ -257,32 +257,28 @@ AFTER_ASSERTION = re.compile(
 )
 
 
-def utterance_words(text):
-    words = text.strip().rstrip(".!").split()
-    if words:
-        words[-1] = re.sub(r"(?<=[가-힣])(?:하다|입니다|이다)$", "", words[-1])
-    return tuple(re.sub(r"(?<=[가-힣])(?:은|는|이|가)$", "", w) for w in words)
-
-
 def attributed_to(speaker, claim, quote):
     source = list(DIRECT_QUOTE.finditer(quote))
     headline = list(DIRECT_QUOTE.finditer(claim))
     if len(source) != 1 or len(headline) != 1:
         return False
     direct = source[0]
+    before = quote[: direct.start()].strip()
+    if not DIRECT_SPEECH.match(quote[direct.end() :]) or INDIRECT_SOURCE.search(before):
+        return False
+
     # An embedded proposition can be quoted only to reject it. Compare the
     # whole utterance, preserving order, uncertainty and negation. No substring
     # or overlapping-keyword fallback can establish an attributed stance.
+    def utterance(text):
+        words = text.strip().rstrip(".!").split()
+        if words:
+            words[-1] = re.sub(r"(?<=[가-힣])(?:하다|입니다|이다)$", "", words[-1])
+        return tuple(re.sub(r"(?<=[가-힣])(?:은|는|이|가)$", "", w) for w in words)
+
     statement = next(t for t in direct.groups() if t is not None)
     title_words = next(t for t in headline[0].groups() if t is not None)
-    if utterance_words(statement) != utterance_words(title_words):
-        return False
-    return quote_speaker_matches(speaker, quote, direct)
-
-
-def quote_speaker_matches(speaker, quote, direct):
-    before = quote[: direct.start()].strip()
-    if not DIRECT_SPEECH.match(quote[direct.end() :]) or INDIRECT_SOURCE.search(before):
+    if utterance(statement) != utterance(title_words):
         return False
     lead = SUBJECT.match(before)
     if lead:
@@ -409,11 +405,6 @@ def role_gap(claim, quote, kind, *, joint=False):
         return "counter_actor_unconfirmed"
     if event_periods(claim) != event_periods(quote):
         return "counter_period_unconfirmed"
-    return counter_relation_gap(claim, quote)
-
-
-def counter_relation_gap(claim, quote):
-    """Evaluate the remaining counter checks after actor and period agreement."""
     if bool(UNCERTAIN.search(claim)) != bool(UNCERTAIN.search(quote)):
         return "counter_certainty_unconfirmed"
     if unrelated_denial(claim, quote):

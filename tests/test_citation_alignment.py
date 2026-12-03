@@ -313,7 +313,9 @@ def test_batch_infer_writes_hold_then_scores_next_article(
     # The CLI only needs these package versions when the model constructor is stubbed.
     for module in ("torch", "transformers"):
         monkeypatch.setitem(sys.modules, module, SimpleNamespace(__version__="test"))
-    monkeypatch.setattr(models, "LocalModels", lambda *_: invalid_citation_model)
+    monkeypatch.setattr(
+        models, "LocalModels", lambda *_, citation_version: invalid_citation_model
+    )
     out = tmp_path / "batch"
     cli.main(
         [

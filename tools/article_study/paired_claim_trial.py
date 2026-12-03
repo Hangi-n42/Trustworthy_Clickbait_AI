@@ -4,13 +4,20 @@ Run on the inference server. Only the aggregate grader output may leave it.
 """
 
 import argparse
-from functools import lru_cache
+from functools import lru_cache, partial
 from hashlib import sha256
 from os import link
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from clue.citation import checked_scores, model_claim, parts_of, support_gaps, supported
+from clue.citation import (
+    V7_1_R10,
+    checked_scores,
+    model_claim,
+    parts_of,
+    support_gaps,
+    supported,
+)
 from clue.citation_roles import checked_role
 from clue.claim_audit import contrast_checker
 from clue.core import canonical, digest, rows, sentences, validate_article
@@ -55,6 +62,10 @@ def classify(claim, quotes, score, check, *, gap_check=support_gaps):
     else:
         prediction = passed[0] if passed else "insufficient"
     return {"prediction": prediction, "reasons": reasons}
+
+
+# Frozen count-unit experiments used the opt-in r10 support check.
+classify_r10 = partial(classify, gap_check=partial(support_gaps, version=V7_1_R10))
 
 
 def run_article(item, original, score, designated=()):

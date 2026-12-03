@@ -5,11 +5,13 @@ from collections import Counter, defaultdict
 from functools import lru_cache, partial
 import json
 import os
+import re
 from pathlib import Path
 from statistics import fmean
 
 from clue.citation import (
     V7_1_R9,
+    V7_1_R10,
     checked_scores,
     model_claim,
     support_gaps as current_gaps,
@@ -21,8 +23,8 @@ from clue.citation_roles import (
     SPEAKER,
     attributed_to,
     checked_role,
-    quote_speaker_matches,
-    utterance_words,
+    INDIRECT_SOURCE,
+    SUBJECT,
 )
 from clue.claim_audit import contrast_checker
 from clue.core import canonical
@@ -40,6 +42,36 @@ classify = partial(classify_current, gap_check=support_gaps)
 
 ARMS = ("original", "neighbors", "ranked", "mixed")
 LABELS = {"지지": "support", "반박": "counter", "불충분": "insufficient"}
+
+
+def utterance_words(text):
+    words = text.strip().rstrip(".!").split()
+    if words:
+        words[-1] = re.sub(r"(?<=[가-힣])(?:하다|입니다|이다)$", "", words[-1])
+    return tuple(re.sub(r"(?<=[가-힣])(?:은|는|이|가)$", "", w) for w in words)
+
+
+def quote_speaker_matches(speaker, quote, direct):
+    before = quote[: direct.start()].strip()
+    if not DIRECT_SPEECH.match(quote[direct.end() :]) or INDIRECT_SOURCE.search(before):
+        return False
+    lead = SUBJECT.match(before)
+    if lead:
+        remainder = before[lead.end() :]
+        return lead[1] == speaker and not re.search(
+            r"(?:^|\s)[가-힣A-Za-z0-9]{2,}(?:은|는|이|가)(?=\s)", remainder
+        )
+    # A named speaker with an appositive professional title can immediately
+    # introduce a direct quotation. An object mention cannot supply attribution.
+    return bool(
+        re.search(
+            r"(?<![가-힣A-Za-z])"
+            + re.escape(speaker)
+            + r"(?:\s+(?:[가-힣A-Za-z]+\s+){0,3}(?:대표|회장|은행장|장관|의장|최고경영자)(?:\([A-Za-z]+\))?)?"
+            r"(?:은|는|이|가|도|마저|조차)$",
+            before,
+        )
+    )
 
 
 def attribution_features(claim, sentences):
@@ -396,7 +428,11 @@ def correct_count_bounds(first, second, first_gold, second_gold, *, same_bundle)
 def factorial(items, score):
     @lru_cache(maxsize=None)
     def inspect(version, claim, quotes):
-        check = current_gaps if version == "r10" else support_gaps
+        check = (
+            partial(current_gaps, version=V7_1_R10)
+            if version == "r10"
+            else support_gaps
+        )
         result = classify_current(claim, quotes, score, checked_role, gap_check=check)
         if result["prediction"] not in LABELS.values():
             raise ValueError("incomplete_three_way_verdict")

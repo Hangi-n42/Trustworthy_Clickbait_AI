@@ -9,7 +9,7 @@ from pathlib import Path
 from clue.citation_roles import checked_role
 from clue.core import canonical, digest, rows, sentences
 from clue.models import hash_file
-from tools.article_study.paired_claim_trial import classify
+from tools.article_study.paired_claim_trial import classify_r10 as classify
 from tools.article_study.real_proposal_replay import allow_one_sided_period
 
 # Published input digest in issue57_rtx_recheck.json.
