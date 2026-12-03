@@ -1,0 +1,78 @@
+{
+  "seed": "topic69-extractive-confirm-20261203-v2",
+  "input_sha256": "eb9895cff39d724ab7ff4be5b05ca6d6f88e1ec0379f01588ab2a5040cc4eff6",
+  "groups": [
+    {
+      "category": "EC",
+      "member": "EC_M04_009883_L.json",
+      "group": "6051c8bce0abf7bd84fe7a30e5ccc23d90d85339f9fca860994485144762e481",
+      "swap_reference": "different"
+    },
+    {
+      "category": "EC",
+      "member": "EC_M02_000527_L.json",
+      "group": "9abdfeb20aba0063c516e749d911b1ef99c77a0cd47531651d9e07835c6329d0",
+      "swap_reference": "different"
+    },
+    {
+      "category": "EC",
+      "member": "EC_M02_001694_L.json",
+      "group": "508d72e90b6e0ac371187f6f7eadb5ff1a135a57d2cecd032e18155381c279da",
+      "swap_reference": "different"
+    },
+    {
+      "category": "EC",
+      "member": "EC_M02_006009_L.json",
+      "group": "9f043ebf1afa4a62b8e90ba7bfca5e936b2e03e6deac216387c4f76afb25fb96",
+      "swap_reference": "different"
+    },
+    {
+      "category": "IS",
+      "member": "IS_M10_078205_L.json",
+      "group": "8b4a5db6a0c392b13ab1d43657835a503ed81648a7bb9ee2a879793eef698c27",
+      "swap_reference": "different"
+    },
+    {
+      "category": "IS",
+      "member": "IS_M10_077587_L.json",
+      "group": "85e496971f905de675b75895ac21ee64df45da074ba938c8af70204c01511630",
+      "swap_reference": "different"
+    },
+    {
+      "category": "IS",
+      "member": "IS_M14_072763_L.json",
+      "group": "903349794331b86362afcb070f7a85e05ad026c1405f6e8e9a32221b3eec3c93",
+      "swap_reference": "different"
+    },
+    {
+      "category": "IS",
+      "member": "IS_M14_076058_L.json",
+      "group": "998a221c20f7b2234d3390a694226a26f81bb956d5f393ee7424925b4d948a2c",
+      "swap_reference": "different"
+    },
+    {
+      "category": "GB",
+      "member": "GB_M11_048327_L.json",
+      "group": "3ca55f059754b5c2d45af01555b95307dd0e2366b05896a1979acd7582d606ba",
+      "swap_reference": "different"
+    },
+    {
+      "category": "GB",
+      "member": "GB_M11_042810_L.json",
+      "group": "67919482e415a1fa9dcda68c5bdfacf706e6e299d9abce6a10f753686008eed8",
+      "swap_reference": "different"
+    },
+    {
+      "category": "GB",
+      "member": "GB_M11_063352_L.json",
+      "group": "bd2b10f922b7bdbc8009a90e22f9cdb4dd6e47605e52d84baeb4475e39385044",
+      "swap_reference": "different"
+    },
+    {
+      "category": "GB",
+      "member": "GB_M11_050405_L.json",
+      "group": "565a6a8eb9977ace8a5478b308921fac7d997340f2802b6a675a1822b63b8582",
+      "swap_reference": "different"
+    }
+  ]
+}
