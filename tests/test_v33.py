@@ -586,6 +586,59 @@ def test_race_stop_and_commits(ops):
     assert db.reader("p")["state"] != "preview"
 
 
+def test_audit_uses_drawn_versions_when_labels_arrive_in_reverse_order(ops, tmp_path):
+    from clue.cli import main
+    from clue.core import write_json
+
+    db, tech, primary, lead, _, _ = ops
+    a, r = fixture("audited", 0.98, 2)
+    db.ingest_cached(tech, a, r)
+    first = db.case("audited")["hash"]
+    old = db.sample_audit(lead, "first", 1, 200)[0]
+    db.review(primary, "audited", first, "lock", "preview", "참여 기록")
+    revised = dict(a, version="2")
+    db.ingest_cached(tech, revised, dict(r, article_hash=digest(revised)), first)
+    second = db.case("audited")["hash"]
+    label = dict(y=1, istar=3, exposed=False, injected=False, valid=True, reason="원문 대조")
+    with pytest.raises(ValueError):
+        db.audit_label(primary, "audited", **label)
+    new = db.sample_audit(lead, "second", 1, 201)[0]
+    for case, audit_id in [("audited", "not-a-draw"), ("another", old["audit_id"])]:
+        with pytest.raises(ValueError):
+            db.audit_label(primary, case, **label, audit_id=audit_id)
+    with pytest.raises(ValueError):
+        db.audit_label(primary, "audited", **label)
+    for entry, y in [(new, 1), (old, 0)]:
+        target = tmp_path / "answer.json"
+        write_json(target, dict(label, audit_id=entry["audit_id"], y=y))
+        main(["audit-label", "--db", str(db.path), "--key", str(db.path.parent / "primary.key"),
+              "--case", "audited", "--record", str(target)])
+    with pytest.raises(ValueError, match="immutable_audit_reference"):
+        db.audit_label(primary, "audited", **label, audit_id=old["audit_id"])
+    rows = [e["data"] for e in db.event_rows(tech, "audited") if e["kind"] == "audit_label"]
+    assert [(e["hash"], e["audit_id"], e["y"], e["eligible"]) for e in rows] == [
+        (second, new["audit_id"], 1, True), (first, old["audit_id"], 0, False),
+    ]
+    totals = db.audit_metrics()
+    assert (totals["draws"], totals["missing"], totals["eligible"], totals["excluded"]) == (2, 0, 1, 1)
+
+
+def test_historical_draw_and_later_detailed_log_access(ops):
+    db, tech, primary, lead, _, _ = ops
+    a, r = fixture("legacy-draw", 0.98, 2)
+    db.ingest_cached(tech, a, r)
+    first = db.case(a["case_id"])["hash"]
+    with db.action(lead, {"lead"}, "audit_sample"):
+        db.log("lead", a["case_id"], "audit_draw", hash=first, stratum=["pending", 2],
+               pi=1, due=200, seed=digest("old"))
+    revised = dict(a, version="2")
+    db.ingest_cached(tech, revised, dict(r, article_hash=digest(revised)), first)
+    db.event_rows(primary, a["case_id"])
+    db.audit_label(primary, a["case_id"], 0, 2, False, False, True, "이전 표본",
+                   audit_id=digest(["audit", first]))
+    assert db.audit_metrics()["excluded"] == 1
+
+
 def test_audit_does_not_guess_labels(ops):
     db, k, pr, l, c, now = ops
     auth(db, l, c, now)

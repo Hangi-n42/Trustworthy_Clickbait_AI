@@ -433,7 +433,7 @@ class Runtime(Ledger):
             if not 0 < rate <= 1 or due <= self.clock() or not str(seed).strip():
                 raise ValueError("invalid_audit_plan")
             groups = defaultdict(list)
-            for row in self.db.execute("SELECT id,hash,state,sig FROM cases"):
+            for row in self.db.execute("SELECT id,version,hash,state,sig FROM cases"):
                 groups[(row["state"], strict_json(row["sig"])["impact"])].append(
                     dict(row)
                 )
@@ -450,10 +450,13 @@ class Runtime(Ledger):
                     ).fetchone()
                     if dup:
                         raise ValueError("audit_draw_already_fixed")
+                    audit_id = digest(["audit", r["hash"]])
                     self.log(
                         who["name"],
                         r["id"],
                         "audit_draw",
+                        audit_id=audit_id,
+                        version=r["version"],
                         hash=r["hash"],
                         stratum=stratum,
                         pi=pi,
@@ -464,12 +467,12 @@ class Runtime(Ledger):
                     packet.append(
                         {
                             "article": d["article"],
-                            "audit_id": digest(["audit", r["hash"]]),
+                            "audit_id": audit_id,
                         }
                     )
             return packet
 
-    def audit_label(self, key, k, y, istar, exposed, injected, valid, reason):
+    def audit_label(self, key, k, y, istar, exposed, injected, valid, reason, *, audit_id=None):
         with self.action(key, {"lead", "primary"}, "audit_label", k) as who:
             if (
                 type(y) != int
@@ -480,35 +483,50 @@ class Runtime(Ledger):
                 or not reason.strip()
             ):
                 raise ValueError("audit_schema")
-            d = self.case(k)
-            raw = self.db.execute(
-                "SELECT data FROM events WHERE case_id=? AND kind='audit_draw' AND json_extract(data,'$.hash')=?",
-                (k, d["hash"]),
-            ).fetchone()
-            if not raw:
-                raise ValueError("frozen_draw_required")
+            draws = [
+                strict_json(row[0]) for row in self.db.execute(
+                    "SELECT data FROM events WHERE case_id=? AND kind='audit_draw'", (k,)
+                )
+            ]
+            if audit_id is None:
+                # Legacy clients provided only a case ID. Never infer an older reference.
+                if len(draws) != 1 or draws[0]["hash"] != self.case(k)["hash"]:
+                    raise ValueError("unambiguous_frozen_draw_required")
+                selected = draws[0]
+                audit_id = digest(["audit", selected["hash"]])
+            else:
+                # Pre-upgrade draw events have exactly the same deterministic packet ID.
+                selected = next((draw for draw in draws
+                                 if digest(["audit", draw["hash"]]) == audit_id), None)
+                if selected is None:
+                    raise ValueError("frozen_draw_required")
+            sampled_hash = selected["hash"]
             if self.db.execute(
                 "SELECT 1 FROM events WHERE case_id=? AND kind='audit_label' AND json_extract(data,'$.hash')=?",
-                (k, d["hash"]),
+                (k, sampled_hash),
             ).fetchone():
                 raise ValueError("immutable_audit_reference")
             participated = bool(
                 self.db.execute(
                     "SELECT 1 FROM reviews WHERE id=? AND hash=? AND person=?",
-                    (k, d["hash"], who["person"]),
+                    (k, sampled_hash, who["person"]),
                 ).fetchone()
             )
             read_before = bool(
                 self.db.execute(
-                    "SELECT 1 FROM events WHERE case_id=? AND kind='prior_log_access' AND json_extract(data,'$.hash')=? AND json_extract(data,'$.person')=?",
-                    (k, d["hash"], who["person"]),
+                    """SELECT 1 FROM events
+                       WHERE case_id=? AND kind='prior_log_access' AND json_extract(data,'$.person')=?
+                       AND n >= (SELECT min(n) FROM events
+                                 WHERE case_id=? AND json_extract(data,'$.hash')=?)""",
+                    (k, who["person"], k, sampled_hash),
                 ).fetchone()
             )
             self.log(
                 who["name"],
                 k,
                 "audit_label",
-                hash=d["hash"],
+                hash=sampled_hash,
+                audit_id=audit_id,
                 y=y,
                 istar=istar,
                 valid=valid,
