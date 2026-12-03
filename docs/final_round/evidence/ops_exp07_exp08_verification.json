@@ -563,6 +563,7 @@
     ]
   },
   "unmeasured_boundaries": [
+    "Review durations (H/T) in EXP-03/04 use explicitly estimated/simulated timing (per design doc p.9 '실측 또는 명시적 추정'); wall-clock stopwatch review throughput remains unmeasured and independently blocks Phase 2 automation approval.",
     "AI-Hub 71338 lacks newsDate publication timestamps, so genuine chronological A/B/C drift in EXP-08 is unmeasured (verified via injected shadow replay only).",
     "Seed-error detection (TRG-13) is verified in code and EXP-07 scenario tests, not injected into the 120 real human labeling reviews.",
     "Long-term live external production traffic and external reader comprehension (TEST-03-02) remain unmeasured; Phase 1 human pre-review is maintained."

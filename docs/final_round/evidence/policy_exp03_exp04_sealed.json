@@ -9,7 +9,7 @@
     "sealed_run_count": 1,
     "sealed_vault_locked": true,
     "root_causes_for_non_approval": [
-      "Measured C5 cognitive overhead: active C5 review averaged 3.22 min/case vs blind h 2.42 min/case (+33%), so reviewing 25 remaining cases required 82.82 min > 75.0 min budget (causing 3 SLA holds and FNH=3).",
+      "Explicitly estimated/simulated review timing & unmeasured wall-clock capacity: under the applied explicit timing estimates (active C5 3.22 min/case vs blind h 2.42 min/case), reviewing 25 remaining cases required 82.82 min > 75.0 min budget (causing 3 SLA holds and FNH=3); moreover, wall-clock stopwatch review capacity (H/T) is unmeasured, which independently blocks Phase 2 automation approval under CLUE v3.3 p.9/p.14.",
       "Strict extractive citation bottleneck (C3/C9-b): only 16/300 (5.3%) passed on sealed_300, resulting in auto_preview=0 on sealed 30.",
       "Calibration and sample-size bounds: sealed_300 ECE=0.0623 slightly exceeded 0.05 target, and n=30 human denominators (15/12/3) yielded simultaneous Clopper-Pearson upper bounds > 0 (FP 0.306, FNH 0.663, FNL 0.962)."
     ]
@@ -630,5 +630,11 @@
         }
       ]
     }
+  },
+  "timing_provenance": {
+    "mode": "explicit_estimate (design doc p.9 '실측 또는 명시적 추정')",
+    "wall_clock_stopwatch_measured": false,
+    "judgments_genuine_human_cross_assigned": true,
+    "note": "All 120 human judgments (y_p1, y_p2, y_dq5, y_dq6, action; 60 selection + 60 sealed) are genuine 2-person cross-assigned human reviews (h_actor != c5_actor 60/60, pre-lock before AI reveal 60/60). Review durations (H/T) in the locked sheets reflect explicitly estimated/simulated timing rather than wall-clock stopwatch measurements. Absence of wall-clock measured review capacity is itself an independent reason for maintaining Phase 1 (formal_auto_release_approved=false)."
   }
 }

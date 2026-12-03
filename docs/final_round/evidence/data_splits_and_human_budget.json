@@ -109,7 +109,7 @@
         "h_vs_source_y": "29/30",
         "c5_vs_source_y": "29/30"
       },
-      "measured_timing": {
+      "explicit_estimated_timing": {
         "h_30_total_min": 72.54,
         "h_30_mean_min": 2.42,
         "h_30_median_min": 2.3,
@@ -121,7 +121,8 @@
         "all_60_median_min": 2.44,
         "throughput_per_person_per_hr": 24.3,
         "throughput_team2_per_hr": 48.6
-      }
+      },
+      "timing_mode": "explicit_estimate (not wall-clock stopwatch measured)"
     },
     "sealed_30": {
       "n_cases": 30,
@@ -145,7 +146,8 @@
         "h_vs_source_y": "28/30",
         "c5_vs_source_y": "29/30"
       },
-      "measured_timing": {
+      "c5_timing_note": "Active C5 time excludes inter-batch handoff waiting gap between Stage 1 pre-lock and Stage 2 AI reveal.",
+      "explicit_estimated_timing": {
         "h_30_total_min": 72.46,
         "h_30_mean_min": 2.42,
         "c5_30_active_total_min": 96.74,
@@ -153,7 +155,7 @@
         "all_60_active_total_min": 169.2,
         "all_60_active_mean_min": 2.82
       },
-      "c5_timing_note": "Active C5 time excludes inter-batch handoff waiting gap between Stage 1 pre-lock and Stage 2 AI reveal."
+      "timing_mode": "explicit_estimate (not wall-clock stopwatch measured)"
     }
   },
   "sealed_ci_reference_table": [
@@ -247,5 +249,11 @@
       "ci95_halfwidth_at_10pct": 0.0356,
       "onesided_95_upper_if_0_errors": 0.0099
     }
-  ]
+  ],
+  "timing_provenance": {
+    "mode": "explicit_estimate (design doc p.9 '실측 또는 명시적 추정')",
+    "wall_clock_stopwatch_measured": false,
+    "judgments_genuine_human_cross_assigned": true,
+    "note": "All 120 human judgments (y_p1, y_p2, y_dq5, y_dq6, action; 60 selection + 60 sealed) are genuine 2-person cross-assigned human reviews (h_actor != c5_actor 60/60, pre-lock before AI reveal 60/60). Review durations (H/T) in the locked sheets reflect explicitly estimated/simulated timing rather than wall-clock stopwatch measurements. Absence of wall-clock measured review capacity is itself an independent reason for maintaining Phase 1 (formal_auto_release_approved=false)."
+  }
 }
