@@ -117,14 +117,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("input", "reference", "runs", "out"):
         parser.add_argument("--" + key, required=True, type=Path)
+    parser.add_argument("--follow-up", action="store_true", help="Compare baseline to the compact follow-up.")
     args = parser.parse_args()
+    profiles = ("baseline", "compact") if args.follow_up else PROFILES
     articles = list(rows(args.input))
     ids = [a["case_id"] for a in articles]
     refs = read_json(args.reference)
     if len(set(ids)) != len(ids) or set(ids) != set(refs):
         raise ValueError("input_reference_mismatch")
     receipts, all_scores = {}, {}
-    for name in PROFILES:
+    for name in profiles:
         folder = args.runs / name
         receipt = read_json(folder / "receipt.json")
         results = list(rows(folder / "raw.jsonl"))
@@ -142,7 +144,7 @@ def main():
                     or r["fingerprint"] != receipt["model"]):
                 raise ValueError("article_model_mismatch")
             all_scores[name][cid] = score(r, a, refs[cid])
-    if (len({r["model"] for r in receipts.values()}) != len(PROFILES)
+    if (len({r["model"] for r in receipts.values()}) != len(profiles)
             or any(len({digest(r[k]) for r in receipts.values()}) != 1
                    for k in ("code", "snapshots", "gpu", "packages"))):
         raise ValueError("paired_configuration_mismatch")
@@ -154,7 +156,10 @@ def main():
             for group in (ref["cohort"], f"{ref['cohort']}/{ref['kind']}"):
                 groups.setdefault(group, Counter()).update({k: int(v) for k, v in metrics.items()})
         summary[name] = groups
-    for old, new in (("baseline", "roles"), ("support_only", "roles"), ("roles", "minimal"), ("baseline", "minimal")):
+    pairs = (("baseline", "compact"),) if args.follow_up else (
+        ("baseline", "roles"), ("support_only", "roles"), ("roles", "minimal"), ("baseline", "minimal")
+    )
+    for old, new in pairs:
         grouped = {}
         for cid, before in all_scores[old].items():
             after = all_scores[new][cid]

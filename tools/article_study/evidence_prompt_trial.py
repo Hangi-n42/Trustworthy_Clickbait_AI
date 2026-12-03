@@ -17,7 +17,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("input", "out", "ax-dir", "nli-dir", "citation-dir", "article-dir", "code"):
         parser.add_argument("--" + key, required=True)
-    parser.add_argument("--profile", required=True, choices=("baseline", "support_only", "roles", "minimal"))
+    parser.add_argument("--profile", required=True, choices=("baseline", "support_only", "roles", "minimal", "compact"))
     args = parser.parse_args()
     articles = [validate_article(a) for a in rows(args.input)]
     if not articles or len({a["case_id"] for a in articles}) != len(articles):

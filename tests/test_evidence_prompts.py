@@ -42,3 +42,27 @@ def test_baseline_and_unknown_selector_profiles():
     assert models.extraction_prompts("baseline") == (models.EXTRACT_PARTS, models.EXTRACT)
     with pytest.raises(ValueError, match="unknown_evidence_prompt_profile"):
         models.extraction_prompts("unrecognised")
+
+
+def test_compact_prompt_shows_a_single_article_object_and_separate_flat_followup():
+    grouped, flat = models.extraction_prompts("compact")
+    examples = [[json.loads(line) for line in prompt.splitlines() if line.startswith("{")] for prompt in (grouped, flat)]
+    assert [len(ex) for ex in examples] == [1, 1]
+    article, missing = examples[0][0], examples[1][0]
+    assert list(article) == ["reason", "links"]
+    assert article["links"] == [
+        {"part": 1, "support": [1, 3], "counter": []},
+        {"part": 2, "support": [], "counter": [4]},
+    ]
+    assert missing == {"reason": "context", "support": [], "counter": [4]}
+
+
+def test_confirmation_articles_keep_the_reference_outside_the_input():
+    from tools.article_study.prepare_prompt_trial import confirmation_cases, contrasts
+
+    fixtures = list(confirmation_cases())
+    previous = {a["body"] for a, _ in contrasts()}
+    assert len(fixtures) == len({a["body"] for a, _ in fixtures} - previous) == 16
+    for article, ref in fixtures:
+        assert set(article) == {"case_id", "title", "body", "version", "local_inference", "quotation"}
+        assert ref["cohort"] == "confirmation" and ref["alternatives"]
