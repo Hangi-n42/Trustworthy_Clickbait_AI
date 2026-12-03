@@ -69,7 +69,7 @@ def edges(links):
     return {(i, role, n) for i, row in enumerate(links, 1) for role in ROLES for n in row[role]}
 
 
-def score(result, article, ref):
+def score(result, article, ref, *, wrong_counter_edges=None):
     n = len(parts_of(article["title"]))
     sentence_count = len(sentences(article["body"]))
     initial = result.get("generation") or {}
@@ -99,6 +99,8 @@ def score(result, article, ref):
     allowed = set.union(*acceptable)
     allowed_counter = {e for e in allowed if e[1] == "counter"}
     raw_counter = {e for e in raw if e[1] == "counter"}
+    if wrong_counter_edges is not None:
+        wrong_counter_edges.update(raw_counter - allowed_counter)
     verified_counter = {e for e in output if e[1] == "counter"}
     measured.update(
         exact=complete and raw in acceptable, correct_counter=bool(allowed_counter) and complete and raw in acceptable,
@@ -125,7 +127,8 @@ def main():
     refs = read_json(args.reference)
     if len(set(ids)) != len(ids) or set(ids) != set(refs):
         raise ValueError("input_reference_mismatch")
-    receipts, all_scores = {}, {}
+    receipts, all_scores, wrong_counters = {}, {}, {}
+    upstream = {}
     for name in profiles:
         folder = args.runs / name
         receipt = read_json(folder / "receipt.json")
@@ -138,12 +141,17 @@ def main():
             raise ValueError("incomplete_or_unbound_run")
         receipts[name] = receipt
         all_scores[name] = {}
+        wrong_counters[name] = {}
         for a, r in zip(articles, results):
             cid = a["case_id"]
             if (refs[cid]["article_hash"] != digest(a) or r["article_hash"] != digest(a)
                     or r["fingerprint"] != receipt["model"]):
                 raise ValueError("article_model_mismatch")
-            all_scores[name][cid] = score(r, a, refs[cid])
+            upstream_hash = digest([r["scores"], r["alt"]])
+            if upstream.setdefault(cid, upstream_hash) != upstream_hash:
+                raise ValueError("upstream_score_mismatch")
+            wrong_counters[name][cid] = set()
+            all_scores[name][cid] = score(r, a, refs[cid], wrong_counter_edges=wrong_counters[name][cid])
     if (len({r["model"] for r in receipts.values()}) != len(profiles)
             or any(len({digest(r[k]) for r in receipts.values()}) != 1
                    for k in ("code", "snapshots", "gpu", "packages"))):
@@ -165,6 +173,12 @@ def main():
             after = all_scores[new][cid]
             group = refs[cid]["cohort"]
             counts = grouped.setdefault(group, {"gained": Counter(), "lost": Counter(), "over_resolved_as": Counter()})
+            if refs[cid]["alternatives"] is not None:
+                added_edges = wrong_counters[new][cid] - wrong_counters[old][cid]
+                counts["new_incorrect_counter_edges"] = counts.get("new_incorrect_counter_edges", 0) + len(added_edges)
+                counts["cases_with_new_incorrect_counter_edge"] = (
+                    counts.get("cases_with_new_incorrect_counter_edge", 0) + bool(added_edges)
+                )
             if before["over_article"] and not after["over_article"]:
                 if after["first_no_response"] or after["format_failure"] or after["missing_part"] or after["role_conflict"]:
                     disposition = "invalid_or_incomplete"
@@ -177,7 +191,7 @@ def main():
                 if before[k] != after[k]:
                     counts["gained" if after[k] else "lost"][k] += 1
         changes[f"{old}/{new}"] = grouped
-    write_json(args.out, {"profiles": summary, "transitions": changes,
+    write_json(args.out, {"profiles": summary, "transitions": changes, "identical_upstream_cases": len(upstream),
                           "input_sha256": file_hash(args.input), "reference_sha256": file_hash(args.reference),
                           "runs": {n: {k: r[k] for k in ("model", "prompt_hashes", "raw_sha256", "seconds", "code", "gpu", "packages")}
                                    for n, r in receipts.items()}})

@@ -27,6 +27,15 @@ def test_malformed_or_missing_first_links_do_not_score_as_correct_abstention():
         assert not measured["empty"] and not measured["exact"]
 
 
+def test_exchanged_false_citations_remain_visible_on_the_same_article():
+    ref = {"kind": "hold", "alternatives": [[{"support": [], "counter": []}]]}
+    before, after = set(), set()
+    for sid, wrong in ((1, before), (2, after)):
+        text = '{"reason":"context","links":[{"part":1,"support":[],"counter":[%d]}]}' % sid
+        assert score({"generation": {"raw": text}}, ARTICLE, ref, wrong_counter_edges=wrong)["incorrect_counter"]
+    assert after - before == {(1, "counter", 2)}
+
+
 @pytest.mark.parametrize(("trace", "other_errors", "expected"), [
     ({"request_error": "full_input_exceeds_budget"}, {}, {"first_no_response", "first_length_hold"}),
     ({"raw": '{"reason":"context","links":[]}', "requests": [{"part": 1, "request_error": "full_input_exceeds_budget"}]},
