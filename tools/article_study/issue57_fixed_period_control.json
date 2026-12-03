@@ -1,0 +1,42 @@
+{
+  "bundles": 30,
+  "verdict_transitions": {
+    "insufficient->insufficient": 27,
+    "support->support": 3
+  },
+  "original_counter_stops": {
+    "meaning_unconfirmed": 28,
+    "counter_period_unconfirmed": 1,
+    "counter_predicate_unconfirmed": 1
+  },
+  "changed_counter_stops": {
+    "explicit_counter_relation_missing": 1
+  },
+  "reference_bounds": {
+    "by_class": {
+      "support": {
+        "references": 10,
+        "predictions": 3,
+        "correct_min": 0,
+        "correct_max": 3
+      },
+      "counter": {
+        "references": 4,
+        "predictions": 0,
+        "correct_min": 0,
+        "correct_max": 0
+      },
+      "insufficient": {
+        "references": 16,
+        "predictions": 27,
+        "correct_min": 13,
+        "correct_max": 16
+      }
+    },
+    "correct_min": 13,
+    "correct_max": 19,
+    "true_counters_stopped_at_score_min": 2,
+    "true_counters_stopped_at_score_max": 4
+  },
+  "gpu": "NVIDIA GeForce RTX 4070"
+}

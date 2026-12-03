@@ -1,0 +1,242 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4070",
+  "torch": "2.12.0+cu126",
+  "transformers": "4.57.6",
+  "articles": 8,
+  "comparisons": {
+    "existing": {
+      "neighbors": {
+        "transitions": {
+          "all": {
+            "insufficient->insufficient": 6,
+            "support->support": 1,
+            "insufficient->support": 1
+          },
+          "identical": {
+            "insufficient->insufficient": 2
+          },
+          "known_omission": {
+            "insufficient->insufficient": 3,
+            "insufficient->support": 1
+          },
+          "expanded": {
+            "insufficient->insufficient": 4,
+            "support->support": 1,
+            "insufficient->support": 1
+          },
+          "other": {
+            "insufficient->insufficient": 3,
+            "support->support": 1
+          },
+          "recovered_position": {
+            "insufficient->insufficient": 2,
+            "insufficient->support": 1
+          }
+        },
+        "references": {
+          "before_exact_reference": 7,
+          "before_matches_reference": 2,
+          "after_exact_reference": 2,
+          "after_matches_reference": 0
+        },
+        "changed_verdict_reasons": {
+          "before_support_meaning_unconfirmed": 1,
+          "before_counter_meaning_unconfirmed": 1,
+          "after_support_pass": 1,
+          "after_counter_meaning_unconfirmed": 1
+        }
+      },
+      "ranked": {
+        "transitions": {
+          "all": {
+            "insufficient->insufficient": 7,
+            "support->insufficient": 1
+          },
+          "identical": {
+            "insufficient->insufficient": 2
+          },
+          "known_omission": {
+            "insufficient->insufficient": 4
+          },
+          "expanded": {
+            "insufficient->insufficient": 5,
+            "support->insufficient": 1
+          },
+          "other": {
+            "insufficient->insufficient": 3,
+            "support->insufficient": 1
+          },
+          "recovered_position": {
+            "insufficient->insufficient": 2
+          }
+        },
+        "references": {
+          "before_exact_reference": 7,
+          "before_matches_reference": 2,
+          "after_exact_reference": 2,
+          "after_matches_reference": 0
+        },
+        "changed_verdict_reasons": {
+          "before_support_pass": 1,
+          "before_counter_meaning_unconfirmed": 1,
+          "after_support_independent_support_unconfirmed": 1,
+          "after_counter_meaning_unconfirmed": 1
+        }
+      },
+      "mixed": {
+        "transitions": {
+          "all": {
+            "insufficient->insufficient": 7,
+            "support->insufficient": 1
+          },
+          "identical": {
+            "insufficient->insufficient": 2
+          },
+          "known_omission": {
+            "insufficient->insufficient": 4
+          },
+          "expanded": {
+            "insufficient->insufficient": 5,
+            "support->insufficient": 1
+          },
+          "other": {
+            "insufficient->insufficient": 3,
+            "support->insufficient": 1
+          },
+          "recovered_position": {
+            "insufficient->insufficient": 2
+          }
+        },
+        "references": {
+          "before_exact_reference": 7,
+          "before_matches_reference": 2,
+          "after_exact_reference": 2,
+          "after_matches_reference": 0
+        },
+        "changed_verdict_reasons": {
+          "before_support_pass": 1,
+          "before_counter_meaning_unconfirmed": 1,
+          "after_support_independent_support_unconfirmed": 1,
+          "after_counter_meaning_unconfirmed": 1
+        }
+      }
+    },
+    "modified": {
+      "neighbors": {
+        "transitions": {
+          "all": {
+            "insufficient->insufficient": 6,
+            "support->support": 1,
+            "insufficient->support": 1
+          },
+          "identical": {
+            "insufficient->insufficient": 2
+          },
+          "known_omission": {
+            "insufficient->insufficient": 3,
+            "insufficient->support": 1
+          },
+          "expanded": {
+            "insufficient->insufficient": 4,
+            "support->support": 1,
+            "insufficient->support": 1
+          },
+          "other": {
+            "insufficient->insufficient": 3,
+            "support->support": 1
+          },
+          "recovered_position": {
+            "insufficient->insufficient": 2,
+            "insufficient->support": 1
+          }
+        },
+        "references": {
+          "before_exact_reference": 7,
+          "before_matches_reference": 2,
+          "after_exact_reference": 2,
+          "after_matches_reference": 0
+        },
+        "changed_verdict_reasons": {
+          "before_support_meaning_unconfirmed": 1,
+          "before_counter_meaning_unconfirmed": 1,
+          "after_support_pass": 1,
+          "after_counter_meaning_unconfirmed": 1
+        }
+      },
+      "ranked": {
+        "transitions": {
+          "all": {
+            "insufficient->insufficient": 7,
+            "support->insufficient": 1
+          },
+          "identical": {
+            "insufficient->insufficient": 2
+          },
+          "known_omission": {
+            "insufficient->insufficient": 4
+          },
+          "expanded": {
+            "insufficient->insufficient": 5,
+            "support->insufficient": 1
+          },
+          "other": {
+            "insufficient->insufficient": 3,
+            "support->insufficient": 1
+          },
+          "recovered_position": {
+            "insufficient->insufficient": 2
+          }
+        },
+        "references": {
+          "before_exact_reference": 7,
+          "before_matches_reference": 2,
+          "after_exact_reference": 2,
+          "after_matches_reference": 0
+        },
+        "changed_verdict_reasons": {
+          "before_support_pass": 1,
+          "before_counter_meaning_unconfirmed": 1,
+          "after_support_independent_support_unconfirmed": 1,
+          "after_counter_meaning_unconfirmed": 1
+        }
+      },
+      "mixed": {
+        "transitions": {
+          "all": {
+            "insufficient->insufficient": 7,
+            "support->insufficient": 1
+          },
+          "identical": {
+            "insufficient->insufficient": 2
+          },
+          "known_omission": {
+            "insufficient->insufficient": 4
+          },
+          "expanded": {
+            "insufficient->insufficient": 5,
+            "support->insufficient": 1
+          },
+          "other": {
+            "insufficient->insufficient": 3,
+            "support->insufficient": 1
+          },
+          "recovered_position": {
+            "insufficient->insufficient": 2
+          }
+        },
+        "references": {
+          "before_exact_reference": 7,
+          "before_matches_reference": 2,
+          "after_exact_reference": 2,
+          "after_matches_reference": 0
+        },
+        "changed_verdict_reasons": {
+          "before_support_pass": 1,
+          "before_counter_meaning_unconfirmed": 1,
+          "after_support_independent_support_unconfirmed": 1,
+          "after_counter_meaning_unconfirmed": 1
+        }
+      }
+    }
+  }
+}

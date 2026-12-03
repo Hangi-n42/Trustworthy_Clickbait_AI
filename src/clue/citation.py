@@ -36,8 +36,9 @@ from .financial_citation import HEAD, check_financial_citation
 PREVIOUS_VERSION = "citation-alignment-v5.2"
 V6 = "citation-alignment-v6"
 V7 = "citation-alignment-v7-r3"
-VERSION = "citation-alignment-v7.1-r9"
-VERSIONS = {PREVIOUS_VERSION, V6, V7, VERSION}
+V7_1_R9 = "citation-alignment-v7.1-r9"
+VERSION = "citation-alignment-v7.1-r10"
+VERSIONS = {PREVIOUS_VERSION, V6, V7, V7_1_R9, VERSION}
 REV = "3778d23ecb30a63babb17f5efb37b1493b08d975"
 ROLES = {"support": "entailment", "counter": "contradiction"}
 LABELS = {"entailment", "contradiction", "neutral"}
@@ -239,6 +240,18 @@ STANCE = {
     "proposal": r"검토|논의|제안|건의|고려",
     "uncertainty": r"미확정|미정|불확실|확정되지|결정되지",
 }
+# In a counted noun phrase, 건 is a classifier and 의 is a particle.
+# Require the end of the token so verb/noun forms like 건의했다 survive.
+COUNT_GENITIVE = re.compile(
+    r"(?:(?<!\d)\d+(?:[,.]\d+)*(?:[만억천백])?여?|(?<!\w)(?:몇|여러|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|수십|수백|수천|수만))"
+    r"\s*건의(?!\w)"
+)
+
+
+def has_proposal(text):
+    return bool(re.search(STANCE["proposal"], COUNT_GENITIVE.sub(" ", text)))
+
+
 APPROX = re.compile(
     r"(?:(?<![가-힣])약\s*(?P<pre>\d+(?:[.,]\d+)*%?)|(?P<post>\d+(?:[.,]\d+)*%?)\s*(?:가까이|가량|정도|안팎|내외))"
 )
@@ -310,7 +323,7 @@ def support_gaps(claim, quote, version=VERSION):
         gaps = missing_anchors(claim, quote)
     else:
         quantity_claim, quantity_quote, area_gaps = (
-            area_comparison(claim, quote) if version == VERSION else (claim, quote, [])
+            area_comparison(claim, quote) if version in (V7_1_R9, VERSION) else (claim, quote, [])
         )
         claim_text, required, owners = measures(quantity_claim)
         quote_text, evidence, source_owners = measures(quantity_quote)
@@ -333,7 +346,10 @@ def support_gaps(claim, quote, version=VERSION):
             claim,
         ):
             continue
-        if re.search(pattern, quote) and not re.search(pattern, claim):
+        if name == "proposal" and version == VERSION:
+            if has_proposal(quote) and not has_proposal(claim):
+                gaps.append(name)
+        elif re.search(pattern, quote) and not re.search(pattern, claim):
             gaps.append(name)
 
     def approximations(text):
@@ -525,7 +541,7 @@ def inspect_record(article, candidate, record):
     elif len(used) != len(quotes):
         result["reason"] = "unjustified_quote"
     elif (
-        record["version"] == VERSION
+        record["version"] in (V7_1_R9, VERSION)
         and not candidate["counter"]
         and (round_gaps := mixed_round_gaps(article["title"], quotes))
     ):
@@ -533,7 +549,7 @@ def inspect_record(article, candidate, record):
     elif need_joint:
         joint_pass = supported(record["joint"], "entailment", recovery=complementary)
         witness, gap = None, None
-        if record["version"] in (V7, VERSION) and len(parts) == 2:
+        if record["version"] in (V7, V7_1_R9, VERSION) and len(parts) == 2:
             connector = article["title"][parts[0]["end"] : parts[1]["start"]].strip()
             if connector in ("…", "...", "그리고"):
                 witness, gap = composition(
@@ -545,7 +561,7 @@ def inspect_record(article, candidate, record):
             witness = None
         if gap or not (joint_pass or witness):
             result["reason"] = "joint_scope_unconfirmed"
-            if record["version"] in (V7, VERSION):
+            if record["version"] in (V7, V7_1_R9, VERSION):
                 result["joint_gaps"] = [
                     gap or "relation_between_title_parts_unconfirmed"
                 ]

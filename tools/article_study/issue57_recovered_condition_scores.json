@@ -1,0 +1,120 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4070",
+  "torch": "2.12.0+cu126",
+  "transformers": "4.57.6",
+  "articles": 8,
+  "recovered_scores": {
+    "recovered_transitions": {
+      "insufficient->insufficient": 2,
+      "insufficient->support": 1
+    },
+    "diagnosed": 2,
+    "expanded_exact_references": 0,
+    "stages": {
+      "before": {
+        "mean_scores": {
+          "ko": {
+            "entailment": 0.001179,
+            "contradiction": 0.000225,
+            "neutral": 0.998595
+          },
+          "cross": {
+            "entailment": 0.088207,
+            "contradiction": 0.151884,
+            "neutral": 0.759909
+          },
+          "baseline": {
+            "entailment": 0.493509,
+            "contradiction": 0.003575,
+            "neutral": 0.502916
+          }
+        },
+        "highest_label_counts": {
+          "ko": {
+            "neutral": 2
+          },
+          "cross": {
+            "neutral": 2
+          },
+          "baseline": {
+            "entailment": 1,
+            "neutral": 1
+          }
+        },
+        "support_gap_categories": {},
+        "gates": {
+          "support": {
+            "score_gate_pass": 1,
+            "both_korean_at_least_090": 0,
+            "reasons": {
+              "support_attribution_unconfirmed": 1,
+              "meaning_unconfirmed": 1
+            }
+          },
+          "counter": {
+            "score_gate_pass": 0,
+            "both_korean_at_least_090": 0,
+            "reasons": {
+              "meaning_unconfirmed": 2
+            }
+          }
+        },
+        "both_korean_neutral_at_least_090": 0
+      },
+      "after": {
+        "mean_scores": {
+          "ko": {
+            "entailment": 0.498208,
+            "contradiction": 0.00028,
+            "neutral": 0.501511
+          },
+          "cross": {
+            "entailment": 0.443795,
+            "contradiction": 0.069152,
+            "neutral": 0.487053
+          },
+          "baseline": {
+            "entailment": 0.597801,
+            "contradiction": 0.01143,
+            "neutral": 0.390769
+          }
+        },
+        "highest_label_counts": {
+          "ko": {
+            "neutral": 1,
+            "entailment": 1
+          },
+          "cross": {
+            "neutral": 1,
+            "entailment": 1
+          },
+          "baseline": {
+            "neutral": 1,
+            "entailment": 1
+          }
+        },
+        "support_gap_categories": {
+          "proposal": 1
+        },
+        "gates": {
+          "support": {
+            "score_gate_pass": 1,
+            "both_korean_at_least_090": 0,
+            "reasons": {
+              "meaning_unconfirmed": 1,
+              "claim_conditions_unconfirmed": 1
+            }
+          },
+          "counter": {
+            "score_gate_pass": 0,
+            "both_korean_at_least_090": 0,
+            "reasons": {
+              "meaning_unconfirmed": 2
+            }
+          }
+        },
+        "both_korean_neutral_at_least_090": 0
+      }
+    }
+  }
+}

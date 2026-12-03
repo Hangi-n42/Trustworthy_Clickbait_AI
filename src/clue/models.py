@@ -79,6 +79,12 @@ EXTRACT_FOCUSED = EXTRACT + (
 EXTRACTION = "repair"
 
 
+def parse_model_json(raw):
+    if raw.startswith("\x60\x60\x60json\n") and raw.endswith("\n\x60\x60\x60"):
+        raw = raw[8:-4]
+    return strict_json(raw)
+
+
 def linked_candidate(article, parts, value, *, nomination_limit=2):
     from .core import REASONS
 
@@ -477,9 +483,7 @@ class LocalModels:
             seq[0, x.shape[1] :], skip_special_tokens=True
         ).strip()
         log["raw"] = raw
-        if raw.startswith("\x60\x60\x60json\n") and raw.endswith("\n\x60\x60\x60"):
-            raw = raw[8:-4]
-        return strict_json(raw)
+        return parse_model_json(raw)
 
     def check(self, a, c):
         quote = validate_candidate(a, c)
@@ -495,7 +499,7 @@ class LocalModels:
             [self.relation(q["text"], part["claim"]) for q in quotes] for part in parts
         ]
 
-    def process(self, a, skip_evidence=None):
+    def process(self, a, skip_evidence=None, *, initial_conditions=None):
         validate_article(a)
         t = time.perf_counter()
         result = {
@@ -560,6 +564,15 @@ class LocalModels:
             }[EXTRACTION]
         result["candidate"] = stage("generate", lambda: extract(a, raw))
         result["generation"] = raw
+        if initial_conditions and result["candidate"] is not None:
+            from .initial_conditions import initial_claim_evidence
+
+            result["initial_claim_evidence"] = stage(
+                "initial_conditions",
+                lambda: initial_claim_evidence(
+                    a, result["candidate"], raw, strategy=initial_conditions
+                ),
+            )
         if getattr(self, "citation_model", None) is not None:
             from .citation import result_preview
             from .selection import choose_evidence
@@ -639,9 +652,19 @@ def configured_models(args):
 def add_args(p):
     add_article_args(p)
     p.add_argument(
+        "--initial-conditions",
+        choices=("neighbors", "ranked", "mixed", "screened-neighbors"),
+        help="Include condition candidates in private first-stage output before verification.",
+    )
+    p.add_argument(
         "--audit-claim-links",
         action="store_true",
         help="Write private claim-by-claim diagnostics alongside scores.",
+    )
+    p.add_argument(
+        "--audit-missing-conditions",
+        action="store_true",
+        help="With --audit-claim-links, check the full article for missing conditions once.",
     )
     p.add_argument(
         "--citation-nli-dir",
@@ -657,8 +680,15 @@ def add_args(p):
 
 
 def run(args):
-    import platform, torch, transformers
+    import platform
 
+    import torch
+    import transformers
+
+    audit_links = getattr(args, "audit_claim_links", False)
+    audit_conditions = getattr(args, "audit_missing_conditions", False)
+    if audit_conditions and not audit_links:
+        raise ValueError("condition_review_requires_claim_audit")
     dest = Path(args.out)
     dest.mkdir(parents=True, exist_ok=False, mode=0o700)
     articles = list(rows(args.input))
@@ -670,7 +700,6 @@ def run(args):
         torch.cuda.reset_peak_memory_stats()
     started = time.perf_counter()
     m = configured_models(args)
-    audit_links = getattr(args, "audit_claim_links", False)
     if audit_links and m.article_judge is None:
         raise ValueError("claim_audit_requires_document_profile")
     run_info = {
@@ -689,6 +718,16 @@ def run(args):
         run_info["reviewer_audit_code_sha256"] = hash_file(
             Path(__file__).with_name("claim_audit.py")
         )
+    initial_conditions = getattr(args, "initial_conditions", None)
+    if initial_conditions:
+        run_info["initial_condition_strategy"] = initial_conditions
+        run_info["initial_condition_code_sha256"] = hash_file(
+            Path(__file__).with_name("initial_conditions.py")
+        )
+    if audit_conditions:
+        run_info["condition_review_code_sha256"] = hash_file(
+            Path(__file__).with_name("citation_scope.py")
+        )
     write_json(dest / "run.json", run_info)
     from contextlib import nullcontext
 
@@ -697,11 +736,24 @@ def run(args):
     )
     with audit_stream as audit_file, (dest / "scores.jsonl").open("x") as f:
         for a in articles:
-            r = m.process(a)
+            if initial_conditions:
+                r = m.process(a, initial_conditions=initial_conditions)
+            else:
+                r = m.process(a)
             if audit_file is not None:
                 from .claim_audit import reviewer_row
 
-                audit_file.write(canonical(reviewer_row(a, r, m.citation_model)) + "\n")
+                audit_file.write(
+                    canonical(
+                        reviewer_row(
+                            a,
+                            r,
+                            m.citation_model,
+                            propose_conditions=m.generate_json if audit_conditions else None,
+                        )
+                    )
+                    + "\n"
+                )
                 audit_file.flush()
             f.write(canonical(r) + "\n")
             f.flush()

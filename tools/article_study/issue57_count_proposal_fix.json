@@ -1,0 +1,41 @@
+{
+  "articles": 8,
+  "lexical_audit": {
+    "articles_with_inflected_marker": 2,
+    "body_count_particle": 1,
+    "body_inflected_고려": 2,
+    "body_marker_sentences_retained": 2,
+    "body_sentences": 181,
+    "body_sentences_with_old_marker": 3,
+    "selected_count_particle": 1,
+    "selected_sentences": 36
+  },
+  "original_to_corrected": {
+    "mixed": {
+      "insufficient->insufficient": 7,
+      "insufficient->support": 1
+    },
+    "neighbors": {
+      "insufficient->insufficient": 5,
+      "support->support": 2,
+      "insufficient->support": 1
+    },
+    "original": {
+      "insufficient->insufficient": 7,
+      "support->support": 1
+    },
+    "ranked": {
+      "insufficient->insufficient": 7,
+      "insufficient->support": 1
+    }
+  },
+  "direct_inflected_sentence_checks": {
+    "old_literal_marker": 2,
+    "old_proposal_gap_with_original_title": 0,
+    "old_first_support_stop_meaning_unconfirmed": 2,
+    "new_literal_marker": 2,
+    "new_proposal_gap_with_original_title": 0,
+    "new_first_support_stop_meaning_unconfirmed": 2
+  },
+  "gpu": "NVIDIA GeForce RTX 4070"
+}
