@@ -152,3 +152,47 @@ def test_witness_question_and_material_match_mode_in_both_orders(sample, extract
         first, second = choices[::-1] if reverse else choices
         assert f"A: {first}\nB: {second}" in prompt
         assert ("요약" in prompt) == ("요약" in content) == (not extractive)
+
+
+def test_unattributable_removed_and_remaining_set_actually_rechecked(sample):
+    a, r, c, m, calls = sample
+    a = dict(a, body="그는 “시행할 계획”이라고 말했다. 회사는 투자 계획을 공시했다.")
+    m.generate_json = lambda *args: {"event": "계획", "ids": [1, 2]}
+    row = topic_review(a, dict(r, article_hash=digest(a)), c, m)
+    assert row["public"] is False and row["card"]["representative_ids"] == [2]
+    import json
+
+    for material, _ in calls[-2:]:
+        assert json.loads(material)["인용"] == [
+            {"본문 서술": "회사는 투자 계획을 공시했다."}
+        ]
+    m.generate_json = lambda *args: {"event": "계획", "ids": [1]}
+    calls.clear()
+    held = topic_review(a, dict(r, article_hash=digest(a)), c, m)
+    assert (
+        held["reason"] == "no_attributable_excerpt"
+        and "card" not in held
+        and len(calls) == 2
+    )
+
+
+def test_card_refuses_spliced_speaker_and_legacy_before_render(sample, tmp_path):
+    import importlib.util
+    from pathlib import Path
+
+    a, r, c, m, _ = sample
+    a = dict(a, body="은행 관계자는 “아직 검토 중”이라고 말했다.")
+    row = topic_review(a, dict(r, article_hash=digest(a)), c, m)
+    path = (
+        Path(__file__).resolve().parents[1] / "tools/article_study/topic_review_card.py"
+    )
+    spec = importlib.util.spec_from_file_location("review_card", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    row["card"]["excerpts"][0]["speaker_end"] += 1
+    with pytest.raises(ValueError, match="attribution"):
+        mod.review(a, row, tmp_path)
+    del row["card"]["excerpts"]
+    with pytest.raises(ValueError, match="attribution"):
+        mod.review(a, row, tmp_path)
+    assert not list(tmp_path.iterdir())
