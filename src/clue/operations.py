@@ -117,7 +117,10 @@ class Runtime(Ledger):
             elif view["state"] == "unavailable":
                 lines.append("  분석 제공 불가 · " + view["reason"])
             elif view["state"] == "withdrawn":
-                lines.append(f"  분석 철회 · {view['reason']} · {view['time']}")
+                lines.append(f"  분석 철회 · {view['reason']}")
+                if view["time"] is not None:
+                    when = datetime.fromtimestamp(view["time"], timezone.utc)
+                    lines[-1] += f" ({when:%Y-%m-%d %H:%M:%S} UTC)"
             if correction := view.get("correction"):
                 when = datetime.fromtimestamp(correction["time"], timezone.utc)
                 lines.append(f"  {correction['reason']} ({when:%Y-%m-%d %H:%M:%S} UTC)")

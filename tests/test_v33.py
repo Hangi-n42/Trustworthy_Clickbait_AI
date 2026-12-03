@@ -235,8 +235,40 @@ def test_prior_manual_withdrawal_keeps_its_time_without_exposing_review_notes(op
     ledger.receive(tech, dict(article, version="2"), stamp)
     notice = ledger.reader(article["case_id"])["correction"]
     assert notice["time"] == withdrawn_at
-    assert notice["reason"] == "철회된 이전 설명은 수정 기사에 적용되지 않습니다."
+    assert notice["reason"] == "이전 설명을 철회했습니다."
     assert "내부 재현 로그" not in ledger.reader_screen(article["case_id"])
+
+
+def test_policy_change_hides_the_display_before_a_later_source_update(ops):
+    ledger, tech, reviewer, lead, crt, now = ops
+    article, scores = fixture("policy-before-edit", 0.98, 2)
+    ledger.ingest_cached(tech, article, scores)
+    assert approve(ledger, reviewer, article["case_id"]) == "preview"
+    stamp = ledger.case(article["case_id"])["hash"]
+    now[0] += 10
+    ledger.configure(lead, crt, 1)
+    loss = ledger.reader(article["case_id"])
+    assert loss["state"] == "withdrawn" and loss["time"] == now[0]
+    assert "공개 권한" in loss["reason"]
+    assert "correction" not in loss and "preview" not in loss
+    now[0] += 25
+    ledger.receive(tech, dict(article, version="2"), stamp)
+    reopened = Runtime(ledger.path, ledger.clock)
+    try:
+        notice = reopened.reader(article["case_id"])["correction"]
+        assert notice == {
+            "previous_version": article["version"],
+            "reason": loss["reason"],
+            "time": loss["time"],
+        }
+        for view in (
+            reopened.reader_screen(),
+            reopened.reader_screen(article["case_id"]),
+        ):
+            assert notice["reason"] in view and "00:01:50 UTC" in view
+            assert "내부" not in view and "기사가 수정되어" not in view
+    finally:
+        reopened.close()
 
 
 @pytest.mark.parametrize(

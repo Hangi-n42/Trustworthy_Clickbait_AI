@@ -1,5 +1,6 @@
 """Deterministic control exercise; role actions are scripted and labelled as such."""
 
+from datetime import datetime, timezone
 from pathlib import Path
 from .core import digest, write_json
 from .operations import Runtime
@@ -45,7 +46,7 @@ def fixture(k, p=0.9, impact=1):
 
 def demo(dest):
     dest = Path(dest)
-    now = [1000.0]
+    now = [datetime(2026, 12, 3, 0, tzinfo=timezone.utc).timestamp()]
     clock = lambda: now[0]
     db = Runtime.create(dest, True, clock)
     keys = {k: (dest / (k + ".key")).read_text() for k in ("tech", "lead", "primary")}
@@ -110,6 +111,7 @@ def demo(dest):
     review("A", "preview")
     step("risk 3 preapproval", "A", "preview")
     old = db.case("A")["hash"]
+    now[0] += 1
     revised = dict(
         a,
         version="2",
@@ -126,6 +128,7 @@ def demo(dest):
     )
     db.submit(tech, revised, checked, intake)
     step("revision checked before new approval", "A", "none")
+    now[0] += 1
     review("A", "preview")
     step("corrected source reapproved", "A", "preview")
     assert (
@@ -157,7 +160,7 @@ def demo(dest):
     step("corrected and reapproved", "C", "preview")
     db.configure(lead, crt, 2, [challenge])
     w = {"mode": "injected", "crt": digest(crt), "scopes": [1, 2, 3]}
-    db.authorize(lead, [1, 2, 3], 1200, 4, 1150, w)
+    db.authorize(lead, [1, 2, 3], now[0] + 200, 4, now[0] + 150, w)
     submit("AUTO-P", 0.96)
     step("private injected preview", "AUTO-P", "preview")
     submit("AUTO-N", 0.04)
