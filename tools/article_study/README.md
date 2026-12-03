@@ -15,3 +15,17 @@
 
 - 후속 확인에는 `draw.py --follow-up`과 앞선 모든 원문 그룹을 포함한 `--prior-exposure` 사용. 보정계수·모델 선택은 기존 64건에서 고정. 첫 확인의 기사나 라벨을 후속 자료로 재사용하지 않음.
 - `prepare_probes.py`의 `event-controls.jsonl`은 대상·시점·부정절 등 지지·반박 반례의 판정용 입력. `event-ref.json`은 채점 전용. 실제 의미 모델 검사는 `citation_checks.py`로 실행. 같은 예제에서 세 모델이 지목된 의미 역할에 0.98의 확률을 주도록 고정하는 별도 회귀는 `tests/test_investment_citations.py`에 수록.
+
+## 주장별 인용과 반박 규칙의 분리 시험
+
+- 기존 전체 기사 추론 명령에 `--audit-claim-links`를 추가하면 같은 A.X 응답의 최초 지목을 `claim_audit.jsonl`에 별도 기록. 기사 버전·제목 위치·문장 번호·원문 위치·역할·미확인 사유 보존. 동일 번호의 원문은 한 번만 수록. 해당 파일은 허용된 내부 환경에서 원문 선판정을 마친 검토자에게만 제공.
+- 질문형 제목은 원문 답 후보에서 주당·총액·비율 등의 표기를 확인. 진위 판정에서 보류. 같은 기사에서 다른 주장의 검증 결과는 별도로 열람 가능.
+- `claim_ablation.py`로 기사 단위와 주장별 지목, 기존 반박 검사와 긍정 반례 검사의 네 조합을 같은 원문에 적용. 출력의 `complete`는 각 시험 경로가 내부 기준을 충족했는지 나타냄. 독자 제공 여부는 기존 승인 경로에서 결정.
+- 입력 한 행에는 `id`와 버전·권한이 포함된 `article` 필요. 앞선 A.X 입력을 재생할 때는 원래 결과의 `article_hash`를 `source_article_hash`로 전달하고 `nominations`에 최초 `reason`·주장 순서별 `links`를 전달. 새 추론은 `--ax-dir` 사용. 원문·정답·시험 결과는 분리 보관.
+- 사람 지정 인용을 시험할 때는 `fixed`에 원래 제목·사유와 지지·반박 문장 번호를 전달. 사람이 주장별 연계까지 남긴 경우에만 해당 `nominations`도 제공. 범위·역할이 없는 기록을 독립 정답으로 사용하지 않음.
+- 사후 채점 참조는 입력 ID별 참·거짓 매핑. 참은 지정된 역할의 근거로 적절하다는 판정. 같은 기사에서도 다른 역할은 별도 ID로 기록. 참조가 없는 시험에서는 신규 통과·추가 보류의 옳고 그름을 미측정 처리.
+
+```bash
+python tools/article_study/claim_ablation.py --input inputs.jsonl --out decisions.jsonl --nli-dir models/nli --citation-dir models/citation
+python tools/article_study/grade_claim_ablation.py --inputs inputs.jsonl --outputs decisions.jsonl --reference locked_roles.json
+```
