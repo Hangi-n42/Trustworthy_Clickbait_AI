@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import time
 
+from .attribution import display_excerpt, select_excerpts
 from .core import canonical, digest, read_json, rows, sentences, validate_article
 from .policy import route, signals
 
@@ -120,15 +121,24 @@ def topic_review(article, result, crt, models, *, extractive=True):
             trace["link"],
         ):
             raise ValueError("connection_possible_or_uncertain")
+        if extractive:
+            excerpts = select_excerpts(article["body"], pool, ids)
+            retained = [x["id"] for x in excerpts]
+            trace["selection"] = {"requested": ids, "retained": retained}
+            if not excerpts:
+                raise ValueError("no_attributable_excerpt")
+            quotes = [display_excerpt(article["body"], x) for x in excerpts]
+        material = {
+            "전체 본문": article["body"],
+            "인용": quotes,
+            **({} if extractive else {"요약": event}),
+        }
+        trace["witness_input_hash"] = digest(material)
         trace["witness"] = []
         if not confirmed(
             models.article_judge,
             EXTRACTIVE_WITNESS if extractive else WITNESS,
-            {
-                "전체 본문": article["body"],
-                "인용": quotes,
-                **({} if extractive else {"요약": event}),
-            },
+            material,
             EXTRACTIVE_CHOICES if extractive else QUOTE_CHOICES,
             trace["witness"],
         ):
@@ -138,7 +148,8 @@ def topic_review(article, result, crt, models, *, extractive=True):
             card={
                 "title": article["title"],
                 **({} if extractive else {"body_event": event}),
-                "representative_ids": ids,
+                "representative_ids": retained if extractive else ids,
+                **({"excerpts": excerpts} if extractive else {}),
                 "notice": "제공된 본문에서는 제목의 사건과 연결되는 대목을 확인하지 못했습니다.",
                 "version": article["version"],
             },

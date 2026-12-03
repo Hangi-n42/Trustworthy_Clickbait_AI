@@ -1,11 +1,13 @@
 """Record a private human adjudication without creating a reader approval."""
 
+from html import escape
 import argparse
 import os
 import time
 import tempfile
 from pathlib import Path
 
+from clue.attribution import select_excerpts, display_excerpt
 from clue.core import canonical, digest, read_json, rows, sentences
 
 
@@ -14,6 +16,45 @@ def exclusive(path, value):
         f.write(canonical(value) + "\n")
         f.flush()
         os.link(f.name, path)
+
+
+def render_card(article, card, directory):
+    body = article["body"]
+    blocks = []
+    for item in card["excerpts"]:
+        fields = display_excerpt(body, item)
+        if "화자" in fields:
+            label = escape(fields["화자"]) + "의 발언"
+            text = fields["발언"]
+            context = fields["연속 원문"]
+        else:
+            label, text = "본문 서술", fields["본문 서술"]
+            context = text
+        reporting = (
+            ("<p>원문의 전달 표현 · " + escape(fields["전달 표현"]) + "</p>")
+            if "화자" in fields
+            else ""
+        )
+        blocks.append(
+            f"<section><h2>{label}</h2><blockquote>{escape(text)}</blockquote>{reporting}"
+            f"<details><summary>원문에서 확인하기</summary><p>{escape(context)}</p></details></section>"
+        )
+    html = (
+        "<!doctype html><html lang='ko'><meta charset='utf-8'><title>비공개 인용 검토</title>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        "<style>body{max-width:42rem;margin:2rem auto;padding:0 1rem;font:1rem/1.7 system-ui}"
+        "blockquote{margin:0}section{margin:2rem 0}summary{cursor:pointer}p{white-space:pre-wrap}</style>"
+        f"<main><p>비공개 검토 화면</p><h1>{escape(article['title'])}</h1><p>{escape(card['notice'])}</p>"
+        + "".join(blocks)
+        + "</main></html>"
+    )
+    path = directory / "preview.html"
+    with tempfile.NamedTemporaryFile(
+        dir=directory, mode="w", encoding="utf-8", delete=False
+    ) as f:
+        f.write(html)
+    os.replace(f.name, path)
+    return path
 
 
 def review(article, record, directory, ask=input, show=print):
@@ -47,6 +88,16 @@ def review(article, record, directory, ask=input, show=print):
         or len(set(ids)) != len(ids)
     ):
         raise ValueError("invalid_representative_ids")
+    if not card.get("excerpts") or card["excerpts"] != select_excerpts(
+        article["body"], pool, ids
+    ):
+        raise ValueError("attribution_or_review_version_mismatch")
+    trace = record.get("trace", {})
+    fields = [display_excerpt(article["body"], item) for item in card["excerpts"]]
+    if trace.get("selection", {}).get("retained") != ids or trace.get(
+        "witness_input_hash"
+    ) != digest({"전체 본문": article["body"], "인용": fields}):
+        raise ValueError("witness_input_changed")
     target = directory / digest(binding)
     target.mkdir(mode=0o700, exist_ok=True)
     blind = target / "blind.json"
@@ -70,8 +121,10 @@ def review(article, record, directory, ask=input, show=print):
     elif read_json(blind).get("card_hash") != digest(card):
         raise ValueError("review_candidate_changed")
     show("본문에서 다루는 내용 · 원문 인용")
-    for n in ids:
-        show(f"대표 원문 [{n}] {pool[n - 1]['text']}")
+    for item in card["excerpts"]:
+        for label, text in display_excerpt(article["body"], item).items():
+            show(f"{label} · {text}")
+    show(f"원문 펼침 화면 · {render_card(article, card, target)}")
     show(card["notice"])
     source = ask(
         "제공처 기록에서 제목·본문 짝과 전문 버전을 확인했습니까? [확인/미확인] "
