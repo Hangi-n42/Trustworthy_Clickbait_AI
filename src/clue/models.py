@@ -479,9 +479,13 @@ class LocalModels:
         )
 
     def generate_json(self, system, user, log, limit):
-        prompt, ids, x = self.prompt(system, user)
-        if len(ids) + limit > min(8192, self.ax.config.max_position_embeddings):
-            raise ValueError("full_input_exceeds_budget")
+        try:
+            prompt, ids, x = self.prompt(system, user)
+            if len(ids) + limit > min(8192, self.ax.config.max_position_embeddings):
+                raise ValueError("full_input_exceeds_budget")
+        except ValueError as exc:
+            log["request_error"] = str(exc)
+            raise
         log["prompt"] = prompt
         with self.torch.inference_mode():
             seq = self.ax.generate(
@@ -497,7 +501,11 @@ class LocalModels:
         log["raw"] = raw
         if raw.startswith("\x60\x60\x60json\n") and raw.endswith("\n\x60\x60\x60"):
             raw = raw[8:-4]
-        return strict_json(raw)
+        try:
+            return strict_json(raw)
+        except ValueError:
+            log["request_error"] = "invalid_response_json"
+            raise
 
     def check(self, a, c):
         quote = validate_candidate(a, c)

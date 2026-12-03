@@ -17,12 +17,32 @@ def file_hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def first_links(result, parts, sentence_count):
-    text = (result.get("generation") or {}).get("raw", "")
+def response(trace):
+    text = trace["raw"]
     if text.startswith("```json\n") and text.endswith("\n```"):
         text = text[8:-4]
+    return strict_json(text)
+
+
+def valid_ids(ids, sentence_count):
+    return (isinstance(ids, list)
+            and all(type(n) is int and 1 <= n <= sentence_count for n in ids)
+            and len(set(ids)) == len(ids))
+
+
+def valid_followup(trace, sentence_count):
     try:
-        answer = strict_json(text)
+        data = response(trace)
+        return (isinstance(data, dict) and set(data) == {"reason", *ROLES}
+                and data["reason"] in REASONS
+                and all(valid_ids(data[role], sentence_count) for role in ROLES))
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
+def first_links(trace, parts, sentence_count):
+    try:
+        answer = response(trace)
         if (not isinstance(answer, dict) or set(answer) != {"reason", "links"}
                 or answer["reason"] not in REASONS or not isinstance(answer["links"], list)):
             raise ValueError("schema")
@@ -36,8 +56,7 @@ def first_links(result, parts, sentence_count):
             links[part] = row
             for role in ROLES:
                 ids = row[role]
-                if (not isinstance(ids, list) or any(type(n) is not int or not 1 <= n <= sentence_count for n in ids)
-                        or len(set(ids)) != len(ids)):
+                if not valid_ids(ids, sentence_count):
                     raise ValueError("id")
                 over_part |= len(ids) > 2
                 edge_ids.update((part, role, n) for n in ids)
@@ -52,21 +71,27 @@ def edges(links):
 
 def score(result, article, ref):
     n = len(parts_of(article["title"]))
-    first, complete, over_part = first_links(result, n, len(sentences(article["body"])))
-    rejected_format = first is None
+    sentence_count = len(sentences(article["body"]))
+    initial = result.get("generation") or {}
+    followups = initial.get("requests", [])
+    first, complete, over_part = first_links(initial, n, sentence_count)
+    has_raw = "raw" in initial
+    rejected_format = has_raw and first is None
     raw = first or set()
     by_role = {r: {sid for _, k, sid in raw if k == r} for r in ROLES}
     preview = result.get("preview")
     output = edges(preview["coverage"]) if preview is not None else set()
-    errors = result.get("errors", {})
     measured = {
-        "cases": True, "format_failure": rejected_format, "missing_part": not rejected_format and not complete,
-        "length_hold": "full_input_exceeds_budget" in errors.values(),
+        "cases": True, "format_failure": rejected_format, "missing_part": first is not None and not complete,
+        "first_no_response": not has_raw,
+        "first_length_hold": initial.get("request_error") == "full_input_exceeds_budget",
+        "followup_length_hold": any(r.get("request_error") == "full_input_exceeds_budget" for r in followups),
+        "followup_format_failure": any("raw" in r and not valid_followup(r, sentence_count) for r in followups),
         "empty": complete and not raw, "over_part": over_part,
         "over_article": any(len(s) > 2 for s in by_role.values()),
         "role_conflict": bool(by_role["support"] & by_role["counter"]),
         "verified": preview is not None,
-        "missing_followup": bool(result.get("generation", {}).get("requests")),
+        "missing_followup": bool(followups),
     }
     if ref["alternatives"] is None:
         return measured
@@ -136,7 +161,7 @@ def main():
             group = refs[cid]["cohort"]
             counts = grouped.setdefault(group, {"gained": Counter(), "lost": Counter(), "over_resolved_as": Counter()})
             if before["over_article"] and not after["over_article"]:
-                if after["format_failure"] or after["missing_part"] or after["role_conflict"]:
+                if after["first_no_response"] or after["format_failure"] or after["missing_part"] or after["role_conflict"]:
                     disposition = "invalid_or_incomplete"
                 elif after["empty"]:
                     disposition = "empty"

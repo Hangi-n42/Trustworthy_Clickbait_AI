@@ -1,3 +1,6 @@
+import pytest
+
+from clue.models import LocalModels
 from tools.article_study.grade_evidence_prompts import score
 
 
@@ -22,3 +25,29 @@ def test_malformed_or_missing_first_links_do_not_score_as_correct_abstention():
         measured = score({"generation": {"raw": text}}, ARTICLE, ref)
         assert measured["format_failure"] or measured["missing_part"]
         assert not measured["empty"] and not measured["exact"]
+
+
+@pytest.mark.parametrize(("trace", "other_errors", "expected"), [
+    ({"request_error": "full_input_exceeds_budget"}, {}, {"first_no_response", "first_length_hold"}),
+    ({"raw": '{"reason":"context","links":[]}', "requests": [{"part": 1, "request_error": "full_input_exceeds_budget"}]},
+     {}, {"missing_followup", "missing_part", "followup_length_hold"}),
+    ({"raw": '{"reason":"context","links":[{"part":1,"support":[],"counter":[]}]}'},
+     {"dq1": "full_input_exceeds_budget"}, {"empty"}),
+    ({"raw": "{bad", "request_error": "invalid_response_json"}, {}, {"format_failure"}),
+    ({"raw": '{"reason":"context","links":[]}', "requests": [{"part": 1, "raw": "{}"}]},
+     {}, {"missing_followup", "missing_part", "followup_format_failure"}),
+])
+def test_length_and_format_belong_to_the_request_that_failed(trace, other_errors, expected):
+    metrics = score({"generation": trace, "errors": other_errors}, ARTICLE, {"alternatives": None})
+    assert {k for k, value in metrics.items() if value and k != "cases"} == expected
+
+
+def test_token_budget_rejection_is_recorded_on_the_active_request():
+    model = object.__new__(LocalModels)
+    def too_long(system, user):
+        raise ValueError("full_input_exceeds_budget")
+    model.prompt = too_long
+    request = {"part": 2}
+    with pytest.raises(ValueError, match="full_input_exceeds_budget"):
+        model.generate_json("system", {}, request, 96)
+    assert request == {"part": 2, "request_error": "full_input_exceeds_budget"}
