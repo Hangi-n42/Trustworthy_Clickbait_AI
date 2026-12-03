@@ -23,7 +23,11 @@ def compare(article, links, score, *, fixed=None):
     if not article["local_inference"]:
         raise ValueError("local_rights_missing")
     parts = parts_of(article["title"])
-    legacy = fixed or linked_candidate(article, parts, links, nomination_limit=32)
+    legacy = (
+        fixed
+        if fixed is not None
+        else linked_candidate(article, parts, links, nomination_limit=32)
+    )
     candidate, record, failure = legacy, None, None
     try:
         if fixed is None:
@@ -94,6 +98,13 @@ def main():
         Path(__file__).resolve().parents[2] / "src/clue/model_files.json"
     )["nli"]
     # Archive-equivalent original MiniLM configuration and weights.
+    root = Path(args.nli_dir)
+    if (
+        {p.name for p in root.iterdir() if p.is_file()}
+        - set(inventory)
+        - {"LICENSE", "README.md", ".gitattributes", "download-manifest.json"}
+    ):
+        raise ValueError("baseline_snapshot_mismatch")
     for filename, expected in inventory.items():
         if hash_file(Path(args.nli_dir) / filename) != expected:
             raise ValueError("baseline_snapshot_mismatch")
@@ -112,6 +123,11 @@ def main():
             validate_article(a)
             start = time.perf_counter()
             record = dict(id=item["id"], article_hash=digest(a))
+            if (
+                item.get("source_article_hash", record["article_hash"])
+                != record["article_hash"]
+            ):
+                raise ValueError("article_version_mismatch")
             try:
                 if not a["local_inference"]:
                     raise ValueError("local_rights_missing")
