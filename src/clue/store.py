@@ -838,30 +838,87 @@ class Ledger:
                 "notice": NOTICE,
                 "appeal": "clue appeal",
             }
+            loss = None
             if state == "withdrawn" or (
                 state == "preview"
                 and (d["epoch"] != self.get("epoch") or self.get("stopped"))
             ):
-                last = self.db.execute(
-                    "SELECT ts,data FROM events WHERE case_id=? AND kind='withdrawn' ORDER BY n DESC LIMIT 1",
-                    (k,),
-                ).fetchone()
-                result.update(
-                    state="withdrawn",
-                    reason=strict_json(last["data"])["reason"]
-                    if last
-                    else "기준 또는 권한 변경",
-                    time=last["ts"] if last else None,
-                )
+                loss = self._first_loss_of_last_display(k)
+                if loss and loss["previous_version"] == d["version"]:
+                    result.update(
+                        state="withdrawn", reason=loss["reason"], time=loss["time"]
+                    )
+                else:
+                    # A source conflict can also withdraw a version that was never shown.
+                    last = self.db.execute(
+                        """SELECT ts,json_extract(data,'$.reason') AS reason FROM events
+                           WHERE case_id=? AND kind='withdrawn' AND json_extract(data,'$.hash')=?
+                           ORDER BY n DESC LIMIT 1""",
+                        (k, d["hash"]),
+                    ).fetchone()
+                    reason = (
+                        "같은 기사 버전의 원문이 달라 분석을 내렸습니다."
+                        if last and last["reason"] == VERSION_CONFLICT
+                        else "분석을 철회했습니다."
+                    )
+                    result.update(
+                        state="withdrawn",
+                        reason=reason,
+                        time=last["ts"] if last else None,
+                    )
             elif state == "preview":
                 result.update(state="preview", preview=d["preview"])
             elif state == "unavailable":
                 result.update(state="unavailable", reason="분석 제공 조건 미충족")
             else:
                 result.update(state="none")
+            if (
+                result["state"] != "preview"
+                and self.db.execute(
+                    "SELECT 1 FROM versions WHERE id=? AND version<>? LIMIT 1",
+                    (k, d["version"]),
+                ).fetchone()
+            ):
+                loss = loss or self._first_loss_of_last_display(k)
+                if loss and loss["previous_version"] != d["version"]:
+                    result["correction"] = loss
             return result
         finally:
             self.db.commit()
+
+    def _first_loss_of_last_display(self, case_id):
+        exposure = self.db.execute(
+            """SELECT n,json_extract(data,'$.version') AS version,json_extract(data,'$.epoch') AS epoch
+               FROM events
+               WHERE case_id=? AND kind='commit' AND json_extract(data,'$.action')='preview'
+               ORDER BY n DESC LIMIT 1""",
+            (case_id,),
+        ).fetchone()
+        if not exposure:
+            return None
+        removed = self.db.execute(
+            """SELECT kind,ts,json_extract(data,'$.reason') AS reason FROM events
+               WHERE n>? AND ((case_id=? AND kind='withdrawn') OR
+                    (case_id='' AND kind IN ('configure','scope_approval','stop')
+                    AND json_extract(data,'$.epoch')>?))
+               ORDER BY n LIMIT 1""",
+            (exposure["n"], case_id, exposure["epoch"]),
+        ).fetchone()
+        if not removed:
+            return None
+        if removed["kind"] != "withdrawn":
+            reason = "판정 기준 또는 공개 권한이 바뀌어 이전 설명을 내렸습니다."
+        elif removed["reason"] == "source_version_update":
+            reason = "기사가 수정되어 이전 버전의 설명을 내렸습니다."
+        elif removed["reason"] == VERSION_CONFLICT:
+            reason = "같은 기사 버전의 원문이 달라 분석을 내렸습니다."
+        else:
+            reason = "이전 설명을 철회했습니다."
+        return {
+            "previous_version": exposure["version"],
+            "time": removed["ts"],
+            "reason": reason,
+        }
 
     def original(self, k):
         row = self.db.execute(

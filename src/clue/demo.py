@@ -1,5 +1,6 @@
 """Deterministic control exercise; role actions are scripted and labelled as such."""
 
+from datetime import datetime, timezone
 from pathlib import Path
 from .core import digest, write_json
 from .operations import Runtime
@@ -7,12 +8,12 @@ from .policy import initial_crt
 
 
 def fixture(k, p=0.9, impact=1):
-    title = "가상기업의 안내문이 공개됐다."
+    title = "가상은행은 대출 금리를 인하했다."
     a = {
         "case_id": k,
         "version": "1",
         "title": title,
-        "body": title + "\n안내문은 고객을 위한 문서다.",
+        "body": title + "\n적용 대상은 신규 대출이다.",
         "local_inference": True,
         "quotation": True,
     }
@@ -45,7 +46,7 @@ def fixture(k, p=0.9, impact=1):
 
 def demo(dest):
     dest = Path(dest)
-    now = [1000.0]
+    now = [datetime(2026, 12, 3, 0, tzinfo=timezone.utc).timestamp()]
     clock = lambda: now[0]
     db = Runtime.create(dest, True, clock)
     keys = {k: (dest / (k + ".key")).read_text() for k in ("tech", "lead", "primary")}
@@ -67,15 +68,26 @@ def demo(dest):
     }
 
     def step(name, k, expected):
-        actual = db.reader(k)["state"]
+        view = db.reader(k)
+        actual = view["state"]
         if actual != expected:
             raise AssertionError((name, actual, expected))
         report["steps"].append(
             {
                 "step": name,
                 "case_id": k,
+                "version": view["version"],
                 "reader": actual,
                 "internal": db.case(k)["state"],
+                **({"correction": view["correction"]} if "correction" in view else {}),
+                **(
+                    {
+                        "list_screen": db.reader_screen(),
+                        "detail_screen": db.reader_screen(k),
+                    }
+                    if k == "A"
+                    else {}
+                ),
             }
         )
 
@@ -98,6 +110,31 @@ def demo(dest):
     step("before review", "A", "none")
     review("A", "preview")
     step("risk 3 preapproval", "A", "preview")
+    old = db.case("A")["hash"]
+    now[0] += 1
+    revised = dict(
+        a,
+        version="2",
+        body="가상은행은 대출 금리를 인하하지 않았다.\n기존 금리를 유지한다.",
+    )
+    intake = db.receive(tech, revised, old)
+    step("source correction received", "A", "none")
+    assert db.reader("A")["correction"]["previous_version"] == a["version"]
+    checked = dict(
+        r,
+        article_hash=digest(revised),
+        candidate=dict(r["candidate"], support=[], counter=[1]),
+        relations=[{"entailment": 0.02, "neutral": 0.03, "contradiction": 0.95}],
+    )
+    db.submit(tech, revised, checked, intake)
+    step("revision checked before new approval", "A", "none")
+    now[0] += 1
+    review("A", "preview")
+    step("corrected source reapproved", "A", "preview")
+    assert (
+        db.reader("A")["preview"]["quotes"][0]["text"]
+        == revised["body"].splitlines()[0]
+    )
     a, r = fixture("B", 0.9)
     a["body"] = ""
     r["article_hash"] = digest(a)
@@ -123,7 +160,7 @@ def demo(dest):
     step("corrected and reapproved", "C", "preview")
     db.configure(lead, crt, 2, [challenge])
     w = {"mode": "injected", "crt": digest(crt), "scopes": [1, 2, 3]}
-    db.authorize(lead, [1, 2, 3], 1200, 4, 1150, w)
+    db.authorize(lead, [1, 2, 3], now[0] + 200, 4, now[0] + 150, w)
     submit("AUTO-P", 0.96)
     step("private injected preview", "AUTO-P", "preview")
     submit("AUTO-N", 0.04)
