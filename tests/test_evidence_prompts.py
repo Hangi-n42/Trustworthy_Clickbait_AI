@@ -74,3 +74,19 @@ def test_reason_definition_only_appends_the_same_guidance_on_both_requests():
     additions = [b.removeprefix(a) for a, b in zip(base, variant)]
     assert all(b.startswith(a) for a, b in zip(base, variant))
     assert additions[0] == additions[1] and "context=사건 경위" in additions[0]
+
+
+def test_source_check_keeps_all_balanced_examples_and_adds_one_paired_example_only_in_g():
+    baseline = models.extraction_prompts("roles")
+    rules = models.extraction_prompts("source_check")
+    example = models.extraction_prompts("source_example")
+    for i in (0, 1):
+        outputs = [[json.loads(line[3:]) for line in prompts[i].splitlines() if line.startswith("출력 ")]
+                   for prompts in (baseline, rules, example)]
+        assert outputs[0] == outputs[1] == outputs[2][:-1]
+        last = outputs[2][-1]
+        if i == 0:
+            assert [e["support"] for e in last["links"]] == [[1, 3], []]
+            assert last["links"][1]["counter"] == [4]
+        else:
+            assert last["support"] == [1, 3] and last["counter"] == []

@@ -77,7 +77,36 @@ MINIMUM_EXAMPLES = (
 )
 
 
-def role_prompts(*, positive_only=False, minimal=False):
+SOURCE_RULE = (
+    "기사 전체를 읽은 다음 제목의 각 주장에 필요한 사실을 짚는다. 독자가 고른 문장만 읽는다고 가정한다. "
+    "누가 누구를 대상으로 어떤 일을 어떤 기간·전제에서 했는가? 누군가의 전망·평가·계획인지 결과인지도 구별한다. "
+    "이 사실들이 한 문장에 모이면 그 하나로 끝낸다. 같은 주장을 다시 말한 두 문장은 더 직접적인 한 문장으로 대체한다. "
+    "반대로 '그는', '이 계약', '이 전망'의 대상이나 조건이 다른 문장에만 있으면 그 둘을 함께 남긴다. "
+    "제목에 없는 배경·통계·이력은 같은 기업을 다뤄도 제외한다. 수치가 전망치이거나 두 시장의 방향이 다르면 "
+    "그 차이를 지운 인용으로 전체 주장을 지지하지 않는다. 다른 사건의 부정이나 단순 미언급을 반박으로 삼지 않는다. "
+    "주장별로 직접 증거를 남긴 뒤 각 번호를 하나씩 빼 본다. 뜻과 한계가 그대로면 제거, 주체나 조건이 바뀌면 보존. "
+    "문장 수에 맞추려고 다른 주장의 증거나 필요한 제한을 삭제하지 않는다. 양쪽 모두 비어도 주장 번호는 출력한다."
+)
+
+
+def source_example(grouped):
+    source = ("(1) 가상도담조선은 부두 이용 계약을 체결했다. (2) 운영팀은 교육 일정을 공지했다. "
+              "(3) 이 계약은 항만청의 서면 허가를 받아야 발효된다. "
+              "(4) 가상다래운송 이사회는 이번 회의에서 운임 조정안을 부결했다. "
+              "(5) 다른 운송사는 지난 회의에서 운임 조정안을 가결했다.")
+    claim = "가상도담조선의 부두 이용 계약은 항만청 서면 허가를 받아야 발효된다"
+    if grouped:
+        claim += " 그리고 가상다래운송이 이번 회의에서 운임 조정안을 가결했다"
+        answer = {"reason": "condition", "links": [
+            {"part": 1, "support": [1, 3], "counter": []},
+            {"part": 2, "support": [], "counter": [4]},
+        ]}
+    else:
+        answer = {"reason": "condition", "support": [1, 3], "counter": []}
+    return f"주장 {claim}\n원문 {source}\n출력 {canonical(answer)}"
+
+
+def role_prompts(*, positive_only=False, minimal=False, source_check=False, worked=False):
     """Render identical teaching examples in the two production response schemas."""
     def render(grouped):
         shape = (
@@ -87,6 +116,8 @@ def role_prompts(*, positive_only=False, minimal=False):
         if not grouped and not minimal:
             shape += " 각 목록은 최대 두 개다."
         chunks = [ROLE_RULE, shape]
+        if source_check:
+            chunks.append(SOURCE_RULE)
         examples = SUPPORT_EXAMPLES if positive_only else ROLE_EXAMPLES
         if minimal:
             chunks.append(MINIMUM_RULE)
@@ -98,6 +129,8 @@ def role_prompts(*, positive_only=False, minimal=False):
                       if grouped else {"reason": reason, **row})
             numbered = " ".join(f"({i}) {s}" for i, s in enumerate(body, 1))
             chunks.append(f"주장 {title}\n원문 {numbered}\n출력 {canonical(answer)}")
+        if worked:
+            chunks.append(source_example(grouped))
         chunks.append(
             "실제 입력의 번호만 쓰며 예제 번호를 복사하지 않는다. 근거가 없으면 빈 배열. "
             "reason은 context, scope, condition, certainty 중 하나. 설명 없이 JSON 객체 하나만 출력한다."

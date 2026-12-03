@@ -150,7 +150,18 @@ def main():
     trial = parser.add_mutually_exclusive_group()
     trial.add_argument("--follow-up", action="store_true", help="Compare baseline to the compact follow-up.")
     trial.add_argument("--reason-check", action="store_true", help="Compare the reason variant to baseline and compact.")
+    trial.add_argument("--source-audit", type=Path, metavar="PRIVATE_TSV",
+                       help="Compare the source-audit variants using the locally held, frozen witness table.")
+    parser.add_argument("--source-details", type=Path, metavar="PRIVATE_JSON",
+                        help="Optional local-only per-article trace for --source-audit. The primary output is aggregate only.")
     args = parser.parse_args()
+    if args.source_details and not args.source_audit:
+        parser.error("--source-details requires --source-audit")
+    if args.source_audit:
+        inputs = {p.resolve() for p in (args.input, args.reference, args.source_audit)}
+        outputs = [p.resolve() for p in (args.out, args.source_details) if p]
+        if len(set(outputs)) != len(outputs) or inputs.intersection(outputs):
+            parser.error("source-audit inputs and both outputs must use separate paths")
     profiles = PROFILES
     pairs = (("baseline", "roles"), ("support_only", "roles"), ("roles", "minimal"), ("baseline", "minimal"))
     if args.follow_up:
@@ -159,15 +170,27 @@ def main():
     elif args.reason_check:
         profiles = ("baseline", "compact", "compact_reason")
         pairs = (("baseline", "compact_reason"), ("compact", "compact_reason"))
+    elif args.source_audit:
+        profiles = ("baseline", "roles", "source_check", "source_example")
+        pairs = (("baseline", "source_check"), ("roles", "source_check"),
+                 ("baseline", "source_example"), ("roles", "source_example"), ("source_check", "source_example"))
     articles = list(rows(args.input))
     ids = [a["case_id"] for a in articles]
     refs = read_json(args.reference)
     if len(set(ids)) != len(ids) or set(ids) != set(refs):
         raise ValueError("input_reference_mismatch")
     input_hash, reference_hash = file_hash(args.input), file_hash(args.reference)
-    validate_frozen_inputs(refs, args.follow_up or args.reason_check, input_hash, reference_hash)
+    validate_frozen_inputs(refs, args.follow_up or args.reason_check or args.source_audit is not None, input_hash, reference_hash)
     receipts, all_scores, wrong_counters = {}, {}, {}
     upstream = {}
+    audit = {}
+    if args.source_audit:
+        if __package__:
+            from . import grade_sentence_audit as source_grader
+        else:
+            import grade_sentence_audit as source_grader
+        audit = source_grader.load_audit(args.source_audit, articles)
+    records = {cid: {} for cid in audit}
     for name in profiles:
         folder = args.runs / name
         receipt = read_json(folder / "receipt.json")
@@ -191,6 +214,18 @@ def main():
                 raise ValueError("upstream_score_mismatch")
             wrong_counters[name][cid] = set()
             all_scores[name][cid] = score(r, a, refs[cid], wrong_counter_edges=wrong_counters[name][cid])
+            if cid in audit:
+                trace = r.get("generation") or {}
+                sentence_count = len(sentences(a["body"]))
+                first, complete, _, _ = first_links(trace, len(audit[cid][1]), sentence_count)
+                preview = None if r["preview"] is None else edges(r["preview"]["coverage"])
+                records[cid][name] = source_grader.grade_selection(
+                    first, complete, all_scores[name][cid]["over_article"], preview, audit[cid][1]
+                )
+                if first is None:
+                    records[cid][name]["rejected_reply_still_over"] = source_grader.rejected_reply_still_over(
+                        trace.get("raw"), sentence_count
+                    )
     if (len({r["model"] for r in receipts.values()}) != len(profiles)
             or any(len({digest(r[k]) for r in receipts.values()}) != 1
                    for k in ("code", "snapshots", "gpu", "packages"))):
@@ -227,7 +262,10 @@ def main():
                 if before[k] != after[k]:
                     counts["gained" if after[k] else "lost"][k] += 1
         changes[f"{old}/{new}"] = grouped
-    write_json(args.out, {"profiles": summary, "transitions": changes, "identical_upstream_cases": len(upstream),
+    extra = {"source_audit": source_grader.aggregate(audit, records, all_scores, profiles, pairs)} if args.source_audit else {}
+    if args.source_details:
+        write_json(args.source_details, records)
+    write_json(args.out, {**extra, "profiles": summary, "transitions": changes, "identical_upstream_cases": len(upstream),
                           "input_sha256": input_hash, "reference_sha256": reference_hash,
                           "runs": {n: {k: r[k] for k in ("model", "prompt_hashes", "raw_sha256", "seconds", "code", "gpu", "packages")}
                                    for n, r in receipts.items()}})

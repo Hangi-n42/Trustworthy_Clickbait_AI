@@ -18,7 +18,8 @@ def main():
     for key in ("input", "out", "ax-dir", "nli-dir", "citation-dir", "article-dir", "code"):
         parser.add_argument("--" + key, required=True)
     parser.add_argument("--profile", required=True,
-                        choices=("baseline", "support_only", "roles", "minimal", "compact", "compact_reason"))
+                        choices=("baseline", "support_only", "roles", "minimal", "compact", "compact_reason",
+                                 "source_check", "source_example"))
     args = parser.parse_args()
     articles = [validate_article(a) for a in rows(args.input)]
     if not articles or len({a["case_id"] for a in articles}) != len(articles):

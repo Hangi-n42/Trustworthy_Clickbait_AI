@@ -122,3 +122,61 @@ def test_reason_trial_scores_the_same_article_against_both_controls(tmp_path, mo
     assert changes["baseline/compact_reason"]["real"]["lost"] == {}
     removed = changes["compact/compact_reason"]["real"]["lost"]
     assert removed["format_failure"] == 2 and removed["first_invalid_reason"] == removed["first_json_failure"] == 1
+
+
+def test_source_audit_preserves_scope_and_alternatives_without_rewarding_an_empty_or_partial_result():
+    from tools.article_study.grade_sentence_audit import grade_selection
+
+    claims = [("support", [{1, 3}, {2, 3}]), ("n", [])]
+    first = {(1, "support", 2), (1, "support", 3)}
+    def grade(picks, *, complete=True, over=False):
+        return grade_selection(picks, complete, over, None, claims)["status"]
+
+    assert grade(first) == "exact"
+    assert grade({(1, "support", 2)}) == "unconfirmed"
+    assert grade(first | {(2, "counter", 1)}) == "unconfirmed"
+    assert grade(set()) == "empty"
+    assert grade(None, complete=False) == "invalid_or_no_response"
+    assert grade(first, complete=False) == "missing_part"
+    assert grade(first | {(1, "support", 1)}, over=True) == "over_budget"
+    assert grade_selection(set(), True, False, None, [("n", [])])["status"] == "justified_empty"
+    assert grade_selection(first, True, False, first, [("?", [])])["preview_parts"] == ["ambiguous"]
+
+
+def test_original_nominations_can_require_relinking_or_more_than_two_even_after_deduplication():
+    from tools.article_study.grade_sentence_audit import deletion_outcome
+
+    claims = [("support", [{1}, {2}]), ("support", [{3}])]
+    assert deletion_outcome({(1, "support", 1), (2, "support", 3)}, claims) == "trim_within_parts"
+    assert deletion_outcome({(1, "support", 1), (1, "support", 3)}, claims) == "reassign_known_ids"
+    assert deletion_outcome({(1, "support", 1), (2, "counter", 3)}, claims) == "known_ids_missing"
+    claims[0] = ("support", [{1, 2}])
+    assert deletion_outcome(set(), claims) == "known_options_need_three_or_more"
+
+
+def test_frozen_source_table_must_be_supplied_privately_and_match_its_hash(tmp_path):
+    from tools.article_study.grade_sentence_audit import load_audit
+
+    changed = tmp_path / "changed.tsv"
+    changed.write_text("case_id\n")
+    with pytest.raises(ValueError, match="source_audit_hash_mismatch"):
+        load_audit(changed, [])
+
+
+def test_source_details_cannot_overwrite_the_frozen_source_or_aggregate(tmp_path, monkeypatch):
+    options = ["grade", "--runs", "runs", "--reference", "ref", "--input", "input",
+               "--source-audit", "private.tsv", "--out", str(tmp_path / "out")]
+    for target in ("private.tsv", str(tmp_path / "out")):
+        monkeypatch.setattr(sys, "argv", options + ["--source-details", target])
+        with pytest.raises(SystemExit):
+            grader.main()
+
+
+def test_counting_numbers_inside_a_rejected_response_does_not_make_it_valid():
+    from tools.article_study.grade_sentence_audit import rejected_reply_still_over
+
+    text = '```json{"links":[{"part":1,"counter":[],"support":[3,1,2]}]}```'
+    assert grader.first_links({"raw": text}, 1, 3)[0] is None
+    assert rejected_reply_still_over(text, 3) is True
+    assert rejected_reply_still_over(text, 2) is None
+    assert rejected_reply_still_over(text + text, 3) is None
