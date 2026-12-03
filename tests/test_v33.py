@@ -223,6 +223,70 @@ def test_no_public_correction_for_an_article_never_shown(ops):
     assert "이전 설명" not in ledger.reader_screen("hidden")
 
 
+@pytest.mark.parametrize("body", [None, "", "   ", 17])
+def test_incomplete_revision_withdraws_until_same_version_is_filled(ops, body):
+    db, tech, primary, _, _, _ = ops
+    a, r = fixture("arrival", 0.98, 2)
+    db.ingest_cached(tech, a, r)
+    assert approve(db, primary, "arrival") == "preview"
+    before = db.case("arrival")["hash"]
+    notice = dict(a, version="2", body=body)
+    with pytest.raises(ValueError, match="stale_source_update"):
+        db.receive(tech, notice, "older-analysis")
+    with pytest.raises(PermissionError):
+        db.receive(primary, notice, before)
+    assert db.reader("arrival")["state"] == "preview"
+    receipt = db.live(tech, notice, lambda: pytest.fail("incomplete source ran"), before)
+    marker = receipt["hash"]
+    assert receipt["state"] == "unavailable"
+    assert db.reader("arrival")["correction"]["previous_version"] == "1"
+    assert "본문 근거 펼치기" not in db.reader_screen()
+    assert "원문 1번째 문장" not in db.reader_screen("arrival")
+    assert "original" not in db.original("arrival")
+    assert db.receive(tech, notice, before) == marker
+    with pytest.raises(ValueError):
+        db.review(primary, "arrival", before, "decide", "preview", "outdated")
+    revised = dict(a, version="2", body=a["body"] + "\n추가 설명.")
+    with pytest.raises(ValueError, match="stale_source_update"):
+        db.receive(tech, revised, before)
+    assert db.ingest_cached(tech, revised, dict(r, article_hash=digest(revised)), marker) == "pending"
+    assert "preview" not in db.reader("arrival")
+    assert approve(db, primary, "arrival") == "preview"
+    with pytest.raises(ValueError):
+        db.receive(tech, notice, before)
+    assert db.original("arrival")["original"] == revised["body"]
+
+
+def test_identity_only_revision_retires_old_work_and_cannot_roll_back(ops):
+    db, tech, primary, _, _, _ = ops
+    a, r = fixture("notice", 0.98, 2)
+    db.ingest_cached(tech, a, r)
+    assert approve(db, primary, "notice") == "preview"
+    before = db.case("notice")["hash"]
+    notice = {"case_id": "notice", "version": "2"}
+    assert db.ingest_cached(tech, notice, r, before) == "unavailable"
+    marker = db.case("notice")["hash"]
+    assert db.reader("notice")["version"] == "2"
+    with pytest.raises(ValueError):
+        db.submit(tech, a, r, marker)
+    third = dict(a, version="3")
+    db.ingest_cached(tech, third, dict(r, article_hash=digest(third)), marker)
+    current = db.case("notice")["hash"]
+    with pytest.raises(ValueError):
+        db.receive(tech, dict(a, version="2"), current)
+    assert db.reader("notice")["version"] == "3"
+
+
+def test_empty_revision_already_stored_before_upgrade_can_be_filled(ops):
+    db, tech, primary, _, _, _ = ops
+    a, r = fixture("previously-empty", 0.98, 2)
+    empty = dict(a, body="")
+    db.submit(tech, empty, dict(r, article_hash=digest(empty)))
+    before = db.case(a["case_id"])["hash"]
+    assert db.ingest_cached(tech, a, r, before) == "pending"
+    assert approve(db, primary, a["case_id"]) == "preview"
+
+
 def test_prior_manual_withdrawal_keeps_its_time_without_exposing_review_notes(ops):
     ledger, tech, reviewer, _, _, now = ops
     article, scores = fixture("separate-withdrawal", 0.98, 2)
