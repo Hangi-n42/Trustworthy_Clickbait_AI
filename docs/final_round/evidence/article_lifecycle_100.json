@@ -1,0 +1,456 @@
+{
+  "schema": "clue-lifecycle-batch-v1",
+  "commit": "ac070e66de0b77ee094f6a7a8eb418bb1701c5d9",
+  "input_sha256": "c0cbe2ae7459216638591adf6b68ff03a2484894839e4a5459369beed1417e3f",
+  "run_sha256": "8faf4fd3680f3bdea939b2cd2a0a0df2703ed6820111a1e9ef4b41de88b319b9",
+  "records_sha256": "d157f5a64546024598fb7b71eb448b8dc3074a47f7cdc6e894b456ece9962baf",
+  "runner_sha256": "1c3573375d619acd68308718051716826c9c9d350db149168e0260feba7ec356",
+  "profile": "citation-alignment-v7.1-r9:docp1-v1:920c62ad3a4ea20022af30d3e24e9dc4860356b1aed40de7738649dec79a4a32",
+  "gpu": "NVIDIA A100-PCIE-40GB, 40960 MiB",
+  "packages": {
+    "kiwipiepy": "0.25.1",
+    "kiwipiepy-model": "0.25.0",
+    "torch": "2.7.1+cu118",
+    "transformers": "4.57.6"
+  },
+  "wall_seconds": 479.22,
+  "load_seconds": 23.783,
+  "phase": 1,
+  "scripted": true,
+  "external_automatic_grant": false,
+  "cohorts": {
+    "real": {
+      "pairs": 100,
+      "events": 1191,
+      "initial": {
+        "versions": 100,
+        "all_ax_questions": 100,
+        "whole_article_scored": 100,
+        "generated_candidates": 92,
+        "evidence_passed": 10,
+        "routes": {
+          "none": 30,
+          "preview": 15,
+          "review": 55
+        },
+        "initial_states": {
+          "pending": 82,
+          "unavailable": 18
+        },
+        "reader": {
+          "none": 82,
+          "unavailable": 18
+        },
+        "final_internal": {
+          "held": 82,
+          "unavailable": 18
+        },
+        "first_failure": {
+          "evidence/invalid_sentence_list": 23,
+          "evidence/no_evidence": 16,
+          "evidence/original_review_budget": 22,
+          "evidence/removed_scope_or_exception": 2,
+          "evidence/support_attribution_unconfirmed": 1,
+          "evidence/support_polarity_unconfirmed": 1,
+          "evidence/unjustified_quote": 2,
+          "evidence/unsupported_title_part": 15,
+          "generate/claim_links_part_order": 2,
+          "generate/claim_links_role_conflict": 1,
+          "generate/claim_links_sentence_ids": 1,
+          "generate/unparseable_json": 4,
+          "passed": 10
+        },
+        "rights_explicitly_refused": 10,
+        "second_review": 0,
+        "expected_counter": 0,
+        "expected_counter_with_exact_quote": 0,
+        "insufficient_controls": 0,
+        "insufficient_controls_with_engine_candidate": 0,
+        "median_model_seconds": 1.425,
+        "p95_model_seconds": 2.907,
+        "sum_model_seconds": 156.099,
+        "whole_article_raw_score": 100,
+        "original_check_reasons_before_recovery": {
+          "invalid_sentence_list": 47,
+          "no_evidence": 16,
+          "unjustified_quote": 3,
+          "unsupported_title_part": 15
+        },
+        "review_slots": {
+          "not_requested": 18,
+          "primary": 82
+        },
+        "flag_counts": {
+          "TRG-11": 16,
+          "suspected_P2": 19
+        },
+        "initial_nomination_diagnostics": {
+          "final_invalid_list": 23,
+          "final_invalid_list_with_over_two_in_one_role": 23,
+          "budget_stop_with_over_eight_total": 22
+        },
+        "hold_stage_by_fixed_intent": {
+          "rights_hold": {
+            "evidence/invalid_sentence_list": 23,
+            "evidence/no_evidence": 16,
+            "evidence/original_review_budget": 22,
+            "evidence/removed_scope_or_exception": 2,
+            "evidence/support_attribution_unconfirmed": 1,
+            "evidence/support_polarity_unconfirmed": 1,
+            "evidence/unjustified_quote": 2,
+            "evidence/unsupported_title_part": 15,
+            "generate/claim_links_part_order": 2,
+            "generate/claim_links_role_conflict": 1,
+            "generate/claim_links_sentence_ids": 1,
+            "generate/unparseable_json": 4,
+            "passed": 10
+          }
+        }
+      },
+      "revised": {
+        "versions": 100,
+        "all_ax_questions": 100,
+        "whole_article_scored": 100,
+        "generated_candidates": 89,
+        "evidence_passed": 9,
+        "routes": {
+          "none": 34,
+          "preview": 1,
+          "review": 65
+        },
+        "initial_states": {
+          "pending": 75,
+          "unavailable": 25
+        },
+        "reader": {
+          "none": 75,
+          "unavailable": 25
+        },
+        "final_internal": {
+          "held": 75,
+          "unavailable": 25
+        },
+        "first_failure": {
+          "evidence/forecast_or_plan_used_as_fact": 1,
+          "evidence/invalid_sentence_list": 32,
+          "evidence/original_review_budget": 31,
+          "evidence/removed_scope_or_exception": 2,
+          "evidence/support_clause_unconfirmed": 1,
+          "evidence/support_polarity_unconfirmed": 1,
+          "evidence/unjustified_quote": 1,
+          "evidence/unsupported_title_part": 11,
+          "generate/claim_links_part_order": 7,
+          "generate/claim_links_role_conflict": 2,
+          "generate/claim_links_sentence_ids": 1,
+          "generate/unparseable_json": 1,
+          "passed": 9
+        },
+        "rights_explicitly_refused": 9,
+        "second_review": 0,
+        "expected_counter": 0,
+        "expected_counter_with_exact_quote": 0,
+        "insufficient_controls": 0,
+        "insufficient_controls_with_engine_candidate": 0,
+        "median_model_seconds": 1.544,
+        "p95_model_seconds": 3.179,
+        "sum_model_seconds": 173.431,
+        "whole_article_raw_score": 100,
+        "original_check_reasons_before_recovery": {
+          "invalid_sentence_list": 65,
+          "unjustified_quote": 2,
+          "unsupported_title_part": 11
+        },
+        "review_slots": {
+          "not_requested": 25,
+          "primary": 75
+        },
+        "flag_counts": {
+          "TRG-11": 21
+        },
+        "initial_nomination_diagnostics": {
+          "final_invalid_list": 32,
+          "final_invalid_list_with_over_two_in_one_role": 32,
+          "budget_stop_with_over_eight_total": 31
+        },
+        "hold_stage_by_fixed_intent": {
+          "rights_hold": {
+            "evidence/forecast_or_plan_used_as_fact": 1,
+            "evidence/invalid_sentence_list": 32,
+            "evidence/original_review_budget": 31,
+            "evidence/removed_scope_or_exception": 2,
+            "evidence/support_clause_unconfirmed": 1,
+            "evidence/support_polarity_unconfirmed": 1,
+            "evidence/unjustified_quote": 1,
+            "evidence/unsupported_title_part": 11,
+            "generate/claim_links_part_order": 7,
+            "generate/claim_links_role_conflict": 2,
+            "generate/claim_links_sentence_ids": 1,
+            "generate/unparseable_json": 1,
+            "passed": 9
+          }
+        }
+      },
+      "edit_breakdown": {
+        "dataset_original_title": {
+          "n": 50,
+          "v1_evidence": 1,
+          "v2_evidence": 3,
+          "v1_preview": 0,
+          "v2_preview": 0,
+          "preview_both": 0
+        },
+        "remove_last": {
+          "n": 25,
+          "v1_evidence": 6,
+          "v2_evidence": 6,
+          "v1_preview": 0,
+          "v2_preview": 0,
+          "preview_both": 0
+        },
+        "remove_lead": {
+          "n": 25,
+          "v1_evidence": 3,
+          "v2_evidence": 0,
+          "v1_preview": 0,
+          "v2_preview": 0,
+          "preview_both": 0
+        }
+      },
+      "intake_hidden": 100,
+      "stale_refused": 100,
+      "new_decision_gate": 100,
+      "rechecked": 100,
+      "previously_displayed": 0,
+      "withdrawal_notice": 0,
+      "republications": 0,
+      "new_displays": 0,
+      "automatic_commits": 0,
+      "reader_transitions": {
+        "none / none": 70,
+        "none / unavailable": 12,
+        "unavailable / none": 5,
+        "unavailable / unavailable": 13
+      },
+      "evidence_transitions": {
+        "held / held": 87,
+        "held / pass": 3,
+        "pass / held": 4,
+        "pass / pass": 6
+      }
+    },
+    "control": {
+      "pairs": 100,
+      "events": 1494,
+      "initial": {
+        "versions": 100,
+        "all_ax_questions": 100,
+        "whole_article_scored": 100,
+        "generated_candidates": 100,
+        "evidence_passed": 70,
+        "routes": {
+          "none": 15,
+          "preview": 1,
+          "review": 84
+        },
+        "initial_states": {
+          "pending": 99,
+          "unavailable": 1
+        },
+        "reader": {
+          "none": 49,
+          "preview": 50,
+          "unavailable": 1
+        },
+        "final_internal": {
+          "held": 29,
+          "none": 20,
+          "preview": 50,
+          "unavailable": 1
+        },
+        "first_failure": {
+          "evidence/unsupported_title_part": 30,
+          "passed": 70
+        },
+        "rights_explicitly_refused": 0,
+        "second_review": 1,
+        "expected_counter": 60,
+        "expected_counter_with_exact_quote": 50,
+        "insufficient_controls": 20,
+        "insufficient_controls_with_engine_candidate": 0,
+        "median_model_seconds": 0.621,
+        "p95_model_seconds": 0.63,
+        "sum_model_seconds": 62.018,
+        "whole_article_raw_score": 100,
+        "original_check_reasons_before_recovery": {
+          "unsupported_title_part": 30
+        },
+        "review_slots": {
+          "not_requested": 1,
+          "primary": 98,
+          "primary+lead": 1
+        },
+        "flag_counts": {
+          "TRG-11": 2,
+          "suspected_P2": 79
+        },
+        "initial_nomination_diagnostics": {
+          "final_invalid_list": 0,
+          "final_invalid_list_with_over_two_in_one_role": 0,
+          "budget_stop_with_over_eight_total": 0
+        },
+        "hold_stage_by_fixed_intent": {
+          "counter": {
+            "evidence/unsupported_title_part": 10
+          },
+          "hold": {
+            "evidence/unsupported_title_part": 20
+          },
+          "none": {
+            "passed": 20
+          }
+        }
+      },
+      "revised": {
+        "versions": 100,
+        "all_ax_questions": 100,
+        "whole_article_scored": 100,
+        "generated_candidates": 88,
+        "evidence_passed": 51,
+        "routes": {
+          "none": 11,
+          "preview": 1,
+          "review": 88
+        },
+        "initial_states": {
+          "pending": 99,
+          "unavailable": 1
+        },
+        "reader": {
+          "none": 56,
+          "preview": 43,
+          "unavailable": 1
+        },
+        "final_internal": {
+          "held": 36,
+          "none": 20,
+          "preview": 43,
+          "unavailable": 1
+        },
+        "first_failure": {
+          "evidence/counter_actor_unconfirmed": 1,
+          "evidence/unjustified_quote": 6,
+          "evidence/unsupported_title_part": 30,
+          "generate/claim_links_part_order": 12,
+          "passed": 51
+        },
+        "rights_explicitly_refused": 0,
+        "second_review": 3,
+        "expected_counter": 60,
+        "expected_counter_with_exact_quote": 43,
+        "insufficient_controls": 20,
+        "insufficient_controls_with_engine_candidate": 0,
+        "median_model_seconds": 0.62,
+        "p95_model_seconds": 0.67,
+        "sum_model_seconds": 62.216,
+        "whole_article_raw_score": 100,
+        "original_check_reasons_before_recovery": {
+          "unjustified_quote": 6,
+          "unsupported_title_part": 30
+        },
+        "review_slots": {
+          "not_requested": 1,
+          "primary": 96,
+          "primary+lead": 3
+        },
+        "flag_counts": {
+          "TRG-11": 4,
+          "suspected_P2": 84
+        },
+        "initial_nomination_diagnostics": {
+          "final_invalid_list": 0,
+          "final_invalid_list_with_over_two_in_one_role": 0,
+          "budget_stop_with_over_eight_total": 0
+        },
+        "hold_stage_by_fixed_intent": {
+          "counter": {
+            "evidence/counter_actor_unconfirmed": 1,
+            "evidence/unjustified_quote": 6,
+            "evidence/unsupported_title_part": 10
+          },
+          "hold": {
+            "evidence/unsupported_title_part": 20
+          },
+          "none": {
+            "generate/claim_links_part_order": 12,
+            "passed": 8
+          }
+        }
+      },
+      "edit_breakdown": {
+        "counter_to_counter": {
+          "n": 20,
+          "v1_evidence": 17,
+          "v2_evidence": 12,
+          "v1_preview": 17,
+          "v2_preview": 12,
+          "preview_both": 12
+        },
+        "counter_to_insufficient": {
+          "n": 20,
+          "v1_evidence": 17,
+          "v2_evidence": 0,
+          "v1_preview": 17,
+          "v2_preview": 0,
+          "preview_both": 0
+        },
+        "counter_to_support": {
+          "n": 20,
+          "v1_evidence": 16,
+          "v2_evidence": 8,
+          "v1_preview": 16,
+          "v2_preview": 0,
+          "preview_both": 0
+        },
+        "insufficient_to_counter": {
+          "n": 20,
+          "v1_evidence": 0,
+          "v2_evidence": 17,
+          "v1_preview": 0,
+          "v2_preview": 17,
+          "preview_both": 0
+        },
+        "support_to_counter": {
+          "n": 20,
+          "v1_evidence": 20,
+          "v2_evidence": 14,
+          "v1_preview": 0,
+          "v2_preview": 14,
+          "preview_both": 0
+        }
+      },
+      "intake_hidden": 100,
+      "stale_refused": 100,
+      "new_decision_gate": 100,
+      "rechecked": 100,
+      "previously_displayed": 50,
+      "withdrawal_notice": 50,
+      "republications": 12,
+      "new_displays": 31,
+      "automatic_commits": 0,
+      "reader_transitions": {
+        "none / none": 17,
+        "none / preview": 31,
+        "none / unavailable": 1,
+        "preview / none": 38,
+        "preview / preview": 12,
+        "unavailable / none": 1
+      },
+      "evidence_transitions": {
+        "held / held": 12,
+        "held / pass": 18,
+        "pass / held": 37,
+        "pass / pass": 33
+      }
+    }
+  }
+}
