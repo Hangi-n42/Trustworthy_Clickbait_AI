@@ -212,3 +212,10 @@ def test_private_card_displays_the_bound_source_and_alias(tmp_path):
     html = page.read_text()
     assert "정부 대표의 발언에 대한 간접 보도" in html and "출처 · 한빛통신" in html
     assert "마이클 나 연구원의 발언" in html and "발언 문장의 표기 · 나 연구원" in html
+
+
+def test_nested_named_subject_in_indirect_report_is_held():
+    body = (
+        "정부 대표가 출국한 뒤 홍길동은 투자할 것이라고 말했다고 한빛통신이 보도했다."
+    )
+    assert not excerpts(body, [1])

@@ -148,6 +148,13 @@ PERSON_ROLE = re.compile(
 )
 
 
+def has_named_subject(text):
+    return any(
+        word.tag in {"NNP", "NP"} and particle.form in {"은", "는", "이", "가"}
+        for word, particle in itertools.pairwise(morphology().tokenize(text))
+    )
+
+
 def prior_identity(body, pool, left, label):
     """Resolve an abbreviated speaking subject only to a nearby named speaker."""
     short = SHORT_ROLE.fullmatch(label)
@@ -199,10 +206,7 @@ def prior_identity(body, pool, left, label):
         )
     ):
         return None
-    if any(
-        word.tag in {"NNP", "NP"} and particle.form in {"은", "는", "이", "가"}
-        for word, particle in itertools.pairwise(morphology().tokenize(gap))
-    ):
+    if has_named_subject(gap):
         return None
     return anchor["start"] + match.start("person"), anchor["start"] + match.end("title")
 
@@ -222,6 +226,7 @@ def excerpt(body, pool, ranges, sentence):
                     r"(?:자리|행사|회견|회의|간담회|인터뷰)에서|[‘’「」『』]",
                     match["claim"],
                 )
+                or has_named_subject(match["claim"])
                 or not identified(match["speaker"])
                 or re.search(
                     r"라고|다고|말했|밝혔|전했|보도했|[“”]",
