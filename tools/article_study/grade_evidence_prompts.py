@@ -1,0 +1,157 @@
+"""Score raw first links separately from verified previews. Gold is used only here."""
+
+import argparse
+from collections import Counter
+import hashlib
+from pathlib import Path
+
+from clue.citation import parts_of
+from clue.core import REASONS, digest, read_json, rows, sentences, strict_json, write_json
+from clue.models import extraction_prompts
+
+PROFILES = ("baseline", "support_only", "roles", "minimal")
+ROLES = ("support", "counter")
+
+
+def file_hash(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def first_links(result, parts, sentence_count):
+    text = (result.get("generation") or {}).get("raw", "")
+    if text.startswith("```json\n") and text.endswith("\n```"):
+        text = text[8:-4]
+    try:
+        answer = strict_json(text)
+        if (not isinstance(answer, dict) or set(answer) != {"reason", "links"}
+                or answer["reason"] not in REASONS or not isinstance(answer["links"], list)):
+            raise ValueError("schema")
+        links, edge_ids, over_part = {}, set(), False
+        for row in answer["links"]:
+            if not isinstance(row, dict) or set(row) != {"part", *ROLES}:
+                raise ValueError("link")
+            part = row["part"]
+            if type(part) is not int or not 1 <= part <= parts or part in links:
+                raise ValueError("part")
+            links[part] = row
+            for role in ROLES:
+                ids = row[role]
+                if (not isinstance(ids, list) or any(type(n) is not int or not 1 <= n <= sentence_count for n in ids)
+                        or len(set(ids)) != len(ids)):
+                    raise ValueError("id")
+                over_part |= len(ids) > 2
+                edge_ids.update((part, role, n) for n in ids)
+        return edge_ids, len(links) == parts, over_part
+    except (ValueError, KeyError, TypeError):
+        return None, False, False
+
+
+def edges(links):
+    return {(i, role, n) for i, row in enumerate(links, 1) for role in ROLES for n in row[role]}
+
+
+def score(result, article, ref):
+    n = len(parts_of(article["title"]))
+    first, complete, over_part = first_links(result, n, len(sentences(article["body"])))
+    rejected_format = first is None
+    raw = first or set()
+    by_role = {r: {sid for _, k, sid in raw if k == r} for r in ROLES}
+    preview = result.get("preview")
+    output = edges(preview["coverage"]) if preview is not None else set()
+    errors = result.get("errors", {})
+    measured = {
+        "cases": True, "format_failure": rejected_format, "missing_part": not rejected_format and not complete,
+        "length_hold": "full_input_exceeds_budget" in errors.values(),
+        "empty": complete and not raw, "over_part": over_part,
+        "over_article": any(len(s) > 2 for s in by_role.values()),
+        "role_conflict": bool(by_role["support"] & by_role["counter"]),
+        "verified": preview is not None,
+        "missing_followup": bool(result.get("generation", {}).get("requests")),
+    }
+    if ref["alternatives"] is None:
+        return measured
+    acceptable = [edges(v) for v in ref["alternatives"]]
+    allowed = set.union(*acceptable)
+    allowed_counter = {e for e in allowed if e[1] == "counter"}
+    raw_counter = {e for e in raw if e[1] == "counter"}
+    verified_counter = {e for e in output if e[1] == "counter"}
+    measured.update(
+        exact=complete and raw in acceptable, correct_counter=bool(allowed_counter) and complete and raw in acceptable,
+        correct_support=bool(allowed) and not allowed_counter and complete and raw in acceptable,
+        counter_as_support=any((i, "support", sid) in raw for i, _, sid in allowed_counter),
+        incorrect_counter=bool(raw_counter - allowed_counter),
+        verified_incorrect_counter=bool(verified_counter - allowed_counter),
+        verified_correct=bool(allowed) and any(a <= output <= allowed for a in acceptable),
+        unsupported_preview=preview is not None and (not allowed or not any(a <= output <= allowed for a in acceptable)),
+        required_pair=ref["kind"] == "needed_pair" and complete and raw in acceptable,
+    )
+    return measured
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in ("input", "reference", "runs", "out"):
+        parser.add_argument("--" + key, required=True, type=Path)
+    args = parser.parse_args()
+    articles = list(rows(args.input))
+    ids = [a["case_id"] for a in articles]
+    refs = read_json(args.reference)
+    if len(set(ids)) != len(ids) or set(ids) != set(refs):
+        raise ValueError("input_reference_mismatch")
+    receipts, all_scores = {}, {}
+    for name in PROFILES:
+        folder = args.runs / name
+        receipt = read_json(folder / "receipt.json")
+        results = list(rows(folder / "raw.jsonl"))
+        if (not receipt["completed"] or receipt["profile"] != name
+                or receipt["prompt_hashes"] != [digest(p) for p in extraction_prompts(name)]
+                or receipt["input_sha256"] != file_hash(args.input)
+                or receipt["raw_sha256"] != file_hash(folder / "raw.jsonl")
+                or [r["case_id"] for r in results] != ids or receipt["expected"] != len(ids)):
+            raise ValueError("incomplete_or_unbound_run")
+        receipts[name] = receipt
+        all_scores[name] = {}
+        for a, r in zip(articles, results):
+            cid = a["case_id"]
+            if (refs[cid]["article_hash"] != digest(a) or r["article_hash"] != digest(a)
+                    or r["fingerprint"] != receipt["model"]):
+                raise ValueError("article_model_mismatch")
+            all_scores[name][cid] = score(r, a, refs[cid])
+    if (len({r["model"] for r in receipts.values()}) != len(PROFILES)
+            or any(len({digest(r[k]) for r in receipts.values()}) != 1
+                   for k in ("code", "snapshots", "gpu", "packages"))):
+        raise ValueError("paired_configuration_mismatch")
+    summary, changes = {}, {}
+    for name, scores in all_scores.items():
+        groups = {}
+        for cid, metrics in scores.items():
+            ref = refs[cid]
+            for group in (ref["cohort"], f"{ref['cohort']}/{ref['kind']}"):
+                groups.setdefault(group, Counter()).update({k: int(v) for k, v in metrics.items()})
+        summary[name] = groups
+    for old, new in (("baseline", "roles"), ("support_only", "roles"), ("roles", "minimal"), ("baseline", "minimal")):
+        grouped = {}
+        for cid, before in all_scores[old].items():
+            after = all_scores[new][cid]
+            group = refs[cid]["cohort"]
+            counts = grouped.setdefault(group, {"gained": Counter(), "lost": Counter(), "over_resolved_as": Counter()})
+            if before["over_article"] and not after["over_article"]:
+                if after["format_failure"] or after["missing_part"] or after["role_conflict"]:
+                    disposition = "invalid_or_incomplete"
+                elif after["empty"]:
+                    disposition = "empty"
+                else:
+                    disposition = "complete_nonempty"
+                counts["over_resolved_as"][disposition] += 1
+            for k in before:
+                if before[k] != after[k]:
+                    counts["gained" if after[k] else "lost"][k] += 1
+        changes[f"{old}/{new}"] = grouped
+    write_json(args.out, {"profiles": summary, "transitions": changes,
+                          "input_sha256": file_hash(args.input), "reference_sha256": file_hash(args.reference),
+                          "runs": {n: {k: r[k] for k in ("model", "prompt_hashes", "raw_sha256", "seconds", "code", "gpu", "packages")}
+                                   for n, r in receipts.items()}})
+
+
+if __name__ == "__main__":
+    main()
