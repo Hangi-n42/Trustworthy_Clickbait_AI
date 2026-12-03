@@ -24,18 +24,24 @@ def claim_audit(article, nominations, score, *, role_check=checked_role):
         for role in ("support", "counter"):
             for number in row[role]:
                 quote = pool[number - 1]
-                label = "entailment" if role == "support" else "contradiction"
-                relation = checked_scores(score, quote["text"], model_claim(claim))
-                # A question has no affirmative truth value. Keep the exact cited
-                # answer under its own heading for the human to resolve its unit.
+                # A question has no affirmative truth value. Keep the source
+                # answer without asking the NLI models to entail a question.
                 if question:
                     reason = "answer_needs_review"
-                elif not supported(relation, label):
-                    reason = "meaning_unconfirmed"
-                elif role == "support" and support_gaps(claim, quote["text"]):
-                    reason = "claim_conditions_unconfirmed"
                 else:
-                    reason = role_check(claim, quote["text"], role, relation)
+                    label = "entailment" if role == "support" else "contradiction"
+                    try:
+                        relation = checked_scores(
+                            score, quote["text"], model_claim(claim)
+                        )
+                        if not supported(relation, label):
+                            reason = "meaning_unconfirmed"
+                        elif role == "support" and support_gaps(claim, quote["text"]):
+                            reason = "claim_conditions_unconfirmed"
+                        else:
+                            reason = role_check(claim, quote["text"], role, relation)
+                    except ValueError as exc:
+                        reason = str(exc)
                 edge = dict(
                     sentence=number,
                     start=quote["start"],

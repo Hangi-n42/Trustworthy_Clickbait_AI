@@ -186,3 +186,35 @@ def test_ablation_handles_missing_gold_and_rejects_bad_pairing():
     comp["flat_new"]["complete"] = "false"
     with pytest.raises(ValueError, match="invalid_completion_flag"):
         summarize(inp, out)
+
+
+def test_unscorable_edge_is_held_without_losing_other_article_sources():
+    a = dict(
+        case_id="source",
+        version="1",
+        title="은행이 발표했다…금액은?",
+        body="긴 문장. 금액은 20원이다.",
+        local_inference=True,
+        quotation=False,
+    )
+
+    def constrained_score(quote, claim):
+        assert "?" not in claim
+        raise ValueError("citation_pair_too_long")
+
+    r = audit.claim_audit(
+        a,
+        dict(
+            reason="context",
+            links=[
+                dict(part=1, support=[1], counter=[]),
+                dict(part=2, support=[2], counter=[]),
+            ],
+        ),
+        constrained_score,
+    )
+    assert not r["complete"]
+    assert [p["edges"][0]["reason"] for p in r["parts"]] == [
+        "citation_pair_too_long",
+        "answer_needs_review",
+    ]
