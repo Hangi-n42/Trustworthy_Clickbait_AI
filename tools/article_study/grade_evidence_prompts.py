@@ -11,10 +11,26 @@ from clue.models import extraction_prompts
 
 PROFILES = ("baseline", "support_only", "roles", "minimal")
 ROLES = ("support", "counter")
+FROZEN_HASHES = {
+    False: ("28b1883dd58703a4c2ada8a4ebc32de2efc93ec73f18fef25bc569f1aad70f34",
+            "678db8a302acc66dd34103cf1221574a8b185ebb22fba9955d58374006425dd9"),
+    True: ("fe504365d44b021f7a7396129692c0511b0260457759bb91f0ce6f0b2f7825b4",
+           "391811c6888e299f85f90fddc0de797963f57bf65cb3a4eec94f39253aa2a992"),
+}
 
 
 def file_hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def validate_frozen_inputs(refs, follow_up, input_hash, reference_hash):
+    expected = {"real": 100, "control": 100, "challenge": 32}
+    if follow_up:
+        expected["confirmation"] = 16
+    if Counter(r["cohort"] for r in refs.values()) != expected:
+        raise ValueError("frozen_cohort_mismatch")
+    if (input_hash, reference_hash) != FROZEN_HASHES[follow_up]:
+        raise ValueError("frozen_input_or_reference_hash_mismatch")
 
 
 def response(trace):
@@ -127,6 +143,8 @@ def main():
     refs = read_json(args.reference)
     if len(set(ids)) != len(ids) or set(ids) != set(refs):
         raise ValueError("input_reference_mismatch")
+    input_hash, reference_hash = file_hash(args.input), file_hash(args.reference)
+    validate_frozen_inputs(refs, args.follow_up, input_hash, reference_hash)
     receipts, all_scores, wrong_counters = {}, {}, {}
     upstream = {}
     for name in profiles:
@@ -135,7 +153,7 @@ def main():
         results = list(rows(folder / "raw.jsonl"))
         if (not receipt["completed"] or receipt["profile"] != name
                 or receipt["prompt_hashes"] != [digest(p) for p in extraction_prompts(name)]
-                or receipt["input_sha256"] != file_hash(args.input)
+                or receipt["input_sha256"] != input_hash
                 or receipt["raw_sha256"] != file_hash(folder / "raw.jsonl")
                 or [r["case_id"] for r in results] != ids or receipt["expected"] != len(ids)):
             raise ValueError("incomplete_or_unbound_run")
@@ -192,7 +210,7 @@ def main():
                     counts["gained" if after[k] else "lost"][k] += 1
         changes[f"{old}/{new}"] = grouped
     write_json(args.out, {"profiles": summary, "transitions": changes, "identical_upstream_cases": len(upstream),
-                          "input_sha256": file_hash(args.input), "reference_sha256": file_hash(args.reference),
+                          "input_sha256": input_hash, "reference_sha256": reference_hash,
                           "runs": {n: {k: r[k] for k in ("model", "prompt_hashes", "raw_sha256", "seconds", "code", "gpu", "packages")}
                                    for n, r in receipts.items()}})
 
