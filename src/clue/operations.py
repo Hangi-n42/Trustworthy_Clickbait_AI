@@ -151,15 +151,46 @@ class Runtime(Ledger):
 
     def receive(self, key, a, previous=None):
         """Make a new source version authoritative before slow or failed inference."""
-        validate_article(a)
-        k = a["case_id"]
-        article_hash = digest(a)
+        return self._receive(key, a, previous)[0]
+
+    def _receive(self, key, a, previous):
+        problem = None
+        try:
+            validate_article(a)
+            if not a["body"].strip():
+                problem = "empty_body"
+        except ValueError as error:
+            if not isinstance(a, dict) or not all(
+                isinstance(a.get(field), str) and a[field].strip()
+                for field in ("case_id", "version")
+            ):
+                raise
+            problem = str(error)
+        k, version = a["case_id"], a["version"]
+        article_hash = None if problem else digest(a)
         with self.action(key, {"technical"}, "receive", k) as who:
             old = self.db.execute("SELECT * FROM cases WHERE id=?", (k,)).fetchone()
-            known = self.source_version(k, a["version"])
-            if old and old["version"] == a["version"] and known:
+            known = self.source_version(k, version)
+            if problem and not old and problem != "empty_body":
+                raise ValueError(problem)
+            current = old and old["version"] == version
+            if current and known:
                 if known["quarantined"]:
-                    return None
+                    return None, None
+                if known["hash"] is not None and old["state"] == "unavailable":
+                    saved = strict_json(old["article"])
+                    if not saved["body"].strip() and known["hash"] == digest(saved):
+                        self.db.execute(
+                            "UPDATE versions SET hash=NULL WHERE id=? AND version=?",
+                            (k, version),
+                        )
+                        known = self.source_version(k, version)
+                if problem:
+                    if known["hash"] is None:
+                        return old["hash"], problem
+                    # An incomplete repeat cannot supersede a completed copy of that version.
+                    raise ValueError("stale_source_update")
+            if current and known and known["hash"] is not None:
                 if known["hash"] != article_hash:
                     self.db.execute(
                         "UPDATE versions SET quarantined=1 WHERE id=? AND version=?",
@@ -178,15 +209,20 @@ class Runtime(Ledger):
                         original_hash=known["hash"],
                         conflicting_hash=article_hash,
                     )
-                    return None
+                    return None, None
                 if previous is not None and old["hash"] != previous:
                     raise ValueError("stale_source_update")
                 if old["epoch"] == self.get("epoch"):
-                    return old["hash"]
+                    saved = strict_json(old["result"])
+                    impact = strict_json(old["sig"])["impact"]
+                    if "scope_snapshot" in saved:
+                        recorded = saved["scope_snapshot"].get(str(impact), [])
+                    else:
+                        recorded = saved.get("_scope_revision", [])
+                    if recorded == self.scope_revision(impact):
+                        return old["hash"], None
             if old and old["hash"] != previous:
                 raise ValueError("stale_source_update")
-            if known and known["hash"] != article_hash:
-                raise ValueError("version_collision")
             if known and old and old["version"] != a["version"]:
                 raise ValueError("obsolete_article_version")
             if old and old["state"] == "preview":
@@ -198,10 +234,23 @@ class Runtime(Ledger):
                     hash=old["hash"],
                 )
             e = self.get("epoch")
-            h = digest(["intake", article_hash, e])
+            snapshot = {str(i): self.scope_revision(i) for i in (1, 2, 3, None)}
+            if problem:
+                # Reserve the version without trusting partial text, rights or model inputs.
+                a = {
+                    "case_id": k,
+                    "version": version,
+                    "title": "수정 원문 확인 중",
+                    "body": "",
+                    "local_inference": False,
+                    "quotation": False,
+                }
+                h = digest(["incomplete-source", k, version, e])
+            else:
+                h = digest(["intake", article_hash, e, snapshot[str(None)]])
             sig = {
                 "impact": None,
-                "flags": ["waiting_for_model"],
+                "flags": [problem or "waiting_for_model"],
                 "p": None,
                 "raw": None,
             }
@@ -209,6 +258,11 @@ class Runtime(Ledger):
                 "INSERT OR IGNORE INTO versions(id,version,hash) VALUES(?,?,?)",
                 (k, a["version"], article_hash),
             )
+            if known and known["hash"] is None and not problem:
+                self.db.execute(
+                    "UPDATE versions SET hash=? WHERE id=? AND version=? AND hash IS NULL",
+                    (article_hash, k, version),
+                )
             state = (
                 "intake"
                 if a["body"].strip() and a["local_inference"]
@@ -223,9 +277,8 @@ class Runtime(Ledger):
                     canonical(a),
                     canonical(
                         {
-                            "scope_snapshot": {
-                                str(i): self.scope_revision(i) for i in (1, 2, 3, None)
-                            }
+                            **({"errors": {"input": problem}} if problem else {}),
+                            "scope_snapshot": snapshot,
                         }
                     ),
                     canonical(sig),
@@ -244,19 +297,29 @@ class Runtime(Ledger):
                 version=a["version"],
                 article=article_hash,
                 epoch=e,
+                **({"input_error": problem} if problem else {}),
             )
-            return h
+            return h, problem
 
     def ingest_cached(self, key, article, result, previous=None):
-        marker = self.receive(key, article, previous)
+        marker, problem = self._receive(key, article, previous)
         if marker is None:
             raise ValueError("TRG-01 source_version_quarantined")
+        if problem:
+            return "unavailable"
         return self.submit(key, article, result, marker)
 
     def live(self, key, a, models, previous=None):
-        marker = self.receive(key, a, previous)
+        marker, problem = self._receive(key, a, previous)
         if marker is None:
             raise ValueError("TRG-01 source_version_quarantined")
+        if problem:
+            return {
+                "state": "unavailable",
+                "case_id": a["case_id"],
+                "hash": marker,
+                "result": {"errors": {"input": problem}},
+            }
         failure = None
         try:
             if not a["body"].strip() or not a["local_inference"]:
@@ -385,7 +448,7 @@ class Runtime(Ledger):
             if not 0 < rate <= 1 or due <= self.clock() or not str(seed).strip():
                 raise ValueError("invalid_audit_plan")
             groups = defaultdict(list)
-            for row in self.db.execute("SELECT id,hash,state,sig FROM cases"):
+            for row in self.db.execute("SELECT id,version,hash,state,sig FROM cases"):
                 groups[(row["state"], strict_json(row["sig"])["impact"])].append(
                     dict(row)
                 )
@@ -402,10 +465,13 @@ class Runtime(Ledger):
                     ).fetchone()
                     if dup:
                         raise ValueError("audit_draw_already_fixed")
+                    audit_id = digest(["audit", r["hash"]])
                     self.log(
                         who["name"],
                         r["id"],
                         "audit_draw",
+                        audit_id=audit_id,
+                        version=r["version"],
                         hash=r["hash"],
                         stratum=stratum,
                         pi=pi,
@@ -416,12 +482,14 @@ class Runtime(Ledger):
                     packet.append(
                         {
                             "article": d["article"],
-                            "audit_id": digest(["audit", r["hash"]]),
+                            "audit_id": audit_id,
                         }
                     )
             return packet
 
-    def audit_label(self, key, k, y, istar, exposed, injected, valid, reason):
+    def audit_label(
+        self, key, k, y, istar, exposed, injected, valid, reason, *, audit_id=None
+    ):
         with self.action(key, {"lead", "primary"}, "audit_label", k) as who:
             if (
                 type(y) != int
@@ -432,35 +500,58 @@ class Runtime(Ledger):
                 or not reason.strip()
             ):
                 raise ValueError("audit_schema")
-            d = self.case(k)
-            raw = self.db.execute(
-                "SELECT data FROM events WHERE case_id=? AND kind='audit_draw' AND json_extract(data,'$.hash')=?",
-                (k, d["hash"]),
-            ).fetchone()
-            if not raw:
-                raise ValueError("frozen_draw_required")
+            draws = [
+                strict_json(row[0])
+                for row in self.db.execute(
+                    "SELECT data FROM events WHERE case_id=? AND kind='audit_draw'",
+                    (k,),
+                )
+            ]
+            if audit_id is None:
+                # Legacy clients provided only a case ID. Never infer an older reference.
+                if len(draws) != 1 or draws[0]["hash"] != self.case(k)["hash"]:
+                    raise ValueError("unambiguous_frozen_draw_required")
+                selected = draws[0]
+                audit_id = digest(["audit", selected["hash"]])
+            else:
+                # Pre-upgrade draw events have exactly the same deterministic packet ID.
+                selected = next(
+                    (
+                        draw
+                        for draw in draws
+                        if digest(["audit", draw["hash"]]) == audit_id
+                    ),
+                    None,
+                )
+                if selected is None:
+                    raise ValueError("frozen_draw_required")
+            sampled_hash = selected["hash"]
             if self.db.execute(
                 "SELECT 1 FROM events WHERE case_id=? AND kind='audit_label' AND json_extract(data,'$.hash')=?",
-                (k, d["hash"]),
+                (k, sampled_hash),
             ).fetchone():
                 raise ValueError("immutable_audit_reference")
             participated = bool(
                 self.db.execute(
                     "SELECT 1 FROM reviews WHERE id=? AND hash=? AND person=?",
-                    (k, d["hash"], who["person"]),
+                    (k, sampled_hash, who["person"]),
                 ).fetchone()
             )
             read_before = bool(
                 self.db.execute(
-                    "SELECT 1 FROM events WHERE case_id=? AND kind='prior_log_access' AND json_extract(data,'$.hash')=? AND json_extract(data,'$.person')=?",
-                    (k, d["hash"], who["person"]),
+                    """SELECT 1 FROM events
+                       WHERE case_id=? AND kind='prior_log_access' AND json_extract(data,'$.person')=?
+                       AND n >= (SELECT min(n) FROM events
+                                 WHERE case_id=? AND json_extract(data,'$.hash')=?)""",
+                    (k, who["person"], k, sampled_hash),
                 ).fetchone()
             )
             self.log(
                 who["name"],
                 k,
                 "audit_label",
-                hash=d["hash"],
+                hash=sampled_hash,
+                audit_id=audit_id,
                 y=y,
                 istar=istar,
                 valid=valid,
