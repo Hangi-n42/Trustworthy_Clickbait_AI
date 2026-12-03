@@ -152,12 +152,23 @@ def contrast_checker(score):
         if (
             not category
             or "," not in quote
-            or DENIAL.search(quote)
             or sum(v["entailment"] >= 0.90 for v in evidence.values()) < 2
             or max(v["contradiction"] for v in evidence.values()) >= 0.10
         ):
             return gap
         tail = quote.rsplit(",", 1)[-1].strip()
+        prefix = quote[: quote.rfind(",")]
+        if DENIAL.search(tail):
+            return gap
+        if DENIAL.search(prefix):
+            # A separately asserted causal reason can explain a negative matrix.
+            # A denial scoped over the subordinate proposition cannot do so.
+            if not re.search(
+                r"기\s*때문(?:이다|입니다|이죠)[.!]?\s*$", tail
+            ) or re.search(
+                r"거짓|허위|반문|착각|오류|오보|가짜|아니|부정|틀리|틀렸|사칭", prefix
+            ):
+                return gap
         if not re.match(
             r"(?:때로\s+|일부\s+|가끔\s+)?(?:대|중소|중견)?"
             + category
