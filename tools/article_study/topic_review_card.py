@@ -92,6 +92,12 @@ def review(article, record, directory, ask=input, show=print):
         article["body"], pool, ids
     ):
         raise ValueError("attribution_or_review_version_mismatch")
+    trace = record.get("trace", {})
+    fields = [display_excerpt(article["body"], item) for item in card["excerpts"]]
+    if trace.get("selection", {}).get("retained") != ids or trace.get(
+        "witness_input_hash"
+    ) != digest({"전체 본문": article["body"], "인용": fields}):
+        raise ValueError("witness_input_changed")
     target = directory / digest(binding)
     target.mkdir(mode=0o700, exist_ok=True)
     blind = target / "blind.json"

@@ -196,3 +196,26 @@ def test_card_refuses_spliced_speaker_and_legacy_before_render(sample, tmp_path)
     with pytest.raises(ValueError, match="attribution"):
         mod.review(a, row, tmp_path)
     assert not list(tmp_path.iterdir())
+
+
+def test_valid_but_unchecked_replacement_is_not_rendered(sample, tmp_path):
+    import importlib.util
+    from pathlib import Path
+    from clue.attribution import select_excerpts
+    from clue.core import sentences
+
+    a, r, c, m, _ = sample
+    row = topic_review(a, r, c, m)
+    row["card"].update(
+        representative_ids=[2],
+        excerpts=select_excerpts(a["body"], sentences(a["body"]), [2]),
+    )
+    path = (
+        Path(__file__).resolve().parents[1] / "tools/article_study/topic_review_card.py"
+    )
+    spec = importlib.util.spec_from_file_location("review_card", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    with pytest.raises(ValueError, match="witness_input_changed"):
+        mod.review(a, row, tmp_path)
+    assert not list(tmp_path.iterdir())

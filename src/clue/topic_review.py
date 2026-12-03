@@ -128,15 +128,17 @@ def topic_review(article, result, crt, models, *, extractive=True):
             if not excerpts:
                 raise ValueError("no_attributable_excerpt")
             quotes = [display_excerpt(article["body"], x) for x in excerpts]
+        material = {
+            "전체 본문": article["body"],
+            "인용": quotes,
+            **({} if extractive else {"요약": event}),
+        }
+        trace["witness_input_hash"] = digest(material)
         trace["witness"] = []
         if not confirmed(
             models.article_judge,
             EXTRACTIVE_WITNESS if extractive else WITNESS,
-            {
-                "전체 본문": article["body"],
-                "인용": quotes,
-                **({} if extractive else {"요약": event}),
-            },
+            material,
             EXTRACTIVE_CHOICES if extractive else QUOTE_CHOICES,
             trace["witness"],
         ):
