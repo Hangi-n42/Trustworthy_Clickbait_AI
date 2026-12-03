@@ -7,7 +7,8 @@
       "replacement_glyphs": [],
       "sha256": "e152fcef3d1a922ad3820cdb1e666fba932769fcd5efdb6664ea1e072ec3b363",
       "sparse_pages": [],
-      "template_tables": 85
+      "organizer_v1_1_tables": 46,
+      "final_tables": 85
     },
     "BK02_Risk": {
       "outside_page": [],
@@ -16,7 +17,8 @@
       "replacement_glyphs": [],
       "sha256": "0b4fec6e15bbb6737167349c5ac945bfa9a0ea85294a4578d6e86bdf8329bb2b",
       "sparse_pages": [],
-      "template_tables": 99
+      "organizer_v1_1_tables": 45,
+      "final_tables": 99
     },
     "BK03_Transparency": {
       "outside_page": [],
@@ -25,7 +27,8 @@
       "replacement_glyphs": [],
       "sha256": "2b28ef8c8fee44a62e3d3c05b775780cf83a2a6a9bd2fa51ab6d4f7064a7267f",
       "sparse_pages": [],
-      "template_tables": 76
+      "organizer_v1_1_tables": 58,
+      "final_tables": 76
     },
     "BK04_Data": {
       "outside_page": [],
@@ -34,7 +37,8 @@
       "replacement_glyphs": [],
       "sha256": "4fdcec6431ad6a94e5190950a11f0a74044d70136f2e20810b1e8351bca276e9",
       "sparse_pages": [],
-      "template_tables": 75
+      "organizer_v1_1_tables": 62,
+      "final_tables": 75
     },
     "BK05_Model": {
       "outside_page": [],
@@ -43,7 +47,8 @@
       "replacement_glyphs": [],
       "sha256": "8fcc54500769e0f14f6c390d204d20f5ac66a19366441f46b5f4b58d1660dc7d",
       "sparse_pages": [],
-      "template_tables": 77
+      "organizer_v1_1_tables": 64,
+      "final_tables": 77
     },
     "BK06_Human_Oversight": {
       "outside_page": [],
@@ -52,7 +57,8 @@
       "replacement_glyphs": [],
       "sha256": "6e17c577c106ab8394698564829134408b82df32f44650f469c636c1f51aca1d",
       "sparse_pages": [],
-      "template_tables": 122
+      "organizer_v1_1_tables": 80,
+      "final_tables": 122
     },
     "BK07_Operation_Monitoring": {
       "outside_page": [],
@@ -61,9 +67,18 @@
       "replacement_glyphs": [],
       "sha256": "d127d4aaf3e47062005c60101bff4a285ae984df9b5eeb4de087d837181769bc",
       "sparse_pages": [],
-      "template_tables": 99
+      "organizer_v1_1_tables": 71,
+      "final_tables": 99
     }
   },
-  "mode": "633 official template tables verified. BK05 rerendered and visually checked in LibreOffice for #40. Full set visual rerender pending.",
-  "updated_at_kst": "2026-12-02"
+  "mode": "BK05 rerendered and visually checked in LibreOffice for #40. Full set visual rerender pending.",
+  "updated_at_kst": "2026-12-02",
+  "table_count_check": {
+    "checked_at_kst": "2026-12-04",
+    "organizer_archive": "Basekit_v1.1.zip",
+    "organizer_archive_sha256": "3339d671c1dab75fa78d61225b8dc719b5fd78a8f972ee992985369cd961c943",
+    "method": "Count w:tbl elements in word/document.xml. Counts establish inventory only; coverage of mandatory fields requires separate review.",
+    "organizer_v1_1_total": 426,
+    "final_total": 633
+  }
 }
