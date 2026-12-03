@@ -859,9 +859,46 @@ class Ledger:
                 result.update(state="unavailable", reason="분석 제공 조건 미충족")
             else:
                 result.update(state="none")
+            if result["state"] != "preview":
+                correction = self._previous_display_withdrawal(k, d["version"])
+                if correction:
+                    result["correction"] = correction
             return result
         finally:
             self.db.commit()
+
+    def _previous_display_withdrawal(self, case_id, current_version):
+        previous = self.db.execute(
+            "SELECT 1 FROM versions WHERE id=? AND version<>? LIMIT 1",
+            (case_id, current_version),
+        ).fetchone()
+        if not previous:
+            return None
+        exposure = self.db.execute(
+            """SELECT n,json_extract(data,'$.version') AS version FROM events
+               WHERE case_id=? AND kind='commit' AND json_extract(data,'$.action')='preview'
+               ORDER BY n DESC LIMIT 1""",
+            (case_id,),
+        ).fetchone()
+        if not exposure or exposure["version"] == current_version:
+            return None
+        removed = self.db.execute(
+            """SELECT ts, json_extract(data,'$.reason') AS reason FROM events
+               WHERE case_id=? AND kind='withdrawn' AND n>? ORDER BY n LIMIT 1""",
+            (case_id, exposure["n"]),
+        ).fetchone()
+        if not removed:
+            return None
+        reason = (
+            "기사가 수정되어 이전 버전의 설명을 내렸습니다."
+            if removed["reason"] == "source_version_update"
+            else "철회된 이전 설명은 수정 기사에 적용되지 않습니다."
+        )
+        return {
+            "previous_version": exposure["version"],
+            "time": removed["ts"],
+            "reason": reason,
+        }
 
     def original(self, k):
         row = self.db.execute(

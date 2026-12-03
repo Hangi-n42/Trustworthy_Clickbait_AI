@@ -164,7 +164,7 @@ def test_current_source_conflict_after_another_worker_finishes(ops):
 def test_states_and_incident(tmp_path):
     result = demo(tmp_path / "one")
     doc = read_json(result["report"])
-    assert len(doc["steps"]) == 10
+    assert len(doc["steps"]) == 13
     assert set(s["reader"] for s in doc["steps"]) == {
         "preview",
         "none",
@@ -172,6 +172,71 @@ def test_states_and_incident(tmp_path):
         "withdrawn",
     }
     assert doc["incident"]["new_grant"] is None
+    steps = {s["step"]: s for s in doc["steps"] if s["case_id"] == "A"}
+    correction = steps["source correction received"]
+    assert correction["correction"]["reason"] in correction["list_screen"]
+    assert correction["correction"]["reason"] in correction["detail_screen"]
+    assert "뒷받침하는 본문" not in correction["detail_screen"]
+    assert "다르게 서술한 본문" in steps["corrected source reapproved"]["detail_screen"]
+
+
+def test_reader_revision_notice_follows_the_last_visible_version(ops):
+    ledger, tech, reviewer, _, _, now = ops
+    article, scores = fixture("published", 0.98, 2)
+    ledger.ingest_cached(tech, article, scores)
+    assert approve(ledger, reviewer, "published") == "preview"
+    before = ledger.case("published")["hash"]
+    now[0] += 10
+    second = dict(article, version="2", body=article["body"] + " 원문 수정.")
+    marker = ledger.receive(tech, second, before)
+    note = ledger.reader("published")["correction"]
+    assert note["previous_version"] == "1" and note["time"] == now[0]
+    assert note["reason"] in ledger.reader_screen() and note[
+        "reason"
+    ] in ledger.reader_screen("published")
+    assert "UTC" in ledger.reader_screen("published")
+    assert "preview" not in ledger.reader("published")
+    third = dict(second, version="3", body=second["body"] + " 추가 수정.")
+    ledger.ingest_cached(tech, third, dict(scores, article_hash=digest(third)), marker)
+    assert ledger.reader("published")["correction"] == note
+    current = ledger.case("published")["hash"]
+    assert ledger.receive(tech, third) == current
+    with pytest.raises(ValueError, match="stale_or_shadow"):
+        ledger.review(reviewer, "published", before, "decide", "preview", "이전 승인")
+    reopened = Runtime(ledger.path, ledger.clock)
+    try:
+        assert reopened.reader("published")["correction"] == note
+        assert approve(reopened, reviewer, "published") == "preview"
+        assert "correction" not in reopened.reader("published")
+        assert reopened.reader("published")["version"] == "3"
+    finally:
+        reopened.close()
+
+
+def test_no_public_correction_for_an_article_never_shown(ops):
+    ledger, tech, _, _, _, _ = ops
+    a, r = fixture("hidden", 0.98, 2)
+    ledger.ingest_cached(tech, a, r)
+    assert "correction" not in ledger.reader("hidden")
+    ledger.receive(tech, dict(a, version="2"), ledger.case("hidden")["hash"])
+    assert "correction" not in ledger.reader("hidden")
+    assert "이전 설명" not in ledger.reader_screen("hidden")
+
+
+def test_prior_manual_withdrawal_keeps_its_time_without_exposing_review_notes(ops):
+    ledger, tech, reviewer, _, _, now = ops
+    article, scores = fixture("separate-withdrawal", 0.98, 2)
+    ledger.ingest_cached(tech, article, scores)
+    assert approve(ledger, reviewer, article["case_id"]) == "preview"
+    stamp = ledger.case(article["case_id"])["hash"]
+    ledger.withdraw(tech, article["case_id"], "내부 재현 로그 참조")
+    withdrawn_at = now[0]
+    now[0] += 12
+    ledger.receive(tech, dict(article, version="2"), stamp)
+    notice = ledger.reader(article["case_id"])["correction"]
+    assert notice["time"] == withdrawn_at
+    assert notice["reason"] == "철회된 이전 설명은 수정 기사에 적용되지 않습니다."
+    assert "내부 재현 로그" not in ledger.reader_screen(article["case_id"])
 
 
 @pytest.mark.parametrize(

@@ -19,6 +19,8 @@ python -m pip install -e .
 python -m clue demo --out ./local-demo
 ```
 
+시연 기록 `local-demo/demo.json`의 기사 A에는 최초 승인, 수정 접수 직후의 철회 안내, 새 근거 검사, 재승인이 같은 ID로 남는다. 기사 B와 C에서는 근거가 없거나 검사가 실패할 때 독자에게 보이는 상태를 확인할 수 있다. [투자 기사 처리와 수정 재현](docs/final_round/evidence/ARTICLE_LIFECYCLE.md)
+
 실제 모델 실행에는 사용이 허용된 입력과 A.X, 전체 기사 보조 판정 모델, 인용 검증 모델의 로컬 가중치가 필요하다. 출력 폴더에는 원문과 검사 결과가 포함될 수 있으므로 로컬에서 관리한다. 합성 시연, 실제 모델 추론, 독립 평가와 운영 승인의 결과를 구분한다.
 
 [예선 원본](docs/preliminary_v0.1/) · [v3.3 이전 코드 아카이브](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/tree/feature/archive-pre-v33)

@@ -1,6 +1,7 @@
 """Review, audit and recovery operations built on the same publication ledger."""
 
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 import math
 from .core import canonical, digest, strict_json, validate_article
 from .policy import route, signals
@@ -117,6 +118,9 @@ class Runtime(Ledger):
                 lines.append("  분석 제공 불가 · " + view["reason"])
             elif view["state"] == "withdrawn":
                 lines.append(f"  분석 철회 · {view['reason']} · {view['time']}")
+            if correction := view.get("correction"):
+                when = datetime.fromtimestamp(correction["time"], timezone.utc)
+                lines.append(f"  {correction['reason']} ({when:%Y-%m-%d %H:%M:%S} UTC)")
             if case is not None:
                 lines.append(f"  원문 조회: clue original --db <DB> --case {k}")
         lines.extend(

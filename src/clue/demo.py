@@ -7,12 +7,12 @@ from .policy import initial_crt
 
 
 def fixture(k, p=0.9, impact=1):
-    title = "가상기업의 안내문이 공개됐다."
+    title = "가상은행은 대출 금리를 인하했다."
     a = {
         "case_id": k,
         "version": "1",
         "title": title,
-        "body": title + "\n안내문은 고객을 위한 문서다.",
+        "body": title + "\n적용 대상은 신규 대출이다.",
         "local_inference": True,
         "quotation": True,
     }
@@ -67,15 +67,26 @@ def demo(dest):
     }
 
     def step(name, k, expected):
-        actual = db.reader(k)["state"]
+        view = db.reader(k)
+        actual = view["state"]
         if actual != expected:
             raise AssertionError((name, actual, expected))
         report["steps"].append(
             {
                 "step": name,
                 "case_id": k,
+                "version": view["version"],
                 "reader": actual,
                 "internal": db.case(k)["state"],
+                **({"correction": view["correction"]} if "correction" in view else {}),
+                **(
+                    {
+                        "list_screen": db.reader_screen(),
+                        "detail_screen": db.reader_screen(k),
+                    }
+                    if k == "A"
+                    else {}
+                ),
             }
         )
 
@@ -98,6 +109,29 @@ def demo(dest):
     step("before review", "A", "none")
     review("A", "preview")
     step("risk 3 preapproval", "A", "preview")
+    old = db.case("A")["hash"]
+    revised = dict(
+        a,
+        version="2",
+        body="가상은행은 대출 금리를 인하하지 않았다.\n기존 금리를 유지한다.",
+    )
+    intake = db.receive(tech, revised, old)
+    step("source correction received", "A", "none")
+    assert db.reader("A")["correction"]["previous_version"] == a["version"]
+    checked = dict(
+        r,
+        article_hash=digest(revised),
+        candidate=dict(r["candidate"], support=[], counter=[1]),
+        relations=[{"entailment": 0.02, "neutral": 0.03, "contradiction": 0.95}],
+    )
+    db.submit(tech, revised, checked, intake)
+    step("revision checked before new approval", "A", "none")
+    review("A", "preview")
+    step("corrected source reapproved", "A", "preview")
+    assert (
+        db.reader("A")["preview"]["quotes"][0]["text"]
+        == revised["body"].splitlines()[0]
+    )
     a, r = fixture("B", 0.9)
     a["body"] = ""
     r["article_hash"] = digest(a)
