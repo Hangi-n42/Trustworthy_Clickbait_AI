@@ -215,11 +215,17 @@ def main():
             wrong_counters[name][cid] = set()
             all_scores[name][cid] = score(r, a, refs[cid], wrong_counter_edges=wrong_counters[name][cid])
             if cid in audit:
-                first, complete, _, _ = first_links(r.get("generation") or {}, len(audit[cid][1]), len(sentences(a["body"])))
+                trace = r.get("generation") or {}
+                sentence_count = len(sentences(a["body"]))
+                first, complete, _, _ = first_links(trace, len(audit[cid][1]), sentence_count)
                 preview = None if r["preview"] is None else edges(r["preview"]["coverage"])
                 records[cid][name] = source_grader.grade_selection(
                     first, complete, all_scores[name][cid]["over_article"], preview, audit[cid][1]
                 )
+                if first is None:
+                    records[cid][name]["rejected_reply_still_over"] = source_grader.rejected_reply_still_over(
+                        trace.get("raw"), sentence_count
+                    )
     if (len({r["model"] for r in receipts.values()}) != len(profiles)
             or any(len({digest(r[k]) for r in receipts.values()}) != 1
                    for k in ("code", "snapshots", "gpu", "packages"))):

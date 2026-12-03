@@ -170,3 +170,13 @@ def test_source_details_cannot_overwrite_the_frozen_source_or_aggregate(tmp_path
         monkeypatch.setattr(sys, "argv", options + ["--source-details", target])
         with pytest.raises(SystemExit):
             grader.main()
+
+
+def test_counting_numbers_inside_a_rejected_response_does_not_make_it_valid():
+    from tools.article_study.grade_sentence_audit import rejected_reply_still_over
+
+    text = '```json{"links":[{"part":1,"counter":[],"support":[3,1,2]}]}```'
+    assert grader.first_links({"raw": text}, 1, 3)[0] is None
+    assert rejected_reply_still_over(text, 3) is True
+    assert rejected_reply_still_over(text, 2) is None
+    assert rejected_reply_still_over(text + text, 3) is None

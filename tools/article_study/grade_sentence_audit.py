@@ -6,7 +6,7 @@ import hashlib
 from itertools import product
 
 from clue.citation import parts_of
-from clue.core import digest, sentences
+from clue.core import digest, sentences, strict_json
 
 AUDIT_SHA256 = "12c958e25ba800fea1e3c1e4db65f0c457892510b8934b742f86a9da33615102"
 
@@ -82,6 +82,29 @@ def deletion_outcome(raw, claims, *, complete=True):
     return "known_ids_missing"
 
 
+def rejected_reply_still_over(text, sentence_count):
+    """Diagnostic only. A missing reason or nonstandard fence never becomes an accepted answer."""
+    if not isinstance(text, str):
+        return None
+    text = text.strip()
+    if text.startswith("```json") and text.endswith("```"):
+        text = text[7:-3].strip()
+    try:
+        links = strict_json(text)["links"]
+        if not isinstance(links, list):
+            return None
+        numbers = {"support": set(), "counter": set()}
+        for link in links:
+            for role, seen in numbers.items():
+                ids = link[role]
+                if not isinstance(ids, list) or any(type(i) is not int or not 1 <= i <= sentence_count for i in ids):
+                    return None
+                seen.update(ids)
+        return any(len(seen) > 2 for seen in numbers.values())
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
 def grade_selection(raw, complete, over, preview, claims):
     parts = None if raw is None else witness_status(raw, claims)
     if parts is None:
@@ -143,6 +166,8 @@ def aggregate(audit, records, scores, profiles, pairs):
                 before, after = records[cid][old], records[cid][new]
                 if before["over"] and not after["over"]:
                     count["over_to_" + after["status"]] += 1
+                    if after.get("rejected_reply_still_over") is True:
+                        count["over_to_rejected_still_listing_excess"] += 1
                 if (before["status"] == "exact") != (after["status"] == "exact"):
                     count["exact_gains" if after["status"] == "exact" else "exact_losses"] += 1
                 for index, (role, _) in enumerate(audit[cid][1]):
