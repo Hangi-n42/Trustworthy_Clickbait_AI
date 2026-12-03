@@ -1,0 +1,127 @@
+{
+  "seed": "topic69-paired-training-20261203-v1",
+  "input_sha256": "10b6c96aeb8158d7a83f7e6911419ff3961c68a18480cee44d7edbb0575e6e1f",
+  "groups": [
+    {
+      "category": "EC",
+      "member": "EC_M02_001368_L.json",
+      "group": "8956e1edf463b0c376d80544b5ca15d62b191e8651985cc8381b5f2f77b249df",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "1.25%",
+        "1.75%"
+      ]
+    },
+    {
+      "category": "EC",
+      "member": "EC_M04_013633_L.json",
+      "group": "2b550d6ed165a885b5e25b77e6cda7988699f062691a4f67c154a0717f40837d",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "동결",
+        "인상"
+      ]
+    },
+    {
+      "category": "EC",
+      "member": "EC_M04_008999_L.json",
+      "group": "1a36085115c6019df3715078b15ad9cd608d5e6795fb4c9a36a65c79b13f0a25",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "대폭락",
+        "대폭등"
+      ]
+    },
+    {
+      "category": "EC",
+      "member": "EC_M04_007005_L.json",
+      "group": "b935ec44f6db0462a0f82718684870aaa64672be39bd36333679fbc9f3c3fbf1",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "코스피 상장",
+        "코스피 상장 철회"
+      ]
+    },
+    {
+      "category": "IS",
+      "member": "IS_M14_076863_L.json",
+      "group": "0b2544a8eeb3833a0360d368bcc3c4ecee37126b30ef91c4c0c391e9fb51b3a5",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "90%↓",
+        "90%↑"
+      ]
+    },
+    {
+      "category": "IS",
+      "member": "IS_M10_082514_L.json",
+      "group": "dcf90553f09d7409f076e1c03c5e5a4cfa78eafe14cc8fef1844fb8829791f27",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "결과는",
+        "합병 최종 승인 확정"
+      ]
+    },
+    {
+      "category": "IS",
+      "member": "IS_M14_070052_L.json",
+      "group": "d3189e494c1232faeac86319f4ec6433907ace45c4307c2bca4f322b695db57d",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "승소",
+        "패소"
+      ]
+    },
+    {
+      "category": "IS",
+      "member": "IS_M10_082945_L.json",
+      "group": "beebf04e9daac0629fe1b8d22b133c1f606aa33dc8f66006c55711203cd2543b",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "2100억원",
+        "210억원"
+      ]
+    },
+    {
+      "category": "GB",
+      "member": "GB_M11_059595_L.json",
+      "group": "33246dd3f47428687d395630a19c30671eb00e45e9e32cba04b13b47f3f063aa",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "급등",
+        "급락"
+      ]
+    },
+    {
+      "category": "GB",
+      "member": "GB_M11_052504_L.json",
+      "group": "20c3449b35fb8b3e8d00d5d71dc452983e9fe776ba032e7ef495d72926528f68",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "추진",
+        "채택 완료"
+      ]
+    },
+    {
+      "category": "GB",
+      "member": "GB_M11_056214_L.json",
+      "group": "c14bfd853d11721959f0111723c71ec71f875f1a62a68dd15044101ed9fc63fe",
+      "swap_reference": "ambiguous",
+      "within_event_edit": [
+        "급반등",
+        "급락"
+      ]
+    },
+    {
+      "category": "GB",
+      "member": "GB_M11_055751_L.json",
+      "group": "e45cd8a13d2a52f25fbf656579ac451996aa53a4e7c6b149b0934e0d0e9fc0e7",
+      "swap_reference": "different",
+      "within_event_edit": [
+        "골든크로스 임박",
+        "골든크로스 완료"
+      ]
+    }
+  ],
+  "challenge_sha256": "bdf47dbcd61cb125123b956044c65f847f7984dcfc98c0f4574e90a6b78d44ba"
+}

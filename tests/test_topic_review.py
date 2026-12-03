@@ -1,0 +1,105 @@
+from types import SimpleNamespace
+import pytest
+from clue.core import digest
+from clue.topic_review import topic_review
+
+
+@pytest.fixture
+def sample(monkeypatch):
+    import clue.topic_review as t
+
+    a = dict(
+        case_id="item",
+        version="v1",
+        title="제목 사건",
+        body="본문 사건이다. 두 번째 설명이다.",
+        local_inference=True,
+        quotation=False,
+    )
+    result = dict(
+        case_id="item",
+        article_hash=digest(a),
+        fingerprint="model",
+        errors={},
+        preview=None,
+    )
+    monkeypatch.setattr(t, "signals", lambda r, c: {})
+    monkeypatch.setattr(t, "route", lambda s, th: "review")
+    votes = []
+
+    def generate(prompt, user, trace, limit):
+        assert a["title"] not in str(user)
+        return dict(event="본문 사건", ids=[1])
+
+    def vote(prompt, content, reverse):
+        votes.append((content, reverse))
+        return dict(mass=0.99, distortion_log_odds=4)
+
+    m = SimpleNamespace(
+        tokenizer=SimpleNamespace(all_special_tokens=[]),
+        fingerprint="model",
+        generate_json=generate,
+        article_judge=SimpleNamespace(vote_fields=vote),
+    )
+    return a, result, dict(fingerprint="model", thresholds={}), m, votes
+
+
+def test_shadow_only_and_reverse_votes(sample):
+    a, r, c, m, v = sample
+    row = topic_review(a, r, c, m)
+    assert row["status"] == "needs_human_review" and row["public"] is False
+    assert row["card"]["representative_ids"] == [1] and r["preview"] is None
+    assert [reverse for _, reverse in v] == [False, True, False, True]
+    assert all(a["body"] in material for material, _ in v)
+
+
+def test_stale_or_unpermitted(sample):
+    a, r, c, m, _ = sample
+    with pytest.raises(ValueError, match="article_version_mismatch"):
+        topic_review(dict(a, body="달라짐"), r, c, m)
+    a = dict(a, local_inference=False)
+    assert (
+        topic_review(a, dict(r, article_hash=digest(a)), c, m)["reason"]
+        == "input_unavailable"
+    )
+
+
+def test_holds_and_existing_route(sample):
+    a, r, c, m, _ = sample
+    assert (
+        topic_review(a, dict(r, preview={"valid": True}), c, m)["reason"]
+        == "existing_preview"
+    )
+    assert (
+        topic_review(a, dict(r, evidence_skipped=True), c, m)["reason"]
+        == "policy_no_preview"
+    )
+    m.article_judge.vote_fields = lambda *args: dict(mass=0.99, distortion_log_odds=-5)
+    assert topic_review(a, r, c, m)["reason"] == "connection_possible_or_uncertain"
+    m.generate_json = lambda *args: dict(event="사건", ids=[3])
+    assert topic_review(a, r, c, m)["reason"] == "body_quote_position"
+
+
+def test_review_opens_explanation_after_lock_and_never_releases(sample, tmp_path):
+    import importlib.util
+    from pathlib import Path
+    from clue.core import read_json
+
+    module = (
+        Path(__file__).resolve().parents[1] / "tools/article_study/topic_review_card.py"
+    )
+    spec = importlib.util.spec_from_file_location("topic_review_card", module)
+    card = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(card)
+    a, r, c, m, _ = sample
+    result = topic_review(a, r, c, m)
+    responses = iter(["별개", "확인", "수용", "두 사건과 문장 위치 확인"])
+
+    def show(text):
+        if text == result["card"]["notice"]:
+            assert len(list(tmp_path.glob("*/blind.json"))) == 1
+
+    out = card.review(a, result, tmp_path, lambda _: next(responses), show)
+    assert read_json(out / "decision.json")["public"] is False
+    with pytest.raises(FileExistsError):
+        card.review(a, result, tmp_path, lambda _: next(responses), show)
