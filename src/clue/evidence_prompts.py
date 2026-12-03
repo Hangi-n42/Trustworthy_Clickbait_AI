@@ -53,16 +53,43 @@ SUPPORT_EXAMPLES = (
     ),
 )
 
+MINIMUM_RULE = (
+    "역할을 정한 다음 각 주장을 설명하는 가장 짧은 번호 목록을 만든다. 한 문장으로 충분하면 거기서 멈춘다. "
+    "두 번째 문장을 빼 보아 누가 말했는지, 어떤 조건인지, 어느 사실인지 빠질 때만 함께 고른다. "
+    "같은 내용을 반복한 요약·배경은 뺀다. 서로 다른 주장은 각각 확인한다. 기사 전체에서 같은 역할은 "
+    "서로 다른 번호 두 개 이내를 목표로 한다. 수를 맞추려고 필요한 제한이나 실제 반대 근거를 지우지 않는다. "
+    "세 문장이 정말 서로 다른 필수 근거라면 누락시키지 말고 해당 주장에 남겨 후속 검사를 받는다."
+)
+MINIMUM_EXAMPLES = (
+    (
+        "가상모래은행이 모바일 창구 수수료를 면제했다",
+        ("새 수수료 정책이 나왔다.", "가상모래은행은 모바일 창구 이용료를 전액 면제했다.",
+         "모바일 창구 이용료 부담이 사라졌다.", "은행은 안내 책자를 배포했다."),
+        [2], [], "context",
+    ),
+    (
+        "가상서린제지의 창고 매입 계약은 주총 승인이 있어야 효력이 난다",
+        ("가상서린제지가 창고 매입 계약을 체결했다.", "창고는 기존 공장 옆에 있다.",
+         "이 계약은 주주총회가 승인해야만 효력이 생긴다."),
+        [1, 3], [], "condition",
+    ),
+)
 
-def role_prompts(*, positive_only=False):
+
+def role_prompts(*, positive_only=False, minimal=False):
     """Render identical teaching examples in the two production response schemas."""
     def render(grouped):
         shape = (
             "주어진 주장 순서대로 part를 모두 한 번씩 출력한다. 여러 주장이 같은 문장을 써도 된다."
             if grouped else "지정된 제목 주장 하나에 답한다. 원제목은 맥락이다. 각 목록은 최대 두 개다."
         )
-        chunks = [ROLE_RULE, shape, "다음은 가상 기사 연습 예시다."]
-        for title, body, support, counter, reason in (SUPPORT_EXAMPLES if positive_only else ROLE_EXAMPLES):
+        chunks = [ROLE_RULE, shape]
+        examples = SUPPORT_EXAMPLES if positive_only else ROLE_EXAMPLES
+        if minimal:
+            chunks.append(MINIMUM_RULE)
+            examples += MINIMUM_EXAMPLES
+        chunks.append("다음은 가상 기사 연습 예시다.")
+        for title, body, support, counter, reason in examples:
             row = {"support": support, "counter": counter}
             answer = ({"reason": reason, "links": [dict(part=1, **row)]}
                       if grouped else {"reason": reason, **row})

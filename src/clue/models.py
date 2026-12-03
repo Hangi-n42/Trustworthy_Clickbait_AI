@@ -83,10 +83,10 @@ DEFAULT_EVIDENCE_PROFILE = "baseline"
 def extraction_prompts(profile):
     if profile == "baseline":
         return EXTRACT_PARTS, EXTRACT
-    if profile in {"support_only", "roles"}:
+    if profile in {"support_only", "roles", "minimal"}:
         from .evidence_prompts import role_prompts
 
-        return role_prompts(positive_only=profile == "support_only")
+        return role_prompts(positive_only=profile == "support_only", minimal=profile == "minimal")
     raise ValueError("unknown_evidence_prompt_profile")
 
 
