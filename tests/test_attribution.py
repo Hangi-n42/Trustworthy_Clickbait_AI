@@ -115,3 +115,100 @@ def test_reporting_source_place_and_time_are_context_only(modifier, after):
 )
 def test_unresolved_modifier_cannot_be_in_speaker_badge(prefix):
     assert not excerpts(f"{prefix} 은행 관계자는 “시행한다”라고 말했다.", [1])
+
+
+def test_damaged_tail_does_not_remove_complete_earlier_excerpt():
+    body = '회의가 끝났다. 은행 관계자는 “투자를 늘린다”고 말했다.\n그는 "추가한다“고 전했다. 남은 내용이다.'
+    got = excerpts(body, [1, 2, 3, 4])
+    assert [item["id"] for item in got] == [1, 2]
+    assert display_excerpt(body, got[1])["화자"] == "은행 관계자"
+
+
+def test_doubled_opener_does_not_reclassify_quoted_middle_as_narration():
+    body = '정책을 발표했다.\n한 위원은 ""준비 중이다. 심의가 끝났다. 더 필요하다"고 말했다.'
+    assert [i["id"] for i in excerpts(body, [1, 2, 3, 4])] == [1]
+
+
+def test_preserve_anonymous_minutes_and_distinguish_reporter():
+    body = "은행이 공개한 정책위 회의록에 따르면 한 위원은 “금리를 유지해야 한다”고 주장했다."
+    (item,) = excerpts(body, [1])
+    fields = display_excerpt(body, item)
+    assert (fields["화자"], fields["보도 또는 기록 출처"]) == (
+        "한 위원",
+        "정책위 회의록",
+    )
+    body = "정부 대표가 법안이 발효될 것이라고 말했다고 한빛통신이 보도했다."
+    (item,) = excerpts(body, [1])
+    fields = display_excerpt(body, item)
+    assert fields["화자"] == "정부 대표"
+    assert fields["보도 또는 기록 출처"] == "한빛통신"
+    assert fields["간접 보도 원문"] == body
+    assert not excerpts(
+        "정부 대표가 장관이 대신 발언할 것이라고 말했다고 한빛통신이 보도했다.", [1]
+    )
+
+
+def test_headline_and_attributed_outlook_in_same_sentence():
+    body = "◇“상승 기대”=투자은행은 지수가 오를 것으로 전망했다."
+    (item,) = excerpts(body, [1])
+    assert display_excerpt(body, item) == {"본문 서술": body.split("=")[1]}
+
+
+def test_unique_short_role_keeps_both_spans():
+    body = "마이클 나 연구원(이사)은 “관망한다”고 말했다. 수요는 감소세다. 나 연구원은 이어 “결정은 미정”이라고 밝혔다."
+    (item,) = excerpts(body, [3])
+    fields = display_excerpt(body, item)
+    assert fields["화자"] == "마이클 나 연구원"
+    assert fields["발언 문장의 표기"] == "나 연구원"
+    assert fields["연속 원문"] == body
+    assert fields["발언"] == "“결정은 미정”"
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "데이비드 나 연구원은 “기다린다”고 밝혔다.",
+        "마이클 나 연구원은 “기다린다”고 밝혔다.",
+        "다른 연구원이 회의에 참석했다.",
+        "홍길동은 토론에 참석했다.",
+        "그는 “반대한다”고 밝혔다.",
+    ],
+)
+def test_competing_identity_or_intervening_speaker_is_held(extra):
+    body = (
+        "마이클 나 연구원은 “검토 중”이라고 밝혔다. "
+        + extra
+        + " 나 연구원은 “기다린다”고 말했다."
+    )
+    assert not excerpts(body, [3])
+
+
+def test_unresolved_short_role_and_mismatched_multiline_quote_stay_held():
+    assert not excerpts("김 대통령은 “검토한다”고 말했다.", [1])
+    assert not excerpts("그는 ‘첫 줄이다.\n가결됐다.\n끝이다」라고 말했다.", [2])
+
+
+def test_relative_clause_does_not_steal_another_speakers_indirect_report():
+    assert not excerpts(
+        "은행 대표가 참석한 회의에서 홍길동이 인상할 것이라고 말했다고 한빛통신이 보도했다.",
+        [1],
+    )
+
+
+def test_private_card_displays_the_bound_source_and_alias(tmp_path):
+    from tools.article_study.topic_review_card import render_card
+
+    body = (
+        "정부 대표가 금리를 유지한다고 말했다고 한빛통신이 보도했다. "
+        "마이클 나 연구원은 “검토 중”이라고 밝혔다. 나 연구원은 “기다린다”고 말했다."
+    )
+    items = excerpts(body, [1, 3])
+    assert len(items) == 2
+    page = render_card(
+        {"title": "금리 전망", "body": body},
+        {"notice": "검토", "excerpts": items},
+        tmp_path,
+    )
+    html = page.read_text()
+    assert "정부 대표의 발언에 대한 간접 보도" in html and "출처 · 한빛통신" in html
+    assert "마이클 나 연구원의 발언" in html and "발언 문장의 표기 · 나 연구원" in html

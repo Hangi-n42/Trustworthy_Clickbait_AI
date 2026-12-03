@@ -25,16 +25,24 @@ def render_card(article, card, directory):
         fields = display_excerpt(body, item)
         if "화자" in fields:
             label = escape(fields["화자"]) + "의 발언"
-            text = fields["발언"]
+            text = fields.get("발언") or fields["간접 보도 원문"]
+            if "간접 보도 원문" in fields:
+                label += "에 대한 간접 보도"
             context = fields["연속 원문"]
         else:
             label, text = "본문 서술", fields["본문 서술"]
             context = text
         reporting = (
             ("<p>원문의 전달 표현 · " + escape(fields["전달 표현"]) + "</p>")
-            if "화자" in fields
+            if "전달 표현" in fields
             else ""
         )
+        if "발언 문장의 표기" in fields:
+            reporting += (
+                "<p>발언 문장의 표기 · " + escape(fields["발언 문장의 표기"]) + "</p>"
+            )
+        if "보도 또는 기록 출처" in fields:
+            reporting += "<p>출처 · " + escape(fields["보도 또는 기록 출처"]) + "</p>"
         blocks.append(
             f"<section><h2>{label}</h2><blockquote>{escape(text)}</blockquote>{reporting}"
             f"<details><summary>원문에서 확인하기</summary><p>{escape(context)}</p></details></section>"

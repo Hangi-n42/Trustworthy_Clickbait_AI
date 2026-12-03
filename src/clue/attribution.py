@@ -1,12 +1,13 @@
 """Bind a private review excerpt to a verbatim, contiguous reporting clause."""
 
-from functools import lru_cache
+import itertools
 import re
+from functools import lru_cache
 
 # Keep offsets in the original body, including literal backslashes in the release.
 MARK = re.compile(r'\\*["“”]')
 JOIN = re.compile(r"\s*(?:이?라며|[이]?라면서|면서|며)[,，]?\s*")
-TITLE = r"(?:대표|지사장|사장|의장|총재|연구원|위원장|이사|관계자|회장|부장|위원|장관)"
+TITLE = r"(?:대표|지사장|사장|의장|총재|연구원|위원장|이사|관계자|회장|부장|위원|장관|대통령)"
 ROLE = rf"(?:[가-힣A-Za-z0-9·]+\s+){{0,4}}(?:[가-힣]*{TITLE}|측)"
 NAME = rf"(?:{ROLE}|[가-힣A-Za-z0-9·]{{2,18}})"
 # An addressee or a contrast is not the grammatical speaker. Match a single
@@ -19,7 +20,7 @@ PERIPHERAL = (
 SUBJECT = re.compile(
     rf"(?:{TIME}\s+)?{PERIPHERAL}(?:{TIME}\s+)?(?P<speaker>{NAME})(?:은|는|이|가)\s+"
 )
-VERB = r"(?:말했다|밝혔다|강조했다|설명했다|전망했다|덧붙였다|전했다|발표했다|예상했다)"
+VERB = r"(?:말했다|밝혔다|강조했다|설명했다|전망했다|덧붙였다|전했다|발표했다|예상했다|주장했다)"
 END = re.compile(rf"\s*(?:이?라고|이?라|고)\s*{VERB}[.!?。](?=\s|$)")
 ADVERB = re.compile(
     r"(?:(?:이날|이어|또|지난|오는|\d{1,2}일|[가-힣A-Za-z]{2,8}(?=\s+[^\s]+(?:간담회|회의|회견)에서)|[가-힣A-Za-z0-9]+(?:에서|에))\s+)*"
@@ -45,20 +46,23 @@ MAX_CONTEXT = 600  # Conservative private preview budget in source characters.
 
 
 def quote_ranges(body):
+    """Keep verified pairs before the first damaged passage and fence off the suffix."""
     ranges = []
     opening = None
     for m in MARK.finditer(body):
         ch = m.group()[-1]
         if opening is None:
             if ch == "”":
-                return None
+                return ranges, body.rfind("\n", 0, m.start()) + 1
             opening = m
         else:
-            if (opening.group()[-1], ch) not in {('"', '"'), ("“", "”")}:
-                return None
+            if (opening.group()[-1], ch) not in {('"', '"'), ("“", "”")} or not body[
+                opening.end() : m.start()
+            ].strip():
+                return ranges, opening.start()
             ranges.append((opening.start(), m.end()))
             opening = None
-    return ranges if opening is None else None
+    return ranges, opening.start() if opening else len(body)
 
 
 @lru_cache(maxsize=1)
@@ -101,7 +105,7 @@ def identified(label):
         or re.search(TITLE + r"\s", label)
         or label in {"그", "그녀", "그들", "그것", "자신", "이들", "이", "그분"}
         or re.match(r"^(?:그|이|한|앞서|이어|하지만|그러나)\s", label)
-        or re.fullmatch(r"[가-힣] (?:대표|사장|회장|총재|이사|위원|연구원)", label)
+        or re.fullmatch(r"[가-힣] " + TITLE, label)
         or re.search(
             r"(?:[은는이가을를와과의]|면서|지만|에게|한테|께|에서|부터|보다|처럼|대신|달리|만난|향해)\s",
             label,
@@ -109,22 +113,133 @@ def identified(label):
     )
 
 
+# The newspaper may report somebody else's statement. Bind the two grammatical
+# roles separately and display the entire indirect sentence, including its verb.
+RELAY = re.compile(
+    rf"(?P<speaker>{ROLE})(?:은|는|이|가)\s+(?P<claim>.+?)"
+    r"(?:말했다|밝혔다)고\s+(?P<source>[가-힣A-Za-z]+(?:통신|신문|방송))"
+    r"(?:은|는|이|가)\s+(?:보도했다|전했다)[.!?]"
+)
+# Only the subject of this reporting clause can receive an anonymous badge.
+MINUTES = re.compile(
+    r"[^.!?]{0,95}?(?P<source>[가-힣A-Za-z]+\s+(?:의사록|회의록))"
+    r"(?:\([^()]{1,24}\))?에 따르면\s+(?:[가-힣 ]{1,30}에서\s+)?"
+    r"(?P<speaker>한 (?:위원|의원|관계자))은\s+"
+    r"(?:[^.!?]{1,100}(?:지적|언급|강조)하면서\s+)?"
+)
+
+
+def narration(sentence, start=None):
+    start = sentence["start"] if start is None else start
+    return {
+        "id": sentence["id"],
+        "kind": "narration",
+        "start": start,
+        "end": sentence["end"],
+        "context_start": start,
+        "context_end": sentence["end"],
+    }
+
+
+SHORT_ROLE = re.compile(rf"(?P<surname>[가-힣]) (?P<title>{TITLE})")
+PERSON_ROLE = re.compile(
+    rf"(?P<person>[가-힣]{{2,5}}(?: [가-힣]{{1,4}})?) (?P<title>{TITLE})"
+    r"(?:\([가-힣]{1,5}\))?(?:은|는|이|가)\s+"
+)
+
+
+def prior_identity(body, pool, left, label):
+    """Resolve an abbreviated speaking subject only to a nearby named speaker."""
+    short = SHORT_ROLE.fullmatch(label)
+    if not short:
+        return None
+    surname, title = short.groups()
+    anchors = []
+    for index, sentence in enumerate(pool):
+        if sentence["start"] >= left:
+            break
+        # Only an explicit speaker at the beginning of a previous statement.
+        m = PERSON_ROLE.match(sentence["text"])
+        if not m or m["title"] != title:
+            continue
+        name = m["person"]
+        parts = name.split()
+        family = parts[-1] if len(parts) == 2 else name[0]
+        if family != surname:
+            continue
+        anchors.append((name, index, m))
+    if len(anchors) != 1:
+        return None
+    name, index, match = anchors[-1]
+    anchor = pool[index]
+    pairs, safe = quote_ranges(anchor["text"])
+    if (
+        not pairs
+        or safe != len(anchor["text"])
+        or pairs[0][0] != match.end()
+        or not END.fullmatch(anchor["text"][pairs[-1][1] :])
+        or any(
+            not JOIN.fullmatch(anchor["text"][end:start])
+            for (_, end), (start, _) in itertools.pairwise(pairs)
+        )
+    ):
+        return None
+    if not all(t.tag == "NNP" for t in morphology().tokenize(name.split()[0])):
+        return None
+    intervening = [s for s in pool[index + 1 :] if s["start"] < left]
+    gap = body[anchor["end"] : left]
+    if (
+        left - anchor["start"] >= MAX_CONTEXT
+        or len(intervening) > 1
+        or re.search(r"\n\s*\n", body[anchor["start"] : left])
+        or re.search(
+            TITLE
+            + r"|[“”‘’'\"◇◆]|(?:그|그녀|다른 사람)는|(?:말|주장|반박|발표|제안|언급|전)했다",
+            gap,
+        )
+    ):
+        return None
+    if any(
+        word.tag in {"NNP", "NP"} and particle.form in {"은", "는", "이", "가"}
+        for word, particle in itertools.pairwise(morphology().tokenize(gap))
+    ):
+        return None
+    return anchor["start"] + match.start("person"), anchor["start"] + match.end("title")
+
+
 def excerpt(body, pool, ranges, sentence):
     start, end = sentence["start"], sentence["end"]
-    if ranges is None:
-        return None
     overlap = [i for i, (a, b) in enumerate(ranges) if a < end and b > start]
     if not overlap:
+        if match := RELAY.fullmatch(sentence["text"]):
+            if (
+                re.search(
+                    TITLE
+                    + r"(?:은|는|이|가)\s|(?:그|그녀|누군가)는\s|대신|대독|인용해|전언",
+                    match["claim"],
+                )
+                or re.search(
+                    r"(?:자리|행사|회견|회의|간담회|인터뷰)에서|[‘’「」『』]",
+                    match["claim"],
+                )
+                or not identified(match["speaker"])
+                or re.search(
+                    r"라고|다고|말했|밝혔|전했|보도했|[“”]",
+                    re.sub(r"(?:이라고|라고|다고)\s*$", "", match["claim"]),
+                )
+            ):
+                return None
+            return dict(
+                narration(sentence),
+                kind="indirect",
+                speaker_start=start + match.start("speaker"),
+                speaker_end=start + match.end("speaker"),
+                source_start=start + match.start("source"),
+                source_end=start + match.end("source"),
+            )
         if DEPENDENT.search(NOMINAL.sub("명칭", sentence["text"])):
             return None
-        return {
-            "id": sentence["id"],
-            "kind": "narration",
-            "start": start,
-            "end": end,
-            "context_start": start,
-            "context_end": end,
-        }
+        return narration(sentence)
     first, last = overlap[0], overlap[-1]
     while first and JOIN.fullmatch(body[ranges[first - 1][1] : ranges[first][0]]):
         first -= 1
@@ -140,10 +255,29 @@ def excerpt(body, pool, ranges, sentence):
     a, b = ranges[first][0], ranges[last][1]
     left = next(s["start"] for s in pool if s["start"] <= a < s["end"])
     prefix = body[left:a]
+    # A quoted subheading before an equals sign is not attributed speech.
+    if first == last and prefix.strip() in {"◇", "◆"} and body[b:end].startswith("="):
+        rest = body[b + 1 : end]
+        subject = SUBJECT.match(rest)
+        if (
+            subject
+            and identified(subject["speaker"])
+            and not DEPENDENT.search(rest)
+            and rest.endswith(("내다봤다.", "전망했다.", "예상했다."))
+        ):
+            return narration(sentence, b + 1)
+    minutes = MINUTES.fullmatch(prefix)
+    if minutes and re.search(
+        r"(?:은|는|이|가)\s|대신|전언|인용|반박", prefix[minutes.end("speaker") + 2 :]
+    ):
+        minutes = None
     before = SUBJECT.match(prefix)
     suffix = body[b:]
     after = re.match(r"\s+", suffix)
-    if (
+    if minutes and (verb := END.match(suffix)):
+        speaker, offset = minutes, left
+        lo, hi, reporting_start = left, b + verb.end(), b
+    elif (
         before
         and ADVERB.fullmatch(prefix[before.end() :])
         and (verb := END.match(suffix))
@@ -173,10 +307,15 @@ def excerpt(body, pool, ranges, sentence):
         reporting_start = offset + speaker.start("speaker")
     else:
         return None
+    identity = (
+        prior_identity(body, pool, left, speaker["speaker"])
+        if before is speaker
+        else None
+    )
     if (
-        not identified(speaker["speaker"])
-        or (speaker["other"] and not identified(speaker["other"]))
-        or hi - lo > MAX_CONTEXT
+        (not minutes and not identity and not identified(speaker["speaker"]))
+        or (not minutes and speaker["other"] and not identified(speaker["other"]))
+        or hi - (identity[0] if identity else lo) > MAX_CONTEXT
     ):
         return None
     return {
@@ -184,11 +323,27 @@ def excerpt(body, pool, ranges, sentence):
         "kind": "speech",
         "start": a,
         "end": b,
-        "context_start": lo,
+        "context_start": identity[0] if identity else lo,
         "context_end": hi,
-        "speaker_start": offset + speaker.start("speaker"),
-        "speaker_end": offset + speaker.end("speaker"),
+        **(
+            {
+                "alias_start": offset + speaker.start("speaker"),
+                "alias_end": offset + speaker.end("speaker"),
+            }
+            if identity
+            else {}
+        ),
+        "speaker_start": identity[0] if identity else offset + speaker.start("speaker"),
+        "speaker_end": identity[1] if identity else offset + speaker.end("speaker"),
         "reporting_start": reporting_start,
+        **(
+            {
+                "source_start": left + minutes.start("source"),
+                "source_end": left + minutes.end("source"),
+            }
+            if minutes
+            else {}
+        ),
     }
 
 
@@ -210,15 +365,20 @@ def ambiguous_ranges(body, paired):
         elif ch in pairs or ch == "'":
             stack.append((pairs.get(ch, ch), mark.start()))
         else:
-            return [(0, len(body))]
+            start = stack[0][1] if stack else body.rfind("\n", 0, mark.start()) + 1
+            return result + [(start, len(body))]
     if stack:
         result.append((stack[0][1], len(body)))
     return result
 
 
 def select_excerpts(body, pool, ids):
-    ranges = quote_ranges(body)
-    uncertain = ambiguous_ranges(body, ranges)
+    ranges, safe_end = quote_ranges(body)
+    uncertain = ambiguous_ranges(
+        body[:safe_end], [(a, b) for a, b in ranges if b <= safe_end]
+    )
+    if safe_end < len(body):
+        uncertain.append((safe_end, len(body)))
     kept = []
     for i in ids:
         if any(
@@ -226,6 +386,10 @@ def select_excerpts(body, pool, ids):
         ):
             continue
         item = excerpt(body, pool, ranges, pool[i - 1])
+        if item and any(
+            a < item["context_end"] and b > item["context_start"] for a, b in uncertain
+        ):
+            continue
         if item and not any(
             (item["start"], item["end"]) == (q["start"], q["end"]) for q in kept
         ):
@@ -237,9 +401,27 @@ def display_excerpt(body, item):
     """Both the model and the reviewer see these exact original strings."""
     text = body[item["start"] : item["end"]]
     context = body[item["context_start"] : item["context_end"]]
+    source = (
+        {"보도 또는 기록 출처": body[item["source_start"] : item["source_end"]]}
+        if "source_start" in item
+        else {}
+    )
+    if item["kind"] == "indirect":
+        return {
+            "화자": body[item["speaker_start"] : item["speaker_end"]],
+            **source,
+            "간접 보도 원문": text,
+            "연속 원문": context,
+        }
     if item["kind"] == "speech":
         return {
             "화자": body[item["speaker_start"] : item["speaker_end"]],
+            **source,
+            **(
+                {"발언 문장의 표기": body[item["alias_start"] : item["alias_end"]]}
+                if "alias_start" in item
+                else {}
+            ),
             "발언": text,
             "전달 표현": body[item["reporting_start"] : item["context_end"]].strip(),
             "연속 원문": context,
