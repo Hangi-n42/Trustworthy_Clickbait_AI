@@ -178,7 +178,11 @@ def test_ablation_handles_missing_gold_and_rejects_bad_pairing():
     )
     inp = [dict(id="i", article=a)]
     comp = {arm: {"complete": arm == "linked_new"} for arm in ARMS}
-    out = [dict(id="i", article_hash=digest(a), comparisons=comp)]
+    out = [
+        dict(
+            id="i", article_hash=digest(a), input_hash=digest(inp[0]), comparisons=comp
+        )
+    ]
     assert summarize(inp, out)["linked_new"]["wrong_new_pass"] is None
     assert summarize(inp, out, {"i": False})["linked_new"]["wrong_new_pass"] == 1
     with pytest.raises(ValueError, match="article_version_mismatch"):
@@ -186,6 +190,30 @@ def test_ablation_handles_missing_gold_and_rejects_bad_pairing():
     comp["flat_new"]["complete"] = "false"
     with pytest.raises(ValueError, match="invalid_completion_flag"):
         summarize(inp, out)
+
+
+@pytest.mark.parametrize("field", ["fixed", "nominations"])
+def test_ablation_binds_original_citations_and_roles(field):
+    from tools.article_study.grade_claim_ablation import ARMS, summarize
+
+    def trial(support, counter):
+        roles = dict(support=support, counter=counter)
+        evidence = roles if field == "fixed" else dict(links=[dict(part=1, **roles)])
+        return {"id": "same", "article": {"version": "1"}, field: evidence}
+
+    original = trial([1], [])
+    out = dict(
+        id="same",
+        article_hash=digest(original["article"]),
+        input_hash=digest(original),
+        comparisons={a: {"complete": True} for a in ARMS},
+    )
+    assert summarize([original], [out])["flat_old"]["complete"] == 1
+    for changed in (trial([2], []), trial([], [1])):
+        with pytest.raises(ValueError, match="trial_input_mismatch"):
+            summarize([changed], [out])
+    with pytest.raises(ValueError, match="trial_input_mismatch"):
+        summarize([original], [{k: v for k, v in out.items() if k != "input_hash"}])
 
 
 def test_unscorable_edge_is_held_without_losing_other_article_sources():

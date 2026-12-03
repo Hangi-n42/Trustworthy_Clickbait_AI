@@ -122,7 +122,9 @@ def main():
             a = item["article"]
             validate_article(a)
             start = time.perf_counter()
-            record = dict(id=item["id"], article_hash=digest(a))
+            record = dict(
+                id=item["id"], article_hash=digest(a), input_hash=digest(item)
+            )
             if (
                 item.get("source_article_hash", record["article_hash"])
                 != record["article_hash"]

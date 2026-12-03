@@ -32,6 +32,8 @@ def summarize(inputs, outputs, reference=None):
     for i, o in zip(inputs, outputs):
         if o["id"] != i["id"] or o["article_hash"] != digest(i["article"]):
             raise ValueError("article_version_mismatch")
+        if o.get("input_hash") != digest(i):
+            raise ValueError("trial_input_mismatch")
         comparisons = o.get("comparisons", {})
         for arm in ARMS:
             if (
@@ -44,8 +46,13 @@ def summarize(inputs, outputs, reference=None):
                 arm not in comparisons or "flat_old" not in comparisons
             ):
                 raise ValueError("missing_arm")
-            a = comparisons.get(arm, {}).get("complete", False)
-            b = comparisons.get("flat_old", {}).get("complete", False)
+            if "hold" in o:
+                if comparisons:
+                    raise ValueError("conflicting_hold_and_comparisons")
+                a = b = False
+            else:
+                a = comparisons[arm].get("complete")
+                b = comparisons["flat_old"].get("complete")
             if type(a) is not bool or type(b) is not bool:
                 raise ValueError("invalid_completion_flag")
             t = totals[arm]
