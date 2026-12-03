@@ -77,6 +77,17 @@ EXTRACT_FOCUSED = EXTRACT + (
     '형식: {"reason":"context","support":[],"counter":[]}'
 )
 EXTRACTION = "repair"
+DEFAULT_EVIDENCE_PROFILE = "baseline"
+
+
+def extraction_prompts(profile):
+    if profile == "baseline":
+        return EXTRACT_PARTS, EXTRACT
+    if profile in {"support_only", "roles"}:
+        from .evidence_prompts import role_prompts
+
+        return role_prompts(positive_only=profile == "support_only")
+    raise ValueError("unknown_evidence_prompt_profile")
 
 
 def linked_candidate(article, parts, value, *, nomination_limit=2):
@@ -170,8 +181,11 @@ def local_fingerprints(ax, nli):
 
 
 class LocalModels:
+    grouped_prompt, missing_prompt = extraction_prompts(DEFAULT_EVIDENCE_PROFILE)
+
     def __init__(
-        self, ax_dir, nli_dir, device, citation_nli_dir=None, article_dir=None
+        self, ax_dir, nli_dir, device, citation_nli_dir=None, article_dir=None,
+        *, evidence_profile=None,
     ):
         import torch
         from transformers import (
@@ -182,6 +196,10 @@ class LocalModels:
 
         if article_dir and not citation_nli_dir:
             raise ValueError("article_profile_requires_claim_verifier")
+        if evidence_profile is not None:
+            if not article_dir:
+                raise ValueError("evidence_prompt_requires_article_profile")
+            self.grouped_prompt, self.missing_prompt = extraction_prompts(evidence_profile)
         self.article_judge = None
         self.files = local_fingerprints(ax_dir, nli_dir)
         self.torch, self.device = torch, device
@@ -233,12 +251,12 @@ class LocalModels:
                         DEFAULT_ORDER,
                         EXTRACTION,
                         {
-                            "grouped": EXTRACT_PARTS,
+                            "grouped": self.grouped_prompt,
                             "each": EXTRACT_ONE,
                             "focused": EXTRACT_FOCUSED,
                             "repair": [
-                                EXTRACT_PARTS,
-                                EXTRACT,
+                                self.grouped_prompt,
+                                self.missing_prompt,
                                 "preserve-and-complete-v1",
                             ],
                         }[EXTRACTION],
@@ -341,7 +359,7 @@ class LocalModels:
             "주장": [[i, p["claim"]] for i, p in enumerate(parts, 1)],
             "원문": [[s["id"], s["text"]] for s in sentences(a["body"])],
         }
-        value = self.generate_json(EXTRACT_PARTS, user, log, 64 + 40 * len(parts))
+        value = self.generate_json(self.grouped_prompt, user, log, 64 + 40 * len(parts))
         return parts, value
 
     def extract_parts(self, a, log):
@@ -383,7 +401,7 @@ class LocalModels:
                 "원제목": a["title"],
                 "문장": [[s["id"], s["text"]] for s in sentences(a["body"])],
             }
-            answer = self.generate_json(EXTRACT, payload, trace, 96)
+            answer = self.generate_json(self.missing_prompt, payload, trace, 96)
             if (
                 not isinstance(answer, dict)
                 or set(answer) != {"reason", "support", "counter"}
