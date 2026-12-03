@@ -1,5 +1,6 @@
 """Bind a private review excerpt to a verbatim, contiguous reporting clause."""
 
+from functools import lru_cache
 import re
 
 # Keep offsets in the original body, including literal backslashes in the release.
@@ -10,8 +11,14 @@ ROLE = rf"(?:[가-힣A-Za-z0-9·]+\s+){{0,4}}(?:[가-힣]*{TITLE}|측)"
 NAME = rf"(?:{ROLE}|[가-힣A-Za-z0-9·]{{2,18}})"
 # An addressee or a contrast is not the grammatical speaker. Match a single
 # explicit peripheral phrase; never search backwards for the nearest name.
-PERIPHERAL = rf"(?:(?P<other>{NAME})(?:에게|한테|께|[와과]\s+달리)\s+)?"
-SUBJECT = re.compile(rf"{PERIPHERAL}(?P<speaker>{NAME})(?:은|는|이|가)\s+")
+TIME = r"(?:이날|이달|그날|당일|어제|오늘|최근|당시|지난달|지난해|오전|오후|(?:지난|오는)\s+\d{1,2}일|\d{1,2}일)"
+CONTEXT_NOUN = r"(?:[가-힣A-Za-z0-9·]+\s+){0,3}[가-힣A-Za-z0-9·]{1,18}"
+PERIPHERAL = (
+    rf"(?:(?P<other>{CONTEXT_NOUN})(?:에게|한테|께|[와과]\s+달리|에\s+따르면|에서)\s+)?"
+)
+SUBJECT = re.compile(
+    rf"(?:{TIME}\s+)?{PERIPHERAL}(?:{TIME}\s+)?(?P<speaker>{NAME})(?:은|는|이|가)\s+"
+)
 VERB = r"(?:말했다|밝혔다|강조했다|설명했다|전망했다|덧붙였다|전했다|발표했다|예상했다)"
 END = re.compile(rf"\s*(?:이?라고|이?라|고)\s*{VERB}[.!?。](?=\s|$)")
 ADVERB = re.compile(
@@ -54,10 +61,44 @@ def quote_ranges(body):
     return ranges if opening is None else None
 
 
+@lru_cache(maxsize=1)
+def morphology():
+    try:
+        from kiwipiepy import Kiwi
+    except ImportError as exc:
+        raise RuntimeError(
+            "install clue-model-pipeline[attribution] for source attribution"
+        ) from exc
+    return Kiwi(num_workers=1)
+
+
+@lru_cache(maxsize=512)
+def nominal_identity(label):
+    # Check the whole remaining name as a noun phrase. A particle, adverb or
+    # relative clause cannot become part of a badge, even for a novel word.
+    words = label.split()
+    tokens = [
+        t for t in morphology().tokenize(label + "는 밝혔다.") if t.start < len(label)
+    ]
+    nominal = {"NNP", "NNG", "SL", "SN", "XPN", "XSN", "XR", "SH"}
+    if not tokens or any(t.tag not in nominal for t in tokens):
+        return False
+    # Long strings of common nouns may be temporal/locative preambles. Require
+    # independent grammatical support for a multiword institutional/person name.
+    return len(words) <= 2 or any(
+        t.tag == "NNP" for t in tokens if t.start < label.rfind(" ")
+    )
+
+
 def identified(label):
     # Unresolved pronouns and surname-only job titles cannot identify the source.
     return not (
-        re.search(TITLE + r"\s", label)
+        not nominal_identity(label)
+        or re.search(
+            r"(?:이날|당시|지난달|이후|이전|직후|직전|반면|한편|당일|현재|오늘|최근|오전|오후|자리|현장|앞|옆|뒤|중|후)\s",
+            label,
+        )
+        or re.search(TITLE + r"\s", label)
         or label in {"그", "그녀", "그들", "그것", "자신", "이들", "이", "그분"}
         or re.match(r"^(?:그|이|한|앞서|이어|하지만|그러나)\s", label)
         or re.fullmatch(r"[가-힣] (?:대표|사장|회장|총재|이사|위원|연구원)", label)

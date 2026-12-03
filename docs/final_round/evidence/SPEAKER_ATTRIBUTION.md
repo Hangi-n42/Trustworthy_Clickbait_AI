@@ -26,10 +26,12 @@
 ## 재현
 
 - 실행 기준과 입력 해시는 [시험 이슈](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/71) 및 [위치·버전 명세](speaker_check.json)에 기록. 권한 있는 Training 원본의 위치, 원문 해시, 기대 화자 해시 또는 보류값과 모델 검사 결과를 대조.
-- 저장소 설치 후 대회 GPU에서 `python tools/article_study/speaker_replay.py --labels "$LABELS" --model-dir "$QWEN" --out "$PRIVATE/speaker-fresh.jsonl"` 실행. Qwen 가중치는 기존 article_models.json의 mid 파일 해시로 확인.
+- 비공개 검토 단말에는 `pip install -e ".[attribution]"`, 대회 GPU에는 `pip install -e ".[inference]"`로 고정 의존성 설치. 대회 GPU에서 `python tools/article_study/speaker_replay.py --labels "$LABELS" --model-dir "$QWEN" --out "$PRIVATE/speaker-fresh.jsonl"` 실행. Qwen 가중치는 기존 article_models.json의 mid 파일 해시로 확인.
 - 이전 자료 재생 시 `--labels` 대신 `--frozen "$PRIVATE/frozen.jsonl"` 지정. #69의 A.X 최초 선택과 상류 결과를 고정하고 달라진 인용 구성과 마지막 의미 검사만 재실행.
 - 일반 검토 경로는 `python -m clue.topic_review`로 새 카드를 만들고 `tools/article_study/topic_review_card.py`에서 원문 선판정을 고정한 뒤 안내된 `preview.html`을 열어 확인.
 
 저장소 재현 도구로 두 묶음을 다시 실행해 25개 전체에서 위치·판정·모델 입력 해시와 A/B 투표 기록이 최종 시험과 일치함을 확인했다.
 
 최종 자동 리뷰에서 발언 상대나 비교 대상이 화자 필드에 섞이는 합성 반례가 발견됐다. 명시된 상대와 비교 구절을 화자 위치에서 분리하되 펼친 원문은 보존했다. 경계가 불명확하거나 여러 인물의 직함이 한 범위에 남으면 해당 발언을 제외한다. 선행·후행 귀속을 짝지은 A100 대조 8개에서 명확한 4개는 화자만 정확히 표시하고 검사 통과, 불명확한 4개는 의미 검사 전 보류. 같은 최종 코드로 실제 기사 25개 지정 입력의 위치·투표·판정 원장이 종전과 동일함을 재확인했다.
+
+재검토에서 ‘투자사 애널리스트에 따르면’과 ‘이날’이 화자 이름에 섞이는 사례를 추가로 발견했다. 앞뒤 귀속에 동일한 문법을 적용하여 전달 출처·시점·장소를 원문에 남기고 별도의 화자 위치를 구한다. 남은 이름이 명사구인지 고정한 [Kiwi 한국어 형태소 분석기](https://pypi.org/project/kiwipiepy/0.25.1/)와 사전 버전으로 검사하고, 불명확한 수식절·부사는 보류한다. 최종 A100 합성 대조는 앞선 8개를 포함한 24개다. 12개는 발언자만 표시하고 의미 검사까지 통과, 12개는 인용 후보 단계에서 보류. 실제 기사 25개 입력의 원장은 다시 일치했다. 해당 문법과 모델도 모든 한국어 문장의 귀속을 보장하지 않는다.

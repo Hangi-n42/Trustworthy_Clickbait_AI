@@ -91,3 +91,27 @@ def test_addressee_and_contrast_stay_in_context_outside_speaker(other, after):
 )
 def test_ambiguous_multiple_people_are_not_displayed_as_one_source(phrase):
     assert not excerpts(f"{phrase} 은행 관계자는 “투자할 계획이다”라고 밝혔다.", [1])
+
+
+@pytest.mark.parametrize(
+    "modifier",
+    ["투자사 애널리스트에 따르면", "이날", "국회 기자회견장에서", "오늘 본사에서"],
+)
+@pytest.mark.parametrize("after", [False, True])
+def test_reporting_source_place_and_time_are_context_only(modifier, after):
+    text = "“기존 계획을 검토 중이다”"
+    body = (
+        f"{text} {modifier} 은행 관계자는 이같이 밝혔다."
+        if after
+        else f"{modifier} 은행 관계자는 {text}라고 말했다."
+    )
+    (item,) = excerpts(body, [1])
+    fields = display_excerpt(body, item)
+    assert fields["화자"] == "은행 관계자" and fields["연속 원문"] == body
+
+
+@pytest.mark.parametrize(
+    "prefix", ["행사 직후", "투자를 검토하던", "갑자기", "회의 이후"]
+)
+def test_unresolved_modifier_cannot_be_in_speaker_badge(prefix):
+    assert not excerpts(f"{prefix} 은행 관계자는 “시행한다”라고 말했다.", [1])
