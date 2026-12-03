@@ -83,6 +83,10 @@ DEFAULT_EVIDENCE_PROFILE = "baseline"
 def extraction_prompts(profile):
     if profile == "baseline":
         return EXTRACT_PARTS, EXTRACT
+    if profile in {"source_check", "source_example"}:
+        from .evidence_prompts import role_prompts
+
+        return role_prompts(source_check=True, worked=profile == "source_example")
     if profile in {"compact", "compact_reason"}:
         from .evidence_prompts import compact_prompts
 
