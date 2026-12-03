@@ -662,6 +662,69 @@ def test_stale_ready_and_inflight_intake_require_new_policy_checks(ops):
     assert db.blocked() == "scope_stopped"
 
 
+def test_scoped_stop_frees_unaffected_queue_and_rekeys_stale_work(ops):
+    db, tech, primary, lead, crt, _ = ops
+    cases = [fixture(f"regional-{i}", 0.98, 2) for i in range(crt["queue_limit"])]
+    for a, r in cases:
+        db.ingest_cached(tech, a, r)
+    a, r = cases[0]
+    stale = db.case(a["case_id"])["hash"]
+    db.review(primary, a["case_id"], stale, "lock", "preview", "중지 전")
+    db.review(primary, a["case_id"], stale, "reveal")
+    flying, scores = fixture("regional-intake", 0.98, 2)
+    old_marker = db.receive(tech, flying)
+    old_epoch = db.get("epoch")
+    assert db.blocked() == "TRG-03"
+    incident = db.stop(tech, "파급력 2만 점검", [2])
+    assert db.get("epoch") == old_epoch
+    assert db.blocked() is None
+    assert db.queue(primary) == []
+    assert {x["case_id"] for x in db.queue(tech, reprocess=True)} == {
+        *(a["case_id"] for a, _ in cases),
+        flying["case_id"],
+    }
+    unaffected, u_scores = fixture("other-scope", 0.98, 1)
+    db.ingest_cached(tech, unaffected, u_scores)
+    assert approve(db, primary, "other-scope") == "preview"
+    with pytest.raises(ValueError, match="stale_or_shadow"):
+        db.review(primary, a["case_id"], stale, "decide", "preview", "옛 결정")
+    with pytest.raises(ValueError, match="stale_epoch_during_inference"):
+        db.submit(tech, flying, scores, old_marker)
+    with pytest.raises(ValueError, match="stale_epoch_during_inference"):
+        db.submit(tech, a, r, stale)
+    in_scope, i_scores = fixture("during-stop", 0.98, 2)
+    db.ingest_cached(tech, in_scope, i_scores)
+    assert db.queue(primary) == []
+    with pytest.raises(ValueError, match="stale_or_shadow"):
+        approve(db, primary, "during-stop")
+    db.resume(
+        lead,
+        incident,
+        {
+            "cause": "범위",
+            "retest": "통과",
+            "reader_check": "철회",
+            "remaining": "사전검토",
+        },
+    )
+    assert [x["case_id"] for x in db.queue(primary)] == ["during-stop"]
+    assert db.blocked() is None
+    assert db.reader("other-scope")["state"] == "preview"
+    new_marker = db.receive(tech, flying, old_marker)
+    assert new_marker != old_marker
+    with pytest.raises(ValueError, match="stale_replacement"):
+        db.submit(tech, flying, scores, old_marker)
+    assert db.submit(tech, flying, scores, new_marker) == "pending"
+    assert approve(db, primary, flying["case_id"]) == "preview"
+    with pytest.raises(ValueError, match="stale_replacement"):
+        db.submit(tech, flying, scores, old_marker)
+    assert db.ingest_cached(tech, a, r, stale) == "pending"
+    with pytest.raises(ValueError):
+        db.review(primary, a["case_id"], stale, "decide", "preview", "재사용 시도")
+    assert approve(db, primary, a["case_id"]) == "preview"
+    assert len(db.queue(tech, reprocess=True)) == len(cases) - 1
+
+
 def test_audit_uses_drawn_versions_when_labels_arrive_in_reverse_order(ops, tmp_path):
     from clue.cli import main
     from clue.core import write_json
@@ -675,9 +738,14 @@ def test_audit_uses_drawn_versions_when_labels_arrive_in_reverse_order(ops, tmp_
     revised = dict(a, version="2")
     db.ingest_cached(tech, revised, dict(r, article_hash=digest(revised)), first)
     second = db.case("audited")["hash"]
-    label = dict(
-        y=1, istar=3, exposed=False, injected=False, valid=True, reason="원문 대조"
-    )
+    label = {
+        "y": 1,
+        "istar": 3,
+        "exposed": False,
+        "injected": False,
+        "valid": True,
+        "reason": "원문 대조",
+    }
     with pytest.raises(ValueError):
         db.audit_label(primary, "audited", **label)
     new = db.sample_audit(lead, "second", 1, 201)[0]

@@ -73,7 +73,7 @@ def main(argv=None):
     op("queue").add_argument(
         "--reprocess",
         action="store_true",
-        help="List unfinished work from superseded policy epochs.",
+        help="List unfinished work requiring reprocessing under the current policy or scope.",
     )
     op("dashboard")
     op("logs").add_argument("--case")

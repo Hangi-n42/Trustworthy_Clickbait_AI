@@ -213,7 +213,14 @@ class Runtime(Ledger):
                 if previous is not None and old["hash"] != previous:
                     raise ValueError("stale_source_update")
                 if old["epoch"] == self.get("epoch"):
-                    return old["hash"], None
+                    saved = strict_json(old["result"])
+                    impact = strict_json(old["sig"])["impact"]
+                    if "scope_snapshot" in saved:
+                        recorded = saved["scope_snapshot"].get(str(impact), [])
+                    else:
+                        recorded = saved.get("_scope_revision", [])
+                    if recorded == self.scope_revision(impact):
+                        return old["hash"], None
             if old and old["hash"] != previous:
                 raise ValueError("stale_source_update")
             if known and old and old["version"] != a["version"]:
@@ -227,19 +234,20 @@ class Runtime(Ledger):
                     hash=old["hash"],
                 )
             e = self.get("epoch")
+            snapshot = {str(i): self.scope_revision(i) for i in (1, 2, 3, None)}
             if problem:
                 # Reserve the version without trusting partial text, rights or model inputs.
-                a = dict(
-                    case_id=k,
-                    version=version,
-                    title="수정 원문 확인 중",
-                    body="",
-                    local_inference=False,
-                    quotation=False,
-                )
+                a = {
+                    "case_id": k,
+                    "version": version,
+                    "title": "수정 원문 확인 중",
+                    "body": "",
+                    "local_inference": False,
+                    "quotation": False,
+                }
                 h = digest(["incomplete-source", k, version, e])
             else:
-                h = digest(["intake", article_hash, e])
+                h = digest(["intake", article_hash, e, snapshot[str(None)]])
             sig = {
                 "impact": None,
                 "flags": [problem or "waiting_for_model"],
@@ -270,9 +278,7 @@ class Runtime(Ledger):
                     canonical(
                         {
                             **({"errors": {"input": problem}} if problem else {}),
-                            "scope_snapshot": {
-                                str(i): self.scope_revision(i) for i in (1, 2, 3, None)
-                            },
+                            "scope_snapshot": snapshot,
                         }
                     ),
                     canonical(sig),
