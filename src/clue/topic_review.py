@@ -35,6 +35,10 @@ QUOTE_CHOICES = (
     "인용이나 대표성 불충분 또는 불명확",
     "인용이 요약을 뒷받침하고 본문의 중심 사건을 대표함",
 )
+EXTRACTIVE_CHOICES = (
+    "인용의 대표성·주체·발언 문맥이 불충분하거나 불명확",
+    "각 인용이 본문의 중심 사건을 직접 보여주고 주체·발언 문맥을 보존함",
+)
 MIN_CHOICE = 0.90
 MIN_LOG_ODDS = math.log(MIN_CHOICE / (1 - MIN_CHOICE))
 
@@ -125,7 +129,7 @@ def topic_review(article, result, crt, models, *, extractive=True):
                 "인용": quotes,
                 **({} if extractive else {"요약": event}),
             },
-            QUOTE_CHOICES,
+            EXTRACTIVE_CHOICES if extractive else QUOTE_CHOICES,
             trace["witness"],
         ):
             raise ValueError("body_summary_unconfirmed")

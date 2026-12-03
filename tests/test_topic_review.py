@@ -130,3 +130,25 @@ def test_review_opens_explanation_after_lock_and_never_releases(
     assert bool(decision["changed_reason"]) == (first != relation)
     with pytest.raises(FileExistsError):
         card.review(a, result, tmp_path, lambda _: next(responses), show)
+
+
+@pytest.mark.parametrize("extractive", [False, True])
+def test_witness_question_and_material_match_mode_in_both_orders(sample, extractive):
+    import json
+    from clue.topic_review import QUOTE_CHOICES, EXTRACTIVE_CHOICES
+
+    a, r, c, m, _ = sample
+    calls = []
+
+    def vote(prompt, content, reverse):
+        calls.append((prompt, json.loads(content), reverse))
+        return dict(mass=1.0, distortion_log_odds=5)
+
+    m.article_judge.vote_fields = vote
+    row = topic_review(a, r, c, m, extractive=extractive)
+    assert row["status"] == "needs_human_review"
+    choices = EXTRACTIVE_CHOICES if extractive else QUOTE_CHOICES
+    for prompt, content, reverse in calls[-2:]:
+        first, second = choices[::-1] if reverse else choices
+        assert f"A: {first}\nB: {second}" in prompt
+        assert ("요약" in prompt) == ("요약" in content) == (not extractive)
