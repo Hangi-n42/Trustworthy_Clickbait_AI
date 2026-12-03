@@ -81,8 +81,10 @@ def role_prompts(*, positive_only=False, minimal=False):
     def render(grouped):
         shape = (
             "주어진 주장 순서대로 part를 모두 한 번씩 출력한다. 여러 주장이 같은 문장을 써도 된다."
-            if grouped else "지정된 제목 주장 하나에 답한다. 원제목은 맥락이다. 각 목록은 최대 두 개다."
+            if grouped else "지정된 제목 주장 하나에 답한다. 원제목은 맥락이다."
         )
+        if not grouped and not minimal:
+            shape += " 각 목록은 최대 두 개다."
         chunks = [ROLE_RULE, shape]
         examples = SUPPORT_EXAMPLES if positive_only else ROLE_EXAMPLES
         if minimal:
