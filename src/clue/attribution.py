@@ -5,9 +5,13 @@ import re
 # Keep offsets in the original body, including literal backslashes in the release.
 MARK = re.compile(r'\\*["“”]')
 JOIN = re.compile(r"\s*(?:이?라며|[이]?라면서|면서|며)[,，]?\s*")
-ROLE = r"(?:[가-힣A-Za-z0-9·]+\s+){0,4}(?:[가-힣]*(?:대표|지사장|사장|의장|총재|연구원|위원장|이사|관계자|회장|부장|위원|장관)|측)"
+TITLE = r"(?:대표|지사장|사장|의장|총재|연구원|위원장|이사|관계자|회장|부장|위원|장관)"
+ROLE = rf"(?:[가-힣A-Za-z0-9·]+\s+){{0,4}}(?:[가-힣]*{TITLE}|측)"
 NAME = rf"(?:{ROLE}|[가-힣A-Za-z0-9·]{{2,18}})"
-SUBJECT = re.compile(rf"(?P<speaker>{NAME})(?:은|는|이|가)\s+")
+# An addressee or a contrast is not the grammatical speaker. Match a single
+# explicit peripheral phrase; never search backwards for the nearest name.
+PERIPHERAL = rf"(?:(?P<other>{NAME})(?:에게|한테|께|[와과]\s+달리)\s+)?"
+SUBJECT = re.compile(rf"{PERIPHERAL}(?P<speaker>{NAME})(?:은|는|이|가)\s+")
 VERB = r"(?:말했다|밝혔다|강조했다|설명했다|전망했다|덧붙였다|전했다|발표했다|예상했다)"
 END = re.compile(rf"\s*(?:이?라고|이?라|고)\s*{VERB}[.!?。](?=\s|$)")
 ADVERB = re.compile(
@@ -53,10 +57,14 @@ def quote_ranges(body):
 def identified(label):
     # Unresolved pronouns and surname-only job titles cannot identify the source.
     return not (
-        label in {"그", "그녀", "그들", "그것", "자신", "이들", "이", "그분"}
+        re.search(TITLE + r"\s", label)
+        or label in {"그", "그녀", "그들", "그것", "자신", "이들", "이", "그분"}
         or re.match(r"^(?:그|이|한|앞서|이어|하지만|그러나)\s", label)
         or re.fullmatch(r"[가-힣] (?:대표|사장|회장|총재|이사|위원|연구원)", label)
-        or re.search(r"(?:[은는이가]|면서|하지만)\s", label)
+        or re.search(
+            r"(?:[은는이가을를와과의]|면서|지만|에게|한테|께|에서|부터|보다|처럼|대신|달리|만난|향해)\s",
+            label,
+        )
     )
 
 
@@ -124,7 +132,11 @@ def excerpt(body, pool, ranges, sentence):
         reporting_start = offset + speaker.start("speaker")
     else:
         return None
-    if not identified(speaker["speaker"]) or hi - lo > MAX_CONTEXT:
+    if (
+        not identified(speaker["speaker"])
+        or (speaker["other"] and not identified(speaker["other"]))
+        or hi - lo > MAX_CONTEXT
+    ):
         return None
     return {
         "id": sentence["id"],

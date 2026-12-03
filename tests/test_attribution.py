@@ -68,3 +68,26 @@ def test_separate_paragraph_or_intervening_other_statement_cannot_own_quote():
         " 은행 관계자는 다른 입장을 이같이 밝혔다.",
     ]:
         assert not excerpts("“투자를 축소합니다.”" + tail, [1])
+
+
+@pytest.mark.parametrize("other", ["투자사 대표에게", "투자사 대표와 달리"])
+@pytest.mark.parametrize("after", [True, False])
+def test_addressee_and_contrast_stay_in_context_outside_speaker(other, after):
+    speech = "“투자를 확대할 계획이다”"
+    body = (
+        f"{speech} {other} 은행 관계자는 이같이 밝혔다."
+        if after
+        else f"{other} 은행 관계자는 {speech}라고 밝혔다."
+    )
+    (item,) = excerpts(body, [1])
+    card = display_excerpt(body, item)
+    assert card["화자"] == "은행 관계자" and card["발언"] == speech
+    assert card["연속 원문"] == body
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    ["투자사 대표를 만난", "그는 투자사 대표에게", "투자사 대표와", "투자사 대표 옆"],
+)
+def test_ambiguous_multiple_people_are_not_displayed_as_one_source(phrase):
+    assert not excerpts(f"{phrase} 은행 관계자는 “투자할 계획이다”라고 밝혔다.", [1])
