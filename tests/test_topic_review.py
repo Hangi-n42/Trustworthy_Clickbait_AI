@@ -80,7 +80,19 @@ def test_holds_and_existing_route(sample):
     assert topic_review(a, r, c, m)["reason"] == "body_quote_position"
 
 
-def test_review_opens_explanation_after_lock_and_never_releases(sample, tmp_path):
+@pytest.mark.parametrize(
+    "first,relation,quote,source,expected",
+    [
+        ("별개", "별개", "적합", "확인", "수용"),
+        ("연결", "연결", "적합", "확인", "보류"),
+        ("별개", "불명", "적합", "확인", "보류"),
+        ("연결", "별개", "부적합", "확인", "보류"),
+        ("별개", "별개", "적합", "미확인", "보류"),
+    ],
+)
+def test_review_opens_explanation_after_lock_and_never_releases(
+    sample, tmp_path, first, relation, quote, source, expected
+):
     import importlib.util
     from pathlib import Path
     from clue.core import read_json
@@ -93,13 +105,24 @@ def test_review_opens_explanation_after_lock_and_never_releases(sample, tmp_path
     spec.loader.exec_module(card)
     a, r, c, m, _ = sample
     result = topic_review(a, r, c, m)
-    responses = iter(["별개", "확인", "수용", "두 사건과 문장 위치 확인"])
+    responses = iter(
+        [first, source, relation, quote]
+        + (["변경 근거"] if first != relation else [])
+        + ["두 사건과 문장 위치 확인"]
+    )
 
     def show(text):
         if text == result["card"]["notice"]:
             assert len(list(tmp_path.glob("*/blind.json"))) == 1
 
     out = card.review(a, result, tmp_path, lambda _: next(responses), show)
-    assert read_json(out / "decision.json")["public"] is False
+    decision = read_json(out / "decision.json")
+    assert decision["public"] is False and decision["decision"] == expected
+    assert (
+        decision["final_relation"] == relation
+        and decision["representative_quote"] == quote
+    )
+    assert read_json(out / "blind.json")["decision"] == first
+    assert bool(decision["changed_reason"]) == (first != relation)
     with pytest.raises(FileExistsError):
         card.review(a, result, tmp_path, lambda _: next(responses), show)

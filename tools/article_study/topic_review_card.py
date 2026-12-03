@@ -76,20 +76,33 @@ def review(article, record, directory, ask=input, show=print):
     ).strip()
     if source not in {"확인", "미확인"}:
         raise ValueError("source_check_required")
-    decision = (
-        ask("대표 문구와 인용의 검토 의견 [수용/보류] ").strip()
-        if source == "확인"
-        else "보류"
-    )
-    why = ask("근거 또는 보류 사유 ").strip()
-    if decision not in {"수용", "보류"} or not why:
+    first = read_json(blind)["decision"]
+    relation = ask("AI 자료 열람 후 최종 사건 관계 [별개/연결/불명] ").strip()
+    quote = ask(
+        "대표 인용이 문구와 본문 중심 사건을 뒷받침합니까? [적합/부적합/불명] "
+    ).strip()
+    if relation not in {"별개", "연결", "불명"} or quote not in {
+        "적합",
+        "부적합",
+        "불명",
+    }:
         raise ValueError("review_incomplete")
+    changed = ask("선판정에서 변경한 원문 근거 ").strip() if first != relation else None
+    why = ask("최종 판단 근거 또는 보류 사유 ").strip()
+    if not why or (first != relation and not changed):
+        raise ValueError("review_incomplete")
+    decision = (
+        "수용" if (source, relation, quote) == ("확인", "별개", "적합") else "보류"
+    )
     exclusive(
         target / "decision.json",
         dict(
             **binding,
             card_hash=digest(card),
             decision=decision,
+            final_relation=relation,
+            representative_quote=quote,
+            changed_reason=changed,
             reason=why,
             source_checked=source == "확인",
             review_seconds=None if resumed else time.monotonic() - start,
