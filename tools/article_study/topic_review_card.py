@@ -36,6 +36,8 @@ def review(article, record, directory, ask=input, show=print):
         or card.get("title") != article["title"]
     ):
         raise ValueError("no_current_review_candidate")
+    if "body_event" in card:
+        raise ValueError("generated_summary_not_adopted")
     pool = sentences(article["body"])
     ids = card["representative_ids"]
     if (
@@ -67,7 +69,7 @@ def review(article, record, directory, ask=input, show=print):
         )
     elif read_json(blind).get("card_hash") != digest(card):
         raise ValueError("review_candidate_changed")
-    show(card["body_event"])
+    show("본문에서 다루는 내용 · 원문 인용")
     for n in ids:
         show(f"대표 원문 [{n}] {pool[n - 1]['text']}")
     show(card["notice"])

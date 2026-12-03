@@ -48,6 +48,8 @@ def test_shadow_only_and_reverse_votes(sample):
     a, r, c, m, v = sample
     row = topic_review(a, r, c, m)
     assert row["status"] == "needs_human_review" and row["public"] is False
+    assert "body_event" not in row["card"]
+    assert all("요약" not in material for material, _ in v)
     assert row["card"]["representative_ids"] == [1] and r["preview"] is None
     assert [reverse for _, reverse in v] == [False, True, False, True]
     assert all(a["body"] in material for material, _ in v)
@@ -105,6 +107,8 @@ def test_review_opens_explanation_after_lock_and_never_releases(
     spec.loader.exec_module(card)
     a, r, c, m, _ = sample
     result = topic_review(a, r, c, m)
+    with pytest.raises(ValueError, match="generated_summary_not_adopted"):
+        card.review(a, topic_review(a, r, c, m, extractive=False), tmp_path)
     responses = iter(
         [first, source, relation, quote]
         + (["변경 근거"] if first != relation else [])

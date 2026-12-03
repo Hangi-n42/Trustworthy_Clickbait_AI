@@ -22,6 +22,11 @@ WITNESS = (
     "본문 전체와 인용과 요약을 대조한다. 인용만으로 요약의 주체·사건·범위·확실성이 확인되고 "
     "해당 사건이 본문 전체의 중심 주제일 때만 적합하다. 주변 사례나 광고, 과장 또는 정보 추가는 부적합하다."
 )
+EXTRACTIVE_WITNESS = (
+    "인용된 원문만 읽어도 본문의 중심 사건이 무엇인지 알 수 있는지 확인한다. "
+    "각 인용이 중심 사건을 직접 보여줘야 하며 주체가 불분명하거나 일부를 떼어내면 "
+    "부정·조건·발언자·전망의 의미가 달라지는 경우에는 부적합하다."
+)
 LINK_CHOICES = (
     "같은 사건 또는 연결 가능하거나 불명확",
     "서로 다른 사건이며 연결 근거 없음",
@@ -48,7 +53,7 @@ def confirmed(judge, instruction, material, choices, audit):
     return True
 
 
-def topic_review(article, result, crt, models):
+def topic_review(article, result, crt, models, *, extractive=True):
     validate_article(article)
     if result["case_id"] != article["case_id"] or result["article_hash"] != digest(
         article
@@ -114,8 +119,12 @@ def topic_review(article, result, crt, models):
         trace["witness"] = []
         if not confirmed(
             models.article_judge,
-            WITNESS,
-            {"전체 본문": article["body"], "요약": event, "인용": quotes},
+            EXTRACTIVE_WITNESS if extractive else WITNESS,
+            {
+                "전체 본문": article["body"],
+                "인용": quotes,
+                **({} if extractive else {"요약": event}),
+            },
             QUOTE_CHOICES,
             trace["witness"],
         ):
@@ -124,7 +133,7 @@ def topic_review(article, result, crt, models):
             status="needs_human_review",
             card={
                 "title": article["title"],
-                "body_event": event,
+                **({} if extractive else {"body_event": event}),
                 "representative_ids": ids,
                 "notice": "제공된 본문에서는 제목의 사건과 연결되는 대목을 확인하지 못했습니다.",
                 "version": article["version"],
@@ -150,6 +159,11 @@ def main():
         "out",
     ):
         p.add_argument("--" + arg, required=True)
+    p.add_argument(
+        "--generated-summary-study",
+        action="store_true",
+        help="Replay the rejected generated-summary experiment.",
+    )
     args = p.parse_args()
     articles = list(rows(args.input))
     results = list(rows(args.scores))
@@ -165,7 +179,9 @@ def main():
     with (out / "review.jsonl").open("x") as f:
         for a, r in zip(articles, results, strict=True):
             start = time.monotonic()
-            row = topic_review(a, r, crt, models)
+            row = topic_review(
+                a, r, crt, models, extractive=not args.generated_summary_study
+            )
             row["seconds"] = time.monotonic() - start
             f.write(canonical(row) + "\n")
             f.flush()
