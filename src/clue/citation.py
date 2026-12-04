@@ -31,7 +31,7 @@ from .citation_witness import (
     rate_witness,
 )
 from .citation_composition import composition
-from .citation_agreement import corroborated_amount
+from .citation_agreement import corroborated_amount, direct_counter, incompatible_events
 from .metric_answer import FACT, QUESTION, issuer_text, mentions_metric_amount, reported_answer
 from .financial_citation import HEAD, check_financial_citation
 
@@ -510,9 +510,11 @@ def inspect_record(article, candidate, record):
                 and all(p["contradiction"] < 0.95 for p in v.values())
                 and rate_witness(part["claim"], q["text"])
             )
-            if (
-                not linked_rate and not supported(v, ROLES[kind], record["recovery"])
-            ) or gaps:
+            if record["version"] == V7_1_R12 and kind == "counter" and incompatible_events(part["claim"], q["text"]):
+                gaps.append("counter_event_mismatch")
+            linked_counter = (record["version"] == V7_1_R12 and kind == "counter"
+                              and not record["recovery"] and direct_counter(part["claim"], q["text"], v))
+            if (not (linked_rate or linked_counter or supported(v, ROLES[kind], record["recovery"]))) or gaps:
                 result["rejected"].append(
                     {
                         "part_start": part["start"],
@@ -640,6 +642,8 @@ def _preview_with_roles(article, result, role_check):
     from .core import checked_preview
 
     version, sep, _ = str(result.get("fingerprint", "")).partition(":")
+    if version == V7_1_R12 and not str(result["fingerprint"]).startswith(V7_1_R12 + ":docp1-v1:"):
+        raise ValueError("citation_version_requires_article_profile")
     if sep and version in VERSIONS:
         record = result.get("citation_record")
         if not isinstance(record, dict) or record.get("version") != version:
@@ -675,6 +679,10 @@ def _preview_with_roles(article, result, role_check):
                                 and reported_answer(part["claim"], by_id[sentence_id])
                                 and any(scores[k]["entailment"] > max(scores[k]["neutral"], scores[k]["contradiction"])
                                         for k in ("ko", "cross"))):
+                            gap = None
+                        if (version == V7_1_R12 and kind == "counter" and scores and not record["recovery"]
+                                and gap in {"counter_predicate_unconfirmed", "explicit_counter_relation_missing"}
+                                and direct_counter(part["claim"], by_id[sentence_id], scores)):
                             gap = None
                         if gap:
                             raise ValueError(gap)

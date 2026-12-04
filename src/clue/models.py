@@ -223,6 +223,8 @@ class LocalModels:
             raise ValueError("unsupported_citation_version")
         if citation_version != V7_1_R9 and not citation_nli_dir:
             raise ValueError("citation_version_requires_claim_verifier")
+        if citation_version == V7_1_R12 and not article_dir:
+            raise ValueError("citation_version_requires_article_profile")
         if article_dir and not citation_nli_dir:
             raise ValueError("article_profile_requires_claim_verifier")
         if evidence_profile is not None:

@@ -39,3 +39,30 @@ def test_corroborated_amount_includes_each_original_source():
 def test_amount_agreement_preserves_value_period_and_currency(quote):
     with pytest.raises(ValueError):
         trial(TITLE, [FIRST, quote])
+
+
+def test_period_position_and_report_of_own_denial():
+    result = trial("가상누리는 올해 증자안을 승인했다", ["금년 가상누리가 증자안을 승인하지 않았다고 밝혔다."],
+                   role="counter", strongest="contradiction")
+    assert result["coverage"][0]["counter"] == [1]
+
+
+@pytest.mark.parametrize("quote", [
+    "올해 가상누리는 증자안을 검토하지 않았다.",
+    "올해 가상누리는 감자안을 승인하지 않았다.",
+    "지난해 가상누리는 증자안을 승인하지 않았다.",
+    "올해 가상다온은 증자안을 승인하지 않았다.",
+    "가상누리는 올해 증자안을 승인할 계획이다.",
+    "가상누리는 올해 증자안을 승인하지 않는다는 보도를 부인했다.",
+    "가상누리는 올해 증자안을 승인하지 않는다.",
+])
+def test_different_or_uncertain_event_cannot_be_promoted(quote):
+    from clue.citation_agreement import direct_counter
+    p = dict(entailment=.01, neutral=.01, contradiction=.98)
+    assert not direct_counter("가상누리는 올해 증자안을 승인했다", quote, dict.fromkeys(("ko","cross","baseline"),p))
+
+
+def test_present_denial_does_not_disprove_past_approval():
+    with pytest.raises(ValueError):
+        trial("가상누리는 올해 증자안을 승인했다", ["가상누리는 올해 증자안을 승인하지 않는다."],
+              role="counter", strongest="contradiction")
