@@ -1,6 +1,6 @@
 # 투자 기사 모델 비교의 분모와 전체 결과
 
-[결론과 실제 기사 사례](THREE_MODEL_INVESTMENT_DIAGNOSIS.md) · [집계 원자료](three_model_investment_aggregates.json)
+[결론과 단계별 실패 집계](THREE_MODEL_INVESTMENT_DIAGNOSIS.md) · [집계 원자료](three_model_investment_aggregates.json)
 
 **공식 BF16 비교에 사용한 세 실행 구성 중 3/3개 전체 입력 처리 완료.** ②는 제목과 전체 본문을 읽은 왜곡 판정. ④는 제목 주장별 최초 근거 지목. 단계 ③의 경로와 정책 임계값은 고정.
 
