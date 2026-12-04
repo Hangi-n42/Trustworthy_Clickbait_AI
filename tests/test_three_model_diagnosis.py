@@ -1,5 +1,6 @@
 from array import array
 from contextlib import nullcontext
+import hashlib
 import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
@@ -8,7 +9,23 @@ import pytest
 
 from clue.core import canonical, rows
 from clue.models import CHOICE_SYSTEMS, QUESTIONS
-from tools.article_study.three_model_diagnosis import StudyModel, load_official_bf16, run_articles
+from tools.article_study.three_model_diagnosis import StudyModel, load_official_bf16, run_articles, verify_snapshot
+
+
+def test_checkpoint_rejects_unpinned_generation_configuration(tmp_path):
+    config = b'{"eos_token_id":2}'
+    pinned = {"files": {"config.json": hashlib.sha256(config).hexdigest()}}
+    (tmp_path / "config.json").write_bytes(config)
+    verify_snapshot(tmp_path, pinned)
+    override = tmp_path / "generation_config.json"
+    override.write_text('{"eos_token_id":42}')
+    with pytest.raises(ValueError, match="unverified generation_config"):
+        verify_snapshot(tmp_path, pinned)
+    pinned["files"]["generation_config.json"] = hashlib.sha256(override.read_bytes()).hexdigest()
+    verify_snapshot(tmp_path, pinned)
+    override.write_text("{}")
+    with pytest.raises(ValueError, match="file hash mismatch"):
+        verify_snapshot(tmp_path, pinned)
 
 
 @pytest.mark.parametrize("architecture,vocab,context", [

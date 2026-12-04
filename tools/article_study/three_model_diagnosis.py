@@ -77,6 +77,10 @@ class StudyModel(LocalModels):
 
 
 def verify_snapshot(directory, expected):
+    # Transformers loads this file automatically even when the official model
+    # derives its entire generation configuration from config.json.
+    if "generation_config.json" not in expected["files"] and os.path.lexists(directory / "generation_config.json"):
+        raise ValueError("unverified generation_config.json in checkpoint")
     for name, target in expected["files"].items():
         path = directory / name
         with path.open("rb") as src:
@@ -165,6 +169,9 @@ def main():
     torch.cuda.synchronize()
     meta = dict(name=args.name, repo=pinned["repo"], revision=pinned["revision"],
                 tokenizer_revision=pinned.get("tokenizer", pinned)["revision"],
+                generation_config_source="generation_config.json" if "generation_config.json" in pinned["files"] else "model_config",
+                generation_config_sha256=digest(json.loads(m.ax.generation_config.to_json_string(use_diff=False))),
+                generation_eos_token_id=m.ax.generation_config.eos_token_id,
                 load_seconds=time.monotonic()-t0, engine=engine,
                 torch=torch.__version__, transformers=transformers.__version__,
                 python=sys.version.split()[0], cuda_build=torch.version.cuda,
