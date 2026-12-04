@@ -22,6 +22,8 @@ from clue.policy import (
     fit_crt,
     grid,
     initial_crt,
+    route,
+    signals,
     platt,
     validate_thresholds,
 )
@@ -178,6 +180,106 @@ def test_states_and_incident(tmp_path):
     assert correction["correction"]["reason"] in correction["detail_screen"]
     assert "뒷받침하는 본문" not in correction["detail_screen"]
     assert "다르게 서술한 본문" in steps["corrected source reapproved"]["detail_screen"]
+
+
+def citation_calibration():
+    raw, refs = [], []
+    for case_id, group, split, changed in [
+        ("low", "first", "calibration", False),
+        ("copy", "first", "calibration", False),
+        ("high", "second", "calibration", True),
+        ("other", "third", "selection", True),
+    ]:
+        _, result = fixture(case_id, 0.99 if changed else 0.01)
+        result["errors"]["evidence"] = "no_evidence"
+        raw.append(result)
+        refs.append(dict(case_id=case_id, group=group, split=split, part=1, changed=changed))
+    return raw, refs
+
+
+def test_citation_failure_counts_distinct_calibration_groups_without_forcing_routes():
+    raw, refs = citation_calibration()
+    same_group, _ = fit_crt(raw[:2], refs[:2])
+    assert not same_group.get("repeated_citation_groups") and not same_group["exclude"]
+    crt, _ = fit_crt(raw, refs)
+    assert crt["repeated_citation_groups"] == {"no_evidence": 2}
+    assert crt["exclude"] == []
+    for p, impact, expected in [(0.01, 1, "none"), (0.50, 2, "review"), (0.99, 2, "preview"), (0.99, 3, "review")]:
+        _, result = fixture("new", p, impact)
+        s = signals(result, crt)
+        assert s["flags"] == [] and route(s, crt["thresholds"]) == expected
+
+
+def test_verified_migration_preserves_other_controls_and_checks_active_policy(ops):
+    db, technical, _, lead, active, now = ops
+    raw, refs = citation_calibration()
+    fitted, _ = fit_crt(raw, refs)
+    legacy_template = dict(initial_crt(), fingerprint=fitted["fingerprint"], calibration=fitted["calibration"],
+                           exclude=["all"], provenance="engineering restriction pending fresh-group retest: no_evidence")
+    old = dict(legacy_template, id="dev-" + digest([legacy_template, ["first", "second"]])[:16])
+    new, _ = fit_crt(raw, refs, replace_repeat_crt=old)
+    assert old["exclude"] == ["all"] and new["exclude"] == []
+    assert {k for k in old.keys() | new.keys() if old.get(k) != new.get(k)} == {
+        "id", "provenance", "exclude", "repeated_citation_groups",
+    }
+    with pytest.raises(ValueError, match="verified_calibration_repeat_exclusion"):
+        fit_crt(raw, refs, replace_repeat_crt=dict(old, provenance="manual incident stop"))
+    with pytest.raises(ValueError, match="verified_calibration_repeat_exclusion"):
+        fit_crt(raw, refs, replace_repeat_crt=dict(old, exclude=["all", "3"]))
+    changed_scores = copy.deepcopy(raw)
+    changed_scores[0]["alt"]["raw"] = 0.75
+    with pytest.raises(ValueError, match="does_not_match_source"):
+        fit_crt(changed_scores, refs, replace_repeat_crt=old)
+    auth(db, lead, old, now)
+    before = db.get("epoch")
+    with pytest.raises(ValueError, match="active_crt_changed"):
+        db.configure(lead, new, 1, expected_crt=digest(active))
+    assert db.get("crt") == old and db.get("grant") and db.get("epoch") == before
+    challenger = {k: v for k, v in new.items() if k != "repeated_citation_groups"}
+    challenger["id"] = "shadow-no-audit-metadata"
+    db.configure(lead, new, 1, [challenger], expected_crt=digest(old))
+    assert db.get("epoch") == before + 1 and db.get("grant") is None
+    a, r = fixture("post-migration", 0.99, 2)
+    assert db.ingest_cached(technical, a, r) == "pending"
+    assert db.case(a["case_id"])["target"] == "preview" and "preview" not in db.reader(a["case_id"])
+
+
+def test_rejected_citations_stay_local_through_monitor_and_release_gates(ops):
+    db, tech, _, lead, _, now = ops
+    raw, refs = citation_calibration()
+    crt, _ = fit_crt(raw, refs)
+    auth(db, lead, crt, now)
+    for case_id in ("rejected-first", "rejected-second"):
+        a, r = fixture(case_id, 0.99, 2)
+        r.update(candidate=None, errors={"evidence": "no_evidence"})
+        assert db.ingest_cached(tech, a, r) == "pending"
+        assert db.case(case_id)["preview"] is None and "preview" not in db.reader(case_id)
+        event = next(x for x in db.event_rows(tech, case_id) if x["kind"] == "route")
+        assert event["data"]["evidence_error"] == "no_evidence"
+    epoch = db.get("epoch")
+    alert = {"repeat_error": True, "repeat_error_kind": "citation_rejected"}
+    assert db.monitor(tech, alert) is None
+    assert not db.get("stopped") and db.get("epoch") == epoch and db.get("grant")
+    assert db.ingest_cached(tech, *fixture("clean-low", 0.01)) == "none"
+    assert db.ingest_cached(tech, *fixture("clean-high", 0.99, 2)) == "preview"
+    assert "preview" in db.reader("clean-high")
+    a, r = fixture("rights", 0.99, 2)
+    a["quotation"] = False
+    r["article_hash"] = digest(a)
+    assert db.ingest_cached(tech, a, r) == "pending" and "preview" not in db.reader("rights")
+    for name, expected in [("p2","suspected_P2"), ("disagreement","TRG-11"), ("missing","unknown_impact")]:
+        a, r = fixture(name, 0.01)
+        if name == "p2":
+            r["scores"]["dq1b"]["score"] = 0.95
+        elif name == "disagreement":
+            r["alt"]["raw"] = 0.99
+        else:
+            del r["scores"]["dq5"]
+        db.ingest_cached(tech, a, r)
+        case = db.case(name)
+        assert case["target"] == "review" and expected in case["sig"]["flags"]
+    assert db.monitor(tech, dict(alert, global_model_down=True))
+    assert db.get("stopped") and db.reader("clean-high")["state"] == "withdrawn"
 
 
 def test_reader_revision_notice_follows_the_last_visible_version(ops):

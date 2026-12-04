@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 from . import evaluation as ev
 from . import models
-from .core import canonical, read_json, rows, write_json
+from .core import canonical, digest, read_json, rows, write_json
 from .demo import demo
 from .operations import Runtime
 from .policy import fit_crt
@@ -23,7 +23,9 @@ def main(argv=None):
     models.add_args(sub.add_parser("infer"))
     cmd("demo", "out")
     cmd("init", "out")
-    cmd("calibrate", "scores", "reference", "out")
+    cmd("calibrate", "scores", "reference", "out").add_argument(
+        "--replace-repeat-crt", help="Preserve a verified legacy calibration and retire its repeat-only exclusion.",
+    )
     cmd("policy-study", "rows", "config", "out")
     cmd("environment-study", "blocks", "initial", "alternative", "budget", "out")
     cmd("compare", "rows", "policies", "budget", "out")
@@ -33,7 +35,9 @@ def main(argv=None):
     def op(name, *fields, private=True):
         return cmd(name, "db", *(["key"] if private else []), *fields)
 
-    op("configure", "crt", "phase").add_argument("--challengers")
+    configure = op("configure", "crt", "phase")
+    configure.add_argument("--challengers")
+    configure.add_argument("--expect-crt", help="Require this exact active predecessor before replacing it.")
     op(
         "attest",
         "first",
@@ -134,7 +138,10 @@ def main(argv=None):
         )
         return write_json(a.out, result)
     if name == "calibrate":
-        c, n = fit_crt(list(rows(a.scores)), list(rows(a.reference)))
+        c, n = fit_crt(
+            list(rows(a.scores)), list(rows(a.reference)),
+            replace_repeat_crt=read_json(a.replace_repeat_crt) if a.replace_repeat_crt else None,
+        )
         write_json(a.out, c)
         return print(canonical(n))
     ledger = Runtime(a.db)
@@ -146,6 +153,7 @@ def main(argv=None):
                 read_json(a.crt),
                 int(a.phase),
                 read_json(a.challengers) if a.challengers else [],
+                expected_crt=digest(read_json(a.expect_crt)) if a.expect_crt else None,
             )
         elif name == "attest":
             evidence = ledger.attest(
