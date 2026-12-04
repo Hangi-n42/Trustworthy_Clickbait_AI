@@ -90,6 +90,8 @@ class Runtime(Ledger):
                                 lines.append(
                                     f"  {part['claim']} · {label} 근거 문장 {positions}"
                                 )
+                                for answer in part.get("answers", []):
+                                    lines.append(f"    {answer['metric']} {answer['value']} (원문 {answer['sentence']}번)")
                                 for span in part.get("witnesses", []):
                                     lines.append(
                                         f"    {span['text']} → 원문 {span['sentence']}번"
