@@ -80,3 +80,10 @@ python -m tools.pareto_study.final_route_figure "$WORK/comparison/public.json" "
 ```
 
 공개 집계에 포함된 추가 실행 영수증과 재사용 영수증 해시로 검증한다. 시간 필드가 있는 원응답은 재실행 시 새 해시가 생기므로 관측 경로·근거 실패·위험 건수 재현과 보존된 파일의 바이트 무결성을 각각 확인한다. [결정표와 그림](../../docs/final_round/evidence/FINAL_ROUTING_PARETO.md)
+
+184건 잠정 한도 확정 후의 결정표는 위 선택 집계에 건수 제한을 먼저 적용한다. 다음 명령은 한도 이내·초과 정책 ID 및 재계산한 4개 지표 전선을 `capacity.json`에, 겹친 정책 수를 표시한 그래프를 `capacity_frontier.png`에 저장한다.
+
+```bash
+pub=docs/final_round/evidence/pareto_article_scope
+python -m tools.pareto_study.capacity_frontier "$pub/selection.json" "$pub" --font "$KOREAN_TTF"
+```
