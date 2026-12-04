@@ -3,10 +3,16 @@
 import argparse
 import hashlib
 import math
+import os
+import shutil
 import time
 from pathlib import Path
 
-from .citation import V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12, valid_distribution
+from .citation import (
+    AGREEMENT_VERSIONS, CLAIM_VERSIONS, METRIC_VERSIONS, VERSION,
+    V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12, V7_1_R13, valid_distribution,
+)
+
 from .core import (
     AX_REV,
     NLI_REV,
@@ -22,6 +28,10 @@ from .core import (
     validate_candidate,
     write_json,
 )
+
+CITATION_PROFILES = {
+    "r9": V7_1_R9, "r10": V7_1_R10, "r11": V7_1_R11, "r12": V7_1_R12, "r13": V7_1_R13,
+}
 
 QUESTIONS = {
     "dq1": "이 제목은 본문의 핵심 내용을 왜곡 없이 충실하게 반영한 정상 제목인가?",
@@ -77,7 +87,7 @@ EXTRACT_FOCUSED = EXTRACT + (
     '형식: {"reason":"context","support":[],"counter":[]}'
 )
 EXTRACTION = "repair"
-DEFAULT_EVIDENCE_PROFILE = "baseline"
+DEFAULT_EVIDENCE_PROFILE = "schema_roles"
 
 
 def extraction_prompts(profile):
@@ -198,8 +208,25 @@ def local_fingerprints(ax, nli):
     return {"ax": a, "nli": b}
 
 
+def _cuda_mask_needs_host():
+    compiler = os.environ.get("CC")
+    if compiler:
+        return shutil.which(compiler) is None
+    return shutil.which("gcc") is None and shutil.which("clang") is None
+
+
+class _CpuGrammarMask:
+    """Use the same stateful matcher when Triton cannot compile its CUDA launcher."""
+    def __init__(self, processor):
+        self.processor = processor
+
+    def __call__(self, input_ids, scores):
+        masked = self.processor(input_ids.cpu(), scores.float().cpu())
+        return masked.to(scores)
+
+
 class LocalModels:
-    grouped_prompt, missing_prompt = extraction_prompts(DEFAULT_EVIDENCE_PROFILE)
+    grouped_prompt, missing_prompt = extraction_prompts("baseline")
 
     def __init__(
         self,
@@ -209,7 +236,7 @@ class LocalModels:
         citation_nli_dir=None,
         article_dir=None,
         *,
-        citation_version=V7_1_R9,
+        citation_version=None,
         evidence_profile=None,
     ):
         import torch
@@ -219,11 +246,21 @@ class LocalModels:
             AutoTokenizer,
         )
 
-        if citation_version not in (V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12):
+        if citation_version is None:
+            citation_version = VERSION if article_dir else V7_1_R9
+        if article_dir and evidence_profile is None:
+            # The implicit prompt is part of each published version's replay contract.
+            evidence_profile = (
+                "baseline" if citation_version in (V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12)
+                else DEFAULT_EVIDENCE_PROFILE
+            )
+        self.evidence_profile = evidence_profile
+        self.citation_version = citation_version
+        if citation_version not in CLAIM_VERSIONS:
             raise ValueError("unsupported_citation_version")
         if citation_version != V7_1_R9 and not citation_nli_dir:
             raise ValueError("citation_version_requires_claim_verifier")
-        if citation_version == V7_1_R12 and not article_dir:
+        if citation_version in AGREEMENT_VERSIONS and not article_dir:
             raise ValueError("citation_version_requires_article_profile")
         if article_dir and not citation_nli_dir:
             raise ValueError("article_profile_requires_claim_verifier")
@@ -246,10 +283,14 @@ class LocalModels:
             .eval()
         )
         self.format_decoder = None
+        self.cpu_grammar_mask = False
         if evidence_profile == "schema_roles":
             from .evidence_format import EvidenceFormatDecoder
 
             self.format_decoder = EvidenceFormatDecoder(self.tokenizer, self.ax)
+            if citation_version == V7_1_R13 and device == "cuda" and _cuda_mask_needs_host():
+                self.cpu_grammar_mask = True
+                self.format_decoder.fingerprint["mask_backend"] = "xgrammar-cpu-v1"
         self.nt = AutoTokenizer.from_pretrained(nli_dir, local_files_only=True)
         self.nli = AutoModelForSequenceClassification.from_pretrained(
             nli_dir, local_files_only=True
@@ -276,8 +317,8 @@ class LocalModels:
                         citation_version,
                         SELECTION_VERSION,
                     ]
-                    + ([hash_file(Path(__file__).with_name("metric_answer.py"))] if citation_version in (V7_1_R11, V7_1_R12) else [])
-                    + ([hash_file(Path(__file__).with_name("citation_agreement.py"))] if citation_version == V7_1_R12 else [])
+                    + ([hash_file(Path(__file__).with_name("metric_answer.py"))] if citation_version in METRIC_VERSIONS else [])
+                    + ([hash_file(Path(__file__).with_name("citation_agreement.py"))] if citation_version in AGREEMENT_VERSIONS else [])
                 )
             )
 
@@ -388,7 +429,7 @@ class LocalModels:
             "제목": a["title"],
             "문장": [[s["id"], s["text"]] for s in sentences(a["body"])],
         }
-        result = self.generate_json(EXTRACT, user, log, 96)
+        result = self.generate_json(EXTRACT, user, log, 96, evidence_count=len(user["문장"]))
         if not isinstance(result, dict) or set(result) != {
             "reason",
             "support",
@@ -406,7 +447,10 @@ class LocalModels:
             "주장": [[i, p["claim"]] for i, p in enumerate(parts, 1)],
             "원문": [[s["id"], s["text"]] for s in sentences(a["body"])],
         }
-        value = self.generate_json(self.grouped_prompt, user, log, 64 + 40 * len(parts))
+        value = self.generate_json(
+            self.grouped_prompt, user, log, 64 + 40 * len(parts),
+            evidence_count=len(user["원문"]), grouped_parts=len(parts),
+        )
         return parts, value
 
     def extract_parts(self, a, log):
@@ -448,7 +492,7 @@ class LocalModels:
                 "원제목": a["title"],
                 "문장": [[s["id"], s["text"]] for s in sentences(a["body"])],
             }
-            answer = self.generate_json(self.missing_prompt, payload, trace, 96)
+            answer = self.generate_json(self.missing_prompt, payload, trace, 96, evidence_count=len(payload["문장"]))
             if (
                 not isinstance(answer, dict)
                 or set(answer) != {"reason", "support", "counter"}
@@ -503,7 +547,7 @@ class LocalModels:
                     "본문": numbered,
                 }
                 prompt = EXTRACT_ONE
-            answer = self.generate_json(prompt, payload, trace, 96)
+            answer = self.generate_json(prompt, payload, trace, 96, evidence_count=len(numbered))
             if (
                 not isinstance(answer, dict)
                 or set(answer) != {"reason", "support", "counter"}
@@ -525,7 +569,7 @@ class LocalModels:
             nomination_limit=MAX_NOMINATIONS if focused else 2,
         )
 
-    def generate_json(self, system, user, log, limit):
+    def generate_json(self, system, user, log, limit, *, evidence_count=None, grouped_parts=None):
         try:
             prompt, ids, x = self.prompt(system, user)
             if len(ids) + limit > min(8192, self.ax.config.max_position_embeddings):
@@ -534,15 +578,17 @@ class LocalModels:
             log["request_error"] = str(exc)
             raise
         log["prompt"] = prompt
-        decoder = getattr(self, "format_decoder", None)
+        decoder = getattr(self, "format_decoder", None) if evidence_count is not None else None
         extra = {}
         if decoder is not None:
-            grouped = "주장" in user
             extra = decoder.generation_kwargs(
-                len(user["주장"]) if grouped else 1,
-                len(user["원문"] if grouped else user["문장"]),
-                grouped=grouped,
+                grouped_parts if grouped_parts is not None else 1, evidence_count,
+                grouped=grouped_parts is not None,
             )
+            if getattr(self, "cpu_grammar_mask", False):
+                extra["logits_processor"] = [_CpuGrammarMask(p) for p in extra["logits_processor"]]
+                log["mask_backend"] = "xgrammar-cpu-v1"
+
         with self.torch.inference_mode():
             seq = self.ax.generate(
                 input_ids=x,
@@ -718,9 +764,12 @@ class LocalModels:
 def add_article_args(parser):
     parser.add_argument(
         "--citation-version",
-        choices=("r9", "r10", "r11", "r12"),
-        default="r9",
-        help="Citation verifier for new results (Phase 1 default: r9).",
+        choices=tuple(CITATION_PROFILES),
+        help="Full article default: r13. Specify r9 to reproduce Phase 1.",
+    )
+    parser.add_argument(
+        "--evidence-profile", choices=("schema_roles", "baseline"),
+        help="Default: schema_roles with r13, baseline with historical verifier versions.",
     )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
@@ -734,8 +783,12 @@ def add_article_args(parser):
 
 
 def configured_models(args):
-    version = {"r9": V7_1_R9, "r10": V7_1_R10, "r11": V7_1_R11, "r12": V7_1_R12}[getattr(args, "citation_version", "r9")]
+    requested = getattr(args, "citation_version", None)
+    version = CITATION_PROFILES[requested] if requested else (V7_1_R9 if args.legacy_sentence_judge else VERSION)
+    profile = getattr(args, "evidence_profile", None)
     if args.legacy_sentence_judge:
+        if profile is not None:
+            raise ValueError("evidence_prompt_requires_article_profile")
         return LocalModels(
             args.ax_dir,
             args.nli_dir,
@@ -751,6 +804,7 @@ def configured_models(args):
         args.citation_nli_dir or root / "citation",
         args.article_judge_dir or root / "article",
         citation_version=version,
+        evidence_profile=profile,
     )
 
 
@@ -810,6 +864,8 @@ def run(args):
     run_info = {
         "spec": SPEC,
         "fingerprint": m.fingerprint,
+        "evidence_profile": m.evidence_profile,
+        "citation_version": m.citation_version if m.citation_model is not None else None,
         "files": m.files,
         "input": digest(articles),
         "device": args.device,

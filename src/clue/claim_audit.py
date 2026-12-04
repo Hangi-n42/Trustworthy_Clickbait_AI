@@ -4,9 +4,8 @@ import re
 
 from .citation import (
     VERSION,
-    V7_1_R10,
-    V7_1_R11,
-    V7_1_R12,
+    CLAIM_VERSIONS,
+    V7_1_R9,
     checked_scores,
     model_claim,
     parts_of,
@@ -32,7 +31,7 @@ MIN_FULL_BODY_SENTENCES = 8
 QUALIFIER_LEAD = re.compile(r"^(?:다만|단|이 중|그중)(?=[\s,])")
 
 
-def claim_audit(article, nominations, score, *, role_check=checked_role):
+def claim_audit(article, nominations, score, *, role_check=checked_role, version=VERSION):
     validate_article(article)
     if not article["local_inference"]:
         raise ValueError("local_rights_missing")
@@ -45,6 +44,7 @@ def claim_audit(article, nominations, score, *, role_check=checked_role):
         sentences(article["body"]),
         score,
         role_check,
+        version=version,
     )
 
 
@@ -369,8 +369,8 @@ def reviewer_row(article, result, score, *, propose_conditions=None):
 
     try:
         version = str(result.get("fingerprint", "")).partition(":")[0]
-        if version not in (V7_1_R10, V7_1_R11, V7_1_R12):
-            version = VERSION
+        if version not in CLAIM_VERSIONS:
+            version = V7_1_R9
         audit = _audit_nominations(
             article,
             parts,

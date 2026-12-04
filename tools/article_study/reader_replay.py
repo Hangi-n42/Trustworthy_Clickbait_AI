@@ -4,6 +4,7 @@ import argparse
 import tempfile
 from pathlib import Path
 
+from clue.citation import V7_1_R9
 from clue.core import canonical, digest, read_json, rows
 from clue.operations import Runtime
 from clue.policy import initial_crt
@@ -121,7 +122,7 @@ with tempfile.TemporaryDirectory() as tmp:
         from clue.models import LocalModels
 
         ax, nli, citation, article_dir = args.model_dirs
-        models = LocalModels(ax, nli, "cuda", citation, article_dir)
+        models = LocalModels(ax, nli, "cuda", citation, article_dir, citation_version=V7_1_R9)
         failed = rt.blind(primary, revised["case_id"])["hash"]
         rt.review(
             primary, revised["case_id"], failed, "lock", "hold", "합성 정정 원문 확인"

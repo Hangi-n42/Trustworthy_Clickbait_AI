@@ -14,7 +14,7 @@ def test_full_article_and_missing_part_use_the_same_fewshot_profile(profile):
     first = {"part": 1, "support": [1], "counter": []}
     calls = []
 
-    def answer(system, user, trace, limit):
+    def answer(system, user, trace, limit, **shape):
         calls.append((system, user))
         if len(calls) == 1:
             return {"reason": "context", "links": [first]}
@@ -73,7 +73,8 @@ def test_schema_generation_holds_an_unterminated_object(last_token, complete):
             return [15, last_token]
 
     def generate(**kwargs):
-        assert kwargs["max_new_tokens"] == 2 and kwargs["logits_processor"] == ["test"]
+        assert kwargs["max_new_tokens"] == 2
+        assert kwargs.get("logits_processor") == expected_processor
         return Generated()
 
     def mask(parts, sentences, *, grouped):
@@ -86,14 +87,20 @@ def test_schema_generation_holds_an_unterminated_object(last_token, complete):
     model.format_decoder = SimpleNamespace(generation_kwargs=mask)
     log = {}
     data = {"주장": [[1, "하나"]], "원문": [[1, "원문"]]}
+    expected_processor = ["test"]
     if complete:
-        assert model.generate_json("B", data, log, 2)["reason"] == "context"
+        assert model.generate_json("B", data, log, 2, grouped_parts=1, evidence_count=1)["reason"] == "context"
     else:
         with pytest.raises(ValueError, match="constrained_response_incomplete"):
-            model.generate_json("B", data, log, 2)
+            model.generate_json("B", data, log, 2, grouped_parts=1, evidence_count=1)
         assert log["raw"] == value
     assert log["format_complete"] is complete and log["ended_with_eos"] is complete
     assert log["generated_tokens"] == log["max_new_tokens"] == 2
+    # The same model also answers private full-body condition and topic questions.
+    expected_processor = None
+    other = {}
+    model.generate_json("independent task", [], other, 2)
+    assert "format_complete" not in other
 
 
 def test_baseline_and_unknown_selector_profiles():

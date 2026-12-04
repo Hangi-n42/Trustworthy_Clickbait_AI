@@ -42,8 +42,12 @@ V7_1_R9 = "citation-alignment-v7.1-r9"
 V7_1_R10 = "citation-alignment-v7.1-r10"
 V7_1_R11 = "citation-alignment-v7.1-r11"
 V7_1_R12 = "citation-alignment-v7.1-r12"
-VERSION = V7_1_R9
-VERSIONS = {PREVIOUS_VERSION, V6, V7, V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12}
+V7_1_R13 = "citation-alignment-v7.1-r13"
+AGREEMENT_VERSIONS = (V7_1_R12, V7_1_R13)
+METRIC_VERSIONS = (V7_1_R11, *AGREEMENT_VERSIONS)
+CLAIM_VERSIONS = (V7_1_R9, V7_1_R10, *METRIC_VERSIONS)
+VERSION = V7_1_R13
+VERSIONS = {PREVIOUS_VERSION, V6, V7, *CLAIM_VERSIONS}
 REV = "3778d23ecb30a63babb17f5efb37b1493b08d975"
 ROLES = {"support": "entailment", "counter": "contradiction"}
 LABELS = {"entailment", "contradiction", "neutral"}
@@ -133,7 +137,7 @@ def parts_of(title):
 
 
 def fixed_record(article, candidate, score, *, recovery=False, version=VERSION):
-    if version not in (V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12):
+    if version not in CLAIM_VERSIONS:
         raise ValueError("unsupported_citation_version")
     quotes = validate_candidate(article, candidate)
     if not article["local_inference"]:
@@ -331,7 +335,7 @@ def support_gaps(claim, quote, version=VERSION):
     else:
         quantity_claim, quantity_quote, area_gaps = (
             area_comparison(claim, quote)
-            if version in (V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12)
+            if version in CLAIM_VERSIONS
             else (claim, quote, [])
         )
         claim_text, required, owners = measures(quantity_claim)
@@ -355,7 +359,7 @@ def support_gaps(claim, quote, version=VERSION):
             claim,
         ):
             continue
-        if name == "proposal" and version == V7_1_R10:
+        if name == "proposal" and version in (V7_1_R10, V7_1_R13):
             if has_proposal(quote) and not has_proposal(claim):
                 gaps.append(name)
         elif re.search(pattern, quote) and not re.search(pattern, claim):
@@ -481,7 +485,7 @@ def inspect_record(article, candidate, record):
                 if kind == "support"
                 else []
             )
-            if record["version"] in (V7_1_R11, V7_1_R12) and QUESTION.fullmatch(part["claim"]):
+            if record["version"] in METRIC_VERSIONS and QUESTION.fullmatch(part["claim"]):
                 # Interrogatives request a value. They cannot corroborate or contradict a fact.
                 previous = result["coverage"][-1] if index else None
                 if kind == "support" and previous and q["id"] in previous["support"]:
@@ -495,7 +499,7 @@ def inspect_record(article, candidate, record):
                         linked["support"].append(q["id"])
                         used.add(q["id"])
                 continue
-            if kind == "support" and record["version"] in (V7_1_R11, V7_1_R12):
+            if kind == "support" and record["version"] in METRIC_VERSIONS:
                 fact = FACT.fullmatch(part["claim"])
                 if fact and fact["value"] and not reported_answer(part["claim"], q["text"]):
                     gaps.append("reported_metric_value_unconfirmed")
@@ -510,11 +514,11 @@ def inspect_record(article, candidate, record):
                 and all(p["contradiction"] < 0.95 for p in v.values())
                 and rate_witness(part["claim"], q["text"])
             )
-            if record["version"] == V7_1_R12 and kind == "counter":
+            if record["version"] in AGREEMENT_VERSIONS and kind == "counter":
                 gap = counter_gap(part["claim"], q["text"])
                 if gap:
                     gaps.append(gap)
-            linked_counter = (record["version"] == V7_1_R12 and kind == "counter"
+            linked_counter = (record["version"] in AGREEMENT_VERSIONS and kind == "counter"
                               and not record["recovery"] and direct_counter(part["claim"], q["text"], v))
             if (not (linked_rate or linked_counter or supported(v, ROLES[kind], record["recovery"]))) or gaps:
                 result["rejected"].append(
@@ -530,7 +534,7 @@ def inspect_record(article, candidate, record):
             used.add(q["id"])
         answers = linked.get("answers", [])
         if len(answers) > 1:
-            if record["version"] == V7_1_R12 and corroborated_amount(answers, quotes):
+            if record["version"] in AGREEMENT_VERSIONS and corroborated_amount(answers, quotes):
                 first, *others = answers
                 linked["answers"] = [dict(first, corroboration=others)]
             else:
@@ -562,7 +566,7 @@ def inspect_record(article, candidate, record):
         not need_joint and record["joint"] is not None
     ):
         raise ValueError("citation_joint_shape")
-    bound_amount = FACT.fullmatch(article["title"]) if record["version"] in (V7_1_R11, V7_1_R12) else None
+    bound_amount = FACT.fullmatch(article["title"]) if record["version"] in METRIC_VERSIONS else None
     if complementary and len(used) < len(quotes) and not (bound_amount and bound_amount["value"]):
         combined = " ".join(q["text"] for q in sorted(quotes, key=lambda q: q["id"]))
         if (
@@ -584,7 +588,7 @@ def inspect_record(article, candidate, record):
     elif len(used) != len(quotes):
         result["reason"] = "unjustified_quote"
     elif (
-        record["version"] in (V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12)
+        record["version"] in CLAIM_VERSIONS
         and not candidate["counter"]
         and (round_gaps := mixed_round_gaps(article["title"], quotes))
     ):
@@ -592,7 +596,7 @@ def inspect_record(article, candidate, record):
     elif need_joint:
         joint_pass = supported(record["joint"], "entailment", recovery=complementary)
         witness, gap = None, None
-        if record["version"] in (V7, V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12) and len(parts) == 2:
+        if record["version"] in (V7, *CLAIM_VERSIONS) and len(parts) == 2:
             connector = article["title"][parts[0]["end"] : parts[1]["start"]].strip()
             if connector in ("…", "...", "그리고"):
                 witness, gap = composition(
@@ -602,13 +606,13 @@ def inspect_record(article, candidate, record):
         # bypasses a missing or conflicting relation.
         if record["recovery"]:
             witness = None
-        if (record["version"] == V7_1_R12 and len(parts) == 2 and not record["recovery"]
+        if (record["version"] in AGREEMENT_VERSIONS and len(parts) == 2 and not record["recovery"]
                 and any(a.get("corroboration") for a in result["coverage"][1].get("answers", []))
                 and all(v["contradiction"] < 0.90 for v in record["joint"].values())):
             witness = {"basis": "same_reported_amount", "sentences": sorted(used)}
         if gap or not (joint_pass or witness):
             result["reason"] = "joint_scope_unconfirmed"
-            if record["version"] in (V7, V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12):
+            if record["version"] in (V7, *CLAIM_VERSIONS):
                 result["joint_gaps"] = [
                     gap or "relation_between_title_parts_unconfirmed"
                 ]
@@ -644,7 +648,7 @@ def _preview_with_roles(article, result, role_check):
     from .core import checked_preview
 
     version, sep, _ = str(result.get("fingerprint", "")).partition(":")
-    if version == V7_1_R12 and not str(result["fingerprint"]).startswith(V7_1_R12 + ":docp1-v1:"):
+    if version in AGREEMENT_VERSIONS and not str(result["fingerprint"]).startswith(version + ":docp1-v1:"):
         raise ValueError("citation_version_requires_article_profile")
     if sep and version in VERSIONS:
         record = result.get("citation_record")
@@ -662,12 +666,12 @@ def _preview_with_roles(article, result, role_check):
                             if record["matrix"]
                             else None
                         )
-                        if version in (V7_1_R11, V7_1_R12) and part.get("answers"):
+                        if version in METRIC_VERSIONS and part.get("answers"):
                             # The immediately preceding fact has passed this same final role check
                             # for this quote; inspect_record bound its exact metric and value.
                             continue
                         source = by_id[sentence_id]
-                        if version in (V7_1_R11, V7_1_R12) and kind == "support" and reported_answer(part["claim"], source):
+                        if version in METRIC_VERSIONS and kind == "support" and reported_answer(part["claim"], source):
                             source = issuer_text(source)
                         gap = role_check(
                             part["claim"],
@@ -676,13 +680,13 @@ def _preview_with_roles(article, result, role_check):
                             scores,
                             combined=part.get("jointly_required", False),
                         )
-                        if (version in (V7_1_R11, V7_1_R12) and kind == "support" and scores
+                        if (version in METRIC_VERSIONS and kind == "support" and scores
                                 and gap in {"support_clause_unconfirmed", "support_actor_unconfirmed"}
                                 and reported_answer(part["claim"], by_id[sentence_id])
                                 and any(scores[k]["entailment"] > max(scores[k]["neutral"], scores[k]["contradiction"])
                                         for k in ("ko", "cross"))):
                             gap = None
-                        if (version == V7_1_R12 and kind == "counter" and scores and not record["recovery"]
+                        if (version in AGREEMENT_VERSIONS and kind == "counter" and scores and not record["recovery"]
                                 and gap in {"counter_predicate_unconfirmed", "explicit_counter_relation_missing"}
                                 and direct_counter(part["claim"], by_id[sentence_id], scores)):
                             gap = None

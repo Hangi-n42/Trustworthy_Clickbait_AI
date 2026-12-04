@@ -3,7 +3,7 @@
 import argparse
 from functools import lru_cache
 
-from clue.citation import inspect_record
+from clue.citation import V7_1_R9, inspect_record
 from clue.core import canonical, digest, rows
 from clue.models import LocalModels
 from clue.selection import choose_evidence
@@ -41,7 +41,7 @@ with open(args.out, "x") as out:
             try:
                 original = generate(article, trace)
                 row["original"] = original
-                candidate, record, log = choose_evidence(article, original, score)
+                candidate, record, log = choose_evidence(article, original, score, version=V7_1_R9)
                 row.update(candidate=candidate, record=record, selection=log)
                 if record is None:
                     row["reason"] = log.get("stop") or log.get("original_reason")

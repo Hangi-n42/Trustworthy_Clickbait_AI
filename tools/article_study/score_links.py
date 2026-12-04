@@ -3,7 +3,7 @@
 import argparse
 from collections import Counter
 
-from clue.citation import VERSION, result_preview
+from clue.citation import result_preview
 from clue.core import canonical, digest, read_json, rows
 
 p = argparse.ArgumentParser(description=__doc__)
@@ -68,7 +68,7 @@ for arm in (
                     dict(
                         candidate=r["candidate"],
                         citation_record=r["record"],
-                        fingerprint=VERSION
+                        fingerprint=r["record"]["version"]
                         + (":docp1-v1:" if release_guard else ":legacy"),
                     ),
                 )

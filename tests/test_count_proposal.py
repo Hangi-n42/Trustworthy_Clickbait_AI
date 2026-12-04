@@ -1,6 +1,6 @@
 import pytest
 
-from clue.citation import V7_1_R9, V7_1_R10, has_proposal, support_gaps
+from clue.citation import V7_1_R9, V7_1_R10, V7_1_R12, V7_1_R13, has_proposal, support_gaps
 
 
 @pytest.mark.parametrize(
@@ -62,8 +62,11 @@ def test_first_selection_uses_the_requested_version_for_both_check_and_record():
         return dict.fromkeys(("ko", "cross", "baseline"), positive)
 
     selected, default, _ = choose_evidence(article, candidate, score)
-    assert default["version"] == V7_1_R9
-    assert inspect_record(article, selected, default)["reason"] is not None
+    assert default["version"] == V7_1_R13
+    assert inspect_record(article, selected, default)["reason"] is None
+    for version in (V7_1_R9, V7_1_R12):
+        old, record, _ = choose_evidence(article, candidate, score, version=version)
+        assert inspect_record(article, old, record)["reason"] is not None
 
     selected, opt_in, _ = choose_evidence(article, candidate, score, version=V7_1_R10)
     assert opt_in["version"] == V7_1_R10

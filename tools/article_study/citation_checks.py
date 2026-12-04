@@ -7,7 +7,7 @@ import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from clue.citation import (
-    VERSION,
+    V7_1_R9,
     fixed_record,
     inspect_record,
     load_citation_models,
@@ -33,7 +33,7 @@ with open(args.out, "x") as f:
         article, candidate = item["article"], item["candidate"]
         row = dict(id=item["id"], article_hash=digest(article), candidate=candidate)
         try:
-            record = fixed_record(article, candidate, score)
+            record = fixed_record(article, candidate, score, version=V7_1_R9)
             row["record"] = record
             row["legacy_reason"] = inspect_record(article, candidate, record)["reason"]
             row["preview"] = result_preview(
@@ -41,7 +41,7 @@ with open(args.out, "x") as f:
                 dict(
                     candidate=candidate,
                     citation_record=record,
-                    fingerprint=VERSION + ":docp1-v1:probe",
+                    fingerprint=V7_1_R9 + ":docp1-v1:probe",
                 ),
             )
             row["reason"] = None

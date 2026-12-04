@@ -7,6 +7,7 @@ from pathlib import Path
 import platform
 import time
 
+from clue.citation import V7_1_R9
 from clue.core import canonical, digest, rows, validate_article, write_json
 from clue.models import LocalModels, extraction_prompts
 
@@ -29,7 +30,7 @@ def main():
     dest = Path(args.out)
     dest.mkdir(mode=0o700, parents=True, exist_ok=False)
     model = LocalModels(args.ax_dir, args.nli_dir, "cuda", args.citation_dir,
-                        args.article_dir, evidence_profile=args.profile)
+                        args.article_dir, evidence_profile=args.profile, citation_version=V7_1_R9)
     hashes = [digest(prompt) for prompt in extraction_prompts(args.profile)]
     receipt = {
         "profile": args.profile, "code": args.code, "model": model.fingerprint,

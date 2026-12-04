@@ -145,16 +145,16 @@ def test_qualifier_on_a_different_named_field(headline, text, safe):
 
 
 def test_minimal_candidate_still_needs_a_fresh_human_review(tmp_path):
-    from clue.citation import VERSION
+    from clue.citation import V7_1_R9
     from clue.core import digest
     from clue.operations import Runtime
     from clue.policy import initial_crt, signals
     from clue.selection import SELECTION_VERSION
 
     a, c = sample()
-    chosen, record, log = choose_evidence(a, c, relation)
+    chosen, record, log = choose_evidence(a, c, relation, version=V7_1_R9)
     _, result = fixture("reading")
-    fp = VERSION + ":" + digest(["fixture", SELECTION_VERSION])
+    fp = V7_1_R9 + ":" + digest(["fixture", SELECTION_VERSION])
     result.update(
         article_hash=digest(a),
         candidate=chosen,
@@ -165,7 +165,7 @@ def test_minimal_candidate_still_needs_a_fresh_human_review(tmp_path):
     crt = initial_crt()
     crt.update(
         id="minimal",
-        fingerprint=VERSION + ":older-selection",
+        fingerprint=V7_1_R9 + ":older-selection",
         calibration={"ax": [1, 0], "alt": [1, 0]},
     )
     assert "TRG-11" in signals(result, crt)["flags"]

@@ -6,7 +6,7 @@ from string import ascii_uppercase, ascii_lowercase
 from functools import lru_cache
 
 from clue.core import canonical, digest, rows, sentences
-from clue.citation import parts_of
+from clue.citation import V7_1_R9, parts_of
 from clue.models import LocalModels, linked_candidate
 from clue.selection import choose_evidence, MAX_NOMINATIONS
 
@@ -173,7 +173,7 @@ if __name__ == "__main__":
                 c = nomination(m, a, trace)
                 d["original"] = c
                 candidate, record, log = choose_evidence(
-                    a, c, lru_cache(maxsize=512)(m.citation_model)
+                    a, c, lru_cache(maxsize=512)(m.citation_model), version=V7_1_R9
                 )
                 d.update(candidate=candidate, record=record, selection=log)
                 if not record:

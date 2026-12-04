@@ -142,7 +142,7 @@ def test_delivery_rechecks_new_record_and_requires_human_review(tmp_path):
     a, r = fixture("civic")
     a, c = civic()
     r.update(
-        fingerprint=VERSION + ":fixture",
+        fingerprint=VERSION + ":docp1-v1:fixture",
         article_hash=digest(a),
         candidate=c,
         citation_record=fixed_record(a, c, score),
@@ -261,8 +261,10 @@ def invalid_citation_model(request):
     a, candidate = civic()
     _, scored = fixture("civic", impact=3)
     model = object.__new__(models.LocalModels)
-    model.fingerprint = VERSION + ":test"
+    model.fingerprint = VERSION + ":docp1-v1:test"
     model.files = {}
+    model.evidence_profile = "schema_roles"
+    model.citation_version = VERSION
     model.choice = lambda article, key: scored["scores"][key]
     model.relation = lambda *_: N["baseline"]
     model.extract = lambda article, log: (
@@ -314,7 +316,7 @@ def test_batch_infer_writes_hold_then_scores_next_article(
     for module in ("torch", "transformers"):
         monkeypatch.setitem(sys.modules, module, SimpleNamespace(__version__="test"))
     monkeypatch.setattr(
-        models, "LocalModels", lambda *_, citation_version: invalid_citation_model
+        models, "LocalModels", lambda *_, citation_version, evidence_profile=None: invalid_citation_model
     )
     out = tmp_path / "batch"
     cli.main(

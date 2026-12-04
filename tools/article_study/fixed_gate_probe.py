@@ -8,7 +8,7 @@ from zipfile import ZipFile
 from clue.citation import (
     HEAD,
     ROLES,
-    VERSION,
+    V7_1_R9,
     fixed_record,
     inspect_record,
     parts_of,
@@ -67,7 +67,7 @@ def favorable_votes(role):
 def score_intervention(article, candidate):
     # Replace model votes, keep the actual front-gate implementation and text.
     # Assign by slot, even when the same text occurs at two different offsets.
-    record = fixed_record(article, candidate, lambda *_: favorable_votes("support"))
+    record = fixed_record(article, candidate, lambda *_: favorable_votes("support"), version=V7_1_R9)
     record["matrix"][0] = [
         favorable_votes(q["kind"]) for q in validate_candidate(article, candidate)
     ]
@@ -80,7 +80,7 @@ def score_intervention(article, candidate):
             dict(
                 candidate=candidate,
                 citation_record=record,
-                fingerprint=VERSION + ":docp1-v1:fixed-gate-probe",
+                fingerprint=V7_1_R9 + ":docp1-v1:fixed-gate-probe",
             ),
             checked_role,
         )
@@ -169,7 +169,7 @@ def probe(inputs, archive_path):
         ]
         if (
             hash_file(inputs) != expected
-            or strict_json(z.read("fixed-runtime.json"))["citation_version"] != VERSION
+            or strict_json(z.read("fixed-runtime.json"))["citation_version"] != V7_1_R9
         ):
             raise ValueError("fixed_input_or_version_mismatch")
         results = [strict_json(line) for line in z.read("fixed-30.jsonl").splitlines()]
@@ -202,7 +202,7 @@ def probe(inputs, archive_path):
             or joint_witnesses(claim, quotes)
         ):
             raise ValueError("requires_separable_two_sentence_gate")
-        gaps = [support_gaps(claim, q["text"]) for q in quotes]
+        gaps = [support_gaps(claim, q["text"], version=V7_1_R9) for q in quotes]
         for gap_list in gaps:
             families.update({gap_family(g) for g in gap_list})
         hypotheses = saved["hypotheses"]
