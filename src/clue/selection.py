@@ -355,6 +355,9 @@ def choose_evidence(article, candidate, score, *, version=VERSION):
     except ValueError as exc:
         reason = str(exc)
     log["original_reason"] = reason
+    if log.get("original_check", {}).get("amount_conflict"):
+        log["stop"] = "unresolved_metric_answer"
+        return candidate, record, log
     # A counter claim, bad ID or unparseable response cannot be erased by a new support search.
     if (
         not article["local_inference"]

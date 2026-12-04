@@ -31,7 +31,7 @@ from .citation_witness import (
     rate_witness,
 )
 from .citation_composition import composition
-from .metric_answer import FACT, QUESTION, issuer_text, reported_answer
+from .metric_answer import FACT, QUESTION, issuer_text, mentions_metric_amount, reported_answer
 from .financial_citation import HEAD, check_financial_citation
 
 PREVIOUS_VERSION = "citation-alignment-v5.2"
@@ -482,12 +482,16 @@ def inspect_record(article, candidate, record):
             if record["version"] == V7_1_R11 and QUESTION.fullmatch(part["claim"]):
                 # Interrogatives request a value. They cannot corroborate or contradict a fact.
                 previous = result["coverage"][-1] if index else None
-                if (kind == "support" and previous and not previous["counter"]
-                        and q["id"] in previous["support"]
-                        and (answer := reported_answer(previous["claim"], q["text"]))):
-                    linked.setdefault("answers", []).append(dict(answer, sentence=q["id"]))
-                    linked["support"].append(q["id"])
-                    used.add(q["id"])
+                if kind == "support" and previous and q["id"] in previous["support"]:
+                    answer = reported_answer(previous["claim"], q["text"])
+                    if previous["counter"] or (
+                        answer is None and mentions_metric_amount(previous["claim"], q["text"])
+                    ):
+                        result["amount_conflict"] = True
+                    elif answer:
+                        linked.setdefault("answers", []).append(dict(answer, sentence=q["id"]))
+                        linked["support"].append(q["id"])
+                        used.add(q["id"])
                 continue
             if kind == "support" and record["version"] == V7_1_R11:
                 fact = FACT.fullmatch(part["claim"])
@@ -519,8 +523,10 @@ def inspect_record(article, candidate, record):
             linked[kind].append(q["id"])
             used.add(q["id"])
         if len(linked.get("answers", [])) > 1:
+            result["amount_conflict"] = True
+        if result.get("amount_conflict") and QUESTION.fullmatch(part["claim"]):
             # Multiple possible answers require disambiguation before displaying any of them.
-            linked.pop("answers")
+            linked.pop("answers", None)
             linked["support"].clear()
         result["coverage"].append(linked)
         if not linked["support"] and not linked["counter"]:

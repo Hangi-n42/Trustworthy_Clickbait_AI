@@ -8,10 +8,10 @@
 
 ## 비교 방법
 
-- 기준 main `00af9a57828b701e6ce722b2dc5d173a13b374b2`의 r9와 수정본 r11에 동일한 입력 각 22개 적용. 실제 개발 기사 2건에서 만든 14개 조건과 합성 대조 8개. 049의 B와 직접 지정은 같은 제목과 같은 인용.
+- 기준 main `00af9a57828b701e6ce722b2dc5d173a13b374b2`의 r9와 수정본 r11에 동일한 입력 각 24개 적용. 실제 개발 기사 2건에서 만든 14개 조건과 합성 대조 10개. 049의 B와 직접 지정은 같은 제목과 같은 인용.
 - A.X 최초 후보 고정. 각 버전에서 최초 검사, 기존 재탐색, 최종 프리뷰 재검사를 실행. 통과는 승인 전 독자용 설명 후보 생성.
-- NVIDIA A100-PCIE-40GB, torch 2.7.1+cu118, transformers 4.57.6. 한국어 NLI 두 개는 CUDA, 기존 기준 NLI는 CPU. 실행 전 기대값을 명시한 17개 조건 전부 충족. 나머지 5개는 진단용.
-- 전체 22개 조건에서 통과 2개에서 7개로 변화. 같은 기사를 반복한 조건이 포함되어 기사 단위 정확도 산출 불가.
+- NVIDIA A100-PCIE-40GB, torch 2.7.1+cu118, transformers 4.57.6. 한국어 NLI 두 개는 CUDA, 기존 기준 NLI는 CPU. 실행 전 기대값을 명시한 17개 조건 전부 충족. 추가 리뷰 대조 2개도 기대와 일치. 나머지 5개는 진단용.
+- 전체 24개 조건에서 통과 2개에서 8개로 변화. 같은 기사를 반복한 조건이 포함되어 기사 단위 정확도 산출 불가.
 
 | 입력 조건 | r9 | r11 | 확인 금액 또는 보류 사유 |
 | --- | --- | --- | --- |
@@ -37,6 +37,8 @@
 | target | 보류 | 보류 | unsupported_title_part |
 | scope | 보류 | 보류 | unsupported_title_part |
 | denial | 보류 | 보류 | unsupported_title_part |
+| review_conflicting | 보류 | 보류 | 같은 지표 80·90억원 혼재. 충돌 인용 제거 및 재탐색 중지 |
+| review_other_metric | 보류 | 통과 | 매출액 80억원. 영업이익 9억원은 해당 질문의 답에서 제외 |
 
 ## 적용 범위
 
@@ -49,9 +51,9 @@
 
 | 원기록 | SHA256 |
 | --- | --- |
-| `inputs.jsonl` | `70491762f67d0f4c4b076b29597be3048b43dee13e8e810a8ccc1e01597c49a2` |
+| `review_inputs.jsonl` | `bacc9aa79b95f6aac7439a0b7bb6aa40ae31e3c8f8a63e6dbb63a30524159757` |
 | `probe.py` | `348578fabec23bfde37934aace07d3bd0a4dcc60f70c62094b4d1d9ee400331a` |
 | `src.tar` | `5a1859c2c3883395ddaa4563a8ca5a658b9d27b6c0fa193a549c247938468e95` |
-| `audited.tar` | `b0acd82f3c1a3ba052ca6c67fa17f822e14aba10e63f0547228fbe7fbc3d80d4` |
-| `before.jsonl` | `11c0b044206c139f40228d9f35658633ffbab2b30eddc036e1a886ed31093b29` |
-| `audited.jsonl` | `bbd4ae735540dd28433c9a08bda2aac9a87521f2d03d07020531cbe552fad64d` |
+| `verified.tar` | `181557f656709b32577811ebd668ec60ef104b569942cafa4aafd1869a1c5654` |
+| `review_before.jsonl` | `f0b4ef4cdfca33e1504ea4a2a82eb1e04d7a6460fd55af2a774071de78d348e1` |
+| `verified.jsonl` | `1596f8e31b9b72cfafb0996267579c3d740f374f9e00397c97f1791f8837d571` |

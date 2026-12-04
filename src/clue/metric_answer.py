@@ -77,3 +77,20 @@ def reported_answer(claim, quote):
     if fact["value"] and measures(fact["value"])[1].keys() != measures(answer["value"])[1].keys():
         return None
     return answer
+
+
+def mentions_metric_amount(claim, quote):
+    """Conservative veto only: a competing amount may not disappear during recovery."""
+    fact = FACT.fullmatch(claim.strip())
+    if not fact or not any(
+        _metric(match[0]) == _metric(fact["metric"]) for match in METRIC.finditer(quote)
+    ):
+        return False
+    other_spans = set()
+    for pair in ITEM.finditer(quote):
+        if _metric(pair["m"] or pair["rm"]) == _metric(fact["metric"]):
+            return True
+        other_spans.add(pair.span("v" if pair["v"] is not None else "rv"))
+    # An unassigned amount is ambiguous; values explicitly attached to another
+    # metric do not compete for this one.
+    return any(match.span() not in other_spans for match in MEASURE.finditer(quote))

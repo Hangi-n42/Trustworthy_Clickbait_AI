@@ -3,7 +3,7 @@ import pytest
 
 from clue.citation import V7_1_R11, fixed_record, result_preview
 from clue.demo import fixture
-from clue.metric_answer import reported_answer
+from clue.metric_answer import mentions_metric_amount, reported_answer
 
 CLAIM = "가상누리 올해 역대 최대 매출액 달성"
 QUOTE = "가상누리(대표 홍길동)는 올해 사상 최대 매출액 3,200억원을 달성하고 8억원의 영업이익을 기록했다."
@@ -78,3 +78,27 @@ def test_conflicting_citations_cannot_supply_a_unique_answer():
     assert checked["coverage"][0]["counter"] == [2]
     assert checked["reason"] == "unsupported_title_part"
     assert not checked["coverage"][1].get("answers")
+
+
+def test_ambiguous_second_support_cannot_be_ignored_or_removed():
+    from clue.selection import choose_evidence
+
+    article, _ = fixture("competing-amounts")
+    article.update(title="가상누리 올해 매출액 기록…얼마나?",
+                   body="가상누리는 올해 매출액 80억원을 기록했다.\n가상누리는 올해 매출액 80억원을 기록했고 매출액 90억원을 기록했다.")
+    candidate = dict(claim=article["title"], support=[1, 2], counter=[], reason="context")
+    p = dict(entailment=.98, neutral=.01, contradiction=.01)
+    def score(*_):
+        return dict.fromkeys(("ko", "cross", "baseline"), p)
+    c, r, log = choose_evidence(article, candidate, score, version=V7_1_R11)
+    assert c == candidate and log["stop"] == "unresolved_metric_answer"
+    with pytest.raises(ValueError, match="unsupported_title_part"):
+        result_preview(article, dict(fingerprint=V7_1_R11 + ":docp1-v1:test",
+                                     candidate=c, citation_record=r))
+
+
+def test_only_unassigned_or_matching_amounts_compete():
+    claim = "가상누리 매출액 기록"
+    assert not mentions_metric_amount(claim, "매출액을 발표했고 영업이익 9억원을 기록했다.")
+    assert not mentions_metric_amount(claim, "매출액을 발표했다.")
+    assert mentions_metric_amount(claim, "매출액으로 보고한 두 금액은 80억원과 90억원이다.")
