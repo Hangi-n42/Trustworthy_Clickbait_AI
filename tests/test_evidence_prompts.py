@@ -38,6 +38,64 @@ def test_full_article_and_missing_part_use_the_same_fewshot_profile(profile):
         assert any(len(e["support"]) == 2 for e in edges) == (profile == "minimal")
 
 
+def test_reason_first_moves_only_the_top_level_example_key():
+    source = models.extraction_prompts("roles")
+    assert models.extraction_prompts("schema_roles") == source
+    for before, after in zip(source, models.extraction_prompts("reason_first"), strict=True):
+        examples = 0
+        for a, b in zip(before.splitlines(), after.splitlines(), strict=True):
+            if not a.startswith("출력 "):
+                assert b == a
+                continue
+            fields = json.loads(a[3:])
+            reason = fields.pop("reason")
+            expected = {"reason": reason, **fields}
+            assert b == "출력 " + json.dumps(expected, ensure_ascii=False, separators=(",", ":"))
+            examples += 1
+        assert examples == 4
+
+
+
+@pytest.mark.parametrize("last_token,complete", [(27, True), (99, False)])
+def test_schema_generation_holds_an_unterminated_object(last_token, complete):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    model = object.__new__(models.LocalModels)
+    model.prompt = lambda *_: ("stored request", [11], SimpleNamespace(shape=(1, 1)))
+    model.torch = SimpleNamespace(inference_mode=nullcontext, ones_like=lambda x: x)
+    value = '{"links":[{"counter":[],"part":1,"support":[1]}],"reason":"context"}'
+    model.tokenizer = SimpleNamespace(eos_token_id=27, decode=lambda *_args, **_kwargs: value)
+
+    class Generated:
+        def __getitem__(self, key):
+            assert key == (0, slice(1, None))
+            return [15, last_token]
+
+    def generate(**kwargs):
+        assert kwargs["max_new_tokens"] == 2 and kwargs["logits_processor"] == ["test"]
+        return Generated()
+
+    def mask(parts, sentences, *, grouped):
+        assert (parts, sentences, grouped) == (1, 1, True)
+        return {"logits_processor": ["test"]}
+
+    model.ax = SimpleNamespace(config=SimpleNamespace(max_position_embeddings=512),
+                               generation_config=SimpleNamespace(eos_token_id=[27, 28]),
+                               generate=generate)
+    model.format_decoder = SimpleNamespace(generation_kwargs=mask)
+    log = {}
+    data = {"주장": [[1, "하나"]], "원문": [[1, "원문"]]}
+    if complete:
+        assert model.generate_json("B", data, log, 2)["reason"] == "context"
+    else:
+        with pytest.raises(ValueError, match="constrained_response_incomplete"):
+            model.generate_json("B", data, log, 2)
+        assert log["raw"] == value
+    assert log["format_complete"] is complete and log["ended_with_eos"] is complete
+    assert log["generated_tokens"] == log["max_new_tokens"] == 2
+
+
 def test_baseline_and_unknown_selector_profiles():
     assert models.extraction_prompts("baseline") == (models.EXTRACT_PARTS, models.EXTRACT)
     with pytest.raises(ValueError, match="unknown_evidence_prompt_profile"):

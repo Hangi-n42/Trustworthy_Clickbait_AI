@@ -19,7 +19,7 @@ def main():
         parser.add_argument("--" + key, required=True)
     parser.add_argument("--profile", required=True,
                         choices=("baseline", "support_only", "roles", "minimal", "compact", "compact_reason",
-                                 "source_check", "source_example"))
+                                 "source_check", "source_example", "reason_first", "schema_roles"))
     args = parser.parse_args()
     articles = [validate_article(a) for a in rows(args.input)]
     if not articles or len({a["case_id"] for a in articles}) != len(articles):
@@ -40,6 +40,8 @@ def main():
         "packages": {n: version(n) for n in ("torch", "transformers", "kiwipiepy")},
         "completed": False,
     }
+    if model.format_decoder is not None:
+        receipt["format_decoder"] = model.format_decoder.fingerprint
     write_json(dest / "receipt.json", receipt)
     start = time.monotonic()
     with (dest / "raw.jsonl").open("x", encoding="utf-8") as stream:

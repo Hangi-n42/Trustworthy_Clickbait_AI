@@ -83,6 +83,10 @@ DEFAULT_EVIDENCE_PROFILE = "baseline"
 def extraction_prompts(profile):
     if profile == "baseline":
         return EXTRACT_PARTS, EXTRACT
+    if profile in {"reason_first", "schema_roles"}:
+        from .evidence_prompts import role_prompts
+
+        return role_prompts(reason_first=profile == "reason_first")
     if profile in {"source_check", "source_example"}:
         from .evidence_prompts import role_prompts
 
@@ -222,6 +226,11 @@ class LocalModels:
             .to(device)
             .eval()
         )
+        self.format_decoder = None
+        if evidence_profile == "schema_roles":
+            from .evidence_format import EvidenceFormatDecoder
+
+            self.format_decoder = EvidenceFormatDecoder(self.tokenizer, self.ax)
         self.nt = AutoTokenizer.from_pretrained(nli_dir, local_files_only=True)
         self.nli = AutoModelForSequenceClassification.from_pretrained(
             nli_dir, local_files_only=True
@@ -271,6 +280,7 @@ class LocalModels:
                         "claim-evidence-and-role-guard-v13",
                         hash_file(Path(__file__).with_name("citation_roles.py")),
                     ]
+                    + ([self.format_decoder.fingerprint] if self.format_decoder is not None else [])
                 )
             )
 
@@ -495,6 +505,15 @@ class LocalModels:
             log["request_error"] = str(exc)
             raise
         log["prompt"] = prompt
+        decoder = getattr(self, "format_decoder", None)
+        extra = {}
+        if decoder is not None:
+            grouped = "주장" in user
+            extra = decoder.generation_kwargs(
+                len(user["주장"]) if grouped else 1,
+                len(user["원문"] if grouped else user["문장"]),
+                grouped=grouped,
+            )
         with self.torch.inference_mode():
             seq = self.ax.generate(
                 input_ids=x,
@@ -502,15 +521,29 @@ class LocalModels:
                 do_sample=False,
                 max_new_tokens=limit,
                 pad_token_id=self.tokenizer.eos_token_id,
+                **extra,
             )
+        output = seq[0, x.shape[1] :]
+        eos = self.ax.generation_config.eos_token_id
+        eos_ids = eos if isinstance(eos, (tuple, list)) else [eos]
+        ended = len(output) > 0 and int(output[-1]) in eos_ids
+        log.update(generated_tokens=len(output), max_new_tokens=limit, ended_with_eos=ended)
         raw = self.tokenizer.decode(
-            seq[0, x.shape[1] :], skip_special_tokens=True
+            output, skip_special_tokens=True
         ).strip()
         log["raw"] = raw
+        if decoder is not None:
+            log["format_complete"] = False
+            if not ended:
+                log["request_error"] = "constrained_response_incomplete"
+                raise ValueError(log["request_error"])
         if raw.startswith("\x60\x60\x60json\n") and raw.endswith("\n\x60\x60\x60"):
             raw = raw[8:-4]
         try:
-            return strict_json(raw)
+            obj = strict_json(raw)
+            if decoder is not None:
+                log["format_complete"] = True
+            return obj
         except ValueError:
             log["request_error"] = "invalid_response_json"
             raise

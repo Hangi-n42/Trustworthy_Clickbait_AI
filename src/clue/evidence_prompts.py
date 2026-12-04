@@ -1,5 +1,7 @@
 """Few-shot alternatives for the section 4 selector. Example articles are fictional."""
 
+import json
+
 from .core import canonical
 
 
@@ -106,7 +108,7 @@ def source_example(grouped):
     return f"주장 {claim}\n원문 {source}\n출력 {canonical(answer)}"
 
 
-def role_prompts(*, positive_only=False, minimal=False, source_check=False, worked=False):
+def role_prompts(*, positive_only=False, minimal=False, source_check=False, worked=False, reason_first=False):
     """Render identical teaching examples in the two production response schemas."""
     def render(grouped):
         shape = (
@@ -128,7 +130,13 @@ def role_prompts(*, positive_only=False, minimal=False, source_check=False, work
             answer = ({"reason": reason, "links": [dict(part=1, **row)]}
                       if grouped else {"reason": reason, **row})
             numbered = " ".join(f"({i}) {s}" for i, s in enumerate(body, 1))
-            chunks.append(f"주장 {title}\n원문 {numbered}\n출력 {canonical(answer)}")
+            encoded = canonical(answer)
+            if reason_first:
+                # Preserve B's nested key order and every example value. Move only the top-level reason.
+                ordered = json.loads(encoded)
+                encoded = json.dumps({"reason": ordered.pop("reason"), **ordered},
+                                     ensure_ascii=False, separators=(",", ":"))
+            chunks.append(f"주장 {title}\n원문 {numbered}\n출력 {encoded}")
         if worked:
             chunks.append(source_example(grouped))
         chunks.append(

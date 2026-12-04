@@ -12,6 +12,7 @@ dependencies = []
 attribution = ["kiwipiepy==0.25.1", "kiwipiepy_model==0.25.0"]
 test = ["pytest>=8,<9", "clue-model-pipeline[attribution]"]
 inference = ["clue-model-pipeline[attribution]", "torch>=2.6,<3", "transformers>=4.57,<5", "accelerate>=1.6,<2"]
+role-format = ["clue-model-pipeline[inference]", "xgrammar==0.1.21"]
 
 [project.scripts]
 clue = "clue.cli:main"
