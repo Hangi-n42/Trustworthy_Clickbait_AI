@@ -6,7 +6,10 @@ import math
 import time
 from pathlib import Path
 
-from .citation import AGREEMENT_VERSIONS, CLAIM_VERSIONS, METRIC_VERSIONS, VERSION, V7_1_R9, valid_distribution
+from .citation import (
+    AGREEMENT_VERSIONS, CLAIM_VERSIONS, METRIC_VERSIONS, VERSION,
+    V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12, V7_1_R13, valid_distribution,
+)
 
 from .core import (
     AX_REV,
@@ -24,7 +27,9 @@ from .core import (
     write_json,
 )
 
-CITATION_PROFILES = {version.rsplit("-", 1)[1]: version for version in CLAIM_VERSIONS}
+CITATION_PROFILES = {
+    "r9": V7_1_R9, "r10": V7_1_R10, "r11": V7_1_R11, "r12": V7_1_R12, "r13": V7_1_R13,
+}
 
 QUESTIONS = {
     "dq1": "이 제목은 본문의 핵심 내용을 왜곡 없이 충실하게 반영한 정상 제목인가?",
@@ -225,7 +230,11 @@ class LocalModels:
         if citation_version is None:
             citation_version = VERSION if article_dir else V7_1_R9
         if article_dir and evidence_profile is None:
-            evidence_profile = DEFAULT_EVIDENCE_PROFILE if citation_version == VERSION else "baseline"
+            # The implicit prompt is part of each published version's replay contract.
+            evidence_profile = (
+                "baseline" if citation_version in (V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12)
+                else DEFAULT_EVIDENCE_PROFILE
+            )
         self.evidence_profile = evidence_profile
         self.citation_version = citation_version
         if citation_version not in CLAIM_VERSIONS:

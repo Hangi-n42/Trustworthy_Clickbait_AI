@@ -63,7 +63,7 @@ def test_submission_profile_resolves_complete_model_pair(monkeypatch, tmp_path):
     args.legacy_sentence_judge = True
     args.citation_version = "r10"
     result, version = models.configured_models(args)
-    assert len(result) == 4 and version == models.CITATION_PROFILES["r10"]
+    assert len(result) == 4 and version == models.V7_1_R10
 
 
 def test_claim_nominations_keep_both_roles_and_reject_invented_links():
