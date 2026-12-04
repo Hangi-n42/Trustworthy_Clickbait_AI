@@ -2,10 +2,11 @@
 
 import argparse
 from collections import Counter, defaultdict
+from hashlib import sha256
 from pathlib import Path
 
 from clue.citation import V7_1_R13, parts_of
-from clue.core import canonical, digest, read_json, rows
+from clue.core import canonical, digest, read_json, rows, strict_json
 from clue.models import hash_file
 
 if __package__:
@@ -91,6 +92,10 @@ def classify(item, first, edges, display, alternative_pass):
 
 def attribute(freeze, gate_dir, grade_summary, grade_details):
     summary, result = read_json(grade_summary), read_json(gate_dir/"aggregate.json")
+    private_grade_bytes = grade_details.read_bytes()
+    grade_hash = sha256(private_grade_bytes).hexdigest()
+    if summary.get("private_details_sha256") != grade_hash:
+        raise ValueError("grading summary/detail digest mismatch")
     lock = freeze/"data.sha256"
     hashes = {name: h for h, name in (line.split(maxsplit=1) for line in lock.read_text().splitlines())}
     private_gates = gate_dir/"private.jsonl"
@@ -103,7 +108,7 @@ def attribute(freeze, gate_dir, grade_summary, grade_details):
     arts = index_file(freeze/"inputs.jsonl", "case_id")
     groups, refs = read_json(freeze/"groups.json"), read_json(freeze/"references.json")
     fixed = index_file(freeze/"fixed_inputs.jsonl", "id")
-    detail = read_json(grade_details)["by_model"]
+    detail = strict_json(private_grade_bytes.decode("utf-8"))["by_model"]
     reviews = {}
     for entries in detail.values():
         for cid, entry in entries.items():
@@ -196,7 +201,7 @@ def attribute(freeze, gate_dir, grade_summary, grade_details):
         totals[arm][cohort] = dict(inputs=len(records),reference_inputs=sum(registered for _,_,registered in records),
             source_groups=len({g for _,g,_ in records}),
             categories={k:dict(inputs=n,source_groups=len({g for c,g,_ in records if c==k})) for k,n in counts.items()})
-    return dict(models=totals, gate_sha256=hash_file(private_gates), graded_sha256=hash_file(grade_details),
+    return dict(models=totals, gate_sha256=hash_file(private_gates), graded_sha256=grade_hash,
                 grading_summary_sha256=hash_file(grade_summary), registered_sha256=hash_file(lock)), observations
 
 

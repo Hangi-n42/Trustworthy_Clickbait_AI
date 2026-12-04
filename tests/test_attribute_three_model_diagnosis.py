@@ -6,7 +6,7 @@ from clue.citation import V7_1_R13, parts_of
 from clue.core import canonical, digest
 from clue.models import hash_file
 from tools.article_study.attribute_three_model_diagnosis import attribute, classify, displayed_states
-from tools.article_study.grade_three_model_diagnosis import FAIL, PASS
+from tools.article_study.grade_three_model_diagnosis import FAIL, PASS, UNKNOWN as UNSCORED, write_grades
 
 
 SUPPORT = {"role":"support","sufficient":[[1]]}
@@ -83,15 +83,36 @@ def test_join_verifies_versions_first_nominations_and_signed_inputs_and_counts_s
     write("references.json",{k:{"edges":[SUPPORT]} for k in ids}); write("fixed_inputs.jsonl",fixed,lines=True)
     h={name:hash_file(tmp_path/name) for name in ("inputs.jsonl","groups.json","references.json","fixed_inputs.jsonl")}
     (tmp_path/"data.sha256").write_text("".join(v+"  "+k+"\n" for k,v in h.items()))
-    write("grade.json",{"key_sha256":hash_file(tmp_path/"data.sha256"),"runs":{"ax":{"raw_sha256":"r","environment_sha256":"e"}}})
-    write("details.json",{"by_model":{"ax":grades}}); write("gate/private.jsonl",gates,lines=True)
+    summary = {"key_sha256":hash_file(tmp_path/"data.sha256"),"runs":{"ax":{"raw_sha256":"r","environment_sha256":"e"}}}
+    reviewed = grades["original"]["first"]
+    reviewed["parts"][0]["source_review"] = {"outcome":FAIL,"why":"필요한 근거 누락","source_sentences":[1]}
+    write_grades(tmp_path/"grade.json",tmp_path/"details.json",summary,{"by_model":{"ax":grades}})
+    write("gate/private.jsonl",gates,lines=True)
     write("gate/aggregate.json",dict(version=V7_1_R13,recovery=False,reselection=False,inputs=dict(h,ax_raw="r",ax_environment="e"),
                                      private_details_sha256=hash_file(gate_dir/"private.jsonl")))
-    run=lambda:attribute(tmp_path,gate_dir,tmp_path/"grade.json",tmp_path/"details.json")
+    def run(summary_name="grade.json", detail_name="details.json"):
+        return attribute(tmp_path,gate_dir,tmp_path/summary_name,tmp_path/detail_name)
     aggregate, private=run()
     assert len(private)==3
     assert aggregate["models"]["ax"]["primary"]["categories"]["04_error_alternative_05_pass"]==dict(inputs=2,source_groups=1)
     assert aggregate["models"]["ax"]["special"]["inputs"]==1
+    # Same articles, model output and gate. Only the later source reread changes.
+    reviewed["reconciled"] = reviewed["parts"][0]["reconciled"] = UNSCORED
+    reviewed["parts"][0]["source_review"] = {"outcome":UNSCORED,"why":"근거가 충분한지 재확인 필요","source_sentences":[1]}
+    write_grades(tmp_path/"second-summary.json",tmp_path/"second-detail.json",summary,{"by_model":{"ax":grades}})
+    changed, _ = run("second-summary.json","second-detail.json")
+    assert changed["models"]["ax"]["primary"]["categories"]["unresolved"]["inputs"] == 1
+    for summary_name, detail_name in (("grade.json","details.json"),("second-summary.json","second-detail.json")):
+        assert json.loads((tmp_path/summary_name).read_text())["private_details_sha256"] == hash_file(tmp_path/detail_name)
+    for summary_name, detail_name in (("grade.json","second-detail.json"),("second-summary.json","details.json")):
+        with pytest.raises(ValueError,match="grading summary/detail digest mismatch"):
+            run(summary_name,detail_name)
+    write("missing-digest.json",summary)
+    with pytest.raises(ValueError,match="grading summary/detail digest mismatch"):
+        run("missing-digest.json","details.json")
+    (tmp_path/"reformatted.json").write_bytes((tmp_path/"details.json").read_bytes()+b" ")
+    with pytest.raises(ValueError,match="grading summary/detail digest mismatch"):
+        run("grade.json","reformatted.json")
     gates[-1]["source_version"]="different"
     write("gate/private.jsonl",gates,lines=True)
     with pytest.raises(ValueError,match="incompatible"):

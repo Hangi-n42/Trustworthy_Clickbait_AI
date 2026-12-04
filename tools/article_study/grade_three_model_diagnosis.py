@@ -399,6 +399,14 @@ def grade(freeze, runs, reviews, *, cohort=None):
     return summary, dict(by_model=detail, paired_inputs=pair_details)
 
 
+def write_grades(public_path, private_path, summary, private):
+    for path in (private_path, public_path):
+        data = private if path == private_path else dict(summary, private_details_sha256=file_hash(private_path))
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(canonical(data) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("freeze", "runs", "public-out", "private-out"):
@@ -411,10 +419,7 @@ def main():
         parser.error("distinct output paths required")
     if args.public_out.exists() or args.private_out.exists():
         parser.error("supply fresh output paths")
-    for path, data in ((args.private_out, private), (args.public_out, summary)):
-        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(canonical(data) + "\n")
+    write_grades(args.public_out, args.private_out, summary, private)
 
 
 if __name__ == "__main__":
