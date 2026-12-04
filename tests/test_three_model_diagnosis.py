@@ -11,6 +11,26 @@ from clue.models import CHOICE_SYSTEMS, QUESTIONS
 from tools.article_study.three_model_diagnosis import StudyModel, run_articles
 
 
+@pytest.mark.parametrize(("overrides", "error"), [
+    ({"local_inference": "false"}, "invalid_rights"),
+    ({"quotation": 1}, "invalid_rights"),
+    ({"local_inference": False}, "unauthorized model input"),
+])
+def test_rejects_entire_input_before_article_processing(tmp_path, overrides, error):
+    model = Mock()
+    allowed = dict(case_id="allowed", title="제목", body="본문", version="v1",
+                   local_inference=True, quotation=False)
+    restricted = dict(allowed, case_id="invalid", **overrides)
+    path = tmp_path / "articles.jsonl"
+    path.write_text("\n".join(map(canonical, (allowed, restricted))) + "\n")
+    with pytest.raises(ValueError, match=error):
+        run_articles(model, path, tmp_path)
+    model.encode_prompt.assert_not_called()
+    model.choice.assert_not_called()
+    model.extract_repaired.assert_not_called()
+    assert not (tmp_path / "raw.jsonl").exists()
+
+
 @pytest.mark.parametrize("body_length, choice_fits", [(330, True), (900, False)])
 def test_longest_article_records_each_stage_then_processes_short_article(tmp_path, body_length, choice_fits):
     # Exercise the real grouping, length checks, first response and batch writer without model weights.

@@ -10,7 +10,7 @@ import sys
 import time
 
 from clue.citation import parts_of
-from clue.core import canonical, digest, rows, sentences
+from clue.core import canonical, digest, rows, sentences, validate_article
 from clue.models import (
     CHOICE_SYSTEMS, POSITIVE_CHOICE, QUESTIONS, LocalModels, extraction_prompts, hash_file, linked_candidate,
     parse_model_json,
@@ -151,9 +151,8 @@ def main():
 
 def run_articles(m, input_path, out):
     torch = m.torch
-    articles = list(rows(input_path))
-    if not articles or any(set(a) != {"case_id","title","body","version","quotation","local_inference"}
-                           or not a["local_inference"] for a in articles):
+    articles = [validate_article(article) for article in rows(input_path)]
+    if not articles or any(not a["local_inference"] for a in articles):
         raise ValueError("unexpected or unauthorized model input")
     # The token-longest grouped request runs first for each tokenizer. Nothing is truncated.
     def request_length(a):
