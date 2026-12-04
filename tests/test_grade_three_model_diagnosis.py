@@ -4,6 +4,7 @@ import pytest
 
 from clue.citation import parts_of
 from clue.core import canonical, digest
+from clue.models import CHOICE_SYSTEMS, POSITIVE_CHOICE, QUESTIONS
 from tools.article_study import grade_three_model_diagnosis as grade
 
 
@@ -98,7 +99,9 @@ def test_aggregate_binds_first_response_to_source_and_exports_no_private_text(tm
     run = tmp_path/"ax"
     run.mkdir()
     ax = grade.read_json(Path(grade.__file__).with_name("three_model_checkpoints.json"))["ax"]
+    p1_hash = digest([CHOICE_SYSTEMS["dq1"], QUESTIONS["dq1"], POSITIVE_CHOICE["dq1"]])
     env = dict(name="ax", input_sha256=grade.file_hash(inputs), repo=ax["repo"], revision=ax["revision"],
+               p1_prompt_hash=p1_hash,
                tokenizer_revision=ax["revision"], prompt_hash=digest(list(grade.extraction_prompts("schema_roles"))),
                schema=dict(version=grade.FORMAT_VERSION, xgrammar=grade.XGRAMMAR_VERSION), thinking="model default")
     (run/"environment.json").write_text(canonical(env))
@@ -116,6 +119,7 @@ def test_aggregate_binds_first_response_to_source_and_exports_no_private_text(tm
                         selector_seconds=.1, peak_bytes=10, peak_reserved_bytes=10))
     (run/"raw.jsonl").write_text("\n".join(canonical(r) for r in out))
     public, private = grade.grade(tmp_path, tmp_path, {})
+    assert public["runs"]["ax"]["p1_prompt_sha256"] == p1_hash
     assert public["behavior"]["ax"]["denial"]["first_frozen"][grade.PASS] == 1
     assert public["behavior"]["qwen"]["denial"]["p1"][grade.MISSING] == 1
     assert public["original_p1"]["ax"]["h_p1"][grade.PASS] == 1
@@ -131,6 +135,14 @@ def test_aggregate_binds_first_response_to_source_and_exports_no_private_text(tm
     assert public["cohorts"]["targeted"]["standalone_probes"]["ax"]["standalone"]["input_reference_p1"]["n"] == 1
     assert all(x not in canonical(public) for x in (article["title"], article["body"], "version1"))
     assert private["by_model"]["ax"]["group"]["first"]["parts"][0]["tag"] == "registered_bundle"
+    missing = env.copy()
+    del missing["p1_prompt_hash"]
+    wrong_order = digest([QUESTIONS["dq1"], CHOICE_SYSTEMS["dq1"], POSITIVE_CHOICE["dq1"]])
+    reversed_choice = digest([CHOICE_SYSTEMS["dq1"], QUESTIONS["dq1"], "A"])
+    for invalid in (missing, dict(env, p1_prompt_hash=wrong_order), dict(env, p1_prompt_hash=reversed_choice)):
+        (run/"environment.json").write_text(canonical(invalid))
+        with pytest.raises(ValueError, match="P1 comparison prompt hash"):
+            grade.grade(tmp_path, tmp_path, {})
     (run/"environment.json").write_text(canonical(dict(env, prompt_hash="another-few-shot-prompt")))
     with pytest.raises(ValueError, match="prompt"):
         grade.grade(tmp_path, tmp_path, {})

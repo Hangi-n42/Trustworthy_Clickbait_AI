@@ -11,7 +11,7 @@ from statistics import median
 from clue.citation import parts_of
 from clue.core import canonical, digest, read_json, rows, sentences
 from clue.evidence_format import FORMAT_VERSION, XGRAMMAR_VERSION
-from clue.models import extraction_prompts, linked_candidate, parse_model_json
+from clue.models import CHOICE_SYSTEMS, POSITIVE_CHOICE, QUESTIONS, extraction_prompts, linked_candidate, parse_model_json
 from clue.selection import MAX_NOMINATIONS
 
 if __package__:
@@ -35,11 +35,15 @@ def index_file(path, key):
 
 
 def load_run(folder, name, articles, input_hash):
-    if not (folder / "raw.jsonl").exists():
-        if (folder / "environment.json").exists():
-            return {}, {"state": "environment_only"}
+    has_raw = (folder / "raw.jsonl").exists()
+    if not has_raw and not (folder / "environment.json").exists():
         return {}, {"state": "not_run"}
     env = read_json(folder / "environment.json")
+    p1_hash = digest([CHOICE_SYSTEMS["dq1"], QUESTIONS["dq1"], POSITIVE_CHOICE["dq1"]])
+    if env.get("p1_prompt_hash") != p1_hash:
+        raise ValueError(f"{name} missing or mismatched P1 comparison prompt hash")
+    if not has_raw:
+        return {}, {"state": "environment_only", "p1_prompt_sha256": p1_hash}
     if env["name"] != name or env["input_sha256"] != input_hash:
         raise ValueError(f"{name} input or model mismatch")
     pinned = read_json(Path(__file__).with_name("three_model_checkpoints.json"))[name]
@@ -58,7 +62,7 @@ def load_run(folder, name, articles, input_hash):
             raise ValueError(f"{name} article or numbering mismatch")
     return raw, {"state": "complete" if len(raw) == len(articles) else "partial",
                  "repo": pinned["repo"], "revision": pinned["revision"], "tokenizer_revision": env["tokenizer_revision"],
-                 "selector_prompt_sha256": env["prompt_hash"],
+                 "selector_prompt_sha256": env["prompt_hash"], "p1_prompt_sha256": p1_hash,
                  "raw_sha256": file_hash(folder / "raw.jsonl"),
                  "environment_sha256": file_hash(folder / "environment.json")}
 

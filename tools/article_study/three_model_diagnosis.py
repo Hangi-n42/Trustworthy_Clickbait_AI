@@ -12,7 +12,7 @@ import time
 from clue.citation import parts_of
 from clue.core import canonical, digest, rows, sentences
 from clue.models import (
-    CHOICE_SYSTEMS, POSITIVE_CHOICE, QUESTIONS, LocalModels, extraction_prompts, linked_candidate,
+    CHOICE_SYSTEMS, POSITIVE_CHOICE, QUESTIONS, LocalModels, extraction_prompts, hash_file, linked_candidate,
     parse_model_json,
 )
 from clue.selection import MAX_NOMINATIONS
@@ -56,16 +56,18 @@ class StudyModel(LocalModels):
         finally:
             self.ax.generate = generate
 
-    def prompt(self, system, user):
-        if self.name == "ax":
-            return super().prompt(system, user)
+    def encode_prompt(self, system, user):
         messages = [
             {"role": "system", "content": system},
             {"role": "user", "content": user if isinstance(user, str) else canonical(user)},
         ]
+        options = {} if self.name == "ax" else {"enable_thinking": False}
         text = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
-                                                   enable_thinking=False)
-        ids = self.tokenizer.encode(text, add_special_tokens=False, truncation=False)
+                                                   **options)
+        return text, self.tokenizer.encode(text, add_special_tokens=False, truncation=False)
+
+    def prompt(self, system, user):
+        text, ids = self.encode_prompt(system, user)
         if len(ids) > min(8192, self.ax.config.max_position_embeddings) - 110:
             raise ValueError("full_input_exceeds_budget")
         return text, ids, self.torch.tensor([ids], device=self.device)
@@ -135,6 +137,8 @@ def main():
                 python=sys.version.split()[0], cuda_build=torch.version.cuda,
                 packages={package: version(package) for package in ("kiwipiepy", "accelerate", "safetensors", "xgrammar")},
                 gpu=torch.cuda.get_device_name(), load_peak_bytes=torch.cuda.max_memory_allocated(),
+                runner_sha256=hash_file(Path(__file__)),
+                weights_loader_sha256=(None if args.name == "ax" else hash_file(Path(__file__).with_name("three_model_weights.py"))),
                 schema=m.format_decoder.fingerprint, prompt_hash=digest([m.grouped_prompt, m.missing_prompt]),
                 p1_prompt_hash=digest([CHOICE_SYSTEMS["dq1"], QUESTIONS["dq1"], POSITIVE_CHOICE["dq1"]]),
                 template_sha256=hashlib.sha256(m.tokenizer.chat_template.encode()).hexdigest(),
@@ -142,7 +146,12 @@ def main():
                 thinking="model default" if args.name=="ax" else "off")
     with (args.out/"environment.json").open("x") as env_file:
         env_file.write(canonical(meta)+"\n")
-    articles = list(rows(args.articles))
+    run_articles(m, args.articles, args.out)
+
+
+def run_articles(m, input_path, out):
+    torch = m.torch
+    articles = list(rows(input_path))
     if not articles or any(set(a) != {"case_id","title","body","version","quotation","local_inference"}
                            or not a["local_inference"] for a in articles):
         raise ValueError("unexpected or unauthorized model input")
@@ -151,12 +160,12 @@ def main():
         sents, parts = sentences(a["body"]), parts_of(a["title"])
         user = canonical({"제목":a["title"],"주장":[[i,p["claim"]] for i,p in enumerate(parts,1)],
                           "원문":[[s["id"],s["text"]] for s in sents]})
-        return len(m.prompt(m.grouped_prompt,user)[1])
-    articles = sorted(articles,key=request_length,reverse=True)
-    outfile = args.out/"raw.jsonl"
+        return len(m.encode_prompt(m.grouped_prompt,user)[1])
+    # Count the full input for ordering; only the stage that sends it enforces its budget.
+    measured = sorted(((request_length(a), a) for a in articles), key=lambda item: item[0], reverse=True)
+    outfile = out/"raw.jsonl"
     with outfile.open("x") as dest:
-        for seq,a in enumerate(articles):
-            grouped_length = request_length(a)
+        for seq,(grouped_length,a) in enumerate(measured):
             started=time.monotonic()
             trace={}
             rec=dict(id=a["case_id"],article_hash=digest(a),source_version=a["version"],
@@ -194,7 +203,7 @@ def main():
                     "valid_first_nomination":rec["first_candidate"] is not None,
                     "first_error":rec["first_error"],
                 }
-                with (args.out/"longest.json").open("x") as f:
+                with (out/"longest.json").open("x") as f:
                     f.write(canonical(feasibility)+"\n")
                 print("longest input",canonical(feasibility),flush=True)
             if (seq+1)%10==0:
