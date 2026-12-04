@@ -50,8 +50,10 @@ C2 구현은 제목 원문, 정해진 이유 코드와 문장 번호로 프리�
 | ② 전체 기사 판정 | A.X와 전체 기사 보조 모델의 점수 산출 | [전체 기사 비교](evidence/ARTICLE_JUDGE_AND_CLAIMS.md) |
 | ④ 최초 인용 선택 | 역할 균형 예시 B와 JSON 구조 고정. 모델이 지지와 반박 문장 번호를 선택하고 형식 미완료는 기록 후 보류 | 실기사 100건에서 B의 최초 형식 오류 14건이 구조 고정 후 1건으로 감소. 양쪽 모두 ⑤ 통과 9건. [동일 입력 비교](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/96) |
 | ⑤ 인용 검사 | r13 적용. 수량 표현과 제안 구분, 실적 질문의 금액 연결, 동일 실적의 복수 인용과 동일 행위의 직접 부정 검사 | [수량 표현](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/82) · [질문의 금액](evidence/issue98_metric_question_a100.md) · [복수 인용과 직접 반박](evidence/CITATION_AGREEMENT_AND_COUNTER.md) |
-| 표시와 정정 | 기존 발언자 검사, 버전별 승인과 수정 시 철회 적용. 새 실행 지문에 맞는 보정이 없으면 TRG-11로 사람 검토 | [발언 귀속](evidence/SPEAKER_ATTRIBUTION.md) · [기사 버전과 감사 회귀](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/86) |
+| 표시와 정정 | 일반 인용의 역할 확인, 버전별 승인과 수정 시 철회 적용. 새 실행 지문에 맞는 보정이 없으면 TRG-11로 사람 검토 | [기사 버전과 감사 회귀](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/86) |
 
 - r13은 r12와 r10의 수량 표현 수정을 합친 실행 버전. `infer`의 `run.json`에 선택기, 검사 버전, 지문 기록. 예전 Phase 1 재현은 `--citation-version r9`. 당시 B 실험 조합은 `--evidence-profile schema_roles --citation-version r9`. 기존 보정과 사람 승인은 당시 결과에만 유효.
 - 기본값 변경은 이번 구현 결정. 실기사에서 근거 역할을 정확하게 판단하는 비율과 새 조합의 운영 적합성은 별도 검증 대상. 이전 봉인 점수와 실제 기사 30묶음의 결과는 각 시험에 기재된 버전 기준.
 - 삭제 기준을 강화한 후보는 필요 없는 인용까지 보류. 두 인용을 한 번에 판정한 실험은 반박 4건을 모두 놓침. 사건 차이 안내와 조건 탐색은 비공개 검토용으로 유지. [삭제 비교](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/95) · [고정 인용과 조건 탐색](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/82) · [사건 차이 안내](evidence/TOPIC_COMPARISON.md)
+- 이미 기본인 기능은 ④의 최초 인용 보존과 최소 재선택, ⑤의 면적 단위와 복합 주장 검사, 수정 기사 격리와 재승인. [인용 보존](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/64) · [복합 주장](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/62) · [면적 표기](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/63)
+- 비공개 사건 차이 검토 도구에서 원문 발언자 복구는 이미 기본 적용. 일반 인용 검사와 처리 대상이 다르며 사건 차이 카드를 독자에게 제공하는 정책은 미승인. 주장별 진단 원장도 요청한 실행에서만 별도 생성. [발언자 복구 범위](evidence/SPEAKER_ATTRIBUTION.md) · [검토 전용 진단](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/68)
