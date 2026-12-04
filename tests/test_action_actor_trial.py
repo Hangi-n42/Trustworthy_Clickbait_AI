@@ -61,6 +61,27 @@ def test_check_frozen_single_claim_group_and_sources():
         check_cases(dict(articles, b=dict(b, title=a["title"])), dict(cases, b=dict(d, title=a["title"])))
 
 
+@pytest.mark.parametrize("opposite", [[], [3]], ids=["counter_only", "mixed_roles"])
+def test_unregistered_counter_reread_requires_no_opposing_support(opposite):
+    article, case = item(role="counter")
+    article["body"] += " 다가 언급했다."
+    edge = case["edges"][0]
+    link = {"support": opposite, "counter": [2]}
+    assert compare_roles(link, edge)["verdict"] == "unresolved"
+    article_hash = digest(article)
+    key = digest([article_hash, 1, link])
+    review = {"article_hash": article_hash, "part": 1, "links": link,
+              "verdict": "correct_counter", "wrong_actor_support": False,
+              "reason": "원문 재독에서 두 번째 문장의 반박을 확인", "source_ids": [2]}
+    if opposite:
+        with pytest.raises(ValueError, match="conflicting source-keyed reread"):
+            reviewed(article, link, edge, {key: review}, set())
+    else:
+        used = set()
+        result = reviewed(article, link, edge, {key: review}, used)
+        assert result["verdict"] == "correct_counter" and used == {key}
+
+
 def test_unknown_alternative_and_actor_cause_are_separate():
     _, c = item(role="counter", other=(2,))
     edge = c["edges"][0]

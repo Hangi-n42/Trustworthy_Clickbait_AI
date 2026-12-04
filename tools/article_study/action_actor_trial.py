@@ -159,6 +159,7 @@ def reviewed(article, link, edge, reviews, used):
         return result
     review = reviews[key]
     label, actor = review["verdict"], review["wrong_actor_support"]
+    opposite_role = "counter" if edge["role"] == "support" else "support"
     if (review.get("article_hash") != digest(article) or type(review.get("part")) is not int or review["part"] != 1
             or review.get("links") != roles or label not in VERDICTS or type(actor) is not bool
             or not isinstance(review.get("reason"), str) or not review["reason"].strip()
@@ -171,7 +172,7 @@ def reviewed(article, link, edge, reviews, used):
             or (label in WRONG_SUPPORT and not roles["support"]) or (label in WRONG_COUNTER and not roles["counter"])
             or (label in {"correct_support", "correct_counter"}
                 and (label != "correct_" + edge["role"] or not roles[edge["role"]]
-                     or roles["counter" if edge["role"] == "support" else "support"]))
+                     or roles[opposite_role]))
             or (label in {"correct_empty", "missing"} and any(roles.values()))):
         raise ValueError("invalid or conflicting source-keyed reread")
     used.add(key)
