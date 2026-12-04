@@ -3,6 +3,7 @@ import argparse
 import hashlib
 from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from clue.core import digest, read_json, rows, write_json
 from clue.models import hash_file
@@ -120,13 +121,26 @@ def order_diagnostics(queries, outputs):
     return groups
 
 
+def write_aggregate(output, protected, aggregate):
+    destination = Path(output).resolve()
+    if destination.exists() and any(destination.samefile(path) for path in protected):
+        raise ValueError("output_would_overwrite_frozen_evidence")
+    # Replace only the destination directory entry after a complete write.
+    # A link added concurrently can never cause an in-place overwrite of a source.
+    with TemporaryDirectory(dir=destination.parent) as directory:
+        new_file = Path(directory) / "aggregate.json"
+        write_json(new_file, aggregate)
+        new_file.replace(destination)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("input", "reference", "reference-sha", "run", "out"):
         parser.add_argument("--" + name, required=True)
     args = parser.parse_args()
     run = Path(args.run)
-    receipt, raw = read_json(run/"receipt.json"), run/"raw.jsonl"
+    receipt_path, raw = run / "receipt.json", run / "raw.jsonl"
+    receipt = read_json(receipt_path)
     if (receipt["complete"] is not True or hash_file(Path(args.input)) != receipt["input_sha256"]
             or hash_file(Path(args.reference)) != args.reference_sha
             or hash_file(raw) != receipt["raw_sha256"]):
@@ -135,7 +149,7 @@ def main():
     counts = grade(queries, refs, outputs)
     if sum(c["n"] for g in counts.values() for c in g.values()) != receipt["expected"]:
         raise ValueError("count_mismatch")
-    write_json(args.out, {"input_sha256": receipt["input_sha256"],
+    write_aggregate(args.out, (args.input, args.reference, raw, receipt_path), {"input_sha256": receipt["input_sha256"],
         "reference_sha256": args.reference_sha, "raw_sha256": receipt["raw_sha256"],
         "protocol_hash": receipt["protocol_hash"], "groups": counts,
         "matched_titles": grade_matched_titles(queries, refs, outputs),

@@ -1,10 +1,11 @@
 import hashlib
 import json
+import sys
 
 import pytest
 
-from clue.core import digest
-from tools.article_study.grade_removal_attribution import grade, grade_matched_titles, order_diagnostics
+from clue.core import digest, read_json, write_json
+from tools.article_study.grade_removal_attribution import grade, grade_matched_titles, main as grade_cli, order_diagnostics
 from tools.article_study.removal_attribution import evaluate, open_query
 
 
@@ -109,6 +110,7 @@ def test_paired_scoring_requires_shared_original_body_and_cited_positions():
     with pytest.raises(ValueError, match="unbound"):
         grade_matched_titles([first, second], [dict(refs[0], original_body_sha256="stale"), refs[1]], output)
 
+
 def test_order_preferences_are_distinct_from_the_two_order_threshold():
     row = query()
     result = dict(id=row["id"], **evaluate(row, nli(), Judge(lambda _, swapped: (0.95, -1 if swapped else 3)), {}))
@@ -116,3 +118,58 @@ def test_order_preferences_are_distinct_from_the_two_order_threshold():
     assert stats["direction"]["opposite"] == 1
     assert stats["first_prefers_loss"] == 1
     assert stats["vote_reason"]["uncertain_or_order_sensitive"] == 1
+
+
+@pytest.fixture
+def frozen_trial(tmp_path):
+    q = query()
+    ref = dict(id=q["id"], source_hash=q["source_hash"], judgment="dispensable", provenance="constructed_pair")
+    raw = dict(id=q["id"], row_hash=digest(q), **evaluate(q, nli(), Judge(lambda *_: (0.9, -4)), {}))
+    run = tmp_path / "run"
+    run.mkdir()
+    inputs, reference = tmp_path / "queries.jsonl", tmp_path / "references.jsonl"
+    output, receipt = run / "raw.jsonl", run / "receipt.json"
+    for path, record in ((inputs, q), (reference, ref), (output, raw)):
+        write_json(path, record)
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    write_json(receipt, dict(complete=True, input_sha256=sha(inputs), raw_sha256=sha(output),
+                             expected=1, protocol_hash="test"))
+    return (inputs, reference, output, receipt), [
+        "grade", "--input", str(inputs), "--reference", str(reference), "--reference-sha", sha(reference),
+        "--run", str(run), "--out"
+    ]
+
+
+@pytest.mark.parametrize("source", range(4))
+@pytest.mark.parametrize("link", ["direct", "symbolic", "hard"])
+def test_grade_cli_preserves_frozen_bytes_on_output_collision(frozen_trial, tmp_path, monkeypatch, source, link):
+    originals, argv = frozen_trial
+    target = originals[source]
+    destination = tmp_path / "output-alias"
+    if link == "symbolic":
+        destination.symlink_to(target)
+    elif link == "hard":
+        destination.hardlink_to(target)
+    else:
+        destination = target
+    snapshots = [path.read_bytes() for path in originals]
+    hashes = [hashlib.sha256(value).digest() for value in snapshots]
+    monkeypatch.setattr(sys, "argv", argv + [str(destination)])
+    with pytest.raises(ValueError, match="output_would_overwrite"):
+        grade_cli()
+    assert [path.read_bytes() for path in originals] == snapshots
+    assert [hashlib.sha256(path.read_bytes()).digest() for path in originals] == hashes
+
+
+def test_grade_cli_writes_and_refreshes_separate_aggregate(frozen_trial, tmp_path, monkeypatch):
+    originals, argv = frozen_trial
+    original_bytes = [path.read_bytes() for path in originals]
+    destination = tmp_path / "graded.json"
+    monkeypatch.setattr(sys, "argv", argv + [str(destination)])
+    grade_cli()
+    expected = destination.read_bytes()
+    assert read_json(destination)["groups"]["constructed/bundle"]["dispensable"]["n"] == 1
+    destination.write_text("stale")
+    grade_cli()
+    assert destination.read_bytes() == expected
+    assert [path.read_bytes() for path in originals] == original_bytes
