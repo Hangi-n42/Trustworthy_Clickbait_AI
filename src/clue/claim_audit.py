@@ -5,6 +5,7 @@ import re
 from .citation import (
     VERSION,
     V7_1_R10,
+    V7_1_R11,
     checked_scores,
     model_claim,
     parts_of,
@@ -366,11 +367,9 @@ def reviewer_row(article, result, score, *, propose_conditions=None):
         )
 
     try:
-        version = (
-            V7_1_R10
-            if str(result.get("fingerprint", "")).startswith(V7_1_R10 + ":")
-            else VERSION
-        )
+        version = str(result.get("fingerprint", "")).partition(":")[0]
+        if version not in (V7_1_R10, V7_1_R11):
+            version = VERSION
         audit = _audit_nominations(
             article,
             parts,

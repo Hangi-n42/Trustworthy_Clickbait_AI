@@ -129,6 +129,11 @@ def test_default_live_calibration_and_opt_in_replay(tmp_path, pinned_model_stubs
     assert (mismatched["sig"]["p"], mismatched["sig"]["alt"]) == (None, None)
     assert "TRG-11" in mismatched["sig"]["flags"] and mismatched["target"] == "review"
 
+    unmatched_r11, r11 = live("unmatched-r11", crt, ["--citation-version", "r11"])
+    assert r11["fingerprint"].startswith(citation.V7_1_R11 + ":docp1-v1:")
+    assert unmatched_r11["target"] == "review"
+    assert "TRG-11" in unmatched_r11["sig"]["flags"]
+
     # This matching CRT is a test fixture only, never an approved r10 calibration.
     matched, repeated = live(
         "matched",
