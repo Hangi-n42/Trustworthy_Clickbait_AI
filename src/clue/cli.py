@@ -70,7 +70,11 @@ def main(argv=None):
     z.add_argument("--reason", default="")
     op("release-ready", "case", "hash")
     op("withdraw", "case", "reason")
-    op("queue")
+    op("queue").add_argument(
+        "--reprocess",
+        action="store_true",
+        help="List unfinished work requiring reprocessing under the current policy or scope.",
+    )
     op("dashboard")
     op("logs").add_argument("--case")
     op("availability", "state")
@@ -222,7 +226,7 @@ def main(argv=None):
         elif name == "withdraw":
             res = ledger.withdraw(key, a.case, a.reason)
         elif name == "queue":
-            res = ledger.queue(key)
+            res = ledger.queue(key, reprocess=a.reprocess)
         elif name == "dashboard":
             res = ledger.dashboard(key)
         elif name == "logs":

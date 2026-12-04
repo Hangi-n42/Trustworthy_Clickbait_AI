@@ -77,6 +77,29 @@ EXTRACT_FOCUSED = EXTRACT + (
     '형식: {"reason":"context","support":[],"counter":[]}'
 )
 EXTRACTION = "repair"
+DEFAULT_EVIDENCE_PROFILE = "baseline"
+
+
+def extraction_prompts(profile):
+    if profile == "baseline":
+        return EXTRACT_PARTS, EXTRACT
+    if profile in {"reason_first", "schema_roles"}:
+        from .evidence_prompts import role_prompts
+
+        return role_prompts(reason_first=profile == "reason_first")
+    if profile in {"source_check", "source_example"}:
+        from .evidence_prompts import role_prompts
+
+        return role_prompts(source_check=True, worked=profile == "source_example")
+    if profile in {"compact", "compact_reason"}:
+        from .evidence_prompts import compact_prompts
+
+        return compact_prompts(define_reason=profile == "compact_reason")
+    if profile in {"support_only", "roles", "minimal"}:
+        from .evidence_prompts import role_prompts
+
+        return role_prompts(positive_only=profile == "support_only", minimal=profile == "minimal")
+    raise ValueError("unknown_evidence_prompt_profile")
 
 
 def parse_model_json(raw):
@@ -176,6 +199,8 @@ def local_fingerprints(ax, nli):
 
 
 class LocalModels:
+    grouped_prompt, missing_prompt = extraction_prompts(DEFAULT_EVIDENCE_PROFILE)
+
     def __init__(
         self,
         ax_dir,
@@ -185,6 +210,7 @@ class LocalModels:
         article_dir=None,
         *,
         citation_version=V7_1_R9,
+        evidence_profile=None,
     ):
         import torch
         from transformers import (
@@ -199,6 +225,10 @@ class LocalModels:
             raise ValueError("citation_version_requires_claim_verifier")
         if article_dir and not citation_nli_dir:
             raise ValueError("article_profile_requires_claim_verifier")
+        if evidence_profile is not None:
+            if not article_dir:
+                raise ValueError("evidence_prompt_requires_article_profile")
+            self.grouped_prompt, self.missing_prompt = extraction_prompts(evidence_profile)
         self.article_judge = None
         self.files = local_fingerprints(ax_dir, nli_dir)
         self.torch, self.device = torch, device
@@ -213,6 +243,11 @@ class LocalModels:
             .to(device)
             .eval()
         )
+        self.format_decoder = None
+        if evidence_profile == "schema_roles":
+            from .evidence_format import EvidenceFormatDecoder
+
+            self.format_decoder = EvidenceFormatDecoder(self.tokenizer, self.ax)
         self.nt = AutoTokenizer.from_pretrained(nli_dir, local_files_only=True)
         self.nli = AutoModelForSequenceClassification.from_pretrained(
             nli_dir, local_files_only=True
@@ -258,18 +293,19 @@ class LocalModels:
                         DEFAULT_ORDER,
                         EXTRACTION,
                         {
-                            "grouped": EXTRACT_PARTS,
+                            "grouped": self.grouped_prompt,
                             "each": EXTRACT_ONE,
                             "focused": EXTRACT_FOCUSED,
                             "repair": [
-                                EXTRACT_PARTS,
-                                EXTRACT,
+                                self.grouped_prompt,
+                                self.missing_prompt,
                                 "preserve-and-complete-v1",
                             ],
                         }[EXTRACTION],
                         "claim-evidence-and-role-guard-v13",
                         hash_file(Path(__file__).with_name("citation_roles.py")),
                     ]
+                    + ([self.format_decoder.fingerprint] if self.format_decoder is not None else [])
                 )
             )
 
@@ -366,7 +402,7 @@ class LocalModels:
             "주장": [[i, p["claim"]] for i, p in enumerate(parts, 1)],
             "원문": [[s["id"], s["text"]] for s in sentences(a["body"])],
         }
-        value = self.generate_json(EXTRACT_PARTS, user, log, 64 + 40 * len(parts))
+        value = self.generate_json(self.grouped_prompt, user, log, 64 + 40 * len(parts))
         return parts, value
 
     def extract_parts(self, a, log):
@@ -408,7 +444,7 @@ class LocalModels:
                 "원제목": a["title"],
                 "문장": [[s["id"], s["text"]] for s in sentences(a["body"])],
             }
-            answer = self.generate_json(EXTRACT, payload, trace, 96)
+            answer = self.generate_json(self.missing_prompt, payload, trace, 96)
             if (
                 not isinstance(answer, dict)
                 or set(answer) != {"reason", "support", "counter"}
@@ -486,10 +522,23 @@ class LocalModels:
         )
 
     def generate_json(self, system, user, log, limit):
-        prompt, ids, x = self.prompt(system, user)
-        if len(ids) + limit > min(8192, self.ax.config.max_position_embeddings):
-            raise ValueError("full_input_exceeds_budget")
+        try:
+            prompt, ids, x = self.prompt(system, user)
+            if len(ids) + limit > min(8192, self.ax.config.max_position_embeddings):
+                raise ValueError("full_input_exceeds_budget")
+        except ValueError as exc:
+            log["request_error"] = str(exc)
+            raise
         log["prompt"] = prompt
+        decoder = getattr(self, "format_decoder", None)
+        extra = {}
+        if decoder is not None:
+            grouped = "주장" in user
+            extra = decoder.generation_kwargs(
+                len(user["주장"]) if grouped else 1,
+                len(user["원문"] if grouped else user["문장"]),
+                grouped=grouped,
+            )
         with self.torch.inference_mode():
             seq = self.ax.generate(
                 input_ids=x,
@@ -497,12 +546,30 @@ class LocalModels:
                 do_sample=False,
                 max_new_tokens=limit,
                 pad_token_id=self.tokenizer.eos_token_id,
+                **extra,
             )
+        output = seq[0, x.shape[1] :]
+        eos = self.ax.generation_config.eos_token_id
+        eos_ids = eos if isinstance(eos, (tuple, list)) else [eos]
+        ended = len(output) > 0 and int(output[-1]) in eos_ids
+        log.update(generated_tokens=len(output), max_new_tokens=limit, ended_with_eos=ended)
         raw = self.tokenizer.decode(
-            seq[0, x.shape[1] :], skip_special_tokens=True
+            output, skip_special_tokens=True
         ).strip()
         log["raw"] = raw
-        return parse_model_json(raw)
+        if decoder is not None:
+            log["format_complete"] = False
+            if not ended:
+                log["request_error"] = "constrained_response_incomplete"
+                raise ValueError(log["request_error"])
+        try:
+            obj = parse_model_json(raw)
+            if decoder is not None:
+                log["format_complete"] = True
+            return obj
+        except ValueError:
+            log["request_error"] = "invalid_response_json"
+            raise
 
     def check(self, a, c):
         quote = validate_candidate(a, c)

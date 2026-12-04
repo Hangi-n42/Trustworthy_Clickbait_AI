@@ -438,20 +438,56 @@ class Ledger:
             self.set("available", value)
             self.log(who["name"], "", "availability", available=value)
 
+    def _queue_work(self, *, reprocess=False):
+        """Select work against the same global and scoped revisions as review()."""
+        epoch = self.get("epoch")
+        states = (
+            "('intake','pending','second','ready')"
+            if reprocess
+            else "('pending','second')"
+        )
+        query = f"""SELECT id AS case_id,version,hash,epoch,state,queued AS since,
+                           json_extract(sig,'$.impact') AS impact,
+                           json_extract(sig,'$.p') AS probability,
+                           json_array_length(sig,'$.flags') AS flagged,
+                           CASE WHEN state='intake' THEN json_extract(result,'$.scope_snapshot.None')
+                                ELSE json_extract(result,'$._scope_revision') END AS revision
+                    FROM cases WHERE state IN {states}"""
+        params = ()
+        if not reprocess:
+            query += " AND epoch=?"
+            params = (epoch,)
+        scopes = {}
+        for row in self.db.execute(query, params):
+            outdated = row["epoch"] != epoch
+            if not outdated:
+                impact = row["impact"]
+                if impact not in scopes:
+                    scopes[impact] = (
+                        self.scope_revision(impact),
+                        self.scope_stopped(impact),
+                    )
+                current, paused = scopes[impact]
+                outdated = strict_json(row["revision"] or "[]") != current
+                if not reprocess and paused:
+                    continue
+            if outdated == reprocess:
+                yield row
+
     def blocked(self, exclude_automatic=None):
-        crt = self.get("crt")
-        n, old = self.db.execute(
-            "SELECT count(*),min(queued) FROM cases WHERE state IN ('pending','second') AND (? IS NULL OR id!=?)",
-            (exclude_automatic, exclude_automatic),
-        ).fetchone()
         if self.get("stopped"):
             return "scope_stopped"
-        if (
-            not self.get("available")
-            or n >= crt["queue_limit"]
-            or (old is not None and self.clock() - old > crt["wait_seconds"])
-        ):
+        if not self.get("available"):
             return "TRG-03"
+        crt = self.get("crt")
+        deadline = self.clock() - crt["wait_seconds"]
+        count = 0
+        for row in self._queue_work():
+            if row["case_id"] == exclude_automatic:
+                continue
+            count += 1
+            if count >= crt["queue_limit"] or row["since"] < deadline:
+                return "TRG-03"
 
     def grant_ok(self, i, decision):
         g = self.get("grant")
@@ -578,19 +614,19 @@ class Ledger:
                     e,
                 ]
             )
-            if (
-                old
-                and old["state"] == "intake"
-                and (
-                    old["epoch"] != e
-                    or strict_json(old["result"])
-                    .get("scope_snapshot", {})
-                    .get(str(s["impact"]), [])
-                    != revision
-                )
-            ):
-                raise ValueError("stale_epoch_during_inference")
-            if old and old["hash"] == bundle:
+            if old and (old["state"] == "intake" or old["version"] == a["version"]):
+                saved = strict_json(old["result"])
+                if "scope_snapshot" in saved:
+                    prior_revision = saved["scope_snapshot"].get(str(s["impact"]), [])
+                    current_revision = revision
+                else:
+                    prior_revision = saved.get("_scope_revision", [])
+                    current_revision = self.scope_revision(
+                        strict_json(old["sig"])["impact"]
+                    )
+                if old["epoch"] != e or prior_revision != current_revision:
+                    raise ValueError("stale_epoch_during_inference")
+            if old and old["hash"] == bundle and expected in (None, old["hash"]):
                 return old["state"]
             if old and (expected != old["hash"]):
                 raise ValueError("stale_replacement_requires_current_hash")
@@ -944,23 +980,23 @@ class Ledger:
         self.case(k)
         self.log("reader", k, "appeal", reason=reason)
 
-    def queue(self, key):
+    def queue(self, key, *, reprocess=False):
         with self.action(key, {"primary", "lead", "technical"}, "queue"):
-            items = [
-                self.case(r[0])
-                for r in self.db.execute(
-                    "SELECT id FROM cases WHERE state IN ('pending','second')"
+            rows = list(self._queue_work(reprocess=reprocess))
+            if reprocess:
+                rows.sort(key=lambda r: (r["since"], r["case_id"]))
+                fields = ("case_id", "version", "hash", "epoch", "state", "since")
+            else:
+                rows.sort(
+                    key=lambda r: (
+                        not r["flagged"],
+                        abs(
+                            (r["probability"] if r["probability"] is not None else 0.5)
+                            - 0.5
+                        ),
+                        r["since"],
+                        r["case_id"],
+                    )
                 )
-            ]
-            items.sort(
-                key=lambda d: (
-                    not bool(d["sig"]["flags"]),
-                    abs((d["sig"]["p"] if d["sig"]["p"] is not None else 0.5) - 0.5),
-                    d["queued"],
-                    d["id"],
-                )
-            )
-            return [
-                {"case_id": d["id"], "state": d["state"], "since": d["queued"]}
-                for d in items
-            ]
+                fields = ("case_id", "state", "since")
+            return [{field: row[field] for field in fields} for row in rows]

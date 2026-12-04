@@ -223,6 +223,75 @@ def test_no_public_correction_for_an_article_never_shown(ops):
     assert "이전 설명" not in ledger.reader_screen("hidden")
 
 
+@pytest.mark.parametrize("body", [None, "", "   ", 17])
+def test_incomplete_revision_withdraws_until_same_version_is_filled(ops, body):
+    db, tech, primary, _, _, _ = ops
+    a, r = fixture("arrival", 0.98, 2)
+    db.ingest_cached(tech, a, r)
+    assert approve(db, primary, "arrival") == "preview"
+    before = db.case("arrival")["hash"]
+    notice = dict(a, version="2", body=body)
+    with pytest.raises(ValueError, match="stale_source_update"):
+        db.receive(tech, notice, "older-analysis")
+    with pytest.raises(PermissionError):
+        db.receive(primary, notice, before)
+    assert db.reader("arrival")["state"] == "preview"
+    receipt = db.live(
+        tech, notice, lambda: pytest.fail("incomplete source ran"), before
+    )
+    marker = receipt["hash"]
+    assert receipt["state"] == "unavailable"
+    assert db.reader("arrival")["correction"]["previous_version"] == "1"
+    assert "본문 근거 펼치기" not in db.reader_screen()
+    assert "원문 1번째 문장" not in db.reader_screen("arrival")
+    assert "original" not in db.original("arrival")
+    assert db.receive(tech, notice, before) == marker
+    with pytest.raises(ValueError):
+        db.review(primary, "arrival", before, "decide", "preview", "outdated")
+    revised = dict(a, version="2", body=a["body"] + "\n추가 설명.")
+    with pytest.raises(ValueError, match="stale_source_update"):
+        db.receive(tech, revised, before)
+    assert (
+        db.ingest_cached(tech, revised, dict(r, article_hash=digest(revised)), marker)
+        == "pending"
+    )
+    assert "preview" not in db.reader("arrival")
+    assert approve(db, primary, "arrival") == "preview"
+    with pytest.raises(ValueError):
+        db.receive(tech, notice, before)
+    assert db.original("arrival")["original"] == revised["body"]
+
+
+def test_identity_only_revision_retires_old_work_and_cannot_roll_back(ops):
+    db, tech, primary, _, _, _ = ops
+    a, r = fixture("notice", 0.98, 2)
+    db.ingest_cached(tech, a, r)
+    assert approve(db, primary, "notice") == "preview"
+    before = db.case("notice")["hash"]
+    notice = {"case_id": "notice", "version": "2"}
+    assert db.ingest_cached(tech, notice, r, before) == "unavailable"
+    marker = db.case("notice")["hash"]
+    assert db.reader("notice")["version"] == "2"
+    with pytest.raises(ValueError):
+        db.submit(tech, a, r, marker)
+    third = dict(a, version="3")
+    db.ingest_cached(tech, third, dict(r, article_hash=digest(third)), marker)
+    current = db.case("notice")["hash"]
+    with pytest.raises(ValueError):
+        db.receive(tech, dict(a, version="2"), current)
+    assert db.reader("notice")["version"] == "3"
+
+
+def test_empty_revision_already_stored_before_upgrade_can_be_filled(ops):
+    db, tech, primary, _, _, _ = ops
+    a, r = fixture("previously-empty", 0.98, 2)
+    empty = dict(a, body="")
+    db.submit(tech, empty, dict(r, article_hash=digest(empty)))
+    before = db.case(a["case_id"])["hash"]
+    assert db.ingest_cached(tech, a, r, before) == "pending"
+    assert approve(db, primary, a["case_id"]) == "preview"
+
+
 def test_prior_manual_withdrawal_keeps_its_time_without_exposing_review_notes(ops):
     ledger, tech, reviewer, _, _, now = ops
     article, scores = fixture("separate-withdrawal", 0.98, 2)
@@ -520,6 +589,236 @@ def test_race_stop_and_commits(ops):
     seq = next(e["n"] for e in log if e["kind"] == "stop")
     assert not [e for e in log if e["kind"] == "commit" and e["n"] > seq]
     assert db.reader("p")["state"] != "preview"
+
+
+def test_old_policy_backlog_is_reprocessable_without_blocking_current_approval(ops):
+    db, tech, primary, lead, crt, now = ops
+    old = [fixture("old-" + str(i), 0.98, 2) for i in range(5)]
+    for a, r in old:
+        db.ingest_cached(tech, a, r)
+    a, r = old[0]
+    key = a["case_id"]
+    prior = db.case(key)["hash"]
+    db.review(primary, key, prior, "lock", "preview", "기존 판단")
+    db.review(primary, key, prior, "reveal")
+    assert db.blocked() == "TRG-03"
+    now[0] += crt["wait_seconds"] + 1
+    old_epoch = db.get("epoch")
+    db.configure(lead, dict(crt, id="successor"), 1)
+    reopened = Runtime(db.path, db.clock)
+    try:
+        assert reopened.queue(primary) == []
+        assert reopened.blocked() is None
+        jobs = reopened.queue(tech, reprocess=True)
+        assert [job["case_id"] for job in jobs] == [a["case_id"] for a, _ in old]
+        assert (jobs[0]["epoch"], jobs[0]["hash"], jobs[0]["version"]) == (
+            old_epoch,
+            prior,
+            a["version"],
+        )
+        fresh, scores = fixture("new", 0.98, 2)
+        reopened.ingest_cached(tech, fresh, scores)
+        assert approve(reopened, primary, "new") == "preview"
+        with pytest.raises(ValueError):
+            reopened.review(primary, key, prior, "decide", "preview", "옛 판단")
+        assert reopened.ingest_cached(tech, a, r, prior) == "pending"
+        current = reopened.case(key)["hash"]
+        assert current != prior
+        with pytest.raises(ValueError):
+            reopened.review(
+                primary, key, current, "decide", "preview", "옛 승인 재사용"
+            )
+        assert [x["case_id"] for x in reopened.queue(primary)] == [key]
+        assert key not in [x["case_id"] for x in reopened.queue(tech, reprocess=True)]
+        assert approve(reopened, primary, key) == "preview"
+    finally:
+        reopened.close()
+
+
+def test_stale_ready_and_inflight_intake_require_new_policy_checks(ops):
+    db, tech, primary, lead, crt, _ = ops
+    a, r = fixture("in-flight", 0.98, 2)
+    marker = db.receive(tech, a)
+    waiting, scores = fixture("ready", 0.98, 2)
+    db.ingest_cached(tech, waiting, scores)
+    db.availability(lead, False)
+    assert approve(db, primary, "ready") == "ready"
+    ready = db.case("ready")["hash"]
+    db.configure(lead, dict(crt, id="new-criteria"), 1)
+    assert {x["case_id"] for x in db.queue(tech, reprocess=True)} == {
+        "ready",
+        "in-flight",
+    }
+    with pytest.raises(ValueError):
+        db.release_ready(primary, "ready", ready)
+    with pytest.raises(ValueError, match="stale_epoch_during_inference"):
+        db.submit(tech, a, r, marker)
+    assert db.blocked() == "TRG-03"
+    db.availability(lead, True)
+    assert db.ingest_cached(tech, a, r, marker) == "pending"
+    assert db.ingest_cached(tech, waiting, scores, ready) == "pending"
+    assert db.queue(tech, reprocess=True) == []
+    db.stop(tech, "비상 중지")
+    assert db.blocked() == "scope_stopped"
+
+
+def test_scoped_stop_frees_unaffected_queue_and_rekeys_stale_work(ops):
+    db, tech, primary, lead, crt, _ = ops
+    cases = [fixture(f"regional-{i}", 0.98, 2) for i in range(crt["queue_limit"])]
+    for a, r in cases:
+        db.ingest_cached(tech, a, r)
+    a, r = cases[0]
+    stale = db.case(a["case_id"])["hash"]
+    db.review(primary, a["case_id"], stale, "lock", "preview", "중지 전")
+    db.review(primary, a["case_id"], stale, "reveal")
+    flying, scores = fixture("regional-intake", 0.98, 2)
+    old_marker = db.receive(tech, flying)
+    old_epoch = db.get("epoch")
+    assert db.blocked() == "TRG-03"
+    incident = db.stop(tech, "파급력 2만 점검", [2])
+    assert db.get("epoch") == old_epoch
+    assert db.blocked() is None
+    assert db.queue(primary) == []
+    assert {x["case_id"] for x in db.queue(tech, reprocess=True)} == {
+        *(a["case_id"] for a, _ in cases),
+        flying["case_id"],
+    }
+    unaffected, u_scores = fixture("other-scope", 0.98, 1)
+    db.ingest_cached(tech, unaffected, u_scores)
+    assert approve(db, primary, "other-scope") == "preview"
+    with pytest.raises(ValueError, match="stale_or_shadow"):
+        db.review(primary, a["case_id"], stale, "decide", "preview", "옛 결정")
+    with pytest.raises(ValueError, match="stale_epoch_during_inference"):
+        db.submit(tech, flying, scores, old_marker)
+    with pytest.raises(ValueError, match="stale_epoch_during_inference"):
+        db.submit(tech, a, r, stale)
+    in_scope, i_scores = fixture("during-stop", 0.98, 2)
+    db.ingest_cached(tech, in_scope, i_scores)
+    assert db.queue(primary) == []
+    with pytest.raises(ValueError, match="stale_or_shadow"):
+        approve(db, primary, "during-stop")
+    db.resume(
+        lead,
+        incident,
+        {
+            "cause": "범위",
+            "retest": "통과",
+            "reader_check": "철회",
+            "remaining": "사전검토",
+        },
+    )
+    assert [x["case_id"] for x in db.queue(primary)] == ["during-stop"]
+    assert db.blocked() is None
+    assert db.reader("other-scope")["state"] == "preview"
+    new_marker = db.receive(tech, flying, old_marker)
+    assert new_marker != old_marker
+    with pytest.raises(ValueError, match="stale_replacement"):
+        db.submit(tech, flying, scores, old_marker)
+    assert db.submit(tech, flying, scores, new_marker) == "pending"
+    assert approve(db, primary, flying["case_id"]) == "preview"
+    with pytest.raises(ValueError, match="stale_replacement"):
+        db.submit(tech, flying, scores, old_marker)
+    assert db.ingest_cached(tech, a, r, stale) == "pending"
+    with pytest.raises(ValueError):
+        db.review(primary, a["case_id"], stale, "decide", "preview", "재사용 시도")
+    assert approve(db, primary, a["case_id"]) == "preview"
+    assert len(db.queue(tech, reprocess=True)) == len(cases) - 1
+
+
+def test_audit_uses_drawn_versions_when_labels_arrive_in_reverse_order(ops, tmp_path):
+    from clue.cli import main
+    from clue.core import write_json
+
+    db, tech, primary, lead, _, _ = ops
+    a, r = fixture("audited", 0.98, 2)
+    db.ingest_cached(tech, a, r)
+    first = db.case("audited")["hash"]
+    old = db.sample_audit(lead, "first", 1, 200)[0]
+    db.review(primary, "audited", first, "lock", "preview", "참여 기록")
+    revised = dict(a, version="2")
+    db.ingest_cached(tech, revised, dict(r, article_hash=digest(revised)), first)
+    second = db.case("audited")["hash"]
+    label = {
+        "y": 1,
+        "istar": 3,
+        "exposed": False,
+        "injected": False,
+        "valid": True,
+        "reason": "원문 대조",
+    }
+    with pytest.raises(ValueError):
+        db.audit_label(primary, "audited", **label)
+    new = db.sample_audit(lead, "second", 1, 201)[0]
+    for case, audit_id in [("audited", "not-a-draw"), ("another", old["audit_id"])]:
+        with pytest.raises(ValueError):
+            db.audit_label(primary, case, **label, audit_id=audit_id)
+    with pytest.raises(ValueError):
+        db.audit_label(primary, "audited", **label)
+    for entry, y in [(new, 1), (old, 0)]:
+        target = tmp_path / "answer.json"
+        write_json(target, dict(label, audit_id=entry["audit_id"], y=y))
+        main(
+            [
+                "audit-label",
+                "--db",
+                str(db.path),
+                "--key",
+                str(db.path.parent / "primary.key"),
+                "--case",
+                "audited",
+                "--record",
+                str(target),
+            ]
+        )
+    with pytest.raises(ValueError, match="immutable_audit_reference"):
+        db.audit_label(primary, "audited", **label, audit_id=old["audit_id"])
+    rows = [
+        e["data"] for e in db.event_rows(tech, "audited") if e["kind"] == "audit_label"
+    ]
+    assert [(e["hash"], e["audit_id"], e["y"], e["eligible"]) for e in rows] == [
+        (second, new["audit_id"], 1, True),
+        (first, old["audit_id"], 0, False),
+    ]
+    totals = db.audit_metrics()
+    assert (
+        totals["draws"],
+        totals["missing"],
+        totals["eligible"],
+        totals["excluded"],
+    ) == (2, 0, 1, 1)
+
+
+def test_historical_draw_and_later_detailed_log_access(ops):
+    db, tech, primary, lead, _, _ = ops
+    a, r = fixture("legacy-draw", 0.98, 2)
+    db.ingest_cached(tech, a, r)
+    first = db.case(a["case_id"])["hash"]
+    with db.action(lead, {"lead"}, "audit_sample"):
+        db.log(
+            "lead",
+            a["case_id"],
+            "audit_draw",
+            hash=first,
+            stratum=["pending", 2],
+            pi=1,
+            due=200,
+            seed=digest("old"),
+        )
+    revised = dict(a, version="2")
+    db.ingest_cached(tech, revised, dict(r, article_hash=digest(revised)), first)
+    db.event_rows(primary, a["case_id"])
+    db.audit_label(
+        primary,
+        a["case_id"],
+        0,
+        2,
+        False,
+        False,
+        True,
+        "이전 표본",
+        audit_id=digest(["audit", first]),
+    )
+    assert db.audit_metrics()["excluded"] == 1
 
 
 def test_audit_does_not_guess_labels(ops):
