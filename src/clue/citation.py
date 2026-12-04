@@ -31,7 +31,7 @@ from .citation_witness import (
     rate_witness,
 )
 from .citation_composition import composition
-from .citation_agreement import corroborated_amount, direct_counter, incompatible_events
+from .citation_agreement import corroborated_amount, counter_gap, direct_counter
 from .metric_answer import FACT, QUESTION, issuer_text, mentions_metric_amount, reported_answer
 from .financial_citation import HEAD, check_financial_citation
 
@@ -510,8 +510,10 @@ def inspect_record(article, candidate, record):
                 and all(p["contradiction"] < 0.95 for p in v.values())
                 and rate_witness(part["claim"], q["text"])
             )
-            if record["version"] == V7_1_R12 and kind == "counter" and incompatible_events(part["claim"], q["text"]):
-                gaps.append("counter_event_mismatch")
+            if record["version"] == V7_1_R12 and kind == "counter":
+                gap = counter_gap(part["claim"], q["text"])
+                if gap:
+                    gaps.append(gap)
             linked_counter = (record["version"] == V7_1_R12 and kind == "counter"
                               and not record["recovery"] and direct_counter(part["claim"], q["text"], v))
             if (not (linked_rate or linked_counter or supported(v, ROLES[kind], record["recovery"]))) or gaps:

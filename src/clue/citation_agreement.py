@@ -30,12 +30,12 @@ _EVENT = re.compile(
     rf"(?:(?P<after>{TIME})\s+)?"
     rf"(?P<object>[가-힣A-Za-z0-9]{{2,30}}?)(?:을|를)\s+"
     rf"(?P<short>안\s+)?(?P<action>{_ACTION})(?P<form>했다|하였다|한다|하지\s+않았다|하지\s+않는다)"
-    rf"(?P<report>고\s+밝혔다)?[.!]?"
+    rf"(?P<report>고\s+밝혔다)?"
 )
 
 
 def _event(text, *, source):
-    match = _EVENT.fullmatch(issuer_text(text.strip()))
+    match = _EVENT.fullmatch(issuer_text(text.rstrip().rstrip(".。．!！").rstrip()))
     if not match or (match["before"] and match["after"]) or (not source and match["report"]):
         return None
     form = match["form"]
@@ -49,9 +49,13 @@ def _event(text, *, source):
     ), bool(match["short"] or form.startswith("하지"))
 
 
-def incompatible_events(claim, quote):
+def counter_gap(claim, quote):
+    if re.search(r"[?？]", quote) or re.search(r"[?？]", claim):
+        return "counter_question_not_asserted"
     headline, source = _event(claim, source=False), _event(quote, source=True)
-    return bool(headline and source and headline[0] != source[0])
+    if headline and source and headline[0] != source[0]:
+        return "counter_event_mismatch"
+    return None
 
 
 def direct_counter(claim, quote, scores):

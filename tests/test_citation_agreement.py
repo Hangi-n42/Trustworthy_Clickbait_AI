@@ -66,3 +66,20 @@ def test_present_denial_does_not_disprove_past_approval():
     with pytest.raises(ValueError):
         trial("가상누리는 올해 증자안을 승인했다", ["가상누리는 올해 증자안을 승인하지 않는다."],
               role="counter", strongest="contradiction")
+
+
+@pytest.mark.parametrize("end", [".", "。", "．", "!", "！", "?", "？", "?!"])
+def test_tense_mismatch_is_independent_of_punctuation(end):
+    with pytest.raises(ValueError):
+        trial("가상누리는 올해 증자안을 승인했다", ["가상누리는 올해 증자안을 승인하지 않는다"+end],
+              role="counter", strongest="contradiction")
+
+
+@pytest.mark.parametrize("end", [".", "。", "．", "！", "?", "？"])
+def test_declarative_denial_and_interrogative(end):
+    args = ("가상누리는 올해 증자안을 승인했다", ["금년 가상누리가 증자안을 승인하지 않았다고 밝혔다"+end])
+    if end in ("?", "？"):
+        with pytest.raises(ValueError):
+            trial(*args, role="counter", strongest="contradiction")
+    else:
+        assert trial(*args, role="counter", strongest="contradiction")["coverage"][0]["counter"] == [1]
