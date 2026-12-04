@@ -15,9 +15,12 @@ python tools/article_study/three_model_diagnosis.py qwen "$QWEN_AWQ" "$FROZEN/in
 python tools/article_study/three_model_diagnosis.py exaone "$EXAONE_AWQ" "$FROZEN/inputs.jsonl" "$RUNS/exaone"
 python tools/article_study/three_model_fixed_gate.py --articles "$FROZEN/inputs.jsonl" --fixed "$FROZEN/fixed_inputs.jsonl" --references "$FROZEN/references.json" --citation-models "$CITATION_WEIGHTS" --arms ax="$RUNS/ax" qwen="$RUNS/qwen" exaone="$RUNS/exaone" --out "$RUNS/gate"
 python tools/article_study/grade_three_model_diagnosis.py --freeze "$FROZEN" --runs "$RUNS" --public-out "$RUNS/aggregate.json" --private-out "$RUNS/details.json"
+python tools/article_study/attribute_three_model_diagnosis.py --freeze "$FROZEN" --gate "$RUNS/gate" --grade-summary "$RUNS/aggregate.json" --grade-details "$RUNS/details.json" --out "$RUNS/attribution"
 ```
 
 이전 Qwen3 4B 서비스 보조 점수는 선택지 반전·결합을 사용. 같은 기사라도 질문과 점수 산출이 다른 기록은 세 구성 표에서 제외. 재현용 기사 038·049 및 추가 기업 부인 사례의 용도는 별도 표기.
+
+사후 원문 재독을 포함한 표는 채점 명령에 `--reviews <제한된 판정 JSONL>`를 추가하고 새 출력 경로에 작성. 귀속 단계는 같은 기사 버전과 최초 지목을 확인하며, 기술 프리뷰에 실제로 남은 문장 번호와 역할까지 대조.
 
 ## 기존 실험 도구
 
