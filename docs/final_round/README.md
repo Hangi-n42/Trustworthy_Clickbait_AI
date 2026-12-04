@@ -8,6 +8,7 @@
 | 왜 오탐을 먼저 줄이고 언제 원문을 보여주는가 | [서비스 기획](./SERVICE_DESIGN.md) |
 | 기사 한 건에서 모델·검토자·독자 화면이 어떻게 이어지는가 | [파이프라인 흐름도](./PIPELINE.md) |
 | 전체 기사 보조 판정과 독자용 인용 연결은 어느 범위까지 검증했는가 | [A100 후보 비교와 검증 기록](./evidence/ARTICLE_JUDGE_AND_CLAIMS.md) |
+| 같은 투자 기사에서 어느 의심 점수부터 사람 검토와 설명 준비가 갈리는가 | [294개 정책 비교와 새 봉인 300건 경로 검증](./evidence/PARETO_294.md) |
 | 실제로 어느 팀원이 언제 무엇을 확인하는가 | [본선 실행 계획과 완료 기준](./TEAM_EXECUTION_PLAN.md) |
 | 각 영향·위험·통제·시험은 어디서 찾는가 | [열람·제출용 HTML 추적표](./TRACEABILITY.html) · [원본 JSON 등록부](./traceability.json) |
 | 어떤 자료를 대회 양식으로 제출하는가 | [본선 Word 7종](./basekit/) · [실행 증빙](./evidence/IMPLEMENTATION.md) |
