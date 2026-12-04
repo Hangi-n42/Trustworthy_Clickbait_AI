@@ -48,6 +48,14 @@ def test_historical_missing_token_telemetry_is_unknown_but_required_on_new_trace
         grade.assess(record(raw([row()]), format_complete=None), ARTICLE, NO_EVIDENCE, constrained=True)
 
 
+def test_raw_oversize_at_output_cap_has_no_eligible_deletion_or_source_witness():
+    response = record(raw([row([1, 2, 3])]), ended_with_eos=False, generated_tokens=80)
+    obs = grade.assess(response, ARTICLE, NO_EVIDENCE, [("support", [{1}])], constrained=True)
+    assert obs.state == "unfinished_generation" and obs.counts["over_article"]
+    assert obs.source["status"] == "invalid_or_no_response"
+    assert obs.source["deletion"] is None and obs.source["parts"] is None
+
+
 def test_swapping_wrong_evidence_is_a_new_error_even_when_totals_are_unchanged():
     before = grade.assess(record(raw([row([3], [1])])), ARTICLE, NO_EVIDENCE)
     after = grade.assess(record(raw([row([3], [2])])), ARTICLE, NO_EVIDENCE)
