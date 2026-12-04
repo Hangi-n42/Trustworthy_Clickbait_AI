@@ -482,7 +482,8 @@ def inspect_record(article, candidate, record):
             if record["version"] == V7_1_R11 and QUESTION.fullmatch(part["claim"]):
                 # Interrogatives request a value. They cannot corroborate or contradict a fact.
                 previous = result["coverage"][-1] if index else None
-                if (kind == "support" and previous and q["id"] in previous["support"]
+                if (kind == "support" and previous and not previous["counter"]
+                        and q["id"] in previous["support"]
                         and (answer := reported_answer(previous["claim"], q["text"]))):
                     linked.setdefault("answers", []).append(dict(answer, sentence=q["id"]))
                     linked["support"].append(q["id"])

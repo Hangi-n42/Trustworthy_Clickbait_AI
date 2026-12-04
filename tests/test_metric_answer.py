@@ -59,3 +59,22 @@ def test_question_replays_with_verbatim_quote_and_answer():
 def test_unbound_question_stays_held_even_when_models_favor_support(title):
     with pytest.raises(ValueError, match="unsupported_title_part"):
         simulate(title, QUOTE)
+
+
+def test_conflicting_citations_cannot_supply_a_unique_answer():
+    article, _ = fixture("conflicting-metric")
+    article.update(title="가상누리 매출액 기록…얼마나?",
+                   body="가상누리는 매출액 80억원을 기록했다.\n가상누리는 그러한 매출액을 기록하지 않았다.")
+    candidate = dict(claim=article["title"], support=[1], counter=[2], reason="context")
+
+    def score(premise, hypothesis):
+        label = "contradiction" if "않았다" in premise else "entailment"
+        dist = {k: .98 if k == label else .01 for k in ("entailment", "neutral", "contradiction")}
+        return dict.fromkeys(("ko", "cross", "baseline"), dist)
+
+    from clue.citation import inspect_record
+    record = fixed_record(article, candidate, score, version=V7_1_R11)
+    checked = inspect_record(article, candidate, record)
+    assert checked["coverage"][0]["counter"] == [2]
+    assert checked["reason"] == "unsupported_title_part"
+    assert not checked["coverage"][1].get("answers")
