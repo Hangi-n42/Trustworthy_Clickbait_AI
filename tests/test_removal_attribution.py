@@ -4,7 +4,7 @@ import json
 import pytest
 
 from clue.core import digest
-from tools.article_study.grade_removal_attribution import grade, grade_matched_titles
+from tools.article_study.grade_removal_attribution import grade, grade_matched_titles, order_diagnostics
 from tools.article_study.removal_attribution import evaluate, open_query
 
 
@@ -108,3 +108,11 @@ def test_paired_scoring_requires_shared_original_body_and_cited_positions():
         grade_matched_titles([first, dict(second, keep=[2])], refs, output)
     with pytest.raises(ValueError, match="unbound"):
         grade_matched_titles([first, second], [dict(refs[0], original_body_sha256="stale"), refs[1]], output)
+
+def test_order_preferences_are_distinct_from_the_two_order_threshold():
+    row = query()
+    result = dict(id=row["id"], **evaluate(row, nli(), Judge(lambda _, swapped: (0.95, -1 if swapped else 3)), {}))
+    stats = order_diagnostics([row], [result])["constructed/bundle"]
+    assert stats["direction"]["opposite"] == 1
+    assert stats["first_prefers_loss"] == 1
+    assert stats["vote_reason"]["uncertain_or_order_sensitive"] == 1

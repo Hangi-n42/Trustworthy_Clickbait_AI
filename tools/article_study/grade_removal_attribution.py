@@ -88,6 +88,38 @@ def grade_matched_titles(queries, refs, outputs):
     return scores
 
 
+def order_diagnostics(queries, outputs):
+    """Describe the two recorded choices before the odds threshold or hard veto."""
+    by_id = {r["id"]: r for r in outputs}
+    groups = {}
+    for q in queries:
+        result = by_id[q["id"]]
+        key = q["cohort"] + "/" + q["scope"]
+        count = groups.setdefault(key, {"vote_reason": Counter(), "direction": Counter(),
+                                        "first_prefers_loss": 0, "min_choice_mass": None})
+        joint = result["joint"]
+        count["vote_reason"][joint["reason"]] += 1
+        votes = joint["votes"]
+        if len(votes) != 2:
+            count["direction"]["incomplete"] += 1
+            continue
+        a, b = (v["distortion_log_odds"] for v in votes)
+        lower = min(v["mass"] for v in votes)
+        mass = count["min_choice_mass"]
+        count["min_choice_mass"] = min(lower, mass) if mass is not None else lower
+        count["first_prefers_loss"] += a > 0
+        if min(a, b) > 0:
+            kind = "both_loss"
+        elif max(a, b) < 0:
+            kind = "both_preserved"
+        elif not a or not b:
+            kind = "tie"
+        else:
+            kind = "opposite"
+        count["direction"][kind] += 1
+    return groups
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("input", "reference", "reference-sha", "run", "out"):
@@ -106,7 +138,8 @@ def main():
     write_json(args.out, {"input_sha256": receipt["input_sha256"],
         "reference_sha256": args.reference_sha, "raw_sha256": receipt["raw_sha256"],
         "protocol_hash": receipt["protocol_hash"], "groups": counts,
-        "matched_titles": grade_matched_titles(queries, refs, outputs)})
+        "matched_titles": grade_matched_titles(queries, refs, outputs),
+        "order_diagnostics": order_diagnostics(queries, outputs)})
 
 
 if __name__ == "__main__":
