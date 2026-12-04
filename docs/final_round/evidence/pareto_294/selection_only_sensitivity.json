@@ -1,0 +1,296 @@
+{
+  "analysis": "post_hoc_initial_routes_only",
+  "formal_selection_changed": false,
+  "seal_tested": false,
+  "fourth_fifth_stages_run": false,
+  "final_review_load": null,
+  "article_count": 300,
+  "independent_reference_strata": {
+    "normal": 16,
+    "high": 10,
+    "low": 4
+  },
+  "selection_observations_sha256": "63a2b4e5b05d8fd8e8e0d1aaf9971e281b1ac0f2cf5467d6c84408715a81c84c",
+  "selection_references_sha256": "a9b80d99216063e82b994f4b152c1bec8e87a5c855b683f9786ae2212a0b2eb7",
+  "other_forced_review_n": 91,
+  "other_flags_nonexclusive": {
+    "suspected_P2": 63,
+    "TRG-11": 28
+  },
+  "articles_changing_first_route_across_grid": 61,
+  "first_path_patterns": 231,
+  "unique_thresholds": 294,
+  "normal_first_prepare_range": [
+    0,
+    0
+  ],
+  "priorities_using_initial_review_count": [
+    "G039",
+    "G039"
+  ],
+  "tie_count_at_priority_winner": [
+    1,
+    1
+  ],
+  "controls_and_top_policy": {
+    "P01": {
+      "thresholds": {
+        "low": [
+          0.3,
+          0.2,
+          0.2
+        ],
+        "high": [
+          0.85,
+          0.9
+        ]
+      },
+      "initial": {
+        "review": 174,
+        "preview": 15,
+        "none": 111
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 0,
+        "low": 0
+      }
+    },
+    "P02": {
+      "thresholds": {
+        "low": [
+          0.4,
+          0.3,
+          0.2
+        ],
+        "high": [
+          0.85,
+          0.9
+        ]
+      },
+      "initial": {
+        "review": 167,
+        "preview": 15,
+        "none": 118
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 0,
+        "low": 1
+      }
+    },
+    "P03": {
+      "thresholds": {
+        "low": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "high": [
+          0.85,
+          0.9
+        ]
+      },
+      "initial": {
+        "review": 165,
+        "preview": 15,
+        "none": 120
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 0,
+        "low": 1
+      }
+    },
+    "P04": {
+      "thresholds": {
+        "low": [
+          0.5,
+          0.4,
+          0.3
+        ],
+        "high": [
+          null,
+          null
+        ]
+      },
+      "initial": {
+        "review": 166,
+        "none": 134
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 1,
+        "low": 1
+      }
+    },
+    "P05": {
+      "thresholds": {
+        "low": [
+          0.5,
+          0.4,
+          0.3
+        ],
+        "high": [
+          0.7,
+          0.8
+        ]
+      },
+      "initial": {
+        "review": 148,
+        "preview": 18,
+        "none": 134
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 1,
+        "low": 1
+      }
+    },
+    "P06": {
+      "thresholds": {
+        "low": [
+          0.4,
+          0.2,
+          0.2
+        ],
+        "high": [
+          0.85,
+          0.9
+        ]
+      },
+      "initial": {
+        "review": 172,
+        "preview": 15,
+        "none": 113
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 0,
+        "low": 1
+      }
+    },
+    "P07": {
+      "thresholds": {
+        "low": [
+          0.3,
+          0.3,
+          0.2
+        ],
+        "high": [
+          0.85,
+          0.9
+        ]
+      },
+      "initial": {
+        "review": 169,
+        "preview": 15,
+        "none": 116
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 0,
+        "low": 0
+      }
+    },
+    "P08": {
+      "thresholds": {
+        "low": [
+          0.3,
+          0.2,
+          0.1
+        ],
+        "high": [
+          0.85,
+          0.9
+        ]
+      },
+      "initial": {
+        "review": 194,
+        "preview": 15,
+        "none": 91
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 0,
+        "low": 0
+      }
+    },
+    "P09": {
+      "thresholds": {
+        "low": [
+          0.3,
+          0.2,
+          0.2
+        ],
+        "high": [
+          0.8,
+          0.9
+        ]
+      },
+      "initial": {
+        "review": 174,
+        "preview": 15,
+        "none": 111
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 0,
+        "low": 0
+      }
+    },
+    "P10": {
+      "thresholds": {
+        "low": [
+          0.3,
+          0.2,
+          0.2
+        ],
+        "high": [
+          0.85,
+          0.95
+        ]
+      },
+      "initial": {
+        "review": 175,
+        "preview": 14,
+        "none": 111
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 0,
+        "low": 0
+      }
+    },
+    "G039": {
+      "thresholds": {
+        "low": [
+          0.3,
+          0.3,
+          0.2
+        ],
+        "high": [
+          0.7,
+          0.8
+        ]
+      },
+      "initial": {
+        "review": 166,
+        "preview": 18,
+        "none": 116
+      },
+      "initial_risks": {
+        "normal": 0,
+        "high": 0,
+        "low": 0
+      }
+    }
+  },
+  "p01_transitions_to_top_policy": {
+    "review_to_review": 166,
+    "preview_to_preview": 15,
+    "none_to_none": 111,
+    "review_to_none": 5,
+    "review_to_preview": 3
+  }
+}

@@ -39,3 +39,11 @@ python -m tools.pareto_study.freeze_routes --protocol "$PUBLIC/protocol.json" --
 - 경로의 사후 집계는 `observations sealed`와 `analyze sealed --rows ... --frozen-policies ... --selection-public ... --out ...` 순서다. 이 명령은 저장된 원응답을 읽는다. 봉인에 사람 정답이 없어 사람 기준 오탐·미탐이나 실제 독자 표시는 측정하지 않는다.
 - 새 봉인 원문과 선행 실험 원문은 정책 동결 이후에만 `exposure check-after-lock`으로 대조한다. 원문 일치 또는 5단어 유사 중복이 발견돼도 대체 기사 추첨과 모델 재실행은 하지 않는다.
 - 발표용 그림과 결정표는 `python -m tools.pareto_study.figures --selection ... --sealed ... --grid ... --out ...`으로 공개 집계에서 렌더링한다. 원문, 기사별 후보와 사람 판단, 역할 키는 공개 자료에서 제외한다.
+
+## 사후 최초 경로 진단
+
+공식 집계와 새 봉인 검증을 마친 뒤 선택 자료에서만 반복 실패 표시 하나를 분리한 결과를 보려면 아래 명령을 사용한다. 선택 관측 및 사람 참조의 바이트 해시를 동결 기록과 대조한다. 산출값의 검토 건수는 최초 경로에 한정한다.
+
+```bash
+python -m tools.pareto_study.first_route_sensitivity --lock "$RUN/locked/second.json" --observations "$RUN/sel_obs/observations.jsonl" --references "$SEL_HUMAN30" --out "$RUN/selection_only_sensitivity.json"
+```
