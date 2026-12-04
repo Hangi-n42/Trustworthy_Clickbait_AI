@@ -13,7 +13,7 @@ def test_rejects_impossible_request_shape(parts, sentences, grouped):
 
 @pytest.fixture(scope="module")
 def grammar_engine():
-    # Optional research extra. These tests compile an ASCII tokenizer, never a model.
+    # Optional in test-only installations. These tests compile an ASCII tokenizer, never a model.
     xgr = pytest.importorskip("xgrammar")
     from importlib.metadata import version
 
@@ -76,3 +76,30 @@ def test_matcher_state_is_per_generation(grammar_engine):
     second = decoder.generation_kwargs(1, 3, grouped=True)["logits_processor"][0]
     assert first is not second
     assert isinstance(first.compiled_grammars[0], xgr.CompiledGrammar)
+
+def test_compilerless_host_uses_the_same_token_mask(grammar_engine, monkeypatch):
+    import torch
+    from clue.models import _CpuGrammarMask, _cuda_mask_needs_host
+    from xgrammar.contrib.hf import LogitsProcessor
+
+    monkeypatch.delenv("CC", raising=False)
+    monkeypatch.setattr("clue.models.shutil.which", lambda name: None)
+    assert _cuda_mask_needs_host()
+    monkeypatch.setenv("CC", "/custom/cc")
+    monkeypatch.setattr("clue.models.shutil.which", lambda name: name if name == "/custom/cc" else None)
+    assert not _cuda_mask_needs_host()
+
+    _, compiler = grammar_engine
+    grammar = compiler.compile_grammar('root ::= "yes"')
+    native = LogitsProcessor(grammar)
+    portable = _CpuGrammarMask(LogitsProcessor(grammar))
+    ids = [128]
+    for token in [ord("y"), ord("e"), ord("s"), 128]:
+        prefix = torch.tensor([ids])
+        scores = torch.arange(129, dtype=torch.float32).unsqueeze(0)
+        expected = native(prefix, scores.clone())
+        actual = portable(prefix, scores.half())
+        assert actual.dtype == torch.float16
+        assert torch.equal(actual.float(), expected)
+        assert actual.argmax(dim=-1).item() == token
+        ids.append(token)

@@ -3,6 +3,8 @@
 import argparse
 import hashlib
 import math
+import os
+import shutil
 import time
 from pathlib import Path
 
@@ -206,6 +208,23 @@ def local_fingerprints(ax, nli):
     return {"ax": a, "nli": b}
 
 
+def _cuda_mask_needs_host():
+    compiler = os.environ.get("CC")
+    if compiler:
+        return shutil.which(compiler) is None
+    return shutil.which("gcc") is None and shutil.which("clang") is None
+
+
+class _CpuGrammarMask:
+    """Use the same stateful matcher when Triton cannot compile its CUDA launcher."""
+    def __init__(self, processor):
+        self.processor = processor
+
+    def __call__(self, input_ids, scores):
+        masked = self.processor(input_ids.cpu(), scores.float().cpu())
+        return masked.to(scores)
+
+
 class LocalModels:
     grouped_prompt, missing_prompt = extraction_prompts("baseline")
 
@@ -264,10 +283,14 @@ class LocalModels:
             .eval()
         )
         self.format_decoder = None
+        self.cpu_grammar_mask = False
         if evidence_profile == "schema_roles":
             from .evidence_format import EvidenceFormatDecoder
 
             self.format_decoder = EvidenceFormatDecoder(self.tokenizer, self.ax)
+            if citation_version == V7_1_R13 and device == "cuda" and _cuda_mask_needs_host():
+                self.cpu_grammar_mask = True
+                self.format_decoder.fingerprint["mask_backend"] = "xgrammar-cpu-v1"
         self.nt = AutoTokenizer.from_pretrained(nli_dir, local_files_only=True)
         self.nli = AutoModelForSequenceClassification.from_pretrained(
             nli_dir, local_files_only=True
@@ -562,6 +585,10 @@ class LocalModels:
                 grouped_parts if grouped_parts is not None else 1, evidence_count,
                 grouped=grouped_parts is not None,
             )
+            if getattr(self, "cpu_grammar_mask", False):
+                extra["logits_processor"] = [_CpuGrammarMask(p) for p in extra["logits_processor"]]
+                log["mask_backend"] = "xgrammar-cpu-v1"
+
         with self.torch.inference_mode():
             seq = self.ax.generate(
                 input_ids=x,

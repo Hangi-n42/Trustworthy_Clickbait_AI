@@ -19,7 +19,7 @@ def pinned_model_stubs(tmp_path, monkeypatch):
     # scoring pipeline, evidence binding, and Phase 1 policy are production code.
     from clue import evidence_format
 
-    monkeypatch.setattr(evidence_format, "EvidenceFormatDecoder", lambda *_: SimpleNamespace(fingerprint="fixture-grammar"))
+    monkeypatch.setattr(evidence_format, "EvidenceFormatDecoder", lambda *_: SimpleNamespace(fingerprint={"grammar": "fixture"}))
     registry = read_json(article_judge.MODELS)["mid"]["files"]
     article_dir = tmp_path / "article"
     article_dir.mkdir()
