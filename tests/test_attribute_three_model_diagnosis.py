@@ -6,7 +6,7 @@ from clue.citation import V7_1_R13, parts_of
 from clue.core import canonical, digest
 from clue.models import hash_file
 from tools.article_study.attribute_three_model_diagnosis import attribute, classify, displayed_states
-from tools.article_study.grade_three_model_diagnosis import FAIL, PASS, UNKNOWN as UNSCORED, write_grades
+from tools.article_study.grade_three_model_diagnosis import FAIL, MODEL_PROFILES, PASS, UNKNOWN as UNSCORED, assess_links, write_grades
 
 
 SUPPORT = {"role":"support","sufficient":[[1]]}
@@ -55,7 +55,10 @@ def test_rechecked_unlisted_witness_only_applies_to_its_version_and_displayed_id
         displayed_states(dict(preview,quotes=[]),article,[SUPPORT],review)
 
 
-def test_join_verifies_versions_first_nominations_and_signed_inputs_and_counts_source_groups(tmp_path):
+@pytest.mark.parametrize(("arm","profile"), [
+    ("ax",None), ("qwen","ax-qwen27-exaone33"), ("exaone","ax-qwen27-exaone33"),
+    ("qwen9","ax-qwen9-gemma4"), ("gemma4","ax-qwen9-gemma4")])
+def test_join_verifies_versions_first_nominations_and_signed_inputs_and_counts_source_groups(tmp_path, arm, profile):
     gate_dir = tmp_path/"gate"
     gate_dir.mkdir()
     def write(name, obj, *, lines=False):
@@ -75,7 +78,7 @@ def test_join_verifies_versions_first_nominations_and_signed_inputs_and_counts_s
         cand = dict(ref, **EMPTY)
         held = dict(status="held",stage="05_candidate_contract",reason="no_evidence",inspection=None,
                     binding=digest([V7_1_R13,a,cand,False]))
-        gates.append(dict(id=k,arm="ax",article_hash=digest(a),source_version=a["version"],candidate=cand,gate=held,
+        gates.append(dict(id=k,arm=arm,article_hash=digest(a),source_version=a["version"],candidate=cand,gate=held,
                           first_candidate_sha256=digest(cand),first_valid_links={"1":dict(part=1,**EMPTY)}))
         grades[k] = dict(group="special" if k=="special" else "original",first=selection(FAIL,EMPTY))
         grades[k]["first"]["parts"][0].update(part=1,review_key=digest([digest(a),1,EMPTY]))
@@ -83,25 +86,47 @@ def test_join_verifies_versions_first_nominations_and_signed_inputs_and_counts_s
     write("references.json",{k:{"edges":[SUPPORT]} for k in ids}); write("fixed_inputs.jsonl",fixed,lines=True)
     h={name:hash_file(tmp_path/name) for name in ("inputs.jsonl","groups.json","references.json","fixed_inputs.jsonl")}
     (tmp_path/"data.sha256").write_text("".join(v+"  "+k+"\n" for k,v in h.items()))
-    summary = {"key_sha256":hash_file(tmp_path/"data.sha256"),"runs":{"ax":{"raw_sha256":"r","environment_sha256":"e"}}}
-    reviewed = grades["original"]["first"]
-    reviewed["parts"][0]["source_review"] = {"outcome":FAIL,"why":"필요한 근거 누락","source_sentences":[1]}
-    write_grades(tmp_path/"grade.json",tmp_path/"details.json",summary,{"by_model":{"ax":grades}})
+    models = MODEL_PROFILES[profile] if profile else (arm,)
+    summary = {"key_sha256":hash_file(tmp_path/"data.sha256"),"runs":{m:{} for m in models}}
+    summary["runs"][arm] = {"raw_sha256":"r","environment_sha256":"e"}
+    details = {"by_model":{m:(grades if m==arm else {}) for m in models}}
+    if profile:
+        summary.update(profile=profile, models=list(models))
+        details.update(profile=profile, models=list(models))
+    original = arts[0]
+    proposal = {"reason":"context", "links":[dict(part=1, **EMPTY)]}
+    raw = dict(article_hash=digest(original), sentence_count=1, part_texts=parts_of(original["title"]),
+               first_candidate=dict(claim=original["title"], reason="context", **EMPTY), proposal=proposal,
+               trace={"raw":canonical(proposal), "format_complete":True})
+    def reread(outcome, why):
+        key = digest([digest(original), 1, EMPTY])
+        reviews = {key:dict(review_key=key, outcome=outcome, why=why, source_sentences=[1])}
+        return assess_links(original, raw, "first", {"edges":[SUPPORT]}, reviews, set())
+    grades["original"]["first"] = reread(FAIL,"필요한 근거 누락")
+    write_grades(tmp_path/"grade.json",tmp_path/"details.json",summary,details)
     write("gate/private.jsonl",gates,lines=True)
-    write("gate/aggregate.json",dict(version=V7_1_R13,recovery=False,reselection=False,inputs=dict(h,ax_raw="r",ax_environment="e"),
-                                     private_details_sha256=hash_file(gate_dir/"private.jsonl")))
+    gate_summary = dict(version=V7_1_R13,recovery=False,reselection=False,
+                        inputs={**h,arm+"_raw":"r",arm+"_environment":"e"},private_details_sha256=hash_file(gate_dir/"private.jsonl"))
+    write("gate/aggregate.json",gate_summary)
     def run(summary_name="grade.json", detail_name="details.json"):
         return attribute(tmp_path,gate_dir,tmp_path/summary_name,tmp_path/detail_name)
     aggregate, private=run()
     assert len(private)==3
-    assert aggregate["models"]["ax"]["primary"]["categories"]["04_error_alternative_05_pass"]==dict(inputs=2,source_groups=1)
-    assert aggregate["models"]["ax"]["special"]["inputs"]==1
+    assert aggregate["models"][arm]["primary"]["categories"]["04_error_alternative_05_pass"]==dict(inputs=2,source_groups=1)
+    assert aggregate["models"][arm]["special"]["inputs"]==1
+    wrong_inputs = {**gate_summary["inputs"], arm+"_raw":"different model outputs"}
+    write("gate/aggregate.json",dict(gate_summary, inputs=wrong_inputs))
+    with pytest.raises(ValueError,match="model run hashes"):
+        run()
+    write("gate/aggregate.json",dict(gate_summary, inputs={**wrong_inputs,"unknown_raw":"r","unknown_environment":"e"}))
+    with pytest.raises(ValueError,match="model profile mismatch"):
+        run()
+    write("gate/aggregate.json",gate_summary)
     # Same articles, model output and gate. Only the later source reread changes.
-    reviewed["reconciled"] = reviewed["parts"][0]["reconciled"] = UNSCORED
-    reviewed["parts"][0]["source_review"] = {"outcome":UNSCORED,"why":"근거가 충분한지 재확인 필요","source_sentences":[1]}
-    write_grades(tmp_path/"second-summary.json",tmp_path/"second-detail.json",summary,{"by_model":{"ax":grades}})
+    grades["original"]["first"] = reread(UNSCORED,"근거가 충분한지 재확인 필요")
+    write_grades(tmp_path/"second-summary.json",tmp_path/"second-detail.json",summary,details)
     changed, _ = run("second-summary.json","second-detail.json")
-    assert changed["models"]["ax"]["primary"]["categories"]["unresolved"]["inputs"] == 1
+    assert changed["models"][arm]["primary"]["categories"]["unresolved"]["inputs"] == 1
     for summary_name, detail_name in (("grade.json","details.json"),("second-summary.json","second-detail.json")):
         assert json.loads((tmp_path/summary_name).read_text())["private_details_sha256"] == hash_file(tmp_path/detail_name)
     for summary_name, detail_name in (("grade.json","second-detail.json"),("second-summary.json","details.json")):

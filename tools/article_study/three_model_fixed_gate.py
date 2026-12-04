@@ -8,14 +8,52 @@ this program approves an article for publication or chooses replacement quotes.
 import argparse
 from collections import Counter, defaultdict
 from hashlib import sha256
+from inspect import getsource
 import os
 from pathlib import Path
 import time
 
 from clue.citation import VERSION, V7_1_R13, fixed_record, inspect_record, parts_of, result_preview
-from clue.core import canonical, digest, read_json, rows, sentences, validate_article, validate_candidate
+from clue.core import canonical, digest, read_json, rows, sentences, strict_json, validate_article, validate_candidate
 from clue.models import hash_file, linked_candidate, parse_model_json
 from clue.selection import MAX_NOMINATIONS
+
+if __package__:
+    from .grade_three_model_diagnosis import MODEL_PROFILES
+else:
+    from grade_three_model_diagnosis import MODEL_PROFILES
+
+
+# The original reference-only A100 run predates separate verifier/runner fingerprints.
+INITIAL_REFERENCE_AGGREGATE = "a7d22492f5fc189dc486862fb315b918efc72a0298496f099f3d255ec80dadaf"
+INITIAL_SCORER = "dd4893ac69cc42e7dc2e3f7436dad9968216b3beaa70895cc3f76db5613c98f9"
+INITIAL_GATE_CHECK = "bc568a544405cd20a11c80629e98dc3aff1c2719afa1fad1c5b925bc0137531a"
+
+
+def reference_cache(path, frozen_hashes, runtime):
+    aggregate_bytes = (path / "aggregate.json").read_bytes()
+    summary = strict_json(aggregate_bytes)
+    private_bytes = (path / "private.jsonl").read_bytes()
+    if (summary["version"] != V7_1_R13 or summary["recovery"] is not False or summary["reselection"] is not False
+            or summary["inputs"] != frozen_hashes or sha256(private_bytes).hexdigest() != summary["private_details_sha256"]):
+        raise ValueError("incompatible reference snapshot")
+    old = summary["runtime"]
+    scorer = old.get("scoring_implementation")
+    check = old.get("fixed_check_sha256")
+    if scorer is None and sha256(aggregate_bytes).hexdigest() == INITIAL_REFERENCE_AGGREGATE:
+        scorer, check = INITIAL_SCORER, INITIAL_GATE_CHECK
+    fields = ("device", "torch", "transformers", "nli_snapshot_sha256", "ko_snapshot_sha256", "cross_snapshot_sha256")
+    if not scorer or runtime.get("scoring_implementation") != scorer or not check or runtime.get("fixed_check_sha256") != check or any(
+        not old.get(field) or old[field] != runtime.get(field) for field in fields
+    ):
+        raise ValueError("reference verifier implementation, weights or runtime mismatch")
+    cache = {}
+    for line in private_bytes.splitlines():
+        entry = strict_json(line)
+        if entry["id"] in cache or entry["arm"] not in ("preinference_source_checked_analyst", "historical_frozen_probe"):
+            raise ValueError("unexpected or duplicate cached reference")
+        cache[entry["id"]] = entry
+    return cache, summary["private_details_sha256"]
 
 
 class FixedGate:
@@ -214,28 +252,37 @@ def run(args, score, runtime):
         hashes[path.name] = hash_file(path)
         if locked.get(path.name) != hashes[path.name]:
             raise ValueError("preregistered inputs changed: " + path.name)
+    old_refs, old_refs_hash = {}, None
+    if getattr(args, "reuse_references", None) is not None:
+        old_refs, old_refs_hash = reference_cache(args.reuse_references, hashes, runtime)
     arms = {}
     for arg in args.arms:
         name, sep, dirname = arg.partition("=")
-        if not sep or name not in {"ax","qwen","exaone"} or name in arms:
-            raise ValueError("invalid or duplicate arm")
+        if not sep or name in arms or not any(arms.keys() | {name} <= set(profile) for profile in MODEL_PROFILES.values()):
+            raise ValueError("invalid, mixed-profile or duplicate arm")
         path = Path(dirname)
-        meta = read_json(path/"environment.json")
+        environment_bytes = (path/"environment.json").read_bytes()
+        raw_bytes = (path/"raw.jsonl").read_bytes()
+        meta = strict_json(environment_bytes)
         if meta["name"] != name or meta["input_sha256"] != hashes[args.articles.name]:
             raise ValueError("model run input fingerprint mismatch")
         arm = {}
-        for row in rows(path/"raw.jsonl"):
+        for line in raw_bytes.splitlines():
+            if not line.strip():
+                continue
+            row = strict_json(line)
             if row["id"] not in articles or row["id"] in arm:
                 raise ValueError("unexpected or duplicate generation row")
             arm[row["id"]] = row
         arms[name] = arm
-        hashes[name + "_raw"] = hash_file(path/"raw.jsonl")
-        hashes[name + "_environment"] = hash_file(path/"environment.json")
+        hashes[name + "_raw"] = sha256(raw_bytes).hexdigest()
+        hashes[name + "_environment"] = sha256(environment_bytes).hexdigest()
 
     args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
     gate = FixedGate(score)
     stages, reasons, interpretations = defaultdict(Counter), defaultdict(Counter), defaultdict(Counter)
     ref_passes = defaultdict(list)
+    reused = 0
     target = args.out/"private.jsonl"
     with target.open("x") as dest:
         def save(arm, item):
@@ -256,13 +303,23 @@ def run(args, score, runtime):
                 raise ValueError("invalid fixed probe")
             seen.add(cid)
             key = a["case_id"]
+            if old_refs_hash is not None:
+                previous = old_refs.pop(cid, None)
+                binding = digest([V7_1_R13, a, row["candidate"], False])
+                if (previous is None or previous["arm"] != kind or previous["article_hash"] != digest(a)
+                        or previous["candidate"] != row["candidate"] or previous["gate"]["binding"] != binding):
+                    raise ValueError("cached reference source, nomination or version mismatch")
+                old_check = previous["gate"]
+                if old_check["status"] in ("pass", "held"):
+                    gate.seen[binding] = old_check
+                    reused += 1
             check = gate.check(a, row["candidate"])
             if kind == "preinference_source_checked_analyst":
                 if key not in references or digest(a) != digest(articles[key]):
                     raise ValueError("reference attached to a different article")
                 ref_passes[key].append(check["status"] == "pass")
             save(kind, dict(id=cid, article_hash=digest(a), candidate=row["candidate"], gate=check))
-        if set(ref_passes) != set(references):
+        if set(ref_passes) != set(references) or old_refs:
             raise ValueError("missing frozen reference probe")
         for name, raw in arms.items():
             for key,a in articles.items():
@@ -275,6 +332,8 @@ def run(args, score, runtime):
     summary = dict(version=V7_1_R13, recovery=False, reselection=False, runtime=runtime,
                    inputs=hashes, stages=stages, reasons=reasons, interpretation=interpretations,
                    unique_checked_bundles=len(gate.seen), private_details_sha256=hash_file(target))
+    if old_refs_hash is not None:
+        summary.update(reused_reference_details_sha256=old_refs_hash, reused_reference_rows=reused)
     (args.out/"aggregate.json").write_text(canonical(summary)+"\n")
 
 
@@ -288,6 +347,7 @@ def main():
         p.add_argument("--"+key, type=Path, required=True)
     p.add_argument("--lock", type=Path, help="Original preregistered SHA-256 index (default beside articles)")
     p.add_argument("--arms", nargs="*", default=[], metavar="MODEL=RUN_DIRECTORY")
+    p.add_argument("--reuse-references", type=Path, help="Verified reference-only r13 output from the same frozen run")
     args = p.parse_args()
     os.umask(0o077)
     if VERSION != V7_1_R13 or not torch.cuda.is_available() or "A100" not in torch.cuda.get_device_name():
@@ -295,9 +355,13 @@ def main():
     score = load_score(args.citation_models/"nli", args.citation_models)
     code = Path(__file__).resolve().parents[2]
     files = [*sorted((code/"src/clue").glob("*.py")), *sorted((code/"src/clue").glob("*.json")),
-             Path(__file__).resolve(), Path(__file__).with_name("claim_ablation.py")]
+             Path(__file__).resolve().with_name("claim_ablation.py")]
+    scorer_files = {str(f.relative_to(code)):hash_file(f) for f in files}
+    runner = Path(__file__).resolve()
     runtime = dict(device=torch.cuda.get_device_name(), torch=torch.__version__, transformers=transformers.__version__,
-                   implementation=digest({str(f.relative_to(code)):hash_file(f) for f in files}),
+                   scoring_implementation=digest(scorer_files),
+                   fixed_check_sha256=sha256(getsource(FixedGate.check).encode()).hexdigest(),
+                   implementation=digest({**scorer_files, str(runner.relative_to(code)):hash_file(runner)}),
                    nli_snapshot_sha256=hash_file(code/"src/clue/model_files.json"),
                    ko_snapshot_sha256=hash_file(code/"src/clue/citation_weights.json"),
                    cross_snapshot_sha256=hash_file(code/"src/clue/citation_cross_weights.json"))

@@ -20,6 +20,9 @@ else:
     from grade_evidence_prompts import file_hash
 
 MODELS = ("ax", "qwen", "exaone")
+LEGACY_PROFILE = "ax-qwen27-exaone33"
+BF16_PROFILE = "ax-qwen9-gemma4"
+MODEL_PROFILES = {LEGACY_PROFILE: MODELS, BF16_PROFILE: ("ax", "qwen9", "gemma4")}
 PASS, FAIL, MISSING, UNKNOWN = "pass", "fail", "no_response", "unscored"
 STATES = (PASS, FAIL, MISSING, UNKNOWN)
 PAIR_METRICS = ("p1", "first_frozen", "first_reconciled", "final_frozen", "final_reconciled")
@@ -34,7 +37,7 @@ def index_file(path, key):
     return found
 
 
-def load_run(folder, name, articles, input_hash):
+def load_run(folder, name, articles, input_hash, pinned):
     has_raw = (folder / "raw.jsonl").exists()
     if not has_raw and not (folder / "environment.json").exists():
         return {}, {"state": "not_run"}
@@ -42,17 +45,27 @@ def load_run(folder, name, articles, input_hash):
     p1_hash = digest([CHOICE_SYSTEMS["dq1"], QUESTIONS["dq1"], POSITIVE_CHOICE["dq1"]])
     if env.get("p1_prompt_hash") != p1_hash:
         raise ValueError(f"{name} missing or mismatched P1 comparison prompt hash")
-    if not has_raw:
-        return {}, {"state": "environment_only", "p1_prompt_sha256": p1_hash}
     if env["name"] != name or env["input_sha256"] != input_hash:
         raise ValueError(f"{name} input or model mismatch")
-    pinned = read_json(Path(__file__).with_name("three_model_checkpoints.json"))[name]
     if (env["repo"] != pinned["repo"] or env["revision"] != pinned["revision"]
             or env["tokenizer_revision"] != pinned.get("tokenizer", pinned)["revision"]
             or env["prompt_hash"] != digest(list(extraction_prompts("schema_roles")))
             or env["schema"]["version"] != FORMAT_VERSION or env["schema"]["xgrammar"] != XGRAMMAR_VERSION
             or env["thinking"] != ("model default" if name == "ax" else "off")):
         raise ValueError(f"{name} checkpoint, comparison prompt or grammar mismatch")
+    if name in MODEL_PROFILES[BF16_PROFILE][1:]:
+        engine = env.get("engine", {})
+        if (engine.get("activation") != "bfloat16" or engine.get("model_class") != pinned["architecture"]
+                or env.get("weights_loader_sha256") is not None
+                or env.get("template_sha256") != pinned["chat_template_sha256"]):
+            raise ValueError(f"{name} official BF16 model or template mismatch")
+    provenance = {
+        "repo": pinned["repo"], "revision": pinned["revision"], "tokenizer_revision": env["tokenizer_revision"],
+        "selector_prompt_sha256": env["prompt_hash"], "p1_prompt_sha256": p1_hash,
+        "input_sha256": input_hash, "environment_sha256": file_hash(folder / "environment.json"),
+    }
+    if not has_raw:
+        return {}, {"state": "environment_only", **provenance}
     raw = index_file(folder / "raw.jsonl", "id")
     for key, row in raw.items():
         a = articles[key]
@@ -60,11 +73,8 @@ def load_run(folder, name, articles, input_hash):
                 or row["part_texts"] != parts_of(a["title"])
                 or row["sentence_count"] != len(sentences(a["body"]))):
             raise ValueError(f"{name} article or numbering mismatch")
-    return raw, {"state": "complete" if len(raw) == len(articles) else "partial",
-                 "repo": pinned["repo"], "revision": pinned["revision"], "tokenizer_revision": env["tokenizer_revision"],
-                 "selector_prompt_sha256": env["prompt_hash"], "p1_prompt_sha256": p1_hash,
-                 "raw_sha256": file_hash(folder / "raw.jsonl"),
-                 "environment_sha256": file_hash(folder / "environment.json")}
+    return raw, {"state": "complete" if len(raw) == len(articles) else "partial", **provenance,
+                 "raw_sha256": file_hash(folder / "raw.jsonl")}
 
 
 def dq_result(row):
@@ -252,7 +262,11 @@ def disagreement(a, b):
     return dict(n=len(a), jointly_observed=len(compared), different=sum(x != y for x, y in compared))
 
 
-def grade(freeze, runs, reviews, *, cohort=None):
+def grade(freeze, runs, reviews, *, cohort=None, profile=LEGACY_PROFILE):
+    if profile not in MODEL_PROFILES:
+        raise ValueError("unknown comparison profile")
+    models = MODEL_PROFILES[profile]
+    pins = read_json(Path(__file__).with_name("three_model_checkpoints.json"))
     hashes = dict(line.split("  ", 1)[::-1] for line in (freeze / "data.sha256").read_text().splitlines())
     for name in ("inputs.jsonl", "groups.json", "pairs.json", "references.json", "human.json"):
         if file_hash(freeze / name) != hashes[name]:
@@ -292,14 +306,15 @@ def grade(freeze, runs, reviews, *, cohort=None):
         arts = {k: a for k, a in arts.items() if belonging[k] in groups}
         refs = {k: ref for k, ref in refs.items() if k in arts}
         human = {k: h for k, h in human.items() if k in arts}
-    summary = dict(n_inputs=len(arts), n_groups=len(groups), n_pairs=len(pairs),
+    summary = dict(profile=profile, models=list(models), profile_pins_sha256=digest([[m, pins[m]] for m in models]),
+                   n_inputs=len(arts), n_groups=len(groups), n_pairs=len(pairs),
                    n_registered_inputs=len(refs), n_human_annotated_originals=len(human),
                    n_inputs_without_registered_role=len(arts)-len(refs), n_originals_without_human_p1=len(groups)-len(human),
                    key_sha256=file_hash(freeze/"data.sha256"), runs={}, behavior={}, paired={}, disagreements={},
                    original_p1={}, resources={}, claims={}, formats={}, standalone_probes={})
     detail = {}; pair_details = {}; used = set(); arms = {}
-    for model in MODELS:
-        raw, summary["runs"][model] = load_run(runs/model, model, full_arts, hashes["inputs.jsonl"])
+    for model in models:
+        raw, summary["runs"][model] = load_run(runs/model, model, full_arts, hashes["inputs.jsonl"], pins[model])
         raw = {k:r for k,r in raw.items() if k in arts}
         summary["runs"][model]["cohort_observations"] = len(raw)
         by_id = {}; units = defaultdict(dict); families = defaultdict(list)
@@ -375,12 +390,12 @@ def grade(freeze, runs, reviews, *, cohort=None):
                                             "tags": dict(Counter(p["tag"] for p in arr))} for role, arr in per_role.items()}
     if cohort is None and used != set(reviews):
         raise ValueError("source review does not bind to an observed claim, version and nomination")
-    for model in MODELS[1:]:
+    for model in models[1:]:
         summary["paired"][model] = {}
         for name in arms["ax"]:
             measures = arms["ax"][name], arms[model][name]
             summary["paired"][model][name] = paired(measures, list(measures[0]), belonging)
-    for a, b in combinations(MODELS, 2):
+    for a, b in combinations(models, 2):
         p1_ids, role_ids = sorted(groups.keys()-human.keys()), sorted(groups.keys()-refs.keys())
         def choices(name):
             return [None if detail[name][k]["p1"] is None else detail[name][k]["p1"] >= 0.5 for k in p1_ids]
@@ -395,8 +410,8 @@ def grade(freeze, runs, reviews, *, cohort=None):
             "first_role_signatures_original_without_registered_bundle": disagreement(roles(a), roles(b)),
         }
     if cohort is None and len(cohort_names) > 1:
-        summary["cohorts"] = {name: grade(freeze, runs, reviews, cohort=name)[0] for name in cohort_names}
-    return summary, dict(by_model=detail, paired_inputs=pair_details)
+        summary["cohorts"] = {name: grade(freeze, runs, reviews, cohort=name, profile=profile)[0] for name in cohort_names}
+    return summary, dict(profile=profile, models=list(models), by_model=detail, paired_inputs=pair_details)
 
 
 def write_grades(public_path, private_path, summary, private):
@@ -411,10 +426,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("freeze", "runs", "public-out", "private-out"):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--profile", choices=MODEL_PROFILES, default=LEGACY_PROFILE,
+                        help="Only read the model directories registered for this comparison")
     parser.add_argument("--reviews", type=Path, help="Private JSONL keyed by review_key; analyst follow-up only")
     args = parser.parse_args()
     reviews = index_file(args.reviews, "review_key") if args.reviews else {}
-    summary, private = grade(args.freeze, args.runs, reviews)
+    summary, private = grade(args.freeze, args.runs, reviews, profile=args.profile)
     if args.public_out.resolve() == args.private_out.resolve():
         parser.error("distinct output paths required")
     if args.public_out.exists() or args.private_out.exists():

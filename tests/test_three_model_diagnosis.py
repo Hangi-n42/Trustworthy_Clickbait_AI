@@ -8,7 +8,35 @@ import pytest
 
 from clue.core import canonical, rows
 from clue.models import CHOICE_SYSTEMS, QUESTIONS
-from tools.article_study.three_model_diagnosis import StudyModel, run_articles
+from tools.article_study.three_model_diagnosis import StudyModel, load_official_bf16, run_articles
+
+
+@pytest.mark.parametrize("architecture,vocab,context", [
+    ("Qwen3_5ForConditionalGeneration", 248320, 262144),
+    ("Gemma4ForConditionalGeneration", 262144, 131072),
+])
+def test_official_text_configuration_drives_generation_and_grammar(architecture, vocab, context):
+    text = SimpleNamespace(vocab_size=vocab, max_position_embeddings=context)
+    config = SimpleNamespace(get_text_config=lambda: text)
+    model = type(architecture, (), {})()
+    model.config, model.eval = config, lambda: model
+    weight = SimpleNamespace(shape=(vocab, 8), dtype="bfloat16", device=SimpleNamespace(type="cuda"))
+    model.get_output_embeddings = lambda: SimpleNamespace(weight=weight)
+    loader = Mock(return_value=(model, {}))
+    transformers = SimpleNamespace(**{architecture: SimpleNamespace(from_pretrained=loader)})
+    torch = SimpleNamespace(bfloat16="bfloat16", cuda=SimpleNamespace(is_bf16_supported=lambda: True))
+    got, meta = load_official_bf16("local", {"architecture": architecture}, torch, transformers)
+    loader.assert_called_once_with("local", local_files_only=True, dtype="bfloat16",
+                                   device_map={"": "cuda"}, output_loading_info=True)
+    assert got is model and meta["activation"] == "bfloat16" and meta["quantization"] is None
+    assert config.vocab_size == vocab and config.max_position_embeddings == context
+
+    weight.shape = (vocab-1, 8)
+    with pytest.raises(ValueError, match="output head"):
+        load_official_bf16("local", {"architecture": architecture}, torch, transformers)
+    loader.return_value = model, {"missing_keys": ["lm_head.weight"]}
+    with pytest.raises(ValueError, match="incomplete official checkpoint"):
+        load_official_bf16("local", {"architecture": architecture}, torch, transformers)
 
 
 @pytest.mark.parametrize(("overrides", "error"), [

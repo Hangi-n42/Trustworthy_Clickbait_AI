@@ -1,10 +1,11 @@
 from types import SimpleNamespace
+from hashlib import sha256
 
 import pytest
 
 from clue.citation import parts_of
-from clue.core import canonical, digest, rows
-from clue.models import linked_candidate
+from clue.core import canonical, digest, read_json, rows
+from clue.models import hash_file, linked_candidate
 from tools.article_study.three_model_fixed_gate import FixedGate, first_run, interpretation, run
 
 TITLE = "업체가 채권 발행을 결정했다"
@@ -100,3 +101,54 @@ def test_gate_report_separates_private_reference_and_missing_model_rows(tmp_path
     refs.write_text(canonical({}))
     with pytest.raises(ValueError, match="preregistered inputs changed"):
         run(args,vote,{})
+
+
+def test_new_model_profiles_bind_first_raw_and_reuse_only_verified_reference_results(tmp_path):
+    articles, fixed, refs = (tmp_path/name for name in ("inputs.jsonl", "fixed.jsonl", "refs.json"))
+    articles.write_text(canonical(ARTICLE)+"\n")
+    fixed.write_text(canonical(dict(id="ref/test/0", article=ARTICLE, candidate=CANDIDATE,
+                                    reference_type="preinference_source_checked_analyst"))+"\n")
+    refs.write_text(canonical({"test": REF}))
+    (tmp_path/"data.sha256").write_text("".join(hash_file(f)+"  "+f.name+"\n" for f in (articles,fixed,refs)))
+    args = SimpleNamespace(articles=articles, fixed=fixed, references=refs, lock=None, arms=[], out=tmp_path/"initial")
+    runtime = {k:k for k in ("scoring_implementation","fixed_check_sha256","device","torch","transformers",
+                             "nli_snapshot_sha256","ko_snapshot_sha256","cross_snapshot_sha256")}
+    run(args, vote, runtime)
+    args.reuse_references, args.out = args.out, tmp_path/"new-run"
+    proposal = {"reason":"context","links":[{"part":1,"support":[1],"counter":[]}]}
+    first_rows = {}
+    for name in ("ax", "qwen9", "gemma4"):
+        folder = tmp_path / name
+        folder.mkdir()
+        raw = record(proposal, saved=CANDIDATE)
+        raw["trace"]["raw"] += " " * len(first_rows)
+        first_rows[name] = raw
+        (folder/"environment.json").write_text(canonical(dict(name=name,input_sha256=hash_file(articles))))
+        (folder/"raw.jsonl").write_text(canonical(raw)+"\n")
+        args.arms.append(name+"="+str(folder))
+    def no_inference(*_):
+        pytest.fail("stored reference or identical model nomination was rescored")
+    run(args, no_inference, runtime)
+    meta = read_json(args.out/"aggregate.json")
+    assert meta["reused_reference_rows"] == 1 and meta["reused_reference_details_sha256"] == hash_file(args.reuse_references/"private.jsonl")
+    result = list(rows(args.out/"private.jsonl"))
+    assert len(result) == 4 and all(item["gate"]["status"]=="pass" and item["gate"]["cached"] for item in result)
+    for item in result[1:]:
+        name = item["arm"]
+        raw = first_rows[name]
+        assert item["source_record_digest"] == digest(raw)
+        assert item["first_raw_sha256"] == sha256(raw["trace"]["raw"].encode()).hexdigest()
+        assert meta["inputs"][name+"_raw"] == hash_file(tmp_path/name/"raw.jsonl")
+        assert meta["inputs"][name+"_environment"] == hash_file(tmp_path/name/"environment.json")
+    with pytest.raises(ValueError,match="verifier implementation"):
+        run(args, no_inference, dict(runtime, fixed_check_sha256="different"))
+    args.arms = ["qwen9="+str(tmp_path/"gemma4")]
+    with pytest.raises(ValueError,match="input fingerprint"):
+        run(args, no_inference, runtime)
+    args.arms = ["gemma4="+str(tmp_path/"gemma4"), "qwen="+str(tmp_path/"ax")]
+    with pytest.raises(ValueError,match="mixed-profile"):
+        run(args, no_inference, runtime)
+    private = args.reuse_references/"private.jsonl"
+    private.write_bytes(private.read_bytes()+b" ")
+    with pytest.raises(ValueError,match="reference snapshot"):
+        run(args, no_inference, runtime)

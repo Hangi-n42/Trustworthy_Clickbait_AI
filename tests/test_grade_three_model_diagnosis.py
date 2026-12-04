@@ -73,7 +73,8 @@ def test_pairs_count_missing_and_distinct_groups():
     assert grade.combine([grade.MISSING, grade.FAIL]) == grade.MISSING
 
 
-def test_aggregate_binds_first_response_to_source_and_exports_no_private_text(tmp_path):
+@pytest.fixture
+def study_inputs_and_ax(tmp_path):
     article = dict(case_id="group", title="기업은 예산을 책정했다", body="기업은 예산을 책정했다.",
                    version="version1", local_inference=True, quotation=False)
     variant = dict(article, case_id="variant", title="기업은 예산을 책정하지 않았다", version="version2")
@@ -118,6 +119,12 @@ def test_aggregate_binds_first_response_to_source_and_exports_no_private_text(tm
                         dq1=dict(score=s, positive_choice="B", mass=1., ab=[1-s, s]), dq_seconds=.1,
                         selector_seconds=.1, peak_bytes=10, peak_reserved_bytes=10))
     (run/"raw.jsonl").write_text("\n".join(canonical(r) for r in out))
+    return article, manifest, env, out, write_hashes
+
+
+def test_aggregate_binds_first_response_to_source_and_exports_no_private_text(tmp_path, study_inputs_and_ax):
+    article, manifest, env, out, write_hashes = study_inputs_and_ax
+    run, p1_hash = tmp_path / "ax", env["p1_prompt_hash"]
     public, private = grade.grade(tmp_path, tmp_path, {})
     assert public["runs"]["ax"]["p1_prompt_sha256"] == p1_hash
     assert public["behavior"]["ax"]["denial"]["first_frozen"][grade.PASS] == 1
@@ -156,3 +163,55 @@ def test_aggregate_binds_first_response_to_source_and_exports_no_private_text(tm
         write_hashes()
         with pytest.raises(ValueError, match=error):
             grade.grade(tmp_path, tmp_path, {})
+
+
+def test_official_bf16_profile_reuses_ax_without_reading_legacy_qwen(tmp_path, study_inputs_and_ax):
+    _, _, ax_env, out, _ = study_inputs_and_ax
+    legacy, legacy_details = grade.grade(tmp_path, tmp_path, {})
+    assert legacy["models"] == ["ax", "qwen", "exaone"]
+    # An unfinished Qwen 27B run in the same directory must never enter the new comparison.
+    (tmp_path / "qwen").mkdir()
+    (tmp_path / "qwen" / "raw.jsonl").write_text("legacy partial output")
+    pins = grade.read_json(Path(grade.__file__).with_name("three_model_checkpoints.json"))
+    new_models = ["ax", "qwen9", "gemma4"]
+    for name in new_models[1:]:
+        folder, pin = tmp_path / name, pins[name]
+        folder.mkdir()
+        env = dict(ax_env, name=name, repo=pin["repo"], revision=pin["revision"], tokenizer_revision=pin["revision"],
+                   thinking="off", template_sha256=pin["chat_template_sha256"], weights_loader_sha256=None,
+                   engine=dict(model_class=pin["architecture"], activation="bfloat16"))
+        (folder / "environment.json").write_text(canonical(env))
+        examples = out if name == "qwen9" else out[:1]
+        (folder / "raw.jsonl").write_text("\n".join(canonical(row) for row in examples))
+
+    result, detail = grade.grade(tmp_path, tmp_path, {}, profile=grade.BF16_PROFILE)
+    assert result["models"] == detail["models"] == new_models
+    assert result["runs"]["ax"] == legacy["runs"]["ax"]
+    assert detail["by_model"]["ax"] == legacy_details["by_model"]["ax"]
+    for section in [result, *result["cohorts"].values()]:
+        assert section["profile"] == grade.BF16_PROFILE
+        assert set(section["models"]) == set(section["runs"]) == set(section["behavior"]) == set(new_models)
+        assert set(section["paired"]) == {"qwen9", "gemma4"}
+        assert set(section["disagreements"]) == {"ax/qwen9", "ax/gemma4", "qwen9/gemma4"}
+    for name in new_models:
+        evidence = result["runs"][name]
+        assert evidence["raw_sha256"] == grade.file_hash(tmp_path / name / "raw.jsonl")
+        assert evidence["environment_sha256"] == grade.file_hash(tmp_path / name / "environment.json")
+        assert evidence["input_sha256"] == ax_env["input_sha256"]
+    assert result["paired"]["qwen9"]["pair_p1"]["both_correct"] == 1
+    assert result["paired"]["gemma4"]["pair_p1"]["jointly_scored"] == 0
+
+    folder = tmp_path / "qwen9"
+    env = grade.read_json(folder / "environment.json")
+    for changes in (
+        {"name": "qwen"}, {"revision": pins["qwen"]["revision"]}, {"input_sha256": "different data"},
+        {"engine": dict(env["engine"], activation="float16")}, {"weights_loader_sha256": "packed"},
+        {"template_sha256": "community template"},
+    ):
+        (folder / "environment.json").write_text(canonical(dict(env, **changes)))
+        with pytest.raises(ValueError, match="mismatch"):
+            grade.grade(tmp_path, tmp_path, {}, profile=grade.BF16_PROFILE)
+    (folder / "environment.json").write_text(canonical(env))
+    (folder / "raw.jsonl").write_text(canonical(dict(out[0], article_hash="different article")))
+    with pytest.raises(ValueError, match="article or numbering mismatch"):
+        grade.grade(tmp_path, tmp_path, {}, profile=grade.BF16_PROFILE)

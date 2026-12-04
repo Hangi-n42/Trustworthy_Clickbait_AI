@@ -6,13 +6,13 @@ from hashlib import sha256
 from pathlib import Path
 
 from clue.citation import V7_1_R13, parts_of
-from clue.core import canonical, digest, read_json, rows, strict_json
+from clue.core import canonical, digest, read_json, strict_json
 from clue.models import hash_file
 
 if __package__:
-    from .grade_three_model_diagnosis import FAIL, MODELS, PASS, combine, index_file, role_assessment
+    from .grade_three_model_diagnosis import FAIL, MODEL_PROFILES, PASS, combine, index_file, role_assessment
 else:
-    from grade_three_model_diagnosis import FAIL, MODELS, PASS, combine, index_file, role_assessment
+    from grade_three_model_diagnosis import FAIL, MODEL_PROFILES, PASS, combine, index_file, role_assessment
 
 
 def links_only(row):
@@ -98,8 +98,9 @@ def attribute(freeze, gate_dir, grade_summary, grade_details):
         raise ValueError("grading summary/detail digest mismatch")
     lock = freeze/"data.sha256"
     hashes = {name: h for h, name in (line.split(maxsplit=1) for line in lock.read_text().splitlines())}
-    private_gates = gate_dir/"private.jsonl"
-    if (summary["key_sha256"] != hash_file(lock) or hash_file(private_gates) != result["private_details_sha256"]
+    gate_bytes = (gate_dir/"private.jsonl").read_bytes()
+    gate_hash = sha256(gate_bytes).hexdigest()
+    if (summary["key_sha256"] != hash_file(lock) or gate_hash != result["private_details_sha256"]
             or result["version"] != V7_1_R13 or result["recovery"] is not False or result["reselection"] is not False):
         raise ValueError("incompatible gate, grading or input versions")
     for name in ("inputs.jsonl", "groups.json", "references.json", "fixed_inputs.jsonl"):
@@ -108,7 +109,21 @@ def attribute(freeze, gate_dir, grade_summary, grade_details):
     arts = index_file(freeze/"inputs.jsonl", "case_id")
     groups, refs = read_json(freeze/"groups.json"), read_json(freeze/"references.json")
     fixed = index_file(freeze/"fixed_inputs.jsonl", "id")
-    detail = strict_json(private_grade_bytes.decode("utf-8"))["by_model"]
+    graded = strict_json(private_grade_bytes)
+    detail = graded["by_model"]
+    models = tuple(summary.get("models", summary["runs"]))
+    if (len(set(models)) != len(models) or set(models) != set(summary["runs"]) or set(models) != set(detail)
+            or not any(set(models) <= set(profile) for profile in MODEL_PROFILES.values())):
+        raise ValueError("grading model profile mismatch")
+    if "models" in summary or "models" in graded:
+        if (graded.get("models") != summary.get("models") or graded.get("profile") != summary.get("profile")
+                or models not in MODEL_PROFILES.values()
+                or ("profile" in summary and models != MODEL_PROFILES.get(summary["profile"]))):
+            raise ValueError("grading model profile mismatch")
+    raw_arms = {name.removesuffix("_raw") for name in result["inputs"] if name.endswith("_raw")}
+    env_arms = {name.removesuffix("_environment") for name in result["inputs"] if name.endswith("_environment")}
+    if raw_arms != env_arms or not raw_arms <= set(models):
+        raise ValueError("gate and grading model profile mismatch")
     reviews = {}
     for entries in detail.values():
         for cid, entry in entries.items():
@@ -135,13 +150,18 @@ def attribute(freeze, gate_dir, grade_summary, grade_details):
                 raise ValueError("reconciled title grade mismatch")
     by_model = defaultdict(dict)
     alternatives = defaultdict(list)
-    for item in rows(private_gates):
+    for line in gate_bytes.splitlines():
+        if not line.strip():
+            continue
+        item = strict_json(line)
         arm, key, check = item["arm"], item["id"], item["gate"]
-        if arm in MODELS:
+        if arm in raw_arms:
             if key in by_model[arm]:
                 raise ValueError("duplicate model/input")
             by_model[arm][key] = item
             continue
+        if key not in fixed:
+            raise ValueError("unexpected reference or unbound model observations")
         row = fixed.pop(key)
         a = row["article"]
         if (arm != row["reference_type"] or item["article_hash"] != digest(a) or item["candidate"] != row["candidate"]
@@ -159,10 +179,8 @@ def attribute(freeze, gate_dir, grade_summary, grade_details):
     if fixed:
         raise ValueError("missing fixed gate input")
     observations, bins = [], defaultdict(list)
-    for arm in MODELS:
-        if arm+"_raw" not in result["inputs"]:
-            if arm in by_model:
-                raise ValueError("unbound model observations")
+    for arm in models:
+        if arm not in raw_arms:
             continue
         if (result["inputs"][arm+"_raw"] != summary["runs"][arm]["raw_sha256"]
                 or result["inputs"][arm+"_environment"] != summary["runs"][arm]["environment_sha256"]
@@ -201,7 +219,7 @@ def attribute(freeze, gate_dir, grade_summary, grade_details):
         totals[arm][cohort] = dict(inputs=len(records),reference_inputs=sum(registered for _,_,registered in records),
             source_groups=len({g for _,g,_ in records}),
             categories={k:dict(inputs=n,source_groups=len({g for c,g,_ in records if c==k})) for k,n in counts.items()})
-    return dict(models=totals, gate_sha256=hash_file(private_gates), graded_sha256=grade_hash,
+    return dict(models=totals, gate_sha256=gate_hash, graded_sha256=grade_hash,
                 grading_summary_sha256=hash_file(grade_summary), registered_sha256=hash_file(lock)), observations
 
 

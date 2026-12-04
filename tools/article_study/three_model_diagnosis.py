@@ -18,6 +18,9 @@ from clue.models import (
 from clue.selection import MAX_NOMINATIONS
 
 
+OFFICIAL_BF16 = ("qwen9", "gemma4")
+
+
 class StudyModel(LocalModels):
     def choice(self, article, question):
         # Retain the alternatives from the same forward pass: a mass failure
@@ -88,13 +91,38 @@ def verify_snapshot(directory, expected):
             raise ValueError("checkpoint file hash mismatch " + name)
 
 
+def load_official_bf16(directory, pinned, torch, transformers):
+    if not torch.cuda.is_bf16_supported():
+        raise RuntimeError("official model requires BF16 on the contest GPU")
+    model_class = getattr(transformers, pinned["architecture"])
+    model, info = model_class.from_pretrained(
+        directory, local_files_only=True, dtype=torch.bfloat16, device_map={"": "cuda"},
+        output_loading_info=True,
+    )
+    for key in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs", "conversion_errors"):
+        if info.get(key):
+            raise ValueError(f"incomplete official checkpoint: {key}={info[key]}")
+    text = model.config.get_text_config()
+    head = model.get_output_embeddings().weight
+    if (type(model).__name__ != pinned["architecture"] or head.dtype != torch.bfloat16
+            or head.device.type != "cuda" or head.shape[0] != text.vocab_size):
+        raise ValueError("official BF16 text output head does not match checkpoint")
+    # Both published checkpoints nest text limits. The existing gate and grammar
+    # read them from the top-level config; mirror the official values in memory.
+    model.config.vocab_size = text.vocab_size
+    model.config.max_position_embeddings = text.max_position_embeddings
+    return model.eval(), dict(model_class=type(model).__name__, activation="bfloat16",
+                              quantization=None, text_vocab_size=text.vocab_size,
+                              text_context=text.max_position_embeddings)
+
+
 def main():
     import torch
     import transformers
     from clue.evidence_format import EvidenceFormatDecoder
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("name", choices=("ax", "qwen", "exaone"))
+    parser.add_argument("name", choices=("ax", "qwen", "exaone", *OFFICIAL_BF16))
     parser.add_argument("directory", type=Path)
     parser.add_argument("articles", type=Path)
     parser.add_argument("out", type=Path)
@@ -116,6 +144,9 @@ def main():
     m = object.__new__(StudyModel)
     m.name, m.device, m.torch = args.name, "cuda", torch
     m.tokenizer = transformers.AutoTokenizer.from_pretrained(args.tokenizer or args.directory, local_files_only=True)
+    template_sha256 = hashlib.sha256(m.tokenizer.chat_template.encode()).hexdigest()
+    if args.name in OFFICIAL_BF16 and template_sha256 != pinned["chat_template_sha256"]:
+        raise ValueError("tokenizer did not load the pinned official chat template")
     t0 = time.monotonic()
     torch.cuda.reset_peak_memory_stats()
     if args.name == "ax":
@@ -123,6 +154,8 @@ def main():
             args.directory, local_files_only=True, dtype=torch.float16
         ).to("cuda").eval()
         engine = dict(model_class=type(m.ax).__name__, activation="float16")
+    elif args.name in OFFICIAL_BF16:
+        m.ax, engine = load_official_bf16(args.directory, pinned, torch, transformers)
     else:
         from three_model_weights import load_text_weights
         m.ax, engine = load_text_weights(args.directory)
@@ -138,10 +171,11 @@ def main():
                 packages={package: version(package) for package in ("kiwipiepy", "accelerate", "safetensors", "xgrammar")},
                 gpu=torch.cuda.get_device_name(), load_peak_bytes=torch.cuda.max_memory_allocated(),
                 runner_sha256=hash_file(Path(__file__)),
-                weights_loader_sha256=(None if args.name == "ax" else hash_file(Path(__file__).with_name("three_model_weights.py"))),
+                weights_loader_sha256=(hash_file(Path(__file__).with_name("three_model_weights.py"))
+                                       if args.name in ("qwen", "exaone") else None),
                 schema=m.format_decoder.fingerprint, prompt_hash=digest([m.grouped_prompt, m.missing_prompt]),
                 p1_prompt_hash=digest([CHOICE_SYSTEMS["dq1"], QUESTIONS["dq1"], POSITIVE_CHOICE["dq1"]]),
-                template_sha256=hashlib.sha256(m.tokenizer.chat_template.encode()).hexdigest(),
+                template_sha256=template_sha256,
                 input_sha256=hashlib.sha256(args.articles.read_bytes()).hexdigest(),
                 thinking="model default" if args.name=="ax" else "off")
     with (args.out/"environment.json").open("x") as env_file:
