@@ -57,3 +57,26 @@ python -m tools.pareto_study.analyze sealed \
 ```bash
 python -m tools.pareto_study.first_route_sensitivity --lock "$RUN/locked/second.json" --observations "$RUN/sel_obs/observations.jsonl" --references "$SEL_HUMAN30" --out "$RUN/selection_only_sensitivity.json"
 ```
+
+## 기사별 규칙의 최종 경로
+
+#116은 선택 300건에서 ④·⑤ 이후 검토 재유입을 포함한다. 서비스 기준 커밋은 `c0a2179ee6bc44ee9ca9037e7e68470332cb48b5`, 추가 3건의 A100 실행 커밋은 `ecb57045760cb1c8d738c4764c218f858644dddc`다. 원자료 보유자는 #112 선택 디렉터리를 `STUDY`, #114의 15건 원응답 및 원장 디렉터리를 `REUSE`, 새 비공개 출력 디렉터리를 `WORK`로 지정한다. 아래 첫 명령은 원자료 해시를 확인하고 차집합 입력과 계획을 작성한다.
+
+```bash
+export PYTHONPATH=src:.
+python -m tools.pareto_study.final_routes prepare --study "$STUDY" --reuse "$REUSE" --out "$WORK/prepared"
+```
+
+대회 A100에는 실행 소스, `plan.json`, 정답 없는 `delta.jsonl`만 전달한다. 계획 SHA-256은 `dd1cb039fa9edf9c4557c4eaf059b605bf1b7153c15b8143e048aa9e3c4ea837`이다. ② 점수는 검증한 기록을 읽고, ④·⑤는 기존 서비스 진입점에서 실행한다. 원응답과 영수증을 회수한 뒤 집계한다.
+
+```bash
+python -m tools.pareto_study.final_routes run --plan "$WORK/prepared/plan.json" --plan-sha256 "$PLAN_SHA256" \
+  --batch "$WORK/prepared/delta.jsonl" --out "$WORK/gpu" --ax-dir "$AX_DIR" --nli-dir "$NLI_DIR" \
+  --citation-nli-dir "$CIT_DIR" --article-judge-dir "$SERVICE_QWEN4"
+
+python -m tools.pareto_study.final_routes summarize --study "$STUDY" --reuse "$REUSE" \
+  --plan "$WORK/prepared/plan.json" --run "$WORK/gpu" --out "$WORK/comparison"
+python -m tools.pareto_study.final_route_figure "$WORK/comparison/public.json" "$WORK/final_frontier.png" --font "$KOREAN_TTF"
+```
+
+공개 집계에 포함된 추가 실행 영수증과 재사용 영수증 해시로 검증한다. 시간 필드가 있는 원응답은 재실행 시 새 해시가 생기므로 관측 경로·근거 실패·위험 건수 재현과 보존된 파일의 바이트 무결성을 각각 확인한다. [결정표와 그림](../../docs/final_round/evidence/FINAL_ROUTING_PARETO.md)
