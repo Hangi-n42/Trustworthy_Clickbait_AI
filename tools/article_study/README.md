@@ -1,5 +1,31 @@
 # 대회 서버에서 전체 기사 판정과 주장별 인용 비교
 
+## #106 동일 투자 기사에서 세 모델을 비교하는 절차
+
+1. [추론 전 동결 기록](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/106#issuecomment-7405773463)과 인계받은 `data.sha256` 대조. 원문 그룹·변형·기대 역할·허용 용도는 제한 자료로 관리. 모델에는 `inputs.jsonl`의 제목과 본문만 전달.
+2. [비교 모델 변경 기록](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/106#issuecomment-7407977546)의 공식 Qwen3.5 9B와 공식 Gemma 4 E4B it 사용. 두 모델 모두 비양자화 BF16. `three_model_checkpoints.json`의 리비전과 파일 해시 대조. 대회 지정 A.X의 기존 FP16 81건은 입력·원응답·실행 환경 해시를 확인한 뒤 재사용. [Qwen 가중치](https://huggingface.co/Qwen/Qwen3.5-9B) · [Gemma 가중치](https://huggingface.co/google/gemma-4-E4B-it)
+3. 대회 A100 40GB에서 모델 하나씩 실행. 세 구성에 동일한 ② 질문, ④ 주장 분할·퓨샷·토큰 예산·문법 적용. 모델별 최장 입력부터 실행. 입력 길이, A와 B의 원래 확률 질량, 최초 JSON, 종료 토큰, 누락 재질문, 최종 지목, 실행시간·메모리는 해당 모델의 비공개 출력 디렉터리에서 확인.
+4. 세 모델의 최초 지목과 사전 고정한 인용을 동일한 ⑤ r13으로 재검사. `recovery=False`로 검사 도중 인용을 바꾸지 않음. 문법·인용 규격에서 멈춘 건과 의미 검사에서 보류한 건을 구분. 결과는 기술적 프리뷰 가능 여부이며 독자 공개에는 별도 권한 필요.
+5. 변형 쌍, 사람 판정 원제목, 가공 라벨, 정답 없는 원제목의 불일치를 각각 집계. 원문 재검토에서 새로 확인한 충분한 인용은 `--reviews`로 별도 기록. 원응답과 최초 기대값은 보존.
+
+```bash
+export PYTHONPATH=src
+python tools/article_study/three_model_diagnosis.py ax "$AX_WEIGHTS" "$FROZEN/inputs.jsonl" "$RUNS/ax"
+python tools/article_study/three_model_diagnosis.py qwen9 "$QWEN9_BF16" "$FROZEN/inputs.jsonl" "$RUNS/qwen9"
+python tools/article_study/three_model_diagnosis.py gemma4 "$GEMMA4_BF16" "$FROZEN/inputs.jsonl" "$RUNS/gemma4"
+python tools/article_study/three_model_fixed_gate.py --articles "$FROZEN/inputs.jsonl" --fixed "$FROZEN/fixed_inputs.jsonl" --references "$FROZEN/references.json" --citation-models "$CITATION_WEIGHTS" --arms ax="$RUNS/ax" qwen9="$RUNS/qwen9" gemma4="$RUNS/gemma4" --out "$RUNS/gate"
+python tools/article_study/grade_three_model_diagnosis.py --profile ax-qwen9-gemma4 --freeze "$FROZEN" --runs "$RUNS" --public-out "$RUNS/aggregate.json" --private-out "$RUNS/details.json"
+python tools/article_study/attribute_three_model_diagnosis.py --freeze "$FROZEN" --gate "$RUNS/gate" --grade-summary "$RUNS/aggregate.json" --grade-details "$RUNS/details.json" --out "$RUNS/attribution"
+```
+
+[실제 25개 원문의 비교 결과](../../docs/final_round/evidence/THREE_MODEL_INVESTMENT_DIAGNOSIS.md) · [변형별 행동과 짝비교 전체 표](../../docs/final_round/evidence/THREE_MODEL_INVESTMENT_TABLES.md)
+
+이전 Qwen3.8 27B 커뮤니티 AWQ 실행 기록은 별도 보존. 최초 계획의 EXAONE 33B 후속 추론은 모델 교체 시 취소. 이전 실험의 입력 및 실행법은 [변경 전 기록](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/blob/aac73fedc34/tools/article_study/README.md)에 보존.
+
+이전 Qwen3 4B 서비스 보조 점수는 선택지 반전·결합을 사용. 같은 기사라도 질문과 점수 산출이 다른 기록은 세 구성 표에서 제외. 재현용 기사 038·049 및 추가 기업 부인 사례의 용도는 별도 표기.
+
+사후 원문 재독을 포함한 표는 채점 명령에 `--reviews <제한된 판정 JSONL>`를 추가하고 새 출력 경로에 작성. 귀속 단계는 같은 기사 버전과 최초 지목을 확인하며, 기술 프리뷰에 실제로 남은 문장 번호와 역할까지 대조.
+
 ## ④ 인용에서 행동 주체를 다시 확인하는 실험
 
 같은 A.X 최초 응답을 두 경로에 넣는다. 첫 경로는 고정 ⑤ r13을 실행한다. 둘째 경로는 지지 인용이 제목과 같은 행동·대상을 다른 주체에 귀속시키는지 검사한다. 보류할 근거가 없으면 첫 경로에서 얻은 동일한 ⑤ 결과를 사용한다. 두 경로 모두 인용의 문장 번호와 역할을 보존한다.
@@ -20,7 +46,9 @@ PYTHONPATH=src:. python -m tools.article_study.action_actor_trial \
 
 `private.jsonl`에는 원응답과 인용별 근거 구간이 포함된다. 공개할 수 있는 결과는 `aggregate.json`의 집계와 해시다. 전체 프리뷰 보류, ④가 고른 문장 수, 대상 기사가 실제로 공개될 수 있는 권한은 각각 별도로 확인한다. [사전 고정 및 권리 범위](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/110#issuecomment-7409935582) · [비교 실행기 고정본](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/blob/fb0160c5be59648896958df63088db03740efb03/tools/article_study/three_model_diagnosis.py)
 
-## 전체 기사 비교 실행
+## 기존 실험 도구
+
+### 전체 기사 비교 실행
 
 - 모델 실행은 A100 CUDA에서 수행. 원문·라벨·체크포인트는 로컬 전용 경로 사용.
 - 원천 자료 보유 환경에서 `draw.py --data-root <데이터 경로> --prior-exposure <이전 원문 JSONL> --out <새 실험 폴더>`로 원문 그룹 분리. 실험 폴더의 `gold.jsonl`은 보정·사후 채점 전용.
