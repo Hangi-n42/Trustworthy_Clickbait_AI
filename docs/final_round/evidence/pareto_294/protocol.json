@@ -1,0 +1,130 @@
+{
+  "protocol": "CLUE-investment-pareto-294-v1",
+  "utc": "2026-12-04T11:47:23.850659+00:00",
+  "issue": 112,
+  "base_commit": "fd89abf7d84ee4d099913f6934ef4e36ab4aba5d",
+  "grid": {
+    "file_sha256": "f4231205a24afba91deff8dcb11b0115bb0c7915113135611f3b17e4fea5f291",
+    "canonical_sha256": "cf6236f778a4e11438ac6a63f28d4bcad5b35307cf0c9b343a046577693af641",
+    "n": 294,
+    "low_vectors": 21,
+    "high_vectors": 14,
+    "controls": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10"
+    ],
+    "off": "both high null",
+    "boundary": "p<=L: none; p>=H: prepare; in between: review; impact3 never prepare; flags precede all thresholds"
+  },
+  "system": {
+    "ax_repo": "skt/A.X-4.0-Light",
+    "ax_rev": "ba21c20ea1b31ded1ec3e2fb432335077dc4be98",
+    "ax_dtype": "float16",
+    "service_aux": "Qwen/Qwen3-4B-Instruct-2507",
+    "service_aux_rev": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "service_aux_order": "balanced",
+    "selector": "schema_roles",
+    "selector_extraction": "repair",
+    "selector_json": "ax-b-canonical-fields-v1",
+    "verifier": "citation-alignment-v7.1-r13",
+    "prompt_set_sha256": "e3d0a465f5739db49c9e91e341917e2ff15f2e7a68d7eb9438662ddfbb79bf82",
+    "code_files": {
+      "models.py": "2a5030bd77273b33ab5b41d3b9b01117fbe02c606bb262ac5cade01cb90e743b",
+      "core.py": "786f20b1c6cb735f9fb888d0988b37fc733b8d556cec9fbe07dc3f560a9f660b",
+      "article_judge.py": "611b7ceca8fd53c3acd6e1aaad02fb5d37c6278839c4226f4ec026c28f1dd81c",
+      "citation.py": "239a9c9d98081ae8d96ebbe39769eace30e3da9fa30ea447df27aa3a094175db",
+      "selection.py": "5f1e67e91ec705646477144df2ec69ef5a4d240da68455720516e4879db14ab2",
+      "policy.py": "2d8a0715d5d83ba7aa827d1a1f27a0f31799929a5952c8be80b40eaff72792a6",
+      "evaluation.py": "91a2b0caaae9491d9412b31a22ddf8be324214c3c206cffd66603b3619ff9b09",
+      "evidence_format.py": "a45dab296e39a7cc37dfac93d74b84ee50cc04eddfb7c45fcbae42bbfacf0e89",
+      "model_files.json": "1e2bc63b503a3145d7bfda745e2e4297771eaa265eec980b8d9ade70723f0dbe",
+      "citation_weights.json": "88f11724c57d44fc79042c34c117a3ddc0f51a0865c36623e7e65a586db319c6",
+      "citation_cross_weights.json": "99455e44685f1029fc5d574c6e982c03871fb68e5c6f320ac33844807d25fb6d",
+      "article_models.json": "f3e522313890a12551036394fc400d322f516f90ea87d7e41efe7998d390ab5e"
+    }
+  },
+  "input_sha256": {
+    "calibration": "b50b5f89ee49b71c649c72bac89d64b1c515a2e2a6fade8a4bcb0cbd1c8b094b",
+    "selection": "f7db4c065a792b9adcd91621f5cb2968a4344bc7847f42ba7a92ca8288352d86",
+    "sealed": "bd967efa3d0b97ac2600fc01037bda6c7989455602196559dc98fb54180266c5"
+  },
+  "calibration": {
+    "fit": "clue.policy.fit_crt; two independent regularized Platt fits",
+    "impact_cutoffs": [
+      0.1,
+      0.1
+    ],
+    "replicated_evidence_failures": "keep actual exclusions from fit_crt; evaluate all calibration inputs with stages 4/5",
+    "model_fingerprint_must_match": true
+  },
+  "selection": {
+    "initial_route_denominator": 300,
+    "risk_reference_strata": [
+      16,
+      10,
+      4
+    ],
+    "research_exposure": "selection is reused for model diagnostics and policy selection; independent original labels only on matching versions",
+    "source_risks": "normal initial prepare; high-impact distorted initial none; low-impact distorted initial none",
+    "review_work": "final requests after evidence and rights under policy; Phase 1 mandatory human review reported separately",
+    "all_policy_union": "run stages 4/5 once only if some frozen tested route requests it",
+    "evidence_failure": "impact 1 unavailable, impact 2 review; rights/approval count separately",
+    "source_of_final_actions": "actual new-version C5 and valid human reference required",
+    "budgets_30_estimated_minutes": [
+      72.54,
+      58.03,
+      50.78
+    ],
+    "bootstrap": {
+      "seed": 20261204,
+      "draws": 300,
+      "group": "resample original reference groups with replacement; preserve article pairing for all policies",
+      "other_rows": "unlabelled selection pool held fixed",
+      "include_invalid_draws": true,
+      "sensitivity": "leave one labelled group out"
+    }
+  },
+  "decision": {
+    "official": "clue.evaluation.choose at matching 30 human rows; keep capacity, deterioration, missing stratum, zero valid P1 exclusions",
+    "shadow_objectives": [
+      "normal_initial_prepare",
+      "high_distorted_initial_none",
+      "low_distorted_initial_none",
+      "final_review_requests_all_300"
+    ],
+    "priorities": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        0,
+        2,
+        3
+      ]
+    ],
+    "tie": "U then lexicographic frozen ID; unobserved human U stays unknown in shadow",
+    "if_no_operational_difference": "keep mandatory human pre-review; freeze HUMAN_ALL only if no candidate eligible and shadow yields no actionable gain",
+    "shadow_no_rights": "unavailable or unlicensed display is not a usable reader benefit",
+    "publication": "external auto release not authorized"
+  },
+  "holdout": {
+    "n": 300,
+    "read_before_decision": "integrity check only",
+    "one_pass": true,
+    "intersection": "only one or two frozen routes including all-human fallback; no exploration",
+    "independent_human_outcomes": 0,
+    "no_retuning": true
+  }
+}

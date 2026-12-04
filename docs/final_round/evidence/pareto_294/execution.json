@@ -1,0 +1,247 @@
+{
+  "schema": "clue-production-pareto294-route-receipts-v1",
+  "stages": {
+    "calibration": {
+      "git": "dbe6d4e06f2c146b213fbcf623e51ce8146f2f9e",
+      "fingerprint": "citation-alignment-v7.1-r13:docp1-v1:1867ba1a71a83295468e1d2325bdb517f404c01fa4c6e4e391b9629a89ac6e11",
+      "runtime_sha": "ec6d8b1e8945c22600155db0bbd91c1a6865021740a5e17fab93464c4ed136fa",
+      "service_source_sha": "22938c2706c2047c9cf3f87760bbf417418c1635fd082da9e696eb9fff2f44b9",
+      "runner_sha": "59610e1a658855a277c6616e648eea67a7b23f87d655eb0e727d001f258d573b",
+      "active_prompt_sha": "3804c5e7b50b0b2159660d32cd98ef64cd50a8147bfa1ea9ff6bc7f74fc95f5b",
+      "environment": {
+        "article_dtype": "torch.bfloat16",
+        "ax_dtype": "torch.float16",
+        "cuda": "11.8",
+        "format": {
+          "eos_token_ids": [
+            27
+          ],
+          "implementation_sha256": "a45dab296e39a7cc37dfac93d74b84ee50cc04eddfb7c45fcbae42bbfacf0e89",
+          "mask_backend": "xgrammar-cpu-v1",
+          "version": "ax-b-canonical-fields-v1",
+          "vocab_size": 102400,
+          "xgrammar": "0.1.21"
+        },
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "kiwipiepy": "0.25.1",
+        "python": "3.12.16",
+        "torch": "2.7.1+cu118",
+        "transformers": "4.57.6",
+        "xgrammar": "0.1.21"
+      },
+      "status": "completed",
+      "started_utc": "2026-12-04T12:00:55.176743+00:00",
+      "completed_utc": "2026-12-04T12:08:02.273450+00:00",
+      "seconds": 427.097,
+      "article_count": 300,
+      "source_sha": "b50b5f89ee49b71c649c72bac89d64b1c515a2e2a6fade8a4bcb0cbd1c8b094b",
+      "raw_sha": "f084196d3fa5a2a556dafecdbe5866bb36d3d4b4b37662ba127d67109f1a838e",
+      "run_receipt_sha": "1d0e7c38000b980e3697aa10cb78eabc7d9c0c2fa4170ddd63e53131beb5f6f3",
+      "device": "NVIDIA A100-PCIE-40GB, 550.90.07, 40960 MiB",
+      "weights_manifest_sha": "07d90367dc99cc21c0138f72f1ed5cf05080f6ab19412adcb858981510bc055f",
+      "loaded_weight_group_names": [
+        "article",
+        "ax",
+        "citation",
+        "nli"
+      ],
+      "selector": "schema_roles",
+      "verifier": "citation-alignment-v7.1-r13",
+      "model_load_sec": 21.783,
+      "peak_allocated_bytes": 23946573824,
+      "peak_reserved_bytes": 24748490752,
+      "input_articles_with_dq1": 300,
+      "dq1_raw_range": [
+        3.944258675190877e-05,
+        0.9996698472749023
+      ],
+      "valid_aux_scores": 300,
+      "evidence_requested_n": 300,
+      "evidence_process_reached_n": 296,
+      "technical_candidate_n": 20,
+      "errors_by_stage": {
+        "evidence": 276,
+        "generate": 4
+      },
+      "quotation_permission_n": 0
+    },
+    "selection": {
+      "git": "dbe6d4e06f2c146b213fbcf623e51ce8146f2f9e",
+      "fingerprint": "citation-alignment-v7.1-r13:docp1-v1:1867ba1a71a83295468e1d2325bdb517f404c01fa4c6e4e391b9629a89ac6e11",
+      "runtime_sha": "ec6d8b1e8945c22600155db0bbd91c1a6865021740a5e17fab93464c4ed136fa",
+      "service_source_sha": "22938c2706c2047c9cf3f87760bbf417418c1635fd082da9e696eb9fff2f44b9",
+      "runner_sha": "59610e1a658855a277c6616e648eea67a7b23f87d655eb0e727d001f258d573b",
+      "active_prompt_sha": "3804c5e7b50b0b2159660d32cd98ef64cd50a8147bfa1ea9ff6bc7f74fc95f5b",
+      "environment": {
+        "article_dtype": "torch.bfloat16",
+        "ax_dtype": "torch.float16",
+        "cuda": "11.8",
+        "format": {
+          "eos_token_ids": [
+            27
+          ],
+          "implementation_sha256": "a45dab296e39a7cc37dfac93d74b84ee50cc04eddfb7c45fcbae42bbfacf0e89",
+          "mask_backend": "xgrammar-cpu-v1",
+          "version": "ax-b-canonical-fields-v1",
+          "vocab_size": 102400,
+          "xgrammar": "0.1.21"
+        },
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "kiwipiepy": "0.25.1",
+        "python": "3.12.16",
+        "torch": "2.7.1+cu118",
+        "transformers": "4.57.6",
+        "xgrammar": "0.1.21"
+      },
+      "status": "completed",
+      "started_utc": "2026-12-04T12:08:21.816401+00:00",
+      "completed_utc": "2026-12-04T12:10:48.381317+00:00",
+      "seconds": 146.565,
+      "article_count": 300,
+      "source_sha": "f7db4c065a792b9adcd91621f5cb2968a4344bc7847f42ba7a92ca8288352d86",
+      "raw_sha": "37f9ee838e4e60a546c29766584cb4db381da153f480c855eccead859dd1f5d2",
+      "run_receipt_sha": "69ef11a996af601f20e3456d05aaf3295dadb3a53273775df39c15d46b5d3b69",
+      "device": "NVIDIA A100-PCIE-40GB, 550.90.07, 40960 MiB",
+      "weights_manifest_sha": "07d90367dc99cc21c0138f72f1ed5cf05080f6ab19412adcb858981510bc055f",
+      "loaded_weight_group_names": [
+        "article",
+        "ax",
+        "citation",
+        "nli"
+      ],
+      "selector": "schema_roles",
+      "verifier": "citation-alignment-v7.1-r13",
+      "model_load_sec": 20.518,
+      "peak_allocated_bytes": 23775810560,
+      "peak_reserved_bytes": 24505221120,
+      "input_articles_with_dq1": 300,
+      "dq1_raw_range": [
+        3.6478537675800285e-05,
+        0.999811857924495
+      ],
+      "valid_aux_scores": 300,
+      "evidence_requested_n": 0,
+      "evidence_process_reached_n": 0,
+      "technical_candidate_n": 0,
+      "errors_by_stage": {},
+      "quotation_permission_n": 0,
+      "model_fingerprint_mismatch_n": 0,
+      "valid_calibrated_p": 300,
+      "calibrated_p_range": [
+        0.021370076533253533,
+        0.9999529977553568
+      ],
+      "impact_counts": {
+        "3": 150,
+        "1": 64,
+        "2": 86
+      },
+      "repeat_only": 209,
+      "flags_not_exclusive": {
+        "suspected_P2": 63,
+        "repeated_failure": 300,
+        "TRG-11": 28
+      },
+      "P01_P08_changed_threshold_band": {
+        "impact": 3,
+        "exclusive_lower": 0.1,
+        "inclusive_upper": 0.2,
+        "in_band_n": 24,
+        "forced_review_in_band_n": 24,
+        "no_other_flag_besides_repeated_failure_in_band_n": 20
+      }
+    },
+    "sealed": {
+      "git": "dbe6d4e06f2c146b213fbcf623e51ce8146f2f9e",
+      "fingerprint": "citation-alignment-v7.1-r13:docp1-v1:1867ba1a71a83295468e1d2325bdb517f404c01fa4c6e4e391b9629a89ac6e11",
+      "runtime_sha": "ec6d8b1e8945c22600155db0bbd91c1a6865021740a5e17fab93464c4ed136fa",
+      "service_source_sha": "22938c2706c2047c9cf3f87760bbf417418c1635fd082da9e696eb9fff2f44b9",
+      "runner_sha": "59610e1a658855a277c6616e648eea67a7b23f87d655eb0e727d001f258d573b",
+      "active_prompt_sha": "3804c5e7b50b0b2159660d32cd98ef64cd50a8147bfa1ea9ff6bc7f74fc95f5b",
+      "environment": {
+        "article_dtype": "torch.bfloat16",
+        "ax_dtype": "torch.float16",
+        "cuda": "11.8",
+        "format": {
+          "eos_token_ids": [
+            27
+          ],
+          "implementation_sha256": "a45dab296e39a7cc37dfac93d74b84ee50cc04eddfb7c45fcbae42bbfacf0e89",
+          "mask_backend": "xgrammar-cpu-v1",
+          "version": "ax-b-canonical-fields-v1",
+          "vocab_size": 102400,
+          "xgrammar": "0.1.21"
+        },
+        "gpu": "NVIDIA A100-PCIE-40GB",
+        "kiwipiepy": "0.25.1",
+        "python": "3.12.16",
+        "torch": "2.7.1+cu118",
+        "transformers": "4.57.6",
+        "xgrammar": "0.1.21"
+      },
+      "status": "completed",
+      "started_utc": "2026-12-04T12:12:27.984936+00:00",
+      "completed_utc": "2026-12-04T12:14:53.333202+00:00",
+      "seconds": 145.347,
+      "article_count": 300,
+      "source_sha": "bd967efa3d0b97ac2600fc01037bda6c7989455602196559dc98fb54180266c5",
+      "raw_sha": "d9d07d75f244abca1d5d47d121f0adbe99784993485f99f47996d45342808b72",
+      "run_receipt_sha": "7e96f09541278e29adf92f64abfc95016009ddebc206af9493211dc8d62488ba",
+      "device": "NVIDIA A100-PCIE-40GB, 550.90.07, 40960 MiB",
+      "weights_manifest_sha": "07d90367dc99cc21c0138f72f1ed5cf05080f6ab19412adcb858981510bc055f",
+      "loaded_weight_group_names": [
+        "article",
+        "ax",
+        "citation",
+        "nli"
+      ],
+      "selector": "schema_roles",
+      "verifier": "citation-alignment-v7.1-r13",
+      "model_load_sec": 20.442,
+      "peak_allocated_bytes": 23767970304,
+      "peak_reserved_bytes": 24352129024,
+      "input_articles_with_dq1": 300,
+      "dq1_raw_range": [
+        4.757645425657629e-05,
+        0.9998415637808974
+      ],
+      "valid_aux_scores": 300,
+      "evidence_requested_n": 0,
+      "evidence_process_reached_n": 0,
+      "technical_candidate_n": 0,
+      "errors_by_stage": {},
+      "quotation_permission_n": 0,
+      "model_fingerprint_mismatch_n": 0,
+      "valid_calibrated_p": 300,
+      "calibrated_p_range": [
+        0.025848889290164965,
+        0.9999585655343787
+      ],
+      "impact_counts": {
+        "1": 114,
+        "3": 126,
+        "2": 60
+      },
+      "repeat_only": 188,
+      "flags_not_exclusive": {
+        "repeated_failure": 300,
+        "TRG-11": 41,
+        "suspected_P2": 71
+      }
+    }
+  },
+  "single_use": {
+    "key_input_sha": "bd967efa3d0b97ac2600fc01037bda6c7989455602196559dc98fb54180266c5",
+    "locked_utc": "2026-12-04T12:11:52.264976+00:00",
+    "claimed_utc": "2026-12-04T12:12:48.428170+00:00",
+    "completed_utc": "2026-12-04T12:14:53.333567+00:00",
+    "completed_articles": 300,
+    "freeze_file_sha": "100bb530575fce5151461462acd95f7a7afe40263b013fc90241bb82220ec948",
+    "claim_file_sha": "d09d673fee9ed55893a5800add3f2f190ccdee50ee2aaee578430b2226827483",
+    "completion_file_sha": "b7033afa62f9b41bfaa862553d092b0c5c32c29ea609115c53a4b5fe538862e9",
+    "seal_run_receipt_verified": true,
+    "single_unlabelled_holdout_pass": true
+  },
+  "reader_outcomes_measured": false,
+  "external_automatic_release_approved": false
+}

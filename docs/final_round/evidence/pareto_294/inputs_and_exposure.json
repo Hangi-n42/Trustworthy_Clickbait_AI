@@ -1,0 +1,57 @@
+{
+  "calibration_selection_intersection": 0,
+  "counts": {
+    "calibration": 300,
+    "selection": 300,
+    "study106": 25,
+    "study108_heldout": 14,
+    "study110_heldout": 13
+  },
+  "distinct_indexed_groups": 627,
+  "distinct_regressions_already_in_study106": {
+    "study108": 3,
+    "study110": 4
+  },
+  "historical_freeze": {
+    "as_of": "2026-12-04T09:11:51.534806+00:00",
+    "prior35": 1040,
+    "prior_reserved": 12,
+    "study108_in_reserved": 11,
+    "study110_in_reserved": 0
+  },
+  "limits": "Historical 1040 different groups rely on prior freeze audit. Unknown off-device access, undisclosed exposures and distinct texts on the same event are not proved disjoint.",
+  "metamorphic_source_union": 52,
+  "overlap_with_calibration": {
+    "study106": 0,
+    "study108_heldout": 0,
+    "study110_heldout": 0
+  },
+  "overlap_with_selection": {
+    "study106": 25,
+    "study108_heldout": 0,
+    "study110_heldout": 0
+  },
+  "schema": "clue-pareto-unsealed-exposure-audit-v1",
+  "source_signatures_sha256": "bc32c418c37acda5bb6204ad64ce05bbd08634c3fd37ce4887dc8c02e6708ad7",
+  "untested_before_lock": "later groups vs unseen sealed set; subsequent comparison only after lock",
+  "register_utc": "2026-12-04T11:56:05.875013+00:00",
+  "prelock_private_manifest_sha256": "9a8a1f1fa3e26ff3ba4b605a70fbd826aec235965988875246602b531049702a",
+  "source_and_rights_audit_sha256": "9bd91cb78041f023f064a143636d928ffdd6eb55d7ecf0ce9adb5dc1cc9443e5",
+  "references_sha256": {
+    "calibration.jsonl": "af5f42a71122bc39ead7a2cb5f74a45550a3b97c38f7e8b7724a1a73da977388",
+    "selection_human30.jsonl": "a9b80d99216063e82b994f4b152c1bec8e87a5c855b683f9786ae2212a0b2eb7",
+    "calibration_groups.jsonl": "7cb2f7e05d47d188f450bf03094be8e7ce1d33bd6d73b63c8041ebbbe9ed0bc3",
+    "selection_groups.jsonl": "09c70ba0cbb6981fef5b64855c0841c3a33eb7b7b5c69558b8f17afaf6becc5e"
+  },
+  "historical_time_proxy": {
+    "purpose": "compare only reviewed cases among the matched 30 with the original explicit estimated review durations; do not transfer earlier approval or extrapolate to 300",
+    "human_all_estimated_minutes": 72.54,
+    "historical_c5_all_estimated_minutes": 75.73,
+    "budget_sensitivity": [
+      72.54,
+      58.03,
+      50.78
+    ],
+    "source_sha256": "2b6310b007932560d6b13a4711a1483c633f6ff03e3bb0967b1021a699069f70"
+  }
+}
