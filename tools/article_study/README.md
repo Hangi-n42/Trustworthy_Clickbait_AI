@@ -26,7 +26,29 @@ python tools/article_study/attribute_three_model_diagnosis.py --freeze "$FROZEN"
 
 사후 원문 재독을 포함한 표는 채점 명령에 `--reviews <제한된 판정 JSONL>`를 추가하고 새 출력 경로에 작성. 귀속 단계는 같은 기사 버전과 최초 지목을 확인하며, 기술 프리뷰에 실제로 남은 문장 번호와 역할까지 대조.
 
+## ④ 인용에서 행동 주체를 다시 확인하는 실험
+
+같은 A.X 최초 응답을 두 경로에 넣는다. 첫 경로는 고정 ⑤ r13을 실행한다. 둘째 경로는 지지 인용이 제목과 같은 행동·대상을 다른 주체에 귀속시키는지 검사한다. 보류할 근거가 없으면 첫 경로에서 얻은 동일한 ⑤ 결과를 사용한다. 두 경로 모두 인용의 문장 번호와 역할을 보존한다.
+
+1. 승인된 내부 투자 기사만 원문 그룹 단위로 구성한다. 기사별 문장 번호, 주장, 역할, 충분한 근거 묶음의 대안, 권리, 노출 이력과 채택 기준을 추론 전에 고정한다. 모형에는 `articles.jsonl`만 읽힌다. `cases.json`과 원응답은 제한 보관한다.
+2. #107의 비교 실행기와 가중치 명세를 고정하고, 대회 A100에서 같은 ④ 최초 응답을 한 번만 생성한다. `SELECTOR_STUDY`는 해당 커밋의 `tools/article_study` 디렉터리다. 기사 파일과 참조 해시는 미리 등록한 값과 대조한다. 최초 실행이 끝나면 원응답·실행환경 지문을 더해 `lock.json`을 만든다.
+3. 같은 A100에서 아래 명령으로 고정 ⑤와 후속 주체 확인을 대조한다. `lock.json`에는 `articles_sha256`, `cases_sha256`, `ax_raw_sha256`, `ax_environment_sha256`이 필요하다. 대안 인용을 원문만 보고 다시 채점했으면 `--rereads`로 해당 JSONL을 지정한다. 출력할 때마다 새 디렉터리를 쓴다.
+
+```bash
+PYTHONPATH=src python "$SELECTOR_STUDY/three_model_diagnosis.py" \
+  ax "$AX_WEIGHTS" "$RUN/articles.jsonl" "$RUN/ax"
+
+PYTHONPATH=src:. python -m tools.article_study.action_actor_trial \
+  --articles "$RUN/articles.jsonl" --cases "$RUN/cases.json" \
+  --ax-run "$RUN/ax" --selector-study "$SELECTOR_STUDY" \
+  --citation-models "$CITATION_MODELS" --lock "$RUN/lock.json" --out "$RUN/scored"
+```
+
+`private.jsonl`에는 원응답과 인용별 근거 구간이 포함된다. 공개할 수 있는 결과는 `aggregate.json`의 집계와 해시다. 전체 프리뷰 보류, ④가 고른 문장 수, 대상 기사가 실제로 공개될 수 있는 권한은 각각 별도로 확인한다. [사전 고정 및 권리 범위](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/110#issuecomment-7409935582) · [비교 실행기 고정본](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/blob/fb0160c5be59648896958df63088db03740efb03/tools/article_study/three_model_diagnosis.py)
+
 ## 기존 실험 도구
+
+### 전체 기사 비교 실행
 
 - 모델 실행은 A100 CUDA에서 수행. 원문·라벨·체크포인트는 로컬 전용 경로 사용.
 - 원천 자료 보유 환경에서 `draw.py --data-root <데이터 경로> --prior-exposure <이전 원문 JSONL> --out <새 실험 폴더>`로 원문 그룹 분리. 실험 폴더의 `gold.jsonl`은 보정·사후 채점 전용.
