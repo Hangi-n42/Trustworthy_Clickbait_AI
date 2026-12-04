@@ -14,7 +14,9 @@ from tools.article_study.commitment_trial import REPAIR, SOURCE_MAIN, SYSTEM, ha
 ARMS = ("baseline", "commitment")
 ROLES = ("support", "counter")
 COHORTS = ("heldout", "development_regression", "exposed_control")
-SLICES = ("forecast", "unfounded_confirmation", "confirmed", "direct_counter", "nonmention")
+CONTROL_ROLES = {"forecast": "support", "unfounded_confirmation": "insufficient", "confirmed": "support",
+                 "direct_counter": "counter", "nonmention": "insufficient"}
+SLICES = tuple(CONTROL_ROLES)
 REFERENCE_METHOD = "source_checked_analyst_before_inference"
 
 
@@ -51,6 +53,8 @@ def check_cases(articles, cases):
         if len(c["edges"]) != 1 or len(parts_of(a["title"])) != 1:
             raise ValueError("trial requires one independently rated claim per title")
         edge = c["edges"][0]
+        if edge["role"] != CONTROL_ROLES[c["slice"]] or c.get("expected_role") != edge["role"]:
+            raise ValueError("control slice and its expected source role disagree")
         limit = len(sentences(a["body"]))
         approved = [ids(bundle, limit) for bundle in edge["sufficient"]]
         if (edge["role"] not in (*ROLES, "insufficient") or any(not s for s in approved)
@@ -351,7 +355,7 @@ def decide(items, complete):
                   "unassessed_gate", "baseline_unresolved_preview", "commitment_unresolved_preview"):
         if changes.get(field, {}).get("cases", 0):
             reasons.append(field)
-    absent = [s for s in SLICES if not any(r["slice"] == s for r in held)]
+    absent = [s for s,role in CONTROL_ROLES.items() if not any(r["slice"] == s and r["expected"] == role for r in held)]
     if absent:
         reasons.append("missing_heldout_controls")
     if not any(r["slice"] == "forecast" and r.get("subtype") == "deliberation" for r in held):

@@ -34,7 +34,8 @@ def link(s=(),c=()):
 
 
 def case(ref, sl, group="g", cohort="heldout"):
-    return dict(case_id="unit",group=group,cohort=cohort,slice=sl,edges=[ref],version=ARTICLE["version"],title=ARTICLE["title"])
+    return dict(case_id="unit",group=group,cohort=cohort,slice=sl,edges=[ref],expected_role=ref["role"],
+                version=ARTICLE["version"],title=ARTICLE["title"])
 
 
 def held(a,c):
@@ -140,6 +141,28 @@ def test_grading_inputs_never_carry_one_source_into_two_cohorts():
     x["edges"]=[dict(SUP,wrong_subject=[1])]
     with pytest.raises(ValueError,match="both sufficient"):
         trial.check_cases({"unit":ARTICLE},{"unit":x})
+
+
+@pytest.mark.parametrize(("slice_name", "valid", "mislabeled"), [
+    ("forecast", SUP, NONE), ("confirmed", SUP, COUNTER),
+    ("unfounded_confirmation", NONE, SUP), ("direct_counter", COUNTER, NONE), ("nonmention", NONE, COUNTER),
+])
+def test_a_named_control_requires_its_expected_evidence_role(slice_name, valid, mislabeled):
+    trial.check_cases({"unit":ARTICLE},{"unit":case(valid, slice_name)})
+    with pytest.raises(ValueError,match="expected source role"):
+        trial.check_cases({"unit":ARTICLE},{"unit":case(mislabeled, slice_name)})
+    conflicting=dict(case(valid, slice_name), expected_role=mislabeled["role"])
+    with pytest.raises(ValueError,match="expected source role"):
+        trial.check_cases({"unit":ARTICLE},{"unit":conflicting})
+
+
+def test_empty_direct_denial_cannot_satisfy_counter_control():
+    # A blank answer legitimately matches nonmention. Renaming that same
+    # case must never claim a trial of whether actual denials were selected.
+    false_control=pair(NONE,"direct_counter",raw(),raw())
+    assert "direct_counter" in trial.decide([false_control],True)["missing_heldout_slices"]
+    with pytest.raises(ValueError,match="invalid sufficient bundle"):
+        trial.check_cases({"unit":ARTICLE},{"unit":case(dict(role="counter",sufficient=[]),"direct_counter")})
 
 
 def test_known_wrong_role_does_not_hide_an_unreviewed_extra_sentence():
