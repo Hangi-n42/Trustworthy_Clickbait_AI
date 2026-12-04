@@ -1,0 +1,264 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4070",
+  "torch": "2.12.0+cu126",
+  "transformers": "4.57.6",
+  "articles": 8,
+  "factorial": {
+    "cells": {
+      "original_r9": {
+        "insufficient": 7,
+        "graded": 7,
+        "correct": 2,
+        "known_omission_insufficient": 4,
+        "support": 1
+      },
+      "neighbors_r9": {
+        "insufficient": 6,
+        "graded": 2,
+        "correct": 0,
+        "known_omission_insufficient": 3,
+        "support": 2,
+        "known_omission_support": 1
+      },
+      "screened-neighbors_r9": {
+        "insufficient": 7,
+        "graded": 2,
+        "correct": 0,
+        "known_omission_insufficient": 4,
+        "support": 1
+      },
+      "original_r10": {
+        "insufficient": 7,
+        "graded": 7,
+        "correct": 2,
+        "known_omission_insufficient": 4,
+        "support": 1
+      },
+      "neighbors_r10": {
+        "insufficient": 5,
+        "graded": 2,
+        "correct": 0,
+        "known_omission_insufficient": 2,
+        "support": 3,
+        "known_omission_support": 2
+      },
+      "screened-neighbors_r10": {
+        "insufficient": 6,
+        "graded": 2,
+        "correct": 0,
+        "known_omission_insufficient": 3,
+        "support": 2,
+        "known_omission_support": 1
+      }
+    },
+    "paired": {
+      "original_r9_vs_neighbors_r9": {
+        "insufficient->insufficient": 6,
+        "both_graded": 2,
+        "changed_prediction_with_new_reference": 0,
+        "correct_delta_min": -3,
+        "correct_delta_max": 4,
+        "support->support": 1,
+        "insufficient->support": 1
+      },
+      "original_r10_vs_neighbors_r10": {
+        "insufficient->insufficient": 5,
+        "both_graded": 2,
+        "changed_prediction_with_new_reference": 0,
+        "correct_delta_min": -3,
+        "correct_delta_max": 4,
+        "support->support": 1,
+        "insufficient->support": 2
+      },
+      "original_r9_vs_original_r10": {
+        "insufficient->insufficient": 7,
+        "both_graded": 7,
+        "changed_prediction_with_new_reference": 0,
+        "correct_delta_min": 0,
+        "correct_delta_max": 0,
+        "support->support": 1
+      },
+      "neighbors_r9_vs_neighbors_r10": {
+        "insufficient->insufficient": 5,
+        "both_graded": 2,
+        "changed_prediction_with_new_reference": 0,
+        "correct_delta_min": -1,
+        "correct_delta_max": 1,
+        "support->support": 2,
+        "insufficient->support": 1
+      },
+      "original_r9_vs_neighbors_r10": {
+        "insufficient->insufficient": 5,
+        "both_graded": 2,
+        "changed_prediction_with_new_reference": 0,
+        "correct_delta_min": -3,
+        "correct_delta_max": 4,
+        "support->support": 1,
+        "insufficient->support": 2
+      },
+      "original_r9_vs_screened-neighbors_r9": {
+        "insufficient->insufficient": 7,
+        "both_graded": 2,
+        "changed_prediction_with_new_reference": 0,
+        "correct_delta_min": -3,
+        "correct_delta_max": 4,
+        "support->support": 1
+      },
+      "original_r10_vs_screened-neighbors_r10": {
+        "insufficient->insufficient": 6,
+        "both_graded": 2,
+        "changed_prediction_with_new_reference": 0,
+        "correct_delta_min": -3,
+        "correct_delta_max": 4,
+        "support->support": 1,
+        "insufficient->support": 1
+      },
+      "screened-neighbors_r9_vs_screened-neighbors_r10": {
+        "insufficient->insufficient": 6,
+        "both_graded": 2,
+        "changed_prediction_with_new_reference": 0,
+        "correct_delta_min": -1,
+        "correct_delta_max": 1,
+        "support->support": 1,
+        "insufficient->support": 1
+      },
+      "original_r9_vs_screened-neighbors_r10": {
+        "insufficient->insufficient": 6,
+        "both_graded": 2,
+        "changed_prediction_with_new_reference": 0,
+        "correct_delta_min": -3,
+        "correct_delta_max": 4,
+        "support->support": 1,
+        "insufficient->support": 1
+      }
+    },
+    "fixed_reviewed": {
+      "r9": {
+        "support->insufficient": 6,
+        "missed_support_independent_support_unconfirmed": 2,
+        "support->support": 3,
+        "missed_support_meaning_unconfirmed": 1,
+        "missed_support_support_attribution_unconfirmed": 3,
+        "no_consensus": 1,
+        "insufficient->insufficient": 1
+      },
+      "r10": {
+        "support->insufficient": 6,
+        "missed_support_independent_support_unconfirmed": 2,
+        "support->support": 3,
+        "missed_support_meaning_unconfirmed": 1,
+        "missed_support_support_attribution_unconfirmed": 3,
+        "no_consensus": 1,
+        "insufficient->insufficient": 1
+      }
+    },
+    "attribution": {
+      "bundle_speaker_present": 2,
+      "bundle_multiple_quotations": 2,
+      "bundle_reporting_verb": 3,
+      "bundle_same_utterance": 0,
+      "bundle_joined_speaker_without_word_match": 0,
+      "bundle_any_speaker_without_word_match": 0,
+      "bundle_sentence_confirms_speaker_and_utterance": 0,
+      "bundles": 3,
+      "articles": 2,
+      "article_any_speaker_without_word_match": 0,
+      "article_joined_speaker_without_word_match": 0,
+      "article_multiple_quotations": 2,
+      "article_reporting_verb": 2,
+      "article_same_utterance": 0,
+      "article_sentence_confirms_speaker_and_utterance": 0,
+      "article_speaker_present": 1
+    },
+    "reselection": {
+      "r9_changed": {
+        "articles": 3,
+        "final_support": 2,
+        "final_graded": 3,
+        "final_correct": 2,
+        "initial_insufficient": 2,
+        "initial_graded": 3,
+        "initial_correct": 1,
+        "initial_support_stop_independent_support_unconfirmed": 1,
+        "removed_insufficient": 3,
+        "removed_graded": 0,
+        "removed_correct": 0,
+        "removed_support_stop_meaning_unconfirmed": 3,
+        "prediction_insufficient_to_support": 1,
+        "paired_graded": 3,
+        "reference_support_to_support": 3,
+        "gained_correct": 1,
+        "lost_correct": 0,
+        "false_role_pass_after": 0,
+        "retained_support_vs_removed_insufficient": 2,
+        "initial_support": 1,
+        "prediction_support_to_support": 1,
+        "final_insufficient": 1,
+        "final_support_stop_support_attribution_unconfirmed": 1,
+        "initial_support_stop_support_attribution_unconfirmed": 1,
+        "prediction_insufficient_to_insufficient": 1,
+        "retained_insufficient_vs_removed_insufficient": 1
+      },
+      "r10_changed": {
+        "articles": 3,
+        "final_support": 2,
+        "final_graded": 3,
+        "final_correct": 2,
+        "initial_insufficient": 2,
+        "initial_graded": 3,
+        "initial_correct": 1,
+        "initial_support_stop_independent_support_unconfirmed": 1,
+        "removed_insufficient": 3,
+        "removed_graded": 0,
+        "removed_correct": 0,
+        "removed_support_stop_meaning_unconfirmed": 3,
+        "prediction_insufficient_to_support": 1,
+        "paired_graded": 3,
+        "reference_support_to_support": 3,
+        "gained_correct": 1,
+        "lost_correct": 0,
+        "false_role_pass_after": 0,
+        "retained_support_vs_removed_insufficient": 2,
+        "initial_support": 1,
+        "prediction_support_to_support": 1,
+        "final_insufficient": 1,
+        "final_support_stop_support_attribution_unconfirmed": 1,
+        "initial_support_stop_support_attribution_unconfirmed": 1,
+        "prediction_insufficient_to_insufficient": 1,
+        "retained_insufficient_vs_removed_insufficient": 1
+      },
+      "r9_unchanged": {
+        "articles": 5,
+        "final_insufficient": 5,
+        "final_graded": 4,
+        "final_correct": 1,
+        "initial_insufficient": 5,
+        "initial_graded": 4,
+        "initial_correct": 1,
+        "prediction_insufficient_to_insufficient": 5,
+        "paired_graded": 4,
+        "reference_support_to_support": 3,
+        "gained_correct": 0,
+        "lost_correct": 0,
+        "false_role_pass_after": 0,
+        "reference_insufficient_to_insufficient": 1
+      },
+      "r10_unchanged": {
+        "articles": 5,
+        "final_insufficient": 5,
+        "final_graded": 4,
+        "final_correct": 1,
+        "initial_insufficient": 5,
+        "initial_graded": 4,
+        "initial_correct": 1,
+        "prediction_insufficient_to_insufficient": 5,
+        "paired_graded": 4,
+        "reference_support_to_support": 3,
+        "gained_correct": 0,
+        "lost_correct": 0,
+        "false_role_pass_after": 0,
+        "reference_insufficient_to_insufficient": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4070",
+  "torch": "2.12.0+cu126",
+  "transformers": "4.57.6",
+  "articles": 8,
+  "retrieval": {
+    "totals": {
+      "reviewed_articles": 4,
+      "reviewed_positions": 6,
+      "screened_positions": 5,
+      "screened_budget_upper_bound": 4,
+      "full_budget_upper_bound": 4,
+      "positions_in_articles_without_slots": 1,
+      "positions_beyond_two_per_article": 1,
+      "screened_upper_bound_with_two_slots": 4,
+      "full_upper_bound_with_two_slots": 5,
+      "scored_positions": 140
+    },
+    "arms": {
+      "screened_near": {
+        "articles": 8,
+        "added": 12,
+        "unused_slots": 0,
+        "prediction_insufficient": 6,
+        "exact_reference": 2,
+        "correct_on_referenced": 0,
+        "known_hits": 4,
+        "articles_with_hits": 3,
+        "all_found": 2,
+        "prediction_support": 2
+      },
+      "screened_change": {
+        "articles": 8,
+        "added": 12,
+        "unused_slots": 0,
+        "prediction_insufficient": 7,
+        "exact_reference": 2,
+        "correct_on_referenced": 0,
+        "known_hits": 2,
+        "articles_with_hits": 2,
+        "all_found": 1,
+        "prediction_support": 1
+      },
+      "full_near": {
+        "articles": 8,
+        "added": 12,
+        "unused_slots": 0,
+        "prediction_insufficient": 5,
+        "exact_reference": 2,
+        "correct_on_referenced": 0,
+        "known_hits": 3,
+        "articles_with_hits": 3,
+        "all_found": 2,
+        "prediction_support": 3
+      },
+      "full_change": {
+        "articles": 8,
+        "added": 12,
+        "unused_slots": 0,
+        "prediction_insufficient": 7,
+        "exact_reference": 2,
+        "correct_on_referenced": 0,
+        "known_hits": 1,
+        "articles_with_hits": 1,
+        "all_found": 1,
+        "prediction_support": 1
+      },
+      "ranked": {
+        "articles": 8,
+        "added": 12,
+        "unused_slots": 0,
+        "prediction_insufficient": 7,
+        "exact_reference": 2,
+        "correct_on_referenced": 0,
+        "known_hits": 2,
+        "articles_with_hits": 2,
+        "all_found": 1,
+        "prediction_support": 1
+      }
+    },
+    "paired_positions": {
+      "ranked_to_screened_near": {
+        "gained": 2,
+        "lost": 0
+      },
+      "full_near_to_screened_near": {
+        "gained": 1,
+        "lost": 0
+      },
+      "ranked_to_screened_change": {
+        "gained": 0,
+        "lost": 0
+      },
+      "full_near_to_screened_change": {
+        "gained": 0,
+        "lost": 1
+      },
+      "ranked_to_full_near": {
+        "gained": 1,
+        "lost": 0
+      },
+      "full_near_to_full_near": {
+        "gained": 0,
+        "lost": 0
+      },
+      "ranked_to_full_change": {
+        "gained": 0,
+        "lost": 1
+      },
+      "full_near_to_full_change": {
+        "gained": 0,
+        "lost": 2
+      },
+      "ranked_to_ranked": {
+        "gained": 0,
+        "lost": 0
+      },
+      "full_near_to_ranked": {
+        "gained": 0,
+        "lost": 1
+      }
+    }
+  }
+}

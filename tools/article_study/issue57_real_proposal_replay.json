@@ -1,0 +1,143 @@
+{
+  "matched_articles": 7,
+  "source_articles": 720,
+  "source_sentences": 12381,
+  "건의_articles": 1,
+  "제안_articles": 6,
+  "matched_sentences": 7,
+  "changed_verdict_or_reason": 0,
+  "outcomes": {
+    "제안": {
+      "r9": {
+        "examined": 6,
+        "marker_detected": 6,
+        "proposal_gap_with_control_headline": 6,
+        "target_alone_triggers_control": 6,
+        "proposal_gap_with_published_title": 0,
+        "stopped_at_conditions_including_proposal": 0,
+        "prediction_insufficient": 6,
+        "first_support_meaning_unconfirmed": 6
+      },
+      "r10": {
+        "examined": 6,
+        "marker_detected": 6,
+        "proposal_gap_with_control_headline": 6,
+        "target_alone_triggers_control": 6,
+        "proposal_gap_with_published_title": 0,
+        "stopped_at_conditions_including_proposal": 0,
+        "prediction_insufficient": 6,
+        "first_support_meaning_unconfirmed": 6
+      }
+    },
+    "건의": {
+      "r9": {
+        "examined": 1,
+        "marker_detected": 1,
+        "proposal_gap_with_control_headline": 1,
+        "target_alone_triggers_control": 1,
+        "proposal_gap_with_published_title": 0,
+        "stopped_at_conditions_including_proposal": 0,
+        "prediction_insufficient": 1,
+        "first_support_meaning_unconfirmed": 1
+      },
+      "r10": {
+        "examined": 1,
+        "marker_detected": 1,
+        "proposal_gap_with_control_headline": 1,
+        "target_alone_triggers_control": 1,
+        "proposal_gap_with_published_title": 0,
+        "stopped_at_conditions_including_proposal": 0,
+        "prediction_insufficient": 1,
+        "first_support_meaning_unconfirmed": 1
+      }
+    }
+  },
+  "score_details": {
+    "models": {
+      "ko": {
+        "mean": {
+          "entailment": 0.00266,
+          "contradiction": 0.13959,
+          "neutral": 0.85775
+        },
+        "median_support": 0.00045,
+        "highest": {
+          "neutral": 6,
+          "contradiction": 1
+        },
+        "support_at_least_090": 0
+      },
+      "cross": {
+        "mean": {
+          "entailment": 0.08711,
+          "contradiction": 0.44634,
+          "neutral": 0.46655
+        },
+        "median_support": 0.03,
+        "highest": {
+          "contradiction": 4,
+          "neutral": 3
+        },
+        "support_at_least_090": 0
+      },
+      "baseline": {
+        "mean": {
+          "entailment": 0.07027,
+          "contradiction": 0.61904,
+          "neutral": 0.31069
+        },
+        "median_support": 0.00373,
+        "highest": {
+          "neutral": 2,
+          "contradiction": 5
+        },
+        "support_at_least_090": 0
+      }
+    },
+    "support_failure_patterns": {
+      "baseline_not_target+opposite_veto": 1,
+      "baseline_not_target": 5,
+      "baseline_not_target+both_neutral": 1
+    },
+    "both_korean_support_at_least_090": 0,
+    "unanimous_neutral": 1,
+    "counter_score_pass": 4,
+    "counter_first_role_stop": {
+      "counter_period_unconfirmed": 3,
+      "explicit_counter_relation_missing": 1
+    },
+    "period_marker_mismatch": {
+      "title_only": 1,
+      "quote_only": 2
+    },
+    "period_control_next_counter_stop": {
+      "counter_certainty_unconfirmed": 2,
+      "explicit_counter_relation_missing": 1
+    },
+    "period_control_verdict_transitions": {
+      "insufficient->insufficient": 7
+    }
+  },
+  "alternative_sentences": {
+    "articles": 7,
+    "alternate_sentences": 130,
+    "predictions": {
+      "insufficient": 128,
+      "support": 2
+    },
+    "articles_with_any": {
+      "insufficient": 7,
+      "counter_score_pass": 7,
+      "support": 2
+    },
+    "counter_score_pass_first_role": {
+      "counter_period_unconfirmed": 29,
+      "explicit_counter_relation_missing": 6,
+      "counter_predicate_unconfirmed": 3,
+      "counter_event_unconfirmed": 13,
+      "counter_certainty_unconfirmed": 2,
+      "counter_measure_scope_unconfirmed": 3
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 4070"
+}

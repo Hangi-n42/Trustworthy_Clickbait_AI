@@ -362,7 +362,12 @@ class Runtime(Ledger):
         if getattr(models, "citation_model", None) is not None:
             from .citation import fixed_record
 
-            record = fixed_record(d["article"], candidate, models.citation_model)
+            record = fixed_record(
+                d["article"],
+                candidate,
+                models.citation_model,
+                version=models.fingerprint.split(":", 1)[0],
+            )
             updated = dict(
                 d["result"],
                 candidate=candidate,

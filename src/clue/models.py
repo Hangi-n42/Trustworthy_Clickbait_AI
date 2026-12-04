@@ -6,7 +6,7 @@ import math
 import time
 from pathlib import Path
 
-from .citation import valid_distribution
+from .citation import V7_1_R9, V7_1_R10, valid_distribution
 from .core import (
     AX_REV,
     NLI_REV,
@@ -100,6 +100,12 @@ def extraction_prompts(profile):
 
         return role_prompts(positive_only=profile == "support_only", minimal=profile == "minimal")
     raise ValueError("unknown_evidence_prompt_profile")
+
+
+def parse_model_json(raw):
+    if raw.startswith("\x60\x60\x60json\n") and raw.endswith("\n\x60\x60\x60"):
+        raw = raw[8:-4]
+    return strict_json(raw)
 
 
 def linked_candidate(article, parts, value, *, nomination_limit=2):
@@ -196,8 +202,15 @@ class LocalModels:
     grouped_prompt, missing_prompt = extraction_prompts(DEFAULT_EVIDENCE_PROFILE)
 
     def __init__(
-        self, ax_dir, nli_dir, device, citation_nli_dir=None, article_dir=None,
-        *, evidence_profile=None,
+        self,
+        ax_dir,
+        nli_dir,
+        device,
+        citation_nli_dir=None,
+        article_dir=None,
+        *,
+        citation_version=V7_1_R9,
+        evidence_profile=None,
     ):
         import torch
         from transformers import (
@@ -206,6 +219,10 @@ class LocalModels:
             AutoTokenizer,
         )
 
+        if citation_version not in (V7_1_R9, V7_1_R10):
+            raise ValueError("unsupported_citation_version")
+        if citation_version == V7_1_R10 and not citation_nli_dir:
+            raise ValueError("citation_version_requires_claim_verifier")
         if article_dir and not citation_nli_dir:
             raise ValueError("article_profile_requires_claim_verifier")
         if evidence_profile is not None:
@@ -239,7 +256,7 @@ class LocalModels:
 
         self.citation_model = None
         if citation_nli_dir:
-            from .citation import VERSION, REV, CROSS_REV, load_citation_models
+            from .citation import REV, CROSS_REV, load_citation_models
 
             self.citation_model = load_citation_models(
                 citation_nli_dir, device, self.relation
@@ -247,9 +264,17 @@ class LocalModels:
             from .selection import SELECTION_VERSION
 
             self.fingerprint = (
-                VERSION
+                citation_version
                 + ":"
-                + digest([self.fingerprint, REV, CROSS_REV, VERSION, SELECTION_VERSION])
+                + digest(
+                    [
+                        self.fingerprint,
+                        REV,
+                        CROSS_REV,
+                        citation_version,
+                        SELECTION_VERSION,
+                    ]
+                )
             )
 
         if article_dir:
@@ -259,7 +284,7 @@ class LocalModels:
             self.files["article"] = self.article_judge.snapshot
             self.files["citation"] = {"ko": REV, "cross": CROSS_REV}
             self.fingerprint = (
-                VERSION
+                citation_version
                 + ":docp1-v1:"
                 + digest(
                     [
@@ -537,10 +562,8 @@ class LocalModels:
             if not ended:
                 log["request_error"] = "constrained_response_incomplete"
                 raise ValueError(log["request_error"])
-        if raw.startswith("\x60\x60\x60json\n") and raw.endswith("\n\x60\x60\x60"):
-            raw = raw[8:-4]
         try:
-            obj = strict_json(raw)
+            obj = parse_model_json(raw)
             if decoder is not None:
                 log["format_complete"] = True
             return obj
@@ -562,7 +585,7 @@ class LocalModels:
             [self.relation(q["text"], part["claim"]) for q in quotes] for part in parts
         ]
 
-    def process(self, a, skip_evidence=None):
+    def process(self, a, skip_evidence=None, *, initial_conditions=None):
         validate_article(a)
         t = time.perf_counter()
         result = {
@@ -627,6 +650,15 @@ class LocalModels:
             }[EXTRACTION]
         result["candidate"] = stage("generate", lambda: extract(a, raw))
         result["generation"] = raw
+        if initial_conditions and result["candidate"] is not None:
+            from .initial_conditions import initial_claim_evidence
+
+            result["initial_claim_evidence"] = stage(
+                "initial_conditions",
+                lambda: initial_claim_evidence(
+                    a, result["candidate"], raw, strategy=initial_conditions
+                ),
+            )
         if getattr(self, "citation_model", None) is not None:
             from .citation import result_preview
             from .selection import choose_evidence
@@ -635,7 +667,10 @@ class LocalModels:
                 selection = stage(
                     "selection",
                     lambda: choose_evidence(
-                        a, result["candidate"], self.citation_model
+                        a,
+                        result["candidate"],
+                        self.citation_model,
+                        version=self.fingerprint.partition(":")[0],
                     ),
                 )
                 if selection is not None:
@@ -677,6 +712,12 @@ class LocalModels:
 
 
 def add_article_args(parser):
+    parser.add_argument(
+        "--citation-version",
+        choices=("r9", "r10"),
+        default="r9",
+        help="Citation verifier for new results (Phase 1 default: r9).",
+    )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
         "--article-judge-dir", help="Pinned full-article P1 model directory."
@@ -689,9 +730,14 @@ def add_article_args(parser):
 
 
 def configured_models(args):
+    version = {"r9": V7_1_R9, "r10": V7_1_R10}[getattr(args, "citation_version", "r9")]
     if args.legacy_sentence_judge:
         return LocalModels(
-            args.ax_dir, args.nli_dir, args.device, args.citation_nli_dir
+            args.ax_dir,
+            args.nli_dir,
+            args.device,
+            args.citation_nli_dir,
+            citation_version=version,
         )
     root = Path(args.ax_dir).parent
     return LocalModels(
@@ -700,15 +746,26 @@ def configured_models(args):
         args.device,
         args.citation_nli_dir or root / "citation",
         args.article_judge_dir or root / "article",
+        citation_version=version,
     )
 
 
 def add_args(p):
     add_article_args(p)
     p.add_argument(
+        "--initial-conditions",
+        choices=("neighbors", "ranked", "mixed", "screened-neighbors"),
+        help="Include condition candidates in private first-stage output before verification.",
+    )
+    p.add_argument(
         "--audit-claim-links",
         action="store_true",
         help="Write private claim-by-claim diagnostics alongside scores.",
+    )
+    p.add_argument(
+        "--audit-missing-conditions",
+        action="store_true",
+        help="With --audit-claim-links, check the full article for missing conditions once.",
     )
     p.add_argument(
         "--citation-nli-dir",
@@ -724,8 +781,15 @@ def add_args(p):
 
 
 def run(args):
-    import platform, torch, transformers
+    import platform
 
+    import torch
+    import transformers
+
+    audit_links = getattr(args, "audit_claim_links", False)
+    audit_conditions = getattr(args, "audit_missing_conditions", False)
+    if audit_conditions and not audit_links:
+        raise ValueError("condition_review_requires_claim_audit")
     dest = Path(args.out)
     dest.mkdir(parents=True, exist_ok=False, mode=0o700)
     articles = list(rows(args.input))
@@ -737,7 +801,6 @@ def run(args):
         torch.cuda.reset_peak_memory_stats()
     started = time.perf_counter()
     m = configured_models(args)
-    audit_links = getattr(args, "audit_claim_links", False)
     if audit_links and m.article_judge is None:
         raise ValueError("claim_audit_requires_document_profile")
     run_info = {
@@ -756,6 +819,16 @@ def run(args):
         run_info["reviewer_audit_code_sha256"] = hash_file(
             Path(__file__).with_name("claim_audit.py")
         )
+    initial_conditions = getattr(args, "initial_conditions", None)
+    if initial_conditions:
+        run_info["initial_condition_strategy"] = initial_conditions
+        run_info["initial_condition_code_sha256"] = hash_file(
+            Path(__file__).with_name("initial_conditions.py")
+        )
+    if audit_conditions:
+        run_info["condition_review_code_sha256"] = hash_file(
+            Path(__file__).with_name("citation_scope.py")
+        )
     write_json(dest / "run.json", run_info)
     from contextlib import nullcontext
 
@@ -764,11 +837,24 @@ def run(args):
     )
     with audit_stream as audit_file, (dest / "scores.jsonl").open("x") as f:
         for a in articles:
-            r = m.process(a)
+            if initial_conditions:
+                r = m.process(a, initial_conditions=initial_conditions)
+            else:
+                r = m.process(a)
             if audit_file is not None:
                 from .claim_audit import reviewer_row
 
-                audit_file.write(canonical(reviewer_row(a, r, m.citation_model)) + "\n")
+                audit_file.write(
+                    canonical(
+                        reviewer_row(
+                            a,
+                            r,
+                            m.citation_model,
+                            propose_conditions=m.generate_json if audit_conditions else None,
+                        )
+                    )
+                    + "\n"
+                )
                 audit_file.flush()
             f.write(canonical(r) + "\n")
             f.flush()

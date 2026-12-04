@@ -2,11 +2,32 @@
 
 import re
 
-from .citation import checked_scores, model_claim, parts_of, support_gaps, supported
-from .citation_roles import DENIAL, OBJECT, checked_role
+from .citation import (
+    VERSION,
+    V7_1_R10,
+    checked_scores,
+    model_claim,
+    parts_of,
+    support_gaps,
+    supported,
+)
+from .citation_roles import (
+    DENIAL,
+    DIRECT_QUOTE,
+    OBJECT,
+    checked_role,
+    event_actors,
+    event_terms,
+)
+from .citation_scope import condition_review
 from .core import digest, sentences, validate_article
-from .models import linked_candidate
-from .selection import MAX_NOMINATIONS
+from .models import linked_candidate, parse_model_json
+from .selection import CAVEAT, MAX_NOMINATIONS, PARTICIPATION
+
+# Only the reviewer audit uses this conservative coverage signal. A short
+# article may legitimately need every sentence for one claim.
+MIN_FULL_BODY_SENTENCES = 8
+QUALIFIER_LEAD = re.compile(r"^(?:다만|단|이 중|그중)(?=[\s,])")
 
 
 def claim_audit(article, nominations, score, *, role_check=checked_role):
@@ -15,12 +36,34 @@ def claim_audit(article, nominations, score, *, role_check=checked_role):
         raise ValueError("local_rights_missing")
     parts = parts_of(article["title"])
     linked_candidate(article, parts, nominations, nomination_limit=MAX_NOMINATIONS)
-    pool = sentences(article["body"])
+    return _audit_nominations(
+        article,
+        parts,
+        nominations["links"],
+        sentences(article["body"]),
+        score,
+        role_check,
+    )
+
+
+def _audit_nominations(
+    article, parts, links, pool, score, role_check, *, full_body=None, version=VERSION
+):
     result = []
-    for part, row in zip(parts, nominations["links"]):
+    for part, row in zip(parts, links):
         claim = part["claim"]
         question = claim.endswith(("?", "？"))
         edges = []
+        if full_body is not None and row["part"] in full_body:
+            result.append(
+                dict(
+                    **part,
+                    question=question,
+                    edges=[],
+                    nomination_issue="full_body_support",
+                )
+            )
+            continue
         for role in ("support", "counter"):
             for number in row[role]:
                 quote = pool[number - 1]
@@ -36,7 +79,9 @@ def claim_audit(article, nominations, score, *, role_check=checked_role):
                         )
                         if not supported(relation, label):
                             reason = "meaning_unconfirmed"
-                        elif role == "support" and support_gaps(claim, quote["text"]):
+                        elif role == "support" and support_gaps(
+                            claim, quote["text"], version
+                        ):
                             reason = "claim_conditions_unconfirmed"
                         else:
                             reason = role_check(claim, quote["text"], role, relation)
@@ -49,6 +94,15 @@ def claim_audit(article, nominations, score, *, role_check=checked_role):
                     role=role,
                     reason=reason,
                 )
+                if (
+                    full_body is not None
+                    and reason == "support_attribution_unconfirmed"
+                ):
+                    edge["attribution_detail"] = (
+                        "quotation_or_speaker_unconfirmed"
+                        if DIRECT_QUOTE.search(quote["text"])
+                        else "direct_quote_not_detected"
+                    )
                 if question:
                     # Literal units are navigation aids; the entire quote remains visible.
                     edge["unit_markers"] = list(
@@ -60,7 +114,10 @@ def claim_audit(article, nominations, score, *, role_check=checked_role):
                         )
                     )
                 edges.append(edge)
-        result.append(dict(**part, question=question, edges=edges))
+        row_result = dict(**part, question=question, edges=edges)
+        if full_body is not None and not edges:
+            row_result["nomination_issue"] = "no_claim_nominations"
+        result.append(row_result)
     # Keep every nomination, including unresolved restrictions and dissent. A
     # compound title may require an independent joint check even if all edges pass.
     confirmed = all(
@@ -93,6 +150,51 @@ def claim_audit(article, nominations, score, *, role_check=checked_role):
     )
 
 
+def _context_cues(body, pool, parts, links, full_body):
+    # Keep cues out of the entailment premises. Their lexical signals are
+    # useful for navigation but cannot establish the relation to the claim.
+    selected = {
+        row["part"]: set(row["support"] + row["counter"])
+        for row in links
+        if row["part"] not in full_body
+    }
+    context = {}
+    for part, row in zip(parts, links):
+        number = row["part"]
+        if number in full_body:
+            continue
+        terms = event_terms(part["claim"])
+        cues = []
+        for sentence in pool:
+            n, text = sentence["id"], sentence["text"]
+            denial = DENIAL.search(text)
+            if n in selected[number] or not (
+                denial or CAVEAT.search(text) or PARTICIPATION.search(text)
+            ):
+                continue
+            if terms & event_terms(text):
+                basis = "claim_term_match"
+            elif n - 1 in selected[number] and (lead := QUALIFIER_LEAD.match(text)):
+                prior = pool[n - 2]
+                actors = event_actors(prior["text"])
+                next_actors = event_actors(text[lead.end() :].lstrip(", "))
+                if (
+                    not terms & event_terms(prior["text"])
+                    or re.search(
+                        r"\n[^\S\n]*\n", body[prior["end"] : sentence["start"]]
+                    )
+                    or (actors and next_actors and actors.isdisjoint(next_actors))
+                ):
+                    continue
+                basis = "adjacent_qualifier"
+            else:
+                continue
+            cues.append(dict(sentence=n, basis=basis, possible_denial=bool(denial)))
+            context[n] = sentence
+        part["context_cues"] = cues
+    return [context[n] for n in sorted(context)]
+
+
 # Construct a testable positive witness without changing the period, object
 # or certainty of the negative claim. Unrecognised forms stay in review.
 def positive_witness(claim):
@@ -113,7 +215,7 @@ def positive_witness(claim):
     return None, None
 
 
-def contrast_checker(score):
+def contrast_checker(score, *, version=VERSION):
     from .citation_roles import UNCERTAIN, event_actors, event_periods
 
     def check(claim, quote, kind, scores, *, combined=False):
@@ -152,7 +254,7 @@ def contrast_checker(score):
                 return gap
         elif not event_actors(claim) or event_actors(claim) != event_actors(quote):
             return gap
-        if support_gaps(witness, quote):
+        if support_gaps(witness, quote, version):
             return gap
         evidence = checked_scores(score, quote, witness)
         if all(v["entailment"] >= 0.95 for v in evidence.values()):
@@ -188,7 +290,7 @@ def contrast_checker(score):
             return gap
         if (
             any(w not in tail for w in targets)
-            or support_gaps(witness, tail)
+            or support_gaps(witness, tail, version)
             or re.search(
                 r"듯|모른|가정|가령|가능|반문|주장|믿|생각|거짓|오류|착각|아니|생겼다면",
                 tail,
@@ -201,7 +303,8 @@ def contrast_checker(score):
     return check
 
 
-def reviewer_row(article, result, score):
+def reviewer_row(article, result, score, *, propose_conditions=None):
+    validate_article(article)
     identity = {
         "case_id": article["case_id"],
         "version": article["version"],
@@ -209,17 +312,92 @@ def reviewer_row(article, result, score):
     }
     if identity["article_hash"] != result.get("article_hash"):
         raise ValueError("article_version_mismatch")
-    source = result.get("generation", {}).get("links")
+    if not article["local_inference"]:
+        return dict(**identity, held="local_rights_missing")
+
+    generation = result.get("generation", {})
+    source = generation.get("links")
+    failure = result.get("errors", {}).get("generate")
     original = result.get("selection", {}).get("original") or result.get("candidate")
-    if not article["local_inference"] or not original or not source:
-        return dict(**identity, held="no_permitted_nominations")
+    if not original and failure != "claim_links_sentence_ids":
+        if failure:
+            held = (
+                "nomination_not_run"
+                if failure == "full_input_exceeds_budget"
+                else "nomination_failed"
+            )
+            return dict(**identity, held=held, nomination_error=failure)
+        held = "no_claim_nominations" if generation else "nomination_not_run"
+        return dict(**identity, held=held)
+    if source is None and not failure:
+        return dict(**identity, held="no_claim_nominations")
+
     try:
-        audit = claim_audit(
-            article,
-            dict(reason=original["reason"], links=source),
-            score,
-            role_check=contrast_checker(score),
+        parts = parts_of(article["title"])
+        pool = sentences(article["body"])
+        count = len(pool)
+        # The repair path logs its parsed links before checking the list limit.
+        # Recover the original reason from its saved response for diagnosis only.
+        reason = (
+            original["reason"]
+            if original
+            else parse_model_json(generation.get("raw", ""))["reason"]
         )
-    except (ValueError, RuntimeError) as exc:
-        return dict(**identity, held=str(exc))
+        linked_candidate(
+            article,
+            parts,
+            dict(reason=reason, links=source),
+            nomination_limit=max(count, MAX_NOMINATIONS),
+        )
+        full_body = {
+            row["part"]
+            for row in source
+            if count >= MIN_FULL_BODY_SENTENCES and len(row["support"]) == count
+        }
+        if any(
+            len(row[role]) > MAX_NOMINATIONS and row["part"] not in full_body
+            for row in source
+            for role in ("support", "counter")
+        ) or (failure and not (full_body and count > MAX_NOMINATIONS)):
+            raise ValueError("claim_links_sentence_ids")
+    except (KeyError, TypeError, ValueError) as exc:
+        return dict(
+            **identity, held="nomination_failed", nomination_error=failure or str(exc)
+        )
+
+    try:
+        version = (
+            V7_1_R10
+            if str(result.get("fingerprint", "")).startswith(V7_1_R10 + ":")
+            else VERSION
+        )
+        audit = _audit_nominations(
+            article,
+            parts,
+            source,
+            pool,
+            score,
+            contrast_checker(score, version=version),
+            full_body=full_body,
+            version=version,
+        )
+    except RuntimeError as exc:
+        return dict(**identity, held="verification_failed", verification_error=str(exc))
+    audit["context_sentences"] = _context_cues(
+        article["body"], pool, audit["parts"], source, full_body
+    )
+    if audit["complete"]:
+        audit["review_status"] = "complete"
+    elif any(
+        edge["reason"] is None for part in audit["parts"] for edge in part["edges"]
+    ):
+        audit["review_status"] = "partial"
+    else:
+        audit["review_status"] = "held"
+    if failure:
+        audit["nomination_error"] = failure
+    if propose_conditions is not None:
+        audit["condition_review"] = condition_review(
+            article["body"], pool, audit["parts"], source, full_body, propose_conditions
+        )
     return {**identity, **audit}
