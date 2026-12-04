@@ -115,11 +115,10 @@ def assess(result, article, ref, claims=None, *, measured=True, constrained=Fals
         preview = result.get("preview")
         shown = None if preview is None else grader.edges(preview["coverage"])
         # The frozen source audit can still examine partial, otherwise parseable first nominations.
-        # A length-stopped response cannot be used for a deletion audit, even when its text parses.
-        source = source_grader.grade_selection(None if stopped else first, complete,
-                                               metrics["over_article"] and not stopped, shown, claims)
-        if not usable and source["status"] in ("exact", "justified_empty"):
-            raise ValueError("unusable_response_scored_as_source_match")
+        # A length stop or role conflict cannot yield an eligible witness, even if its text parses.
+        source_eligible = not stopped and state != "unusable_nomination"
+        source = source_grader.grade_selection(first if source_eligible else None, complete,
+                                               metrics["over_article"] and source_eligible, shown, claims)
     return Observation(metrics, state, wrong, source)
 
 

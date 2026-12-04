@@ -56,6 +56,14 @@ def test_raw_oversize_at_output_cap_has_no_eligible_deletion_or_source_witness()
     assert obs.source["deletion"] is None and obs.source["parts"] is None
 
 
+def test_same_id_in_opposite_roles_across_parts_is_not_a_complete_source_match():
+    article = dict(ARTICLE, title="가온은 확대한다, 다온은 연기한다")
+    first = [row([1]), dict(row(counter=[1]), part=2)]
+    claims = [("support", [{1}]), ("counter", [{1}])]
+    obs = grade.assess(record(raw(first)), article, {"alternatives": None}, claims)
+    assert obs.state == "unusable_nomination" and obs.source["parts"] is None
+
+
 def test_swapping_wrong_evidence_is_a_new_error_even_when_totals_are_unchanged():
     before = grade.assess(record(raw([row([3], [1])])), ARTICLE, NO_EVIDENCE)
     after = grade.assess(record(raw([row([3], [2])])), ARTICLE, NO_EVIDENCE)
