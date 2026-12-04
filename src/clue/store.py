@@ -210,14 +210,18 @@ class Ledger:
         self.set("epoch", self.get("epoch") + 1)
         # Committed releases must also fail a subsequent read when their epoch is stale.
 
-    def configure(self, key, crt, phase, challengers=()):
+    def configure(self, key, crt, phase, challengers=(), *, expected_crt=None):
         with self.action(key, {"lead"}, "configure") as who:
+            if expected_crt is not None and digest(self.get("crt")) != expected_crt:
+                raise ValueError("active_crt_changed")
             validate_crt(crt)
             if phase not in (0, 1, 2):
                 raise ValueError("external_operation_unapproved")
             for c in challengers:
                 validate_crt(c)
-                invariant = set(crt) - {"id", "thresholds", "priority", "provenance"}
+                invariant = set(crt) - {
+                    "id", "thresholds", "priority", "provenance", "repeated_citation_groups",
+                }
                 if any(c[k] != crt[k] for k in invariant):
                     raise ValueError("shadow_must_share_models_and_mandatory_controls")
             for c in [crt, *challengers]:
@@ -692,6 +696,7 @@ class Ledger:
                 evidence_version=evidence_version,
                 target=target,
                 flags=s["flags"],
+                evidence_error=(r.get("errors") or {}).get("evidence"),
                 impact=s["impact"],
                 p=s["p"],
                 crt=crt["id"],

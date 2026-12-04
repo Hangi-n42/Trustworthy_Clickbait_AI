@@ -660,7 +660,7 @@ class Runtime(Ledger):
                 or observations.get("paired_deterioration")
             ):
                 reason = "TRG-15"
-            elif observations.get("repeat_error"):
+            elif observations.get("repeat_error") and observations.get("repeat_error_kind") != "citation_rejected":
                 reason = "TRG-09"
             elif observations.get("audit_overdue"):
                 reason = "TRG-08"

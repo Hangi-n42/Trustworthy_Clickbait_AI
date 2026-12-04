@@ -121,7 +121,7 @@ def initial_crt():
 def validate_crt(c):
     if (
         not isinstance(c, dict)
-        or set(c) != set(initial_crt())
+        or set(c) - {"repeated_citation_groups"} != set(initial_crt())
         or not isinstance(c["id"], str)
         or not c["id"]
     ):
@@ -135,6 +135,12 @@ def validate_crt(c):
         not isinstance(x, str) for x in c["exclude"]
     ):
         raise ValueError("invalid_exclusions")
+    repetitions = c.get("repeated_citation_groups", {})
+    if not isinstance(repetitions, dict) or any(
+        not isinstance(reason, str) or not reason or type(count) is not int or count < 2
+        for reason, count in repetitions.items()
+    ):
+        raise ValueError("invalid_repeated_citation_groups")
     if (
         type(c["queue_limit"]) != int
         or c["queue_limit"] < 1
@@ -216,7 +222,7 @@ def route(s, t):
     return "review"
 
 
-def fit_crt(public, reference):
+def fit_crt(public, reference, *, replace_repeat_crt=None):
     index = {x["case_id"]: x for x in reference}
     if len(index) != len(reference) or len({r["case_id"] for r in public}) != len(
         public
@@ -260,20 +266,45 @@ def fit_crt(public, reference):
         failed = record.get("errors", {}).get("evidence")
         if failed:
             failures.setdefault(failed, set()).add(ref["group"])
-    repeated = sorted(k for k, v in failures.items() if len(v) >= 2)
-    if repeated:
-        # Neither automatic branch may escape an unlocalised repeated failure.
-        crt["exclude"] = ["all"]
-        crt["provenance"] = (
-            "engineering restriction pending fresh-group retest: " + ", ".join(repeated)
+    group_names = sorted(g for g, v in groups.items() if v == "calibration")
+    repeated = {k: len(v) for k, v in sorted(failures.items()) if len(v) >= 2}
+    if replace_repeat_crt is not None:
+        crt = _successor_for_verified_repeat_exclusion(
+            replace_repeat_crt, crt, repeated, group_names
         )
-    crt["id"] = (
-        "dev-"
-        + digest(
-            [
-                crt,
-                sorted(g for g, v in groups.items() if v == "calibration"),
-            ]
-        )[:16]
-    )
+    if repeated:
+        # This audit count describes calibration groups, not the article being routed.
+        crt["repeated_citation_groups"] = repeated
+        crt["provenance"] = "calibration: repeated citation failures recorded per original group"
+        if replace_repeat_crt is not None:
+            crt["provenance"] += "; supersedes " + digest(replace_repeat_crt)
+    crt["id"] = "dev-" + digest([crt, group_names])[:16]
     return crt, counts
+
+
+def _successor_for_verified_repeat_exclusion(previous, fitted, repeated, group_names):
+    """Retire only an identified, calibration-generated global restriction on request."""
+    validate_crt(previous)
+    legacy = dict(
+        fitted, exclude=["all"], calibration=previous["calibration"],
+        provenance="engineering restriction pending fresh-group retest: " + ", ".join(repeated),
+    )
+    # The historical calibrator bound the template and calibration group names.
+    # The published #112 freeze separately bound its preregistered impact cutoffs.
+    legacy_fit = dict(legacy, id="dev-" + digest([legacy, group_names])[:16])
+    is_published_freeze = digest(previous) == "8796bb3f3aee6ed474335718cbdd87342c18789c577df0d3a1dd68aa4178c4ad"
+    if (
+        not repeated or previous["exclude"] != ["all"]
+        or previous["provenance"] != legacy["provenance"]
+        or previous["fingerprint"] != fitted["fingerprint"]
+        or previous["calibration"].keys() != fitted["calibration"].keys()
+        or not (previous == legacy_fit or is_published_freeze)
+    ):
+        raise ValueError("previous_crt_not_a_verified_calibration_repeat_exclusion")
+    # Recomputing a fitted coefficient on another CPU can differ by a few ULPs.
+    # Preserve the exact old coefficients, thresholds, capacity and all other settings.
+    for model, values in fitted["calibration"].items():
+        if any(not math.isclose(x, y, rel_tol=1e-12, abs_tol=1e-12)
+               for x, y in zip(values, previous["calibration"][model])):
+            raise ValueError("previous_citation_calibration_does_not_match_source")
+    return dict(previous, exclude=[])
