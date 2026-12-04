@@ -56,6 +56,28 @@ def test_raw_oversize_at_output_cap_has_no_eligible_deletion_or_source_witness()
     assert obs.source["deletion"] is None and obs.source["parts"] is None
 
 
+@pytest.mark.parametrize(("constrained", "truncated", "expected"), [
+    (False, False, "bounded_nonempty"),
+    (False, True, "invalid_format"),
+    (True, False, "unfinished_generation"),
+    (True, True, "unfinished_generation"),
+])
+def test_output_cap_records_length_but_uses_the_profile_acceptance_rule(constrained, truncated, expected):
+    text = raw([row([1])])
+    trace = record(text[:-1] if truncated else text, ended_with_eos=False, generated_tokens=80)
+    if constrained:
+        trace["generation"]["format_complete"] = False
+    else:
+        del trace["generation"]["format_complete"]
+    ref = {"alternatives": [[{"support": [1], "counter": []}]], "kind": "direct"}
+    obs = grade.assess(trace, ARTICLE, ref, [("support", [{1}])], constrained=constrained)
+    assert obs.state == expected and obs.counts["first_output_cap_without_eos"]
+    assert obs.counts["first_format_unfinished"] == constrained
+    assert obs.counts["format_failure"] == truncated
+    assert obs.counts["usable_exact"] == (expected == "bounded_nonempty")
+    assert (obs.source["status"] == "exact") == (expected == "bounded_nonempty")
+
+
 def test_same_id_in_opposite_roles_across_parts_is_not_a_complete_source_match():
     article = dict(ARTICLE, title="가온은 확대한다, 다온은 연기한다")
     first = [row([1]), dict(row(counter=[1]), part=2)]

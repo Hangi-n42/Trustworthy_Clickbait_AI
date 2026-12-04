@@ -265,7 +265,7 @@
     "vocab_size": 102400,
     "xgrammar": "0.1.21"
   },
-  "full_aggregate_sha256": "1387ed34f4d5551fb9bbc960f656d73e5c3bde1b32a03c635ed8934bdaba3274",
+  "full_aggregate_sha256": "8045ddfc8fcbcceb492535712e78fb981990f84b2d2cf8fb62648b35ff5f6922",
   "historical_b_raw_sha256": "290bde863d5715f14fb8f7378353e41c0c06e805412fc1c65b70b554f462edae",
   "historical_b_replayed": 248,
   "identical_upstream_cases": 248,

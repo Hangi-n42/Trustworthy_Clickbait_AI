@@ -47,7 +47,7 @@ def token_counts(trace, *, required, constrained):
     if constrained and type(trace.get("format_complete")) is not bool:
         raise ValueError("missing_format_completion")
     return {"measured": 1, "generated_tokens": used, "output_cap_without_eos": used == cap and not eos,
-            "format_unfinished": constrained and not trace["format_complete"]}
+            "format_unfinished": constrained and (not eos or not trace["format_complete"])}
 
 
 def assess(result, article, ref, claims=None, *, measured=True, constrained=False):
@@ -66,11 +66,10 @@ def assess(result, article, ref, claims=None, *, measured=True, constrained=Fals
             )
         except (AttributeError, TypeError, ValueError):
             metrics["first_multiple_json_objects"] = False
-    stopped = tokens.get("output_cap_without_eos") or tokens.get("format_unfinished")
     per_part = Counter((part, role) for part, role, _ in first or ())
     if metrics["first_no_response"]:
         state = "no_response"
-    elif stopped:
+    elif tokens.get("format_unfinished"):
         state = "unfinished_generation"
     elif first is None:
         state = "invalid_format"
@@ -115,8 +114,8 @@ def assess(result, article, ref, claims=None, *, measured=True, constrained=Fals
         preview = result.get("preview")
         shown = None if preview is None else grader.edges(preview["coverage"])
         # The frozen source audit can still examine partial, otherwise parseable first nominations.
-        # A length stop or role conflict cannot yield an eligible witness, even if its text parses.
-        source_eligible = not stopped and state != "unusable_nomination"
+        # Only the constrained decoder requires EOS. Other profiles accept complete JSON at the cap.
+        source_eligible = state not in ("unfinished_generation", "unusable_nomination")
         source = source_grader.grade_selection(first if source_eligible else None, complete,
                                                metrics["over_article"] and source_eligible, shown, claims)
     return Observation(metrics, state, wrong, source)
