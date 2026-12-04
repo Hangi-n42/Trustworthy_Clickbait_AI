@@ -141,10 +141,17 @@ def reread(initial, link, article, reviews, used):
             or not r.get("rationale") or not ids(r["source_sentences"], len(sentences(article["body"])))):
         raise ValueError("invalid retrospective source review")
     roles = {role: ids(r["wrong_" + role], len(sentences(article["body"]))) for role in ROLES}
+    # A correctly attributed role can still be insufficient on its own. Require
+    # the reviewer to identify the unquoted material that makes the bundle whole.
+    missing = ids(r.get("missing_context", []), len(sentences(article["body"])))
+    if (not missing <= set(r["source_sentences"]) or missing & set(link["support"] + link["counter"])
+            or (missing and r["verdict"] != "wrong")):
+        raise ValueError("missing context must identify an omitted, reread source sentence")
     if (any(not set(initial["wrong_" + k]) <= roles[k] <= set(link[k]) for k in ROLES)
             or (initial["state"] == "wrong" and r["verdict"] != "wrong")
             or (any(roles.values()) and r["verdict"] != "wrong")
-            or (r["verdict"] == "wrong" and not any(roles.values()) and "required_role_missing" not in initial["tags"])):
+            or (r["verdict"] == "wrong" and not any(roles.values()) and not missing
+                and "required_role_missing" not in initial["tags"])):
         raise ValueError("review must identify which nominated evidence is wrong")
     used.add(review_key)
     wrong_subject = ids(r.get("wrong_subject", []), len(sentences(article["body"])))
@@ -152,11 +159,11 @@ def reread(initial, link, article, reviews, used):
         raise ValueError("wrong subject must be a reviewed wrong nomination")
     wrong_subject |= set(result["other_subject_ids"]) & (roles["support"] | roles["counter"])
     return dict(result, state=r["verdict"], wrong_support=sorted(roles["support"]), wrong_counter=sorted(roles["counter"]),
-                wrong_subject=sorted(wrong_subject),
+                wrong_subject=sorted(wrong_subject), missing_context=sorted(missing),
                 unresolved_evidence=r["verdict"]=="unresolved",
                 sufficient_core=initial["sufficient_core"] or r["verdict"]=="correct",
                 supporting_bundle=initial["supporting_bundle"] or ("source_reread_alternative" if r["verdict"]=="correct" else None),
-                tags=[*initial["tags"], "source_reread_" + r["verdict"]])
+                tags=[*initial["tags"], *(["missing_context"] if missing else []), "source_reread_" + r["verdict"]])
 
 
 def first_response(article, raw):
@@ -226,7 +233,10 @@ def evaluate(article, case, raw_pair, gate, reviews, used):
         if inspected["status"] == "preview":
             coverage, = inspected["preview"]["coverage"]
             shown = {r: coverage[r] for r in ROLES}
-            if any(not set(shown[r]) <= set(candidate[r]) for r in ROLES):
+            extra = set(shown["support"]) - set(candidate["support"])
+            context_ids = set(inspected.get("inspection", {}).get("context_ids", []))
+            context_quotes = {q["id"] for q in inspected["preview"].get("quotes", []) if q["kind"]=="context"}
+            if not (extra <= context_ids & context_quotes) or not set(shown["counter"]) <= set(candidate["counter"]):
                 raise RuntimeError("verifier replaced a fixed sentence")
         display = assess(shown, ref) if shown is not None else None
         out[arm] = dict(raw_sha256=digest(raw), article_hash=digest(article), links=link,
@@ -422,6 +432,7 @@ def load_paired(articles, args):
 
 
 def main():
+    from inspect import getsource
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("input","cases","out"):
         p.add_argument("--"+key, type=Path, required=True)
@@ -446,8 +457,9 @@ def main():
     used = set()
     src = Path(__file__).resolve().parents[2]
     code = [*sorted((src/"src/clue").glob("*.py")), *sorted((src/"src/clue").glob("*.json")),
-            src/"tools/article_study/claim_ablation.py", Path(__file__).resolve()]
+            src/"tools/article_study/claim_ablation.py"]
     fixed = dict(version=V7_1_R13, recovery=False, reselection=False,
+                 fixed_check_sha256=hash_text(getsource(fixed_gate)),
                  implementation=digest({str(f.relative_to(src)):hash_file(f) for f in code}))
     pins = dict(inputs=args.input_sha256, cases=args.cases_sha256, runs=evidence)
     gate_cache = {}
@@ -500,6 +512,7 @@ def main():
             s:summary([r for r in subset if r["slice"]==s]) for s in SLICES if any(r["slice"]==s for r in subset)},
             deliberation=summary([r for r in subset if r["subtype"] == "deliberation"]))
     aggregate = dict(planned=count(list(cases.values())), observed=count(results), fixed=fixed, pins=pins, runtime=runtime,
+                     grader_sha256=hash_file(Path(__file__)),
                      private_sha256=hash_file(private_path), source_rereads=len(used), reference_method=REFERENCE_METHOD,
                      review_sha256=hash_file(args.reviews) if args.reviews else None,
                      cohorts=populations, decision=decide(results, complete=not args.partial and len(raw)==len(cases)))

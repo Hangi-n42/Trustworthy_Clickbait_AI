@@ -184,3 +184,20 @@ def test_receipt_matches_original_inputs_stop_boundary_and_frozen_system(tmp_pat
     args.partial=True; dest=folder/"commitment/environment.json"; e=trial.read_json(dest);e["first_system_sha256"]="x"
     write_json(dest,e);receipt["environment_sha256"]["commitment"]=hash_file(dest);write_json(folder/"receipt.json",receipt)
     with pytest.raises(ValueError,match="mismatched"):trial.load_paired(articles,args)
+
+
+def test_missing_speaker_context_is_not_a_false_support_or_a_completed_recovery():
+    key_ref=dict(role="support",sufficient=[[1,3]])
+    picked=link([3]);old=trial.assess(picked,key_ref);key=digest([digest(ARTICLE),picked])
+    review=dict(verdict="wrong",wrong_support=[],wrong_counter=[],missing_context=[1],
+                source_sentences=[1,3],rationale="첫 문장 없이는 발언자를 확인할 수 없음")
+    judgment=trial.reread(old,picked,ARTICLE,{key:review},set())
+    assert judgment["state"]=="wrong" and judgment["missing_context"]==[1]
+    assert not judgment["wrong_support"] and not judgment["wrong_counter"]
+    a=pair(key_ref,"forecast",raw([3]),raw([3]))
+    a["arms"]["commitment"]["first"]=judgment
+    change=trial.comparisons(a)
+    assert not change["new_wrong_support"] and not change["unfounded_support_corrected_to_empty"]
+    assert trial.summary([a])["population"]=={"cases":1,"groups":1}
+    with pytest.raises(ValueError,match="omitted"):
+        trial.reread(old,picked,ARTICLE,{key:dict(review,missing_context=[3])},set())
