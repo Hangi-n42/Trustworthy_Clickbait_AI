@@ -1,5 +1,26 @@
 # 대회 서버에서 전체 기사 판정과 주장별 인용 비교
 
+## #106 동일 투자 기사에서 세 모델을 비교하는 절차
+
+1. [추론 전 동결 기록](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/106#issuecomment-7405773463)과 인계받은 `data.sha256` 대조. 원문 그룹·변형·기대 역할·허용 용도는 제한 자료로 관리. 모델에는 `inputs.jsonl`의 제목과 본문만 전달.
+2. `three_model_checkpoints.json`의 리비전과 개별 파일 해시로 가중치 준비. Qwen은 커뮤니티 W4A16과 공식 Qwen 토크나이저·대화 템플릿 사용. EXAONE 4.5 33B는 LG AI Research 공식 AWQ 사용. EXAONE 이용 목적은 비상업적 연구·대회 결과 발표. [LG 라이선스 1.2 NC](https://huggingface.co/LGAI-EXAONE/EXAONE-4.5-33B-AWQ/blob/31e6a965d0661bbe4a8b895e22a77f8271772ba0/LICENSE)
+3. 대회 A100 40GB에서 모델 하나씩 실행. 세 구성에 동일한 ② 질문, ④ 주장 분할·퓨샷·토큰 예산·문법 적용. 모델별 최장 입력부터 실행. 입력 길이, A와 B의 원래 확률 질량, 최초 JSON, 종료 토큰, 누락 재질문, 최종 지목, 실행시간·메모리는 해당 모델의 비공개 출력 디렉터리에서 확인.
+4. 세 모델의 최초 지목과 사전 고정한 인용을 동일한 ⑤ r13으로 재검사. `recovery=False`로 검사 도중 인용을 바꾸지 않음. 문법·인용 규격에서 멈춘 건과 의미 검사에서 보류한 건을 구분. 결과는 기술적 프리뷰 가능 여부이며 독자 공개에는 별도 권한 필요.
+5. 변형 쌍, 사람 판정 원제목, 가공 라벨, 정답 없는 원제목의 불일치를 각각 집계. 원문 재검토에서 새로 확인한 충분한 인용은 `--reviews`로 별도 기록. 원응답과 최초 기대값은 보존.
+
+```bash
+export PYTHONPATH=src
+python tools/article_study/three_model_diagnosis.py ax "$AX_WEIGHTS" "$FROZEN/inputs.jsonl" "$RUNS/ax"
+python tools/article_study/three_model_diagnosis.py qwen "$QWEN_AWQ" "$FROZEN/inputs.jsonl" "$RUNS/qwen" --tokenizer "$QWEN_UPSTREAM_TOKENIZER"
+python tools/article_study/three_model_diagnosis.py exaone "$EXAONE_AWQ" "$FROZEN/inputs.jsonl" "$RUNS/exaone"
+python tools/article_study/three_model_fixed_gate.py --articles "$FROZEN/inputs.jsonl" --fixed "$FROZEN/fixed_inputs.jsonl" --references "$FROZEN/references.json" --citation-models "$CITATION_WEIGHTS" --arms ax="$RUNS/ax" qwen="$RUNS/qwen" exaone="$RUNS/exaone" --out "$RUNS/gate"
+python tools/article_study/grade_three_model_diagnosis.py --freeze "$FROZEN" --runs "$RUNS" --public-out "$RUNS/aggregate.json" --private-out "$RUNS/details.json"
+```
+
+이전 Qwen3 4B 서비스 보조 점수는 선택지 반전·결합을 사용. 같은 기사라도 질문과 점수 산출이 다른 기록은 세 구성 표에서 제외. 재현용 기사 038·049 및 추가 기업 부인 사례의 용도는 별도 표기.
+
+## 기존 실험 도구
+
 - 모델 실행은 A100 CUDA에서 수행. 원문·라벨·체크포인트는 로컬 전용 경로 사용.
 - 원천 자료 보유 환경에서 `draw.py --data-root <데이터 경로> --prior-exposure <이전 원문 JSONL> --out <새 실험 폴더>`로 원문 그룹 분리. 실험 폴더의 `gold.jsonl`은 보정·사후 채점 전용.
 - `score.py`는 지정한 리비전의 보조 모델에 동일 입력을 순서 반전 전후로 실행. `baseline.py`는 같은 입력의 A.X와 기존 문장 단위 점수 계산. 출력 파일 이름은 `<모델 키>.<분할>.jsonl`과 `base.<분할>.jsonl`. `compare.py select`는 이 파일들이 있는 폴더에서 실행.
