@@ -91,7 +91,9 @@ class Runtime(Ledger):
                                     f"  {part['claim']} · {label} 근거 문장 {positions}"
                                 )
                                 for answer in part.get("answers", []):
-                                    lines.append(f"    {answer['metric']} {answer['value']} (원문 {answer['sentence']}번)")
+                                    sources = [answer, *answer.get("corroboration", [])]
+                                    refs = ", ".join(str(s["sentence"]) for s in sources)
+                                    lines.append(f"    {answer['metric']} {answer['value']} (원문 {refs}번)")
                                 for span in part.get("witnesses", []):
                                     lines.append(
                                         f"    {span['text']} → 원문 {span['sentence']}번"

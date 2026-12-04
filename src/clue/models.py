@@ -6,7 +6,7 @@ import math
 import time
 from pathlib import Path
 
-from .citation import V7_1_R9, V7_1_R10, V7_1_R11, valid_distribution
+from .citation import V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12, valid_distribution
 from .core import (
     AX_REV,
     NLI_REV,
@@ -219,7 +219,7 @@ class LocalModels:
             AutoTokenizer,
         )
 
-        if citation_version not in (V7_1_R9, V7_1_R10, V7_1_R11):
+        if citation_version not in (V7_1_R9, V7_1_R10, V7_1_R11, V7_1_R12):
             raise ValueError("unsupported_citation_version")
         if citation_version != V7_1_R9 and not citation_nli_dir:
             raise ValueError("citation_version_requires_claim_verifier")
@@ -274,7 +274,8 @@ class LocalModels:
                         citation_version,
                         SELECTION_VERSION,
                     ]
-                    + ([hash_file(Path(__file__).with_name("metric_answer.py"))] if citation_version == V7_1_R11 else [])
+                    + ([hash_file(Path(__file__).with_name("metric_answer.py"))] if citation_version in (V7_1_R11, V7_1_R12) else [])
+                    + ([hash_file(Path(__file__).with_name("citation_agreement.py"))] if citation_version == V7_1_R12 else [])
                 )
             )
 
@@ -715,7 +716,7 @@ class LocalModels:
 def add_article_args(parser):
     parser.add_argument(
         "--citation-version",
-        choices=("r9", "r10", "r11"),
+        choices=("r9", "r10", "r11", "r12"),
         default="r9",
         help="Citation verifier for new results (Phase 1 default: r9).",
     )
@@ -731,7 +732,7 @@ def add_article_args(parser):
 
 
 def configured_models(args):
-    version = {"r9": V7_1_R9, "r10": V7_1_R10, "r11": V7_1_R11}[getattr(args, "citation_version", "r9")]
+    version = {"r9": V7_1_R9, "r10": V7_1_R10, "r11": V7_1_R11, "r12": V7_1_R12}[getattr(args, "citation_version", "r9")]
     if args.legacy_sentence_judge:
         return LocalModels(
             args.ax_dir,
