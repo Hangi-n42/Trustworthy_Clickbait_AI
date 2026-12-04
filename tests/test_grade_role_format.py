@@ -127,4 +127,3 @@ def test_archived_control_cannot_be_substituted_by_a_relabelled_run(tmp_path, mo
     save("runs", "roles", raw([row([2])]), code="new", hist=False)
     with pytest.raises(ValueError, match="historical_b_replay_mismatch"):
         result()
-
