@@ -25,4 +25,6 @@ python -m clue demo --out ./local-demo
 
 [예선 원본](docs/preliminary_v0.1/) · [v3.3 이전 코드 아카이브](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/tree/feature/archive-pre-v33)
 
+일반 추론 설치는 `python -m pip install -e ".[inference]"`. `infer`, `live`, `designate`는 ④ 구조 고정 B와 ⑤ r13을 기본으로 사용한다. 최초 Phase 1 결과 재현은 `--citation-version r9`로 실행한다. 기존 보정 파일로 새 결과를 처리하면 사람 검토로 이동한다. [기본 설정과 적용 근거](docs/final_round/PIPELINE.md#현재-실행-기본값)
+
 전체 기사의 왜곡 가능성 판정과 주장별 인용 검증은 [A100 비교 결과와 실행 방법](docs/final_round/evidence/ARTICLE_JUDGE_AND_CLAIMS.md) 참조. 이전 시험 기록은 [v6 투자 기사 인용 검증](docs/final_round/evidence/INVESTMENT_CITATION_CHECK.md)과 [v5.2 실험](docs/final_round/evidence/CITATION_COVERAGE.md)에 보존.

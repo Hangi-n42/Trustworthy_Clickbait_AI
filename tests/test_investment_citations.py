@@ -4,6 +4,7 @@ import pytest
 
 from clue.citation import (
     PREVIOUS_VERSION,
+    V7_1_R9,
     VERSION,
     fixed_record,
     inspect_record,
@@ -86,19 +87,19 @@ def test_joint_action_must_survive_delivery_with_both_witnesses(tmp_path):
             "entailment" if "시작했다." in s and "연장했다." in s else "neutral"
         )
 
-    record = fixed_record(a, c, score)
+    record = fixed_record(a, c, score, version=V7_1_R9)
     p = preview(a, c, record)
     assert p["coverage"][0]["jointly_required"] and p["coverage"][0]["support"] == [
         1,
         2,
     ]
     assert p == result_preview(
-        a, dict(candidate=c, citation_record=record, fingerprint=VERSION + ":test")
+        a, dict(candidate=c, citation_record=record, fingerprint=V7_1_R9 + ":test")
     )
     mapped = result_preview(
         a,
         dict(
-            candidate=c, citation_record=record, fingerprint=VERSION + ":docp1-v1:trial"
+            candidate=c, citation_record=record, fingerprint=V7_1_R9 + ":docp1-v1:trial"
         ),
     )
     witnesses = mapped["coverage"][0]["witnesses"]
@@ -112,7 +113,7 @@ def test_joint_action_must_survive_delivery_with_both_witnesses(tmp_path):
     ]
     _, result = fixture("synthetic")
     result.update(
-        fingerprint=VERSION + ":test",
+        fingerprint=V7_1_R9 + ":test",
         article_hash=digest(a),
         candidate=c,
         citation_record=record,
@@ -140,7 +141,7 @@ def test_joint_action_must_survive_delivery_with_both_witnesses(tmp_path):
         "협회는 수출사업의 기한을 연장하지 않았다.",
     ]:
         a["body"] = a["body"].splitlines()[0] + "\n" + changed
-        assert inspect_record(a, c, fixed_record(a, c, score))["reason"]
+        assert inspect_record(a, c, fixed_record(a, c, score, version=V7_1_R9))["reason"]
 
 
 def test_partial_status_is_only_a_review_hint():
@@ -205,7 +206,7 @@ def test_old_record_keeps_old_unit_interpretation_and_cannot_be_retagged():
         )
     with pytest.raises(ValueError, match="citation_record_mismatch"):
         result_preview(
-            a, dict(fingerprint=VERSION + ":new", candidate=c, citation_record=old)
+            a, dict(fingerprint=VERSION + ":docp1-v1:new", candidate=c, citation_record=old)
         )
 
 
@@ -300,9 +301,10 @@ def test_role_uses_same_event_in_reader_path(title, quote, error, role):
         lambda *args: distribution(
             "contradiction" if role == "counter" else "entailment"
         ),
+        version=V7_1_R9,
     )
     r = dict(
-        candidate=c, citation_record=rec, fingerprint=VERSION + ":docp1-v1:current"
+        candidate=c, citation_record=rec, fingerprint=V7_1_R9 + ":docp1-v1:current"
     )
     if error:
         with pytest.raises(ValueError, match=error):

@@ -17,6 +17,9 @@ from clue.policy import calibrated
 def pinned_model_stubs(tmp_path, monkeypatch):
     # Replace weight I/O and forward passes. The constructors, both fingerprints,
     # scoring pipeline, evidence binding, and Phase 1 policy are production code.
+    from clue import evidence_format
+
+    monkeypatch.setattr(evidence_format, "EvidenceFormatDecoder", lambda *_: SimpleNamespace(fingerprint="fixture-grammar"))
     registry = read_json(article_judge.MODELS)["mid"]["files"]
     article_dir = tmp_path / "article"
     article_dir.mkdir()
@@ -122,7 +125,15 @@ def test_default_live_calibration_and_opt_in_replay(tmp_path, pinned_model_stubs
         finally:
             ledger.close()
 
-    default, r9 = live("default", crt)
+    new, r13 = live("default", crt)
+    assert r13["fingerprint"].startswith(citation.V7_1_R13 + ":docp1-v1:")
+    assert "TRG-11" in new["sig"]["flags"] and new["target"] == "review"
+    _, explicit = live("explicit-current", crt, ["--citation-version", "r13", "--evidence-profile", "schema_roles"])
+    assert explicit["fingerprint"] == r13["fingerprint"]
+    _, alternate = live("baseline-r13", crt, ["--evidence-profile", "baseline"])
+    assert alternate["fingerprint"] != r13["fingerprint"]
+    current, verified = live("matched-current", dict(crt, fingerprint=r13["fingerprint"]))
+    default, r9 = live("phase1", crt, ["--citation-version", "r9"])
     assert r9["fingerprint"] == crt["fingerprint"]
     mismatched, r10 = live("unmatched", crt, ["--citation-version", "r10"])
     assert r10["fingerprint"] != r9["fingerprint"]
@@ -147,6 +158,7 @@ def test_default_live_calibration_and_opt_in_replay(tmp_path, pinned_model_stubs
     )
     assert repeated["fingerprint"] == r10["fingerprint"]
     for case, result, version in (
+        (current, verified, citation.V7_1_R13),
         (default, r9, citation.V7_1_R9),
         (matched, repeated, citation.V7_1_R10),
     ):

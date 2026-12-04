@@ -6,6 +6,7 @@ from pathlib import Path
 from statistics import median
 
 from clue.citation import (
+    V7_1_R9,
     ROLES,
     area_model_text,
     checked_scores,
@@ -43,7 +44,7 @@ def edge_gates(claim, text, role, scores):
         and all(d["contradiction"] < 0.95 for d in scores.values())
     )
     meaning = bool(supported(scores, ROLES[role]) or rate_link)
-    gap = bool(role == "support" and support_gaps(claim, text))
+    gap = bool(role == "support" and support_gaps(claim, text, version=V7_1_R9))
     return meaning, gap
 
 
@@ -136,9 +137,9 @@ def analyze(paired, score):
     interventions = {m: Counter() for m in MODELS}
     mechanisms = {r: Counter() for r in EARLY}
     joined = {role: Counter() for role in ROLES}
-    new_check = contrast_checker(score)
+    new_check = contrast_checker(score, version=V7_1_R9)
     for article, candidate, reference in paired:
-        record = fixed_record(article, candidate, score)
+        record = fixed_record(article, candidate, score, version=V7_1_R9)
         for v, check in (("old", checked_role), ("new", new_check)):
             if decide(article, candidate, record, check) != reference[v]:
                 raise ValueError("a100_first_stop_changed")

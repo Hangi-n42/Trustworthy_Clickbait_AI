@@ -282,6 +282,8 @@ def test_infer_writes_separate_private_audit_with_unchanged_score_rows(
         article_judge=object(),
         files={},
         fingerprint="test",
+        evidence_profile="baseline",
+        citation_version="test",
         process=lambda article: r,
         citation_model=lambda *_: scores(POS),
     )
@@ -357,7 +359,7 @@ def test_reviewer_recovers_diagnostic_from_full_body_list_rejected_by_extractor(
     ]
     model = object.__new__(LocalModels)
 
-    def generate(_, __, log, ___):
+    def generate(_, __, log, ___, **shape):
         reply = dict(reason="scope", links=links)
         log["raw"] = canonical(reply)
         return reply

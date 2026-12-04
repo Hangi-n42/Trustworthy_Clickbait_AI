@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 from zipfile import ZipFile
 
-from clue.citation import VERSION, _preview_with_roles, fixed_record, support_gaps
+from clue.citation import V7_1_R9, _preview_with_roles, fixed_record, support_gaps
 from clue.citation_roles import checked_role
 from clue.claim_audit import contrast_checker
 from clue.core import canonical, digest, read_json, rows, sentences, strict_json
@@ -47,7 +47,7 @@ def decide(article, candidate, record, check):
             dict(
                 candidate=candidate,
                 citation_record=record,
-                fingerprint=VERSION + ":docp1-v1:comparison",
+                fingerprint=V7_1_R9 + ":docp1-v1:comparison",
             ),
             check,
         )
@@ -96,7 +96,7 @@ def collect_trials(inputs, reference):
         pool = sentences(article["body"])
         quotes = [pool[n - 1] for n in ids]
         reasons = {t: expected[t]["old"] for t in TAGS}
-        links = recover_links(reasons, [support_gaps(claim, q["text"]) for q in quotes])
+        links = recover_links(reasons, [support_gaps(claim, q["text"], version=V7_1_R9) for q in quotes])
         scenarios = old_role_scenarios(claim, quotes, links, reasons)
         for tag in TAGS:
             candidate = dict(
@@ -125,11 +125,11 @@ def collect_trials(inputs, reference):
 
 
 def run(paired, singletons, score):
-    checks = {"old": checked_role, "new": contrast_checker(score)}
+    checks = {"old": checked_role, "new": contrast_checker(score, version=V7_1_R9)}
     reproduction = {v: Counter() for v in checks}
     stopped = {v: Counter() for v in checks}
     for article, candidate, expected in paired:
-        rec = fixed_record(article, candidate, score)
+        rec = fixed_record(article, candidate, score, version=V7_1_R9)
         for version, check in checks.items():
             actual = decide(article, candidate, rec, check)
             stopped[version][actual] += 1
@@ -146,7 +146,7 @@ def run(paired, singletons, score):
     unique = {v: Counter() for v in checks}
     seen = set()
     for article, candidate, input_key in singletons:
-        rec = fixed_record(article, candidate, score)
+        rec = fixed_record(article, candidate, score, version=V7_1_R9)
         key = digest([input_key, candidate])
         for version, check in checks.items():
             actual = decide(article, candidate, rec, check)

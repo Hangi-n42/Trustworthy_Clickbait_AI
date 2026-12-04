@@ -1,6 +1,6 @@
 import pytest
 
-from clue.citation import V7_1_R11, V7_1_R12, fixed_record, result_preview
+from clue.citation import V7_1_R11, V7_1_R12, VERSION, fixed_record, result_preview
 from clue.demo import fixture
 
 
@@ -19,9 +19,10 @@ TITLE = "가상누리 올해 매출액 기록…얼마나?"
 FIRST = "가상누리는 올해 매출액 80억원을 기록했다."
 
 
-def test_corroborated_amount_includes_each_original_source():
+@pytest.mark.parametrize("version", [V7_1_R12, VERSION])
+def test_corroborated_amount_includes_each_original_source(version):
     pair = [FIRST, "가상누리는 금년 8,000,000,000원의 매출을 기록했다."]
-    q = trial(TITLE, pair)["coverage"][-1]
+    q = trial(TITLE, pair, version=version)["coverage"][-1]
     assert q["support"] == [1, 2] and len(q["answers"]) == 1
     primary, = q["answers"]
     for evidence in (primary, *primary["corroboration"]):
@@ -41,9 +42,10 @@ def test_amount_agreement_preserves_value_period_and_currency(quote):
         trial(TITLE, [FIRST, quote])
 
 
-def test_period_position_and_report_of_own_denial():
+@pytest.mark.parametrize("version", [V7_1_R12, VERSION])
+def test_period_position_and_report_of_own_denial(version):
     result = trial("가상누리는 올해 증자안을 승인했다", ["금년 가상누리가 증자안을 승인하지 않았다고 밝혔다."],
-                   role="counter", strongest="contradiction")
+                   version=version, role="counter", strongest="contradiction")
     assert result["coverage"][0]["counter"] == [1]
 
 
@@ -62,10 +64,11 @@ def test_different_or_uncertain_event_cannot_be_promoted(quote):
     assert not direct_counter("가상누리는 올해 증자안을 승인했다", quote, dict.fromkeys(("ko","cross","baseline"),p))
 
 
-def test_present_denial_does_not_disprove_past_approval():
+@pytest.mark.parametrize("version", [V7_1_R12, VERSION])
+def test_present_denial_does_not_disprove_past_approval(version):
     with pytest.raises(ValueError):
         trial("가상누리는 올해 증자안을 승인했다", ["가상누리는 올해 증자안을 승인하지 않는다."],
-              role="counter", strongest="contradiction")
+              version=version, role="counter", strongest="contradiction")
 
 
 @pytest.mark.parametrize("end", [".", "。", "．", "!", "！", "?", "？", "?!"])

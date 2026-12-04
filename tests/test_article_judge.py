@@ -47,7 +47,7 @@ def test_complete_input_rejects_missing_rights_before_tokenization():
 
 def test_submission_profile_resolves_complete_model_pair(monkeypatch, tmp_path):
     monkeypatch.setattr(
-        models, "LocalModels", lambda *args, citation_version: (args, citation_version)
+        models, "LocalModels", lambda *args, citation_version, evidence_profile=None: (args, citation_version)
     )
     args = SimpleNamespace(
         ax_dir=tmp_path / "ax",
@@ -58,12 +58,12 @@ def test_submission_profile_resolves_complete_model_pair(monkeypatch, tmp_path):
         article_judge_dir=None,
     )
     result, version = models.configured_models(args)
-    assert version == models.V7_1_R9
+    assert version == models.VERSION
     assert result[-2:] == (tmp_path / "citation", tmp_path / "article")
     args.legacy_sentence_judge = True
     args.citation_version = "r10"
     result, version = models.configured_models(args)
-    assert len(result) == 4 and version == models.V7_1_R10
+    assert len(result) == 4 and version == models.CITATION_PROFILES["r10"]
 
 
 def test_claim_nominations_keep_both_roles_and_reject_invented_links():
@@ -151,7 +151,7 @@ def test_individual_claim_extraction_keeps_full_context_and_each_raw_response():
     }
     requests = []
 
-    def generate(prompt, payload, trace, limit):
+    def generate(prompt, payload, trace, limit, **shape):
         requests.append(payload)
         trace["raw"] = "saved"
         n = len(requests)
@@ -242,7 +242,7 @@ def test_missing_claim_asked_separately_preserves_first_nominations_and_counter(
     model.grouped_proposal = lambda a, l: (parts, first)
     calls = []
 
-    def answer(prompt, payload, log, n):
+    def answer(prompt, payload, log, n, **shape):
         calls.append(payload)
         assert prompt == models.EXTRACT
         return {"reason": "certainty", "support": [], "counter": [4]}

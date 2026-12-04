@@ -60,7 +60,7 @@ def test_neutral_joint_needs_grounded_relation_and_replay(title, first, second, 
     assert inspect_record(a, c, old)["reason"] == "joint_scope_unconfirmed"
     with pytest.raises(ValueError, match="citation_record_mismatch"):
         result_preview(
-            a, dict(fingerprint=VERSION + ":same", candidate=c, citation_record=old)
+            a, dict(fingerprint=VERSION + ":docp1-v1:same", candidate=c, citation_record=old)
         )
     rec["joint"] = votes("contradiction")
     assert inspect_record(a, c, rec)["reason"] == "joint_scope_unconfirmed"

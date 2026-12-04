@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from clue.citation import (
+    V7_1_R9,
     V7_1_R10,
     checked_scores,
     model_claim,
@@ -30,7 +31,7 @@ def bundle_key(article_hash, part, ids):
     return digest([article_hash, part["start"], part["end"], sorted(ids)])
 
 
-def classify(claim, quotes, score, check, *, gap_check=support_gaps):
+def classify(claim, quotes, score, check, *, gap_check=partial(support_gaps, version=V7_1_R9)):
     """Check both directions on exactly the same source-ordered evidence."""
     if claim.endswith(("?", "？")):
         return {"prediction": "not_run", "reason": "question"}
@@ -75,7 +76,7 @@ def run_article(item, original, score, designated=()):
         raise ValueError("article_or_input_mismatch")
     parts = parts_of(article["title"])
     pool = sentences(article["body"])
-    checks = {"old": checked_role, "new": contrast_checker(score)}
+    checks = {"old": checked_role, "new": contrast_checker(score, version=V7_1_R9)}
 
     @lru_cache(maxsize=None)
     def inspect(index, ids):

@@ -68,7 +68,7 @@ def test_only_model_spelling_changes_and_previous_record_replays():
     assert inspect_record(a, c, r)["reason"] is None
     assert (
         result_preview(
-            a, dict(candidate=c, citation_record=r, fingerprint=VERSION + ":new")
+            a, dict(candidate=c, citation_record=r, fingerprint=VERSION + ":docp1-v1:new")
         )["quotes"][0]["text"]
         == a["body"]
     )
@@ -76,7 +76,7 @@ def test_only_model_spelling_changes_and_previous_record_replays():
     assert inspect_record(a, c, old)["reason"] == "unsupported_title_part"
     with pytest.raises(ValueError, match="citation_record_mismatch"):
         result_preview(
-            a, dict(candidate=c, citation_record=old, fingerprint=VERSION + ":current")
+            a, dict(candidate=c, citation_record=old, fingerprint=VERSION + ":docp1-v1:current")
         )
     assert (
         area_model_text("접수하면 약 2만3000㎡ 이상")

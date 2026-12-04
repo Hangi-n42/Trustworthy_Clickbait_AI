@@ -42,3 +42,16 @@ flowchart TD
 [설계서 · 5·14~20쪽](./CLUE_v3.3_설계서.pdf) · [시험과 책임자](./TEAM_EXECUTION_PLAN.md)
 
 C2 구현은 제목 원문, 정해진 이유 코드와 문장 번호로 프리뷰 문구를 구성한다. C9-b의 독립은 생성기와 **다른 모델 가중치**를 사용한다는 뜻이다. 본선 `v33.3` 실제 기사 1,020건(`calibration_300`·`selection_300`·`p2_check_120`·`sealed_300`)에서 엄격한 추출·NLI 인용 검사를 통과한 비율은 46/1,020(4.5%)이다. 선택 분할은 11/300(3.7%), 봉인 분할은 16/300(5.3%)이다. 선택 분할의 생성 JSON 파싱 실패 3건은 인용 검사에 진입하지 않았다. 실제 기사 인용에 대한 별도 사람 의미 정답셋 검증과 외부 자동 운영 승인은 미확정(Phase 1 사람 사전 검토 유지)이다. [평가 증빙 EVD-05-08-01](./evidence/v33_3_model_evaluation.json)
+
+## 현재 실행 기본값
+
+| 구간 | 옵션 없이 실행되는 동작 | 확인 근거 |
+| --- | --- | --- |
+| ② 전체 기사 판정 | A.X와 전체 기사 보조 모델의 점수 산출 | [전체 기사 비교](evidence/ARTICLE_JUDGE_AND_CLAIMS.md) |
+| ④ 최초 인용 선택 | 역할 균형 예시 B와 JSON 구조 고정. 모델이 지지와 반박 문장 번호를 선택하고 형식 미완료는 기록 후 보류 | 실기사 100건에서 B의 최초 형식 오류 14건이 구조 고정 후 1건으로 감소. 양쪽 모두 ⑤ 통과 9건. [동일 입력 비교](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/96) |
+| ⑤ 인용 검사 | r13 적용. 수량 표현과 제안 구분, 실적 질문의 금액 연결, 동일 실적의 복수 인용과 동일 행위의 직접 부정 검사 | [수량 표현](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/82) · [질문의 금액](evidence/issue98_metric_question_a100.md) · [복수 인용과 직접 반박](evidence/CITATION_AGREEMENT_AND_COUNTER.md) |
+| 표시와 정정 | 기존 발언자 검사, 버전별 승인과 수정 시 철회 적용. 새 실행 지문에 맞는 보정이 없으면 TRG-11로 사람 검토 | [발언 귀속](evidence/SPEAKER_ATTRIBUTION.md) · [기사 버전과 감사 회귀](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/86) |
+
+- r13은 r12와 r10의 수량 표현 수정을 합친 실행 버전. `infer`의 `run.json`에 선택기, 검사 버전, 지문 기록. 예전 Phase 1 재현은 `--citation-version r9`. 당시 B 실험 조합은 `--evidence-profile schema_roles --citation-version r9`. 기존 보정과 사람 승인은 당시 결과에만 유효.
+- 기본값 변경은 이번 구현 결정. 실기사에서 근거 역할을 정확하게 판단하는 비율과 새 조합의 운영 적합성은 별도 검증 대상. 이전 봉인 점수와 실제 기사 30묶음의 결과는 각 시험에 기재된 버전 기준.
+- 삭제 기준을 강화한 후보는 필요 없는 인용까지 보류. 두 인용을 한 번에 판정한 실험은 반박 4건을 모두 놓침. 사건 차이 안내와 조건 탐색은 비공개 검토용으로 유지. [삭제 비교](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/95) · [고정 인용과 조건 탐색](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/pull/82) · [사건 차이 안내](evidence/TOPIC_COMPARISON.md)

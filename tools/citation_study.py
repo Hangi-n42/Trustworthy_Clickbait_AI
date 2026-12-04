@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from clue.citation import load_citation_models, fixed_record, inspect_record
+from clue.citation import V7_1_R9, load_citation_models, fixed_record, inspect_record
 from clue.core import (
     checked_preview,
     digest,
@@ -42,7 +42,7 @@ def compare(inputs, baseline, verifier, recover=None):
         except ValueError as exc:
             old = str(exc)
         try:
-            rec = fixed_record(a, c, verifier)
+            rec = fixed_record(a, c, verifier, version=V7_1_R9)
             new = inspect_record(a, c, rec)["reason"]
         except ValueError as exc:
             new = str(exc)
@@ -95,7 +95,7 @@ def main():
         from clue.selection import choose_evidence
 
         def recover(a, c, score):
-            chosen, record, log = choose_evidence(a, c, score)
+            chosen, record, log = choose_evidence(a, c, score, version=V7_1_R9)
             return {
                 "selection": log["status"],
                 "chosen": chosen,

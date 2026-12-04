@@ -205,7 +205,7 @@ def prepare(root, *, include_fixed_reviews=False, retrieval=False):
 
 
 def evaluate(items, score):
-    checkers = {"existing": checked_role, "modified": contrast_checker(score)}
+    checkers = {"existing": checked_role, "modified": contrast_checker(score, version=V7_1_R9)}
 
     @lru_cache(maxsize=None)
     def predict(version, claim, quotes):
@@ -263,7 +263,7 @@ def diagnose_recovered(items, score):
     transitions = Counter()
     stages = {"before": [], "after": []}
     gap_counts = {stage: Counter() for stage in stages}
-    modified = contrast_checker(score)
+    modified = contrast_checker(score, version=V7_1_R9)
     exact_after = 0
     for item in items:
         before, after = (item["arms"][arm] for arm in ("original", "neighbors"))

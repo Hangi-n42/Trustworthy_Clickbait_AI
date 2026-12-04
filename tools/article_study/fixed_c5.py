@@ -5,7 +5,7 @@ from collections import Counter
 from functools import lru_cache
 from itertools import product
 
-from clue.citation import fixed_record, result_preview
+from clue.citation import V7_1_R9, fixed_record, result_preview
 from clue.core import canonical, rows
 from clue.models import LocalModels
 
@@ -22,7 +22,7 @@ for name in (
     p.add_argument("--" + name, required=True)
 args = p.parse_args()
 articles = {a["case_id"]: a for a in rows(args.articles)}
-m = LocalModels(args.ax, args.nli, "cuda", args.citation, args.article_model)
+m = LocalModels(args.ax, args.nli, "cuda", args.citation, args.article_model, citation_version=V7_1_R9)
 with open(args.out, "x") as f:
     for r in rows(args.sentence_sets):
         a = articles[r["case_id"]]
@@ -42,7 +42,7 @@ with open(args.out, "x") as f:
                 continue
             c = dict(claim=a["title"], reason="context", **roles)
             try:
-                record = fixed_record(a, c, score)
+                record = fixed_record(a, c, score, version=V7_1_R9)
                 v = result_preview(
                     a,
                     dict(

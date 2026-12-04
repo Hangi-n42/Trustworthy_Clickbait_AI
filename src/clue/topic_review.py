@@ -160,7 +160,7 @@ def topic_review(article, result, crt, models, *, extractive=True):
 
 
 def main():
-    from .models import LocalModels
+    from .models import CITATION_PROFILES, LocalModels
 
     p = argparse.ArgumentParser(description=__doc__)
     for arg in (
@@ -179,6 +179,8 @@ def main():
         action="store_true",
         help="Replay the rejected generated-summary experiment.",
     )
+    p.add_argument("--citation-version", choices=tuple(CITATION_PROFILES))
+    p.add_argument("--evidence-profile", choices=("baseline", "schema_roles"))
     args = p.parse_args()
     articles = list(rows(args.input))
     results = list(rows(args.scores))
@@ -187,7 +189,8 @@ def main():
     if len(set(ids)) != len(ids) or ids != [r["case_id"] for r in results]:
         raise ValueError("unaligned_topic_batch")
     models = LocalModels(
-        args.ax_dir, args.nli_dir, "cuda", args.citation_dir, args.article_dir
+        args.ax_dir, args.nli_dir, "cuda", args.citation_dir, args.article_dir,
+        citation_version=CITATION_PROFILES.get(args.citation_version), evidence_profile=args.evidence_profile,
     )
     out = Path(args.out)
     out.mkdir(mode=0o700, exist_ok=False)
