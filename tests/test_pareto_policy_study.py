@@ -163,3 +163,50 @@ def test_join_groups_preserves_version_and_excludes_raw_metadata():
         join_groups([r],[dict(g,version="v2")])
     with pytest.raises(ValueError,match="extra_group"):
         join_groups([r],[g,dict(g,case_id="b")])
+
+
+def test_rights_rejections_cannot_dominate_eligible_policy_before_the_frontier():
+    from tools.pareto_study.analyze import _shadow_select
+    # Both policies have zero initial reference risks. The former removes both
+    # review requests only by returning "unavailable", the latter legitimately
+    # routes one article to no display and one to review.
+    vectors = {"unavailable": (0, 0, 0, 0, 2, 0), "useful": (0, 0, 0, 1, 0, 1)}
+    eligible, winners, reason, _ = _shadow_select(vectors, {"unavailable": b"00", "useful": b"10"})
+    assert eligible == ["useful"] and winners == ["useful", "useful"] and reason is None
+
+
+def test_cli_hashes_exact_selection_and_sealed_input_and_no_sealed_reference(tmp_path):
+    import hashlib
+    import os
+    from pathlib import Path
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root), str(root/"src"))))
+    def write(name, records, ending):
+        data = ending.join(json.dumps(r).encode() for r in records) + ending
+        p = tmp_path/name
+        p.write_bytes(data)
+        return p, hashlib.sha256(data).hexdigest()
+
+    obs = [article(f"synthetic-{i}", .8, flags=["repeated_failure"], evidence=None, reached=False)
+           for i in range(300)]
+    selection, hs = write("selection.jsonl", obs, b"\r\n")
+    reference, hr = write("reference.jsonl", [ref(a, int(i >= 16), 2 if 16 <= i < 26 else 1)
+                                              for i, a in enumerate(obs[:30])], b"\n")
+    second, hz = write("sealed.jsonl", [dict(a, case_id="new-" + a["case_id"],
+                                             group="new-" + a["group"]) for a in obs], b"\n")
+    command = [sys.executable, "-m", "tools.pareto_study.analyze"]
+    selected = tmp_path/"selection-output"
+    sealed = tmp_path/"new-holdout-output"
+    subprocess.run(command+["selection","--rows",str(selection),"--references",str(reference),
+                            "--out",str(selected)],check=True,env=env,cwd=root)
+    result = json.loads((selected/"public.json").read_text())
+    assert result["lineage"] == {"observations_sha256":hs, "reference_sha256":hr}
+    frozen = tmp_path/"frozen.json"
+    frozen.write_text(json.dumps(result["frozen_policies"]))
+    subprocess.run(command+["sealed","--rows",str(second),"--selection-public",str(selected/"public.json"),
+                            "--frozen-policies",str(frozen),"--out",str(sealed)],check=True,env=env,cwd=root)
+    assert json.loads((sealed/"public.json").read_text())["lineage"] == {
+        "observations_sha256":hz, "reference_sha256":None}

@@ -61,17 +61,18 @@ def test_all_human_sealed_without_fabricated_policy_or_approval(tmp_path):
     assert policy_rows([], "sealed") == [HUMAN_ALL]
     study_crt = crt()
     policies = tmp_path / "frozen.json"
-    policies.write_text("[]")
+    policies.write_text(canonical([HUMAN_ALL]))
     cfg = tmp_path / "crt.json"
     cfg.write_text(canonical(study_crt))
     freeze = tmp_path / "lock.json"
     values = {"code_sha": "1" * 40, "input_sha256": "2" * 64,
               "policies_sha256": hash_file(policies), "crt_sha256": hash_file(cfg),
-              "model_fingerprint": "fixed"}
+              "model_fingerprint": "fixed","schema":"CLUE-frozen-new-300-route-only-v1",
+              "policy_ids":["HUMAN_ALL"],**{k:"0"*64 for k in ("runtime_sha256","service_source_sha256","runner_sha256","prompt_sha256")}}
     freeze.write_text(canonical(values))
     args = Namespace(stage="sealed", crt=cfg, policies=policies, freeze=freeze,
                      sealed_ledger=tmp_path / "vault", freeze_sha256=hash_file(freeze),
-                     **{k: v for k, v in values.items() if k != "model_fingerprint"})
+                     **{k: v for k, v in values.items() if k in ("code_sha","input_sha256","policies_sha256","crt_sha256")})
     assert get_config(args) == (study_crt, [HUMAN_ALL], values)
     claim_once(args.sealed_ledger, args.input_sha256, values)
     with pytest.raises(FileExistsError):
@@ -91,3 +92,7 @@ def test_reject_changed_grid_and_more_than_two_sealed_candidates():
         policy_rows([dict(reg[0], settings_sha256="x")], "sealed")
     with pytest.raises(ValueError, match="at_most_two"):
         policy_rows(reg[:3], "sealed")
+
+def test_empty_sealed_policy_set_cannot_imply_permission_for_any_route():
+    with pytest.raises(ValueError,match="explicit_frozen_policy"):
+        policy_rows([], "sealed")

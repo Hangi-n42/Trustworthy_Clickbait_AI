@@ -37,7 +37,8 @@ def checked_run(article_file, run_dir, protocol, stage):
         raise ValueError("raw_output_sha_mismatch")
     for a, r in zip(articles, raw):
         if (not a["local_inference"] or r["case_id"] != a["case_id"] or r["article_hash"] != digest(a)
-                or r["fingerprint"] != info["fingerprint"] or r.get("version", a["version"]) != a["version"]):
+                or r["fingerprint"] != info["fingerprint"] or r.get("version", a["version"]) != a["version"]
+                or r["rights"] is not a["quotation"]):
             raise ValueError("source_id_version_rights_or_fingerprint_mismatch")
     return articles, raw, info
 
@@ -120,7 +121,7 @@ def observation_rows(article_file, run_dir, group_file, crt, protocol, stage):
             raise ValueError("pre_evidence_signal_changed")
         output.append({**{k:r[k] for k in ("case_id","version","rights","evidence_ok","evidence_evaluated",
                                         "evidence_reason","gate_reached","signals")},
-                       "group":group,"output_sha256":digest(r)})
+                       "group":group,"rights":a["quotation"],"output_sha256":digest(r)})
     if len({r["group"] for r in output})!=300:
         raise ValueError("expected_distinct_original_groups")
     return output
@@ -148,7 +149,14 @@ def main():
     else:
         if not a.crt or (a.stage=="selection" and not a.groups): p.error("missing phase-specific inputs")
         records=observation_rows(a.articles,a.run,a.groups,read_json(a.crt),protocol,a.stage)
-        new_file(a.out/"observations.jsonl","".join(canonical(r)+"\n" for r in records))
+        observed = a.out/"observations.jsonl"
+        new_file(observed,"".join(canonical(r)+"\n" for r in records))
+        receipt = {"stage":a.stage, "observations_sha256":file_sha(observed),
+                   "input_sha256":file_sha(a.articles), "scores_sha256":file_sha(a.run/"scores.jsonl"),
+                   "runtime_receipt_sha256":file_sha(a.run/"run.json"),"crt_sha256":file_sha(a.crt),
+                   "original_groups_sha256":file_sha(a.groups) if a.groups else None,
+                   "protocol_sha256":file_sha(a.protocol)}
+        new_file(a.out/"observation_receipt.json",canonical(receipt)+"\n")
 
 
 if __name__=="__main__":

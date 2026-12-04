@@ -1,9 +1,11 @@
 """Replay fixed outputs with the registered routing thresholds. No model or reader writes."""
 from collections import Counter, defaultdict
+import hashlib
+from pathlib import Path
 import random
 import re
 
-from clue.core import digest
+from clue.core import digest, strict_json
 from clue.evaluation import choose, validate_rows
 from clue.policy import probability, route
 from tools.pareto_study.policies import BUDGETS, CONTROLS, HUMAN_ALL, SEED, policy_grid
@@ -23,6 +25,18 @@ def _indexed(rows):
             raise ValueError("duplicate_article_id")
         result[row["case_id"]] = row
     return result
+
+
+def read_hashed_rows(path):
+    """Hash the exact bytes being parsed, including original line endings."""
+    h = hashlib.sha256()
+    records = []
+    with Path(path).open("rb") as stream:
+        for line in stream:
+            h.update(line)
+            if line.strip():
+                records.append(strict_json(line))
+    return records, h.hexdigest()
 
 
 def join_groups(rows, ledger):
@@ -161,21 +175,25 @@ def _useful(last):
     return {"no_display": 1, "explanation_candidate": 2}.get(last, 0)
 
 
-def _shadow_select(vectors, useful, eligible_sample=True):
-    # First compute the descriptive Pareto frontier over all registered configurations.
-    front = _vectors({k: v[:4] for k, v in vectors.items()})
+def _shadow_select(vectors, useful, eligible_sample=True, *, track_ranks=()):
     if not eligible_sample:
-        return sorted(front), [], "missing_risk_denominator"
+        return [], [], "missing_risk_denominator", []
     if len(set(useful.values())) == 1:
-        return sorted(front), [], "no_distinguishable_non_unavailable_paths"
-    candidates = [k for k in front if vectors[k][5] > 0]
+        return [], [], "no_distinguishable_non_unavailable_paths", []
+    # Unavailability alone cannot qualify a policy or let it dominate an eligible alternative.
+    candidates = _vectors({k: v[:4] for k, v in vectors.items() if v[5] > 0})
     if not candidates:
-        return sorted(front), [], "no_review_saving_except_unavailable"
+        return [], [], "no_review_saving_except_unavailable", []
     # Shadow U counts terminal technical unavailability only. Actual backlog is unknown.
     def rank(k, order):
         return (*(vectors[k][i] for i in order), vectors[k][4], k)
-    winners = [min(candidates, key=lambda k: rank(k, seq)) for seq in ((0, 1, 2, 3), (1, 0, 2, 3))]
-    return sorted(front), winners, None
+    orders = ((0, 1, 2, 3), (1, 0, 2, 3))
+    winners = [min(candidates, key=lambda k: rank(k, order)) for order in orders]
+    ranks = [
+        1 + sum(rank(k, order) < rank(target, order) for k in candidates) if target in candidates else None
+        for target, order in zip(track_ranks, orders)
+    ]
+    return sorted(candidates), winners, None, ranks
 
 
 def _stability(articles, refs, paths_by_id, replicates, seed):
@@ -208,11 +226,11 @@ def _stability(articles, refs, paths_by_id, replicates, seed):
         contrib[k] = (summed(fixed), {g: summed(groups[g]) for g in refgroups})
         useful[k] = bytes(_useful(p[2]) for p in paths)
     group_risks = {g: {risk[i] for i in groups[g]} for g in refgroups}
-    def select_draw(selected):
+    def select_draw(selected, *, track_ranks=()):
         counts = Counter(selected)
         present = set().union(*(group_risks[g] for g in counts))
         if not {0, 1, 2} <= present:
-            return "missing_risk_denominator", []
+            return "missing_risk_denominator", [], []
         vectors = {}
         live_indices = fixed + [i for g in sorted(counts) for i in groups[g]]
         fingerprints = {}
@@ -224,32 +242,41 @@ def _stability(articles, refs, paths_by_id, replicates, seed):
             vectors[k] = tuple(v)
             fingerprints[k] = bytes(useful[k][i] for i in live_indices)
         # IDs remain separate even when their paths coincide, for frozen tie-breaking.
-        _, winners, why = _shadow_select({k: vectors[v] for k, v in aliases.items()},
-                                         {k: fingerprints[v] for k, v in aliases.items()})
-        return why or "selected", winners
+        _, winners, why, ranks = _shadow_select({k: vectors[v] for k, v in aliases.items()},
+                                                {k: fingerprints[v] for k, v in aliases.items()},
+                                                track_ranks=track_ranks)
+        return why or "selected", winners, ranks
     tally = Counter(); frequencies = [Counter(), Counter()]
     spill = Counter(); loo_reasons = Counter()
     rng = random.Random(seed)
     for _ in range(replicates):
-        why, pair = select_draw(rng.choices(refgroups, k=len(refgroups)))
+        why, pair, _ = select_draw(rng.choices(refgroups, k=len(refgroups)))
         tally[why] += 1
         for i, k in enumerate(pair):
             frequencies[i][k] += 1
-    base_why, base_pair = select_draw(refgroups)
+    base_why, base_pair, _ = select_draw(refgroups)
     private = []
+    rank_counts = [Counter() for _ in base_pair]
     for g in refgroups:
-        why, pair = select_draw([v for v in refgroups if v != g])
+        why, pair, ranks = select_draw([v for v in refgroups if v != g], track_ranks=base_pair)
+        if base_pair and not ranks:
+            ranks = [None] * len(base_pair)
+        for i, rank in enumerate(ranks):
+            rank_counts[i][str(rank) if rank is not None else "unranked"] += 1
         loo_reasons[why] += 1
         if (why, pair) != (base_why, base_pair):
             spill["different_decision_or_winners"] += 1
-        private.append({"omitted_group": g, "status": why, "priorities": pair})
+        private.append({"omitted_group": g, "status": why, "priorities": pair,
+                        "rank_of_full_sample_choices": ranks})
     return {
         "replicates": replicates, "seed": seed, "reference_groups": len(refgroups),
         "nonreference_articles_held_fixed": len(fixed),
-        "bootstrap_status": dict(tally),
+        "bootstrap_status": dict(tally), "missing_risk_draws": tally["missing_risk_denominator"],
+        "risk_complete_draws": replicates - tally["missing_risk_denominator"],
         "priority_selection_counts": [dict(c) for c in frequencies],
         "leave_one_group_out": {"n": len(refgroups), "status": dict(loo_reasons),
-                               "changes": spill["different_decision_or_winners"]},
+                               "changes": spill["different_decision_or_winners"],
+                               "full_sample_winner_rank_counts": [dict(v) for v in rank_counts]},
     }, private
 
 
@@ -337,6 +364,8 @@ def _official(articles, refs, policies, supplied, replicates, seed):
     loo = [official_draw([other for other in group_ids if other != g]) for g in group_ids]
     out.update(calculated=True, by_budget=reports, stability={
         "replicates": replicates, "seed": seed, "bootstrap_status": dict(draws),
+        "missing_risk_draws": draws["missing_risk_denominator"],
+        "risk_complete_draws": replicates - draws["missing_risk_denominator"],
         "priority_selection_counts": [dict(c) for c in frequency],
         "leave_one_group_out": {"n": len(loo), "changes": sum(x != original for x in loo),
                                "status": dict(Counter(x[0] for x in loo))}})
@@ -372,7 +401,7 @@ def select(rows, references, *, official_rows=None, seed=SEED, replicates=300, s
         reports[k] = r
         vectors[k] = (*r["shadow_vector"], r["after_gate"]["unavailable"], r["savings_excluding_unavailable"])
         signatures[k] = bytes(_useful(p[2]) for p in candidate)
-    frontier, priority, why = _shadow_select(vectors, signatures, min(denom) > 0)
+    frontier, priority, why, _ = _shadow_select(vectors, signatures, min(denom) > 0)
     formal, official_priority = _official(articles, refs, policies, official_rows, replicates, seed)
     all_review = len(set(paths.values())) == 1 and all(p[0] == "review" for p in baseline)
     if all_review:
@@ -400,7 +429,8 @@ def select(rows, references, *, official_rows=None, seed=SEED, replicates=300, s
         "independent_reference_n": len(refs), "reference_strata": dict(zip(("normal","high","low"), denom)),
         "pattern_count": len(groups), "patterns": dict(groups),
         "controls": list(CONTROLS), "baseline": full_review, "policies": reports,
-        "official": formal, "shadow_frontier": frontier, "shadow_priority_ids": priority,
+        "official": formal, "shadow_frontier": sorted(_vectors({k: v[:4] for k, v in vectors.items()})),
+        "shadow_eligible_frontier": frontier, "shadow_priority_ids": priority,
         "shadow_ineligible_reason": why, "shadow_stability": stability,
         "official_priority_ids": official_priority, "decision": status,
         "all_configurations_request_review_for_every_article": all_review,
@@ -478,7 +508,6 @@ def verify_sealed(rows, frozen_policies, selection=None, *, strict=True):
 if __name__ == "__main__":
     import argparse
     import json
-    from pathlib import Path
     from clue.core import canonical, rows as read_rows
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -496,15 +525,18 @@ if __name__ == "__main__":
     if args.phase == "sealed" and (not args.frozen_policies or args.references or args.official_rows or not args.selection_public):
         parser.error("sealed requires --frozen-policies and --selection-public without references")
     args.out.mkdir(parents=True, exist_ok=False, mode=0o700)
-    data = list(read_rows(args.rows))
+    data, observations_sha256 = read_hashed_rows(args.rows)
+    reference_sha256 = None
     if args.groups:
         data = join_groups(data, read_rows(args.groups))
     if args.phase == "selection":
-        public, private = select(data, list(read_rows(args.references)),
+        references, reference_sha256 = read_hashed_rows(args.references)
+        public, private = select(data, references,
                                  official_rows=list(read_rows(args.official_rows)) if args.official_rows else None)
     else:
         public, private = verify_sealed(data, json.loads(args.frozen_policies.read_text()),
                                         json.loads(args.selection_public.read_text()))
+    public["lineage"] = {"observations_sha256": observations_sha256, "reference_sha256": reference_sha256}
     for filename, content in (("public.json", public), ("private.json", private)):
         path = args.out / filename
         with path.open("x", encoding="utf-8") as f:

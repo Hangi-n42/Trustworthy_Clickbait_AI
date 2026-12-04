@@ -32,7 +32,7 @@ def policy_rows(value, stage):
         raise ValueError("expected_policy_list")
     grid = {p["id"]: p for p in policy_grid()}
     if stage == "sealed" and not policies:
-        return [HUMAN_ALL]
+        raise ValueError("explicit_frozen_policy_or_all_human_baseline_required")
     ids = [p["id"] for p in policies]
     if len(set(ids)) != len(ids):
         raise ValueError("duplicate_policy")
@@ -73,6 +73,12 @@ def get_config(args):
                           "code_sha": args.code_sha}.items():
         if freeze.get(key) != expected:
             raise ValueError(f"second_freeze_mismatch:{key}")
+    if (freeze.get("schema") != "CLUE-frozen-new-300-route-only-v1" or
+            freeze.get("policy_ids") != [p["id"] for p in pols]):
+        raise ValueError("second_freeze_schema_or_policy_ids")
+    for key in ("runtime_sha256","service_source_sha256","runner_sha256","prompt_sha256"):
+        if not re.fullmatch("[0-9a-f]{64}", str(freeze.get(key, ""))):
+            raise ValueError("missing_second_freeze_fingerprint:" + key)
     return crt, pols, freeze
 
 
@@ -156,7 +162,7 @@ def run(args):
                     model_load_seconds=round(time.perf_counter() - started, 3))
         if freeze:
             for key in ("runtime_sha256", "service_source_sha256", "runner_sha256", "prompt_sha256"):
-                if key in freeze and freeze[key] != info[key]:
+                if freeze[key] != info[key]:
                     raise ValueError(f"sealed_runtime_changed:{key}")
         raw = checked_bytes(args.input, args.input_sha256)
         if freeze:
