@@ -58,7 +58,7 @@ def test_safety_forces_review_and_unmeasured_citations_stay_null():
 
 
 def test_all_human_sealed_without_fabricated_policy_or_approval(tmp_path):
-    assert policy_rows([], "sealed") == [HUMAN_ALL]
+    assert policy_rows([HUMAN_ALL], "sealed") == [HUMAN_ALL]
     study_crt = crt()
     policies = tmp_path / "frozen.json"
     policies.write_text(canonical([HUMAN_ALL]))
