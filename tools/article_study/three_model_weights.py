@@ -82,12 +82,19 @@ def load_text_weights(directory):
             self.bias = None if layer.bias is None else torch.nn.Parameter(
                 read(prefix + ".bias"), requires_grad=False
             )
-            if shape[1] % 128 == 0 and shape[0] % 16 == 0:
+            # tinygemm accepts a BF16 *additive* offset. AWQ stores an integer
+            # zero point. Folding it into a rounded bias can change a weight
+            # even before a dot product. Keep such layers in the checked path.
+            exact_offset = -zero.float() * scales.float()
+            self.offset_needs_dense = not torch.equal(
+                exact_offset, exact_offset.to(torch.bfloat16).float()
+            )
+            if shape[0] % 16 == 0 and not self.offset_needs_dense:
                 try:
                     packed_kernel = torch.ops.aten._convert_weight_to_int4pack(
                         ((q[:, ::2] << 4) | q[:, 1::2]).contiguous(), 8
                     )
-                    scale_zero = torch.stack((scales, -zero * scales), dim=-1).transpose(0, 1).contiguous()
+                    scale_zero = torch.stack((scales, exact_offset.to(scales)), dim=-1).transpose(0, 1).contiguous()
                     # A basis-vector probe checks codes, sign, adjacent nibble
                     # order and zero/scale grouping on the actual checkpoint.
                     columns = sorted({0, 1, 7, 8, 127, 128, self.width - 1})
@@ -201,6 +208,7 @@ def load_text_weights(directory):
             raise ValueError("unpacked runtime does not reproduce dense reference")
     torch.cuda.empty_cache()
     return model, dict(packed_layers=count, native_int4_layers=fused, activation="bfloat16",
+                       exact_offset_required_dense_layers=sum(layer.offset_needs_dense for layer in modules),
                        dense_probe_relative_l2=relative, dense_probe_same_top=same_top,
                        fallback_to_dense=validation_fallback, final_probe_relative_l2=0.0 if validation_fallback else relative,
                        group_size=128, model_class=type(model).__name__)
