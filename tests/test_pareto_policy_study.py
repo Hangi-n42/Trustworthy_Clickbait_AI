@@ -206,7 +206,49 @@ def test_cli_hashes_exact_selection_and_sealed_input_and_no_sealed_reference(tmp
     assert result["lineage"] == {"observations_sha256":hs, "reference_sha256":hr}
     frozen = tmp_path/"frozen.json"
     frozen.write_text(json.dumps(result["frozen_policies"]))
+    def sha(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    def save(name, value):
+        path = tmp_path/name
+        path.write_text(json.dumps(value))
+        return path
+    stage_hashes = dict(runtime_sha256="1"*64, service_source_sha256="2"*64,
+                        runner_sha256="3"*64, prompt_sha256="4"*64)
+    shared = dict(input_sha256="5"*64, crt_sha256="6"*64)
+    freeze = save("second.json", dict(
+        shared, **stage_hashes, schema="CLUE-frozen-new-300-route-only-v1", code_sha="e"*40,
+        policy_ids=[p["id"] for p in result["frozen_policies"]], policies_sha256=sha(frozen),
+        selection_output_sha256=sha(selected/"public.json"), observations_sha256=hs,
+        first_protocol_sha256="7"*64, model_fingerprint="test-fingerprint"))
+    run = save("run.json", dict(shared, **stage_hashes, stage="sealed", status="completed",
+        complete=True, article_count=300, freeze_sha256=sha(freeze), policies_sha256=sha(frozen),
+        code_sha="e"*40, fingerprint="test-fingerprint", scores_sha256="8"*64))
+    complete_data = dict(article_count=300, run_sha256=sha(run), scores_sha256="8"*64)
+    done = save("complete.json", complete_data)
+    receipt_data = dict(shared, stage="sealed", observations_sha256=hz, runtime_receipt_sha256=sha(run),
+                        scores_sha256="8"*64, protocol_sha256="7"*64, original_groups_sha256=None)
+    receipt = save("observation.json", receipt_data)
+    proofs = ["--observation-receipt",str(receipt),"--run-receipt",str(run),
+              "--completion",str(done),"--second-freeze",str(freeze)]
     subprocess.run(command+["sealed","--rows",str(second),"--selection-public",str(selected/"public.json"),
-                            "--frozen-policies",str(frozen),"--out",str(sealed)],check=True,env=env,cwd=root)
+                            "--frozen-policies",str(frozen),*proofs,"--out",str(sealed)],check=True,env=env,cwd=root)
     assert json.loads((sealed/"public.json").read_text())["lineage"] == {
         "observations_sha256":hz, "reference_sha256":None}
+    from tools.pareto_study.analyze import sealed_files
+    args = (receipt, run, done, freeze, frozen, selected/"public.json")
+    with pytest.raises(ValueError, match="mismatch:observations"):
+        sealed_files(selection, *args)
+    for override, error in [
+        (dict(stage="selection", observations_sha256=hs), "wrong_sealed_stage"),
+        (dict(scores_sha256="9"*64), "mismatch:scores"),
+        (dict(crt_sha256="9"*64), "mismatch:crt"),
+        (dict(input_sha256="9"*64), "mismatch:source"),
+        (dict(runtime_receipt_sha256="9"*64), "mismatch:completed_run"),
+    ]:
+        save("observation.json", dict(receipt_data, **override))
+        with pytest.raises(ValueError, match=error):
+            sealed_files(second, *args)
+    save("observation.json", receipt_data)
+    save("complete.json", dict(complete_data, run_sha256="0"*64))
+    with pytest.raises(ValueError, match="mismatch:completed_run"):
+        sealed_files(second, *args)

@@ -39,6 +39,55 @@ def read_hashed_rows(path):
     return records, h.hexdigest()
 
 
+def read_hashed_json(path):
+    data = Path(path).read_bytes()
+    return strict_json(data), hashlib.sha256(data).hexdigest()
+
+
+def sealed_files(rows_path, observation_receipt, run_receipt, completion, second_freeze,
+                 frozen_policies, selection_public):
+    """Bind the aggregation to the completed single-use inference before admitting any rows."""
+    obs, _ = read_hashed_json(observation_receipt)
+    run, run_sha = read_hashed_json(run_receipt)
+    done, _ = read_hashed_json(completion)
+    freeze, freeze_sha = read_hashed_json(second_freeze)
+    policies, policies_sha = read_hashed_json(frozen_policies)
+    selection, selection_sha = read_hashed_json(selection_public)
+    if (obs.get("stage") != "sealed" or run.get("stage") != "sealed"
+            or run.get("status") != "completed" or run.get("complete") is not True
+            or run.get("article_count") != 300 or done.get("article_count") != 300
+            or freeze.get("schema") != "CLUE-frozen-new-300-route-only-v1"
+            or obs.get("original_groups_sha256") is not None):
+        raise ValueError("incomplete_or_wrong_sealed_stage")
+
+    def bind(field, *values):
+        if not re.fullmatch(r"[0-9a-f]{64}", str(values[0])) or any(v != values[0] for v in values[1:]):
+            raise ValueError("sealed_receipt_mismatch:" + field)
+
+    bind("second_freeze", freeze_sha, run.get("freeze_sha256"))
+    bind("source", freeze.get("input_sha256"), obs.get("input_sha256"), run.get("input_sha256"))
+    bind("crt", freeze.get("crt_sha256"), obs.get("crt_sha256"), run.get("crt_sha256"))
+    bind("policies", policies_sha, freeze.get("policies_sha256"), run.get("policies_sha256"))
+    bind("selection", selection_sha, freeze.get("selection_output_sha256"))
+    bind("protocol", freeze.get("first_protocol_sha256"), obs.get("protocol_sha256"))
+    bind("completed_run", run_sha, done.get("run_sha256"), obs.get("runtime_receipt_sha256"))
+    bind("scores", run.get("scores_sha256"), done.get("scores_sha256"), obs.get("scores_sha256"))
+    for field in ("runtime_sha256", "service_source_sha256", "runner_sha256", "prompt_sha256"):
+        bind(field, freeze.get(field), run.get(field))
+    if (not freeze.get("model_fingerprint") or freeze["model_fingerprint"] != run.get("fingerprint")
+            or not re.fullmatch(r"[0-9a-f]{40}", str(freeze.get("code_sha")))
+            or freeze["code_sha"] != run.get("code_sha")
+            or freeze.get("policy_ids") != [p["id"] for p in policies]
+            or freeze["input_sha256"] in (freeze.get("selection_input_sha256"), freeze.get("calibration_input_sha256"))):
+        raise ValueError("sealed_run_differs_from_freeze")
+    data, obs_sha = read_hashed_rows(rows_path)
+    bind("observations", obs_sha, obs.get("observations_sha256"))
+    if obs_sha == freeze.get("observations_sha256"):
+        raise ValueError("selection_observations_supplied_to_sealed")
+    public, private = verify_sealed(data, policies, selection)
+    return public, private, obs_sha
+
+
 def join_groups(rows, ledger):
     """Version-check externally kept original-group IDs without sending them to inference."""
     index = {}
@@ -452,7 +501,7 @@ def select(rows, references, *, official_rows=None, seed=SEED, replicates=300, s
 
 
 def verify_sealed(rows, frozen_policies, selection=None, *, strict=True):
-    """Validate only the frozen policies on new, unlabelled inputs. No ranking or refits."""
+    """Numerical comparison of supplied rows. The sealed entry point verifies their receipts first."""
     articles, _ = _prepare(rows, [])
     if any(any(k in r for k in ("y", "istar", "c5", "human")) for r in articles):
         raise ValueError("sealed_route_input_contains_joined_reference")
@@ -507,7 +556,6 @@ def verify_sealed(rows, frozen_policies, selection=None, *, strict=True):
 
 if __name__ == "__main__":
     import argparse
-    import json
     from clue.core import canonical, rows as read_rows
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -518,25 +566,28 @@ if __name__ == "__main__":
     parser.add_argument("--official-rows", type=Path)
     parser.add_argument("--selection-public", type=Path)
     parser.add_argument("--frozen-policies", type=Path)
+    for field in ("observation-receipt", "run-receipt", "completion", "second-freeze"):
+        parser.add_argument("--" + field, type=Path)
     parser.add_argument("--out", type=Path, required=True, help="new private directory")
     args = parser.parse_args()
-    if args.phase == "selection" and (not args.references or args.frozen_policies or args.selection_public):
+    sealed_args = (args.observation_receipt, args.run_receipt, args.completion, args.second_freeze,
+                   args.frozen_policies, args.selection_public)
+    if args.phase == "selection" and (not args.references or any(sealed_args)):
         parser.error("selection requires --references and no frozen or sealed parameters")
-    if args.phase == "sealed" and (not args.frozen_policies or args.references or args.official_rows or not args.selection_public):
-        parser.error("sealed requires --frozen-policies and --selection-public without references")
-    args.out.mkdir(parents=True, exist_ok=False, mode=0o700)
-    data, observations_sha256 = read_hashed_rows(args.rows)
+    if args.phase == "sealed" and (not all(sealed_args) or args.groups or args.references or args.official_rows):
+        parser.error("sealed requires observation, run, completion and freeze receipts, frozen policies and selection output; no external group or reference rows")
     reference_sha256 = None
-    if args.groups:
-        data = join_groups(data, read_rows(args.groups))
     if args.phase == "selection":
+        data, observations_sha256 = read_hashed_rows(args.rows)
+        if args.groups:
+            data = join_groups(data, read_rows(args.groups))
         references, reference_sha256 = read_hashed_rows(args.references)
         public, private = select(data, references,
                                  official_rows=list(read_rows(args.official_rows)) if args.official_rows else None)
     else:
-        public, private = verify_sealed(data, json.loads(args.frozen_policies.read_text()),
-                                        json.loads(args.selection_public.read_text()))
+        public, private, observations_sha256 = sealed_files(args.rows, *sealed_args)
     public["lineage"] = {"observations_sha256": observations_sha256, "reference_sha256": reference_sha256}
+    args.out.mkdir(parents=True, exist_ok=False, mode=0o700)
     for filename, content in (("public.json", public), ("private.json", private)):
         path = args.out / filename
         with path.open("x", encoding="utf-8") as f:

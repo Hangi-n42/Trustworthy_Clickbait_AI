@@ -36,7 +36,17 @@ python -m tools.pareto_study.freeze_routes --protocol "$PUBLIC/protocol.json" --
 - 동결 산출물은 `selected.json`과 `second.json`이다. 동결 파일과 두 파일의 바이트 SHA-256을 봉인 개봉 전에 기록한다. 검증할 정책이 없으면 별도 기준선인 `HUMAN_ALL` 한 개만 등록한다.
 - 원래 봉인의 `infer --stage sealed` 실행은 공통 원장에 입력 SHA-256으로 최초 실행을 등록한다. 후속 확인에는 보존한 실행 원응답과 분석 명령을 사용한다. 같은 봉인을 재실행하거나 공식 사람 조치를 새로 채우는 작업은 이 검증의 범위 밖이다.
 - 최초 실행 시 선택과 동일한 모듈에 `--stage sealed`, 동결한 기사와 그 SHA, `--crt --crt-sha256 --policies --policies-sha256 --freeze --freeze-sha256 --sealed-ledger`를 전달한다. 이때 정책 입력은 `selected.json`이다. 공통 원장의 claim/complete, 원응답, 시작·종료, 모델·환경 지문을 보존한다.
-- 경로의 사후 집계는 `observations sealed`와 `analyze sealed --rows ... --frozen-policies ... --selection-public ... --out ...` 순서다. 이 명령은 저장된 원응답을 읽는다. 봉인에 사람 정답이 없어 사람 기준 오탐·미탐이나 실제 독자 표시는 측정하지 않는다.
+- 경로의 사후 집계는 `observations sealed`로 만든 관측 파일과 아래의 영수증 대조 순서다. 집계 명령은 저장된 관측을 읽고, 단회 실행과 동일한 봉인 입력·원응답·정책·코드·모델 지문인지 확인한다. 봉인에 사람 정답이 없어 사람 기준 오탐·미탐과 실제 독자 표시는 미측정이다.
+
+```bash
+python -m tools.pareto_study.analyze sealed \
+  --rows "$seal_obs/observations.jsonl" --observation-receipt "$seal_obs/observation_receipt.json" \
+  --run-receipt "$seal_run/run.json" --completion "$completion_receipt" \
+  --second-freeze "$locked/second.json" --frozen-policies "$locked/selected.json" \
+  --selection-public "$selection_report" --out "$new_output"
+```
+
+당시 보정·추론 소스는 `dbe6d4e06f2c146b213fbcf623e51ce8146f2f9e`에 고정돼 있다. 기사별 처리로 운영 설정을 변경한 뒤에도 #112의 보정·단회 실행 영수증과 공식 집계는 이 버전의 기록으로 보존한다. [운영 방침 변경](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/issues/114)
 - 새 봉인 원문과 선행 실험 원문은 정책 동결 이후에만 `exposure check-after-lock`으로 대조한다. 원문 일치 또는 5단어 유사 중복이 발견돼도 대체 기사 추첨과 모델 재실행은 하지 않는다.
 - 발표용 그림과 결정표는 `python -m tools.pareto_study.figures --selection ... --sealed ... --grid ... --out ...`으로 공개 집계에서 렌더링한다. 원문, 기사별 후보와 사람 판단, 역할 키는 공개 자료에서 제외한다.
 
