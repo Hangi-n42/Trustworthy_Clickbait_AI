@@ -6,6 +6,7 @@ from .citation import (
     VERSION,
     V7_1_R10,
     V7_1_R11,
+    V7_1_R12,
     checked_scores,
     model_claim,
     parts_of,
@@ -368,7 +369,7 @@ def reviewer_row(article, result, score, *, propose_conditions=None):
 
     try:
         version = str(result.get("fingerprint", "")).partition(":")[0]
-        if version not in (V7_1_R10, V7_1_R11):
+        if version not in (V7_1_R10, V7_1_R11, V7_1_R12):
             version = VERSION
         audit = _audit_nominations(
             article,

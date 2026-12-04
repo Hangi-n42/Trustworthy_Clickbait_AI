@@ -134,6 +134,11 @@ def test_default_live_calibration_and_opt_in_replay(tmp_path, pinned_model_stubs
     assert unmatched_r11["target"] == "review"
     assert "TRG-11" in unmatched_r11["sig"]["flags"]
 
+    unmatched_r12, r12 = live("unmatched-r12", crt, ["--citation-version", "r12"])
+    assert unmatched_r12["target"] == "review" and r12["fingerprint"] != r11["fingerprint"]
+    with pytest.raises(ValueError, match="citation_version_requires_article_profile"):
+        citation.result_preview(article, dict(r12, fingerprint=citation.V7_1_R12 + ":legacy"))
+
     # This matching CRT is a test fixture only, never an approved r10 calibration.
     matched, repeated = live(
         "matched",
