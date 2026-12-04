@@ -35,7 +35,7 @@
       "pages": 32,
       "rasterized_pages": 32,
       "replacement_glyphs": [],
-      "sha256": "93a594c2127f858d310a651520bbded87e22fecf796698d501b525b66063b42c",
+      "sha256": "5b8274423b2778adba6328103b14994e6e2c185101b73a2fe69fc012587472bf",
       "sparse_pages": [],
       "organizer_v1_1_tables": 62,
       "final_tables": 75
@@ -93,6 +93,7 @@
       "All 285 physical pages across BK01-BK07 carry matching dynamic footer page numbers with zero out-of-bounds glyphs and zero replacement glyphs.",
       "Removed redundant empty page-break paragraph before BK03 section 7 (converting section 7 heading to pageBreakBefore), eliminating the blank page and keeping BK03 at 33 pages.",
       "Cleared body-row keepNext and ensured repeating headers on BK04 T053, BK05 T055, and BK07 T074 so section 7.2 tables start directly beneath their section 7.2 summary boxes on pages 19, 24, and 34.",
+      "Re-rendered all 32 BK04 pages after specifying the C5 group sizes and estimated review times in T058 R01 C01 and T061 R05 and R06 C02. Inspected the affected pages 22 and 23. The other 30 page images were pixel-identical.",
       "Restored aligned 5-column role tables (BK06 T084, BK07 T062), 6-column periodic check table (BK06 T104), and 7-column monitoring/incident tables (BK07 T075, T078) in dark upright type (#222222, non-italic). Zero blank cells remain in restored tables; the 5 top-left corner header cells of BK01 T024/T034/T044/T054/T064 remain intentionally blank per the original 2D risk-matrix template."
     ]
   }
