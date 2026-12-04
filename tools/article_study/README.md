@@ -18,6 +18,8 @@ python tools/article_study/grade_three_model_diagnosis.py --profile ax-qwen9-gem
 python tools/article_study/attribute_three_model_diagnosis.py --freeze "$FROZEN" --gate "$RUNS/gate" --grade-summary "$RUNS/aggregate.json" --grade-details "$RUNS/details.json" --out "$RUNS/attribution"
 ```
 
+[실제 25개 원문의 비교 결과와 사례](../../docs/final_round/evidence/THREE_MODEL_INVESTMENT_DIAGNOSIS.md) · [변형별 행동과 짝비교 전체 표](../../docs/final_round/evidence/THREE_MODEL_INVESTMENT_TABLES.md)
+
 이전 Qwen3.8 27B 커뮤니티 AWQ 실행 기록은 별도 보존. 최초 계획의 EXAONE 33B 후속 추론은 모델 교체 시 취소. 이전 실험의 입력 및 실행법은 [변경 전 기록](https://github.com/Hangi-n42/Trustworthy_Clickbait_AI/blob/aac73fedc34/tools/article_study/README.md)에 보존.
 
 이전 Qwen3 4B 서비스 보조 점수는 선택지 반전·결합을 사용. 같은 기사라도 질문과 점수 산출이 다른 기록은 세 구성 표에서 제외. 재현용 기사 038·049 및 추가 기업 부인 사례의 용도는 별도 표기.
