@@ -5,17 +5,17 @@
       "pages": 40,
       "rasterized_pages": 40,
       "replacement_glyphs": [],
-      "sha256": "12d64f7bec086bf803c8547fddd171cd30880905ec65b994400c0f25662627b3",
+      "sha256": "a223fc8399fe3093ce378d512e485056b41934f6cfdea12b3e1bc996d6617dce",
       "sparse_pages": [],
       "organizer_v1_1_tables": 46,
       "final_tables": 85
     },
     "BK02_Risk": {
       "outside_page": [],
-      "pages": 44,
-      "rasterized_pages": 44,
+      "pages": 45,
+      "rasterized_pages": 45,
       "replacement_glyphs": [],
-      "sha256": "6bf90f99a9ca7967aa717f1659a301199e3d1fa299b3d09a088403df3b13db56",
+      "sha256": "63c3cf20b3255cc5295810d2430706dc92c2de20301c347509d902e3bb04a687",
       "sparse_pages": [],
       "organizer_v1_1_tables": 45,
       "final_tables": 99
@@ -25,17 +25,17 @@
       "pages": 33,
       "rasterized_pages": 33,
       "replacement_glyphs": [],
-      "sha256": "3cb407efbb4e35ed6ec9953c5e78aefcd520a0138b048af108b743d0acf456d5",
+      "sha256": "720c3733c8cdd1011825fdc64a5e74a9a427e6ddad45cc274cb49408e56200c0",
       "sparse_pages": [],
       "organizer_v1_1_tables": 58,
       "final_tables": 76
     },
     "BK04_Data": {
       "outside_page": [],
-      "pages": 31,
-      "rasterized_pages": 31,
+      "pages": 32,
+      "rasterized_pages": 32,
       "replacement_glyphs": [],
-      "sha256": "1856ee85137ff00e5eae5b4e246cd90984ff024bc4a11f6212fcf0c8d8fb4341",
+      "sha256": "5b8274423b2778adba6328103b14994e6e2c185101b73a2fe69fc012587472bf",
       "sparse_pages": [],
       "organizer_v1_1_tables": 62,
       "final_tables": 75
@@ -45,7 +45,7 @@
       "pages": 37,
       "rasterized_pages": 37,
       "replacement_glyphs": [],
-      "sha256": "8d940acbd0d2f6c69d2128db1cf67c25b6fd0e755f5ea58db2cdb7a4e15f675d",
+      "sha256": "cb00e9a368c61ec29db282ac8305a8c1ab2667b25dcb3abb813b1db9b5d6012e",
       "sparse_pages": [],
       "organizer_v1_1_tables": 64,
       "final_tables": 77
@@ -55,23 +55,23 @@
       "pages": 49,
       "rasterized_pages": 49,
       "replacement_glyphs": [],
-      "sha256": "5b0df621732a7c0370bc01c1d835bdc33170d6d2841f9b7551a0ab85edfa62ff",
+      "sha256": "5d1e3310e8165350de7a7c6598c95d3462dc5e9f386051e2a1ec3a80f61c4de9",
       "sparse_pages": [],
       "organizer_v1_1_tables": 80,
       "final_tables": 122
     },
     "BK07_Operation_Monitoring": {
       "outside_page": [],
-      "pages": 48,
-      "rasterized_pages": 48,
+      "pages": 49,
+      "rasterized_pages": 49,
       "replacement_glyphs": [],
-      "sha256": "e013b9446f5a66994d939c645c40e43a9b5d127eafab278b48251fb9d4721e48",
+      "sha256": "e8634a8a2de7e6d9e0f68b063ef9537cdf66e646d8cba1ebe0302f4c2e70ac1a",
       "sparse_pages": [],
       "organizer_v1_1_tables": 71,
       "final_tables": 99
     }
   },
-  "mode": "All seven submission documents rendered and visually reviewed after layout corrections.",
+  "mode": "All seven submission documents rendered and reviewed after P0 content consistency, column restoration, denominator alignment, and layout corrections.",
   "updated_at_kst": "2026-12-04",
   "table_count_check": {
     "checked_at_kst": "2026-12-04",
@@ -82,19 +82,19 @@
     "final_total": 633
   },
   "visual_review": {
-    "comparison_base_commit": "73daa03dbce78220188bc55d92e56a6850411b11",
+    "comparison_base_commit": "00af9a5",
     "renderer": "LibreOfficeDev 26.8.0.0.alpha0 (2c87e51), macOS arm64, Microsoft Malgun Gothic embedded, Poppler PNG at 145 dpi",
-    "pages_before": 284,
-    "pages_reviewed": 282,
-    "matching_page_numbers": 282,
-    "method": "Reviewed page images for all documents. Compared the top 94% of each raster with the prior reviewed render. 241 matched; inspected the 41 differing bodies and the footers separately. Page references are 1-based within each PDF.",
-    "content_check": "Ordered body text, individual table cell text and 633 body tables preserved. The seven DOCX inputs are identified by SHA-256 above.",
+    "pages_before": 282,
+    "pages_reviewed": 285,
+    "matching_page_numbers": 285,
+    "method": "Rendered all seven updated DOCX files to PDF and 145 dpi PNGs, verified all 285 page footers and page bounds via PDF bbox extraction, ran automated body-pixel blank-page screening across all 285 PNGs (0 blank pages), and visually inspected rendered PNGs of edited tables, restored column tables, layout-adjusted §7.2 transitions, and Appendix C.",
+    "content_check": "All 633 body tables preserved (organizer v1.1 inventory 426). 302 cells targeted (283 text-changed cells vs HEAD 00af9a5: 12/35/27/49/41/52/67) across BK01-BK07 with dark upright type (#222222, non-italic) enforced; synchronized with traceability.json, TRACEABILITY.html, TRACEABILITY.xlsx, and evidence/IMPLEMENTATION.md. The seven DOCX inputs are identified by SHA-256 above.",
     "layout_checks": [
-      "BK01, BK02, BK03 and BK06 now render dynamic page numbers. Every footer number in all seven PDFs matches the physical page index.",
-      "BK04 page 12 starts the second asset plan after removal of the extra break.",
-      "BK06 page 18 contains both the roles table and its note.",
-      "BK07 section 7.4 begins with its results table on page 36 and the table continues on page 37.",
-      "BK03 through BK07 use dark upright type for the previously faint italic Part B entries. The last checklist in each document has a wider completion column."
+      "All 285 physical pages across BK01-BK07 carry matching dynamic footer page numbers with zero out-of-bounds glyphs and zero replacement glyphs.",
+      "Removed redundant empty page-break paragraph before BK03 section 7 (converting section 7 heading to pageBreakBefore), eliminating the blank page and keeping BK03 at 33 pages.",
+      "Cleared body-row keepNext and ensured repeating headers on BK04 T053, BK05 T055, and BK07 T074 so section 7.2 tables start directly beneath their section 7.2 summary boxes on pages 19, 24, and 34.",
+      "Re-rendered all 32 BK04 pages after specifying the C5 group sizes and estimated review times in T058 R01 C01 and T061 R05 and R06 C02. Inspected the affected pages 22 and 23. The other 30 page images were pixel-identical.",
+      "Restored aligned 5-column role tables (BK06 T084, BK07 T062), 6-column periodic check table (BK06 T104), and 7-column monitoring/incident tables (BK07 T075, T078) in dark upright type (#222222, non-italic). Zero blank cells remain in restored tables; the 5 top-left corner header cells of BK01 T024/T034/T044/T054/T064 remain intentionally blank per the original 2D risk-matrix template."
     ]
   }
 }
